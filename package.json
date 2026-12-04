@@ -24,6 +24,7 @@
     "test:builder": "node --import tsx tests/builder/index.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@prisma/client": "^6.19.3",
     "@supabase/supabase-js": "^2.116.0",
     "@vercel/analytics": "^2.0.1",
