@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
+import "@fontsource-variable/hanken-grotesk/index.css";
 import "./globals.css";
 import { SEO_DESCRIPTION, SEO_TITLE, SITE_NAME, siteUrl } from "./site";
 
@@ -28,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f2a22",
+  themeColor: "#fff6e9",
   width: "device-width",
   initialScale: 1,
 };
