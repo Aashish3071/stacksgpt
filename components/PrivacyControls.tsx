@@ -47,7 +47,11 @@ export default function PrivacyControls({
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const privatePage =
-    pathname.startsWith("/admin") || pathname.startsWith("/newsletter/");
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/newsletter/") ||
+    // StacksGPT Sites previews show a customer's website: no newsroom
+    // consent banner, analytics or ads inside it.
+    pathname.startsWith("/sites/preview/");
   useEffect(() => {
     try {
       const saved = JSON.parse(

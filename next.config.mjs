@@ -37,6 +37,14 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Unclaimed StacksGPT Sites previews: private, never indexed.
+        source: "/sites/preview/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
         source: "/admin/:path*",
         headers: [
           {

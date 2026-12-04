@@ -8,7 +8,8 @@
  */
 import type { DayHours } from "./schema";
 
-const API = "https://places.googleapis.com/v1";
+// Overridable for staging and local end-to-end tests against a stub server.
+const API = (process.env.GOOGLE_PLACES_API_BASE || "https://places.googleapis.com/v1").replace(/\/+$/, "");
 
 // Field masks decide which SKU Google bills. Keep the search mask minimal.
 const SEARCH_MASK = [
@@ -106,7 +107,6 @@ export type PlaceDetails = {
   summary?: string;
 };
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 type Raw = any;
 
 const pad = (n: number) => String(n).padStart(2, "0");

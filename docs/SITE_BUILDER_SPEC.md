@@ -727,14 +727,17 @@ builder paths (`app/sites`, `app/_tenant`, `app/api/builder`, `components/builde
 - [ ] Open items in section 15 assigned
 
 ### Phase 1: preview
-- [ ] Prisma models + migration
-- [ ] `resolve-link` handles every input format in section 3, with tests
-- [ ] Places fetch with field masks, photo proxy, attribution
-- [ ] `SiteDocument` zod schema + 3 presets + 10 section components
-- [ ] AI generation with structured outputs and copy checks
-- [ ] `/sites` landing, confirm, generating screen, preview page
-- [ ] Rate limits, Turnstile, preview cache, daily cap
-- [ ] Funnel events + UTM capture
+- [x] Prisma models + migration
+- [x] `resolve-link` handles every input format in section 3, with tests
+- [x] Places fetch with field masks, photo proxy, attribution
+- [x] `SiteDocument` zod schema + 3 presets + 10 section components
+- [x] AI generation with structured outputs and copy checks
+- [x] `/sites` landing, confirm, generating screen, preview page
+- [x] Rate limits, Turnstile, preview cache, daily cap
+- [x] Funnel events + UTM capture
+
+Built and verified locally against a stub Places API (no live Google or
+Anthropic keys yet). Still open: the "done when" check below needs real keys.
 
 **Done when:** pasting a real link for each of the 3 business types produces a
 correct, attractive preview in under 60 s on a phone, with no invented facts

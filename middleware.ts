@@ -16,6 +16,10 @@ const publicApi = [
   // writes the social copy. Exposes nothing the article pages and RSS feed
   // do not already publish.
   "/api/public/",
+  // StacksGPT Sites: public builder endpoints. Each route enforces its own
+  // same-origin check, rate limits and (Phase 2) owner session; never the
+  // newsroom admin cookie.
+  "/api/builder/",
 ];
 export function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
