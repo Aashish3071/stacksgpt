@@ -1,5 +1,5 @@
 -- Run after Prisma migrations. Readers use server-rendered routes; PostgREST is closed by default.
-DO $$DECLARE t text;BEGIN FOREACH t IN ARRAY ARRAY['Article','Channel','RawNews','ToolAffiliate','Subscriber','Profile','ArticleRevision','ArticleRedirect','AuditLog','ImportAttempt','Taxonomy','MediaAsset','SiteSetting','Partner','PartnerLink','EventDaily','RateLimit','Newsletter','NewsletterDelivery'] LOOP
+DO $$DECLARE t text;BEGIN FOREACH t IN ARRAY ARRAY['Article','Channel','RawNews','ToolAffiliate','Subscriber','Profile','ArticleRevision','ArticleRedirect','AuditLog','ImportAttempt','Taxonomy','MediaAsset','SiteSetting','Partner','PartnerLink','EventDaily','RateLimit','Newsletter','NewsletterDelivery','BuilderOwner','BuilderGoogleToken','BuilderPreview','BuilderSite','BuilderSiteVersion','BuilderAsset','BuilderDomain','BuilderLead','BuilderCache','BuilderEvent'] LOOP
 EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY',t);
 EXECUTE format('REVOKE ALL ON public.%I FROM anon, authenticated',t);
 END LOOP;END$$;

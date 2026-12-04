@@ -355,3 +355,136 @@ model Blueprint {
   @@index([goal])
   @@index([category])
 }
+
+// ---------------------------------------------------------------------------
+// StacksGPT Sites (website builder). See docs/SITE_BUILDER_SPEC.md.
+// Owners are Supabase auth users but never get a Profile row, so they can
+// never reach the newsroom (lib/editor-auth.ts requires an editor Profile).
+// ---------------------------------------------------------------------------
+
+model BuilderOwner {
+  id          String   @id
+  email       String?
+  phone       String?
+  displayName String?
+  createdAt   DateTime @default(now())
+  sites       BuilderSite[]
+  googleToken BuilderGoogleToken?
+}
+
+model BuilderGoogleToken {
+  ownerId         String       @id
+  owner           BuilderOwner @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  refreshTokenEnc String
+  scope           String
+  updatedAt       DateTime     @updatedAt
+}
+
+// Unclaimed previews hold only the Google place id plus our own generated copy
+// and theme. Google content (photos, reviews, hours, phone) is fetched live.
+model BuilderPreview {
+  id            String   @id @default(cuid())
+  token         String   @unique
+  placeId       String
+  businessType  String
+  templateKey   String
+  generated     Json
+  promptVersion String
+  createdIpHash String
+  utm           Json?
+  claimedSiteId String?  @unique
+  expiresAt     DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([placeId])
+  @@index([expiresAt])
+}
+
+model BuilderSite {
+  id                 String   @id @default(cuid())
+  ownerId            String
+  owner              BuilderOwner @relation(fields: [ownerId], references: [id])
+  placeId            String
+  slug               String   @unique
+  businessType       String
+  status             String   @default("DRAFT")
+  verifiedBy         String
+  publishedVersionId String?
+  versions           BuilderSiteVersion[]
+  assets             BuilderAsset[]
+  domains            BuilderDomain[]
+  leads              BuilderLead[]
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([placeId, ownerId])
+  @@index([ownerId])
+}
+
+model BuilderSiteVersion {
+  id        String      @id @default(cuid())
+  siteId    String
+  site      BuilderSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  document  Json
+  note      String?
+  createdAt DateTime    @default(now())
+
+  @@index([siteId, createdAt])
+}
+
+model BuilderAsset {
+  id        String      @id @default(cuid())
+  siteId    String
+  site      BuilderSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  url       String      @unique
+  width     Int
+  height    Int
+  byteSize  Int
+  alt       String      @default("")
+  source    String
+  createdAt DateTime    @default(now())
+
+  @@index([siteId])
+}
+
+model BuilderDomain {
+  id        String      @id @default(cuid())
+  siteId    String
+  site      BuilderSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  host      String      @unique
+  verified  Boolean     @default(false)
+  createdAt DateTime    @default(now())
+}
+
+model BuilderLead {
+  id        String      @id @default(cuid())
+  siteId    String
+  site      BuilderSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String?
+  email     String?
+  message   String
+  consentAt DateTime
+  status    String      @default("NEW")
+  createdAt DateTime    @default(now())
+
+  @@index([siteId, createdAt])
+}
+
+model BuilderCache {
+  key       String   @id
+  value     Json
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model BuilderEvent {
+  id     String @id @default(cuid())
+  day    String
+  event  String
+  source String @default("")
+  count  Int    @default(0)
+
+  @@unique([day, event, source])
+}

@@ -67,22 +67,36 @@ async function main() {
         ],
       );
     }
-    const applied = await c.query(
-      "SELECT checksum FROM public._prisma_migrations WHERE migration_name=$1 AND finished_at IS NOT NULL AND rolled_back_at IS NULL",
-      [deltaName],
-    );
-    const hash = createHash("sha256").update(delta).digest("hex");
-    if (applied.rows.length) {
-      if (applied.rows[0].checksum !== hash)
-        throw Error(
-          "Applied migration checksum changed. Add a new migration instead.",
-        );
-    } else {
-      await c.query(delta);
-      await c.query(
-        "INSERT INTO public._prisma_migrations (id,checksum,migration_name,finished_at,applied_steps_count) VALUES ($1,$2,$3,now(),1)",
-        [randomUUID(), hash, deltaName],
+    // Additive migrations, applied in order after the baseline. Each is applied
+    // once and its checksum recorded; an edited migration is refused.
+    const deltas: [string, string][] = [
+      [deltaName, delta],
+      [
+        "202612040000_builder",
+        await readFile(
+          "prisma/migrations/202612040000_builder/migration.sql",
+          "utf8",
+        ),
+      ],
+    ];
+    for (const [name, sql] of deltas) {
+      const applied = await c.query(
+        "SELECT checksum FROM public._prisma_migrations WHERE migration_name=$1 AND finished_at IS NOT NULL AND rolled_back_at IS NULL",
+        [name],
       );
+      const hash = createHash("sha256").update(sql).digest("hex");
+      if (applied.rows.length) {
+        if (applied.rows[0].checksum !== hash)
+          throw Error(
+            `Applied migration ${name} checksum changed. Add a new migration instead.`,
+          );
+      } else {
+        await c.query(sql);
+        await c.query(
+          "INSERT INTO public._prisma_migrations (id,checksum,migration_name,finished_at,applied_steps_count) VALUES ($1,$2,$3,now(),1)",
+          [randomUUID(), hash, name],
+        );
+      }
     }
     await c.query(await readFile("supabase/security.sql", "utf8"));
     for (const name of [
