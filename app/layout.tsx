@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/source-serif-4/opsz.css";
-import "@fontsource-variable/source-sans-3/index.css";
+import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "./globals.css";
 import { SEO_DESCRIPTION, SEO_TITLE, SITE_NAME, siteUrl } from "./site";
 
@@ -30,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f4ee",
+  themeColor: "#f5f7fb",
   width: "device-width",
   initialScale: 1,
 };
