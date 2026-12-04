@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/plus-jakarta-sans/index.css";
+import "@fontsource-variable/schibsted-grotesk/index.css";
+import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
 import "./globals.css";
 import { SEO_DESCRIPTION, SEO_TITLE, SITE_NAME, siteUrl } from "./site";
 

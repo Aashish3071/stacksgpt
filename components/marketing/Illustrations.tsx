@@ -6,11 +6,97 @@
 
 export function LogoMark({ size = 30 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 30 30" aria-hidden>
-      <rect width="30" height="30" rx="8" fill="#2558f5" />
-      <rect x="7" y="17.5" width="16" height="5" rx="1.6" fill="#fff" />
-      <rect x="7" y="11.5" width="16" height="5" rx="1.6" fill="#fff" opacity="0.7" />
-      <rect x="7" y="5.5" width="16" height="5" rx="1.6" fill="#ffc53d" />
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
+      <path d="M16 31.5s11.5-9.9 11.5-19A11.5 11.5 0 0 0 4.5 12.5c0 9.1 11.5 19 11.5 19z" fill="#2558f5" />
+      <path d="M9.5 9.2a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1.3h-13z" fill="#ffc53d" />
+      <path d="M9.5 10.5h13v6.3a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2z" fill="#fff" />
+      <rect x="11.5" y="12.4" width="5.5" height="1.7" rx="0.85" fill="#2558f5" />
+      <rect x="11.5" y="15.1" width="8.5" height="1.5" rx="0.75" fill="#b9c8fb" />
+    </svg>
+  );
+}
+
+/** Drawn stars, so they render the same on every phone. */
+export function Stars({ size = 12, n = 5 }: { size?: number; n?: number }) {
+  return (
+    <span className="stars" aria-hidden>
+      {Array.from({ length: n }, (_, i) => (
+        <svg key={i} width={size} height={size} viewBox="0 0 20 20">
+          <path d="M10 1.6l2.5 5.3 5.8.7-4.3 4 1.1 5.8L10 14.6l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z" fill="#f5a524" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+export function Tick() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden className="mark">
+      <circle cx="11" cy="11" r="11" fill="#fff" />
+      <path d="M6.6 11.3l3 3 5.8-6.2" fill="none" stroke="#2558f5" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function Cross() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden className="mark">
+      <circle cx="11" cy="11" r="11" fill="#fde8e8" />
+      <path d="M7.6 7.6l6.8 6.8M14.4 7.6l-6.8 6.8" stroke="#c03a3a" strokeWidth="2.1" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function PhoneGlyph({ size = 12, color = "#fff" }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <path d="M6.6 2.8c.5-.4 1.3-.3 1.7.3l2.2 3.3c.4.6.3 1.3-.2 1.8L8.9 9.4a12.6 12.6 0 0 0 5.7 5.7l1.2-1.4c.5-.5 1.2-.6 1.8-.2l3.3 2.2c.6.4.7 1.2.3 1.7l-1.6 2.1c-.6.8-1.6 1.1-2.6.8C10.6 18.5 5.5 13.4 3.6 7.1c-.3-1 0-2 .8-2.6z" fill={color} />
+    </svg>
+  );
+}
+
+/* ---------- tiny "photos" used in the listing and gallery ---------- */
+
+export function Thumb({ kind }: { kind: "chair" | "desk" | "smile" | "team" }) {
+  if (kind === "chair")
+    return (
+      <svg viewBox="0 0 40 40" className="thumb" aria-hidden>
+        <rect width="40" height="40" fill="#cfe0f7" />
+        <rect y="29" width="40" height="11" fill="#b5cbeb" />
+        <path d="M8 27l5-4h14l4-4" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="9" y="26" width="20" height="3" rx="1.5" fill="#2558f5" />
+        <path d="M33 29V12h-6" fill="none" stroke="#7d97c9" strokeWidth="1.5" />
+      </svg>
+    );
+  if (kind === "desk")
+    return (
+      <svg viewBox="0 0 40 40" className="thumb" aria-hidden>
+        <rect width="40" height="40" fill="#f3dcc9" />
+        <rect x="6" y="8" width="12" height="9" rx="1" fill="#fbefe4" />
+        <rect y="30" width="40" height="10" fill="#e3c3a8" />
+        <rect x="5" y="22" width="30" height="9" rx="1.5" fill="#9b6b4b" />
+        <circle cx="27" cy="16" r="3.2" fill="#3b2a20" />
+        <path d="M22 22a5 5 0 0 1 10 0z" fill="#3b7a8c" />
+      </svg>
+    );
+  if (kind === "smile")
+    return (
+      <svg viewBox="0 0 40 40" className="thumb" aria-hidden>
+        <rect width="40" height="40" fill="#d6ead8" />
+        <circle cx="20" cy="17" r="8" fill="#c98f6b" />
+        <path d="M13 13a7.5 7.5 0 0 1 14 0c-2-1.5-4-2-7-2s-5 .5-7 2z" fill="#2b211c" />
+        <path d="M16 19.5q4 3.5 8 0z" fill="#fff" />
+        <path d="M8 40a12 12 0 0 1 24 0z" fill="#5b8f6a" />
+      </svg>
+    );
+  return (
+    <svg viewBox="0 0 40 40" className="thumb" aria-hidden>
+      <rect width="40" height="40" fill="#e4dbf4" />
+      <circle cx="14" cy="17" r="5" fill="#b9805e" />
+      <circle cx="26" cy="16" r="5" fill="#d9a27f" />
+      <path d="M5 40a9 9 0 0 1 18 0z" fill="#fff" />
+      <path d="M17 40a9 9 0 0 1 18 0z" fill="#2558f5" />
+      <path d="M21.5 13a5 5 0 0 1 9 0c-1.2-.8-2.6-1-4.5-1s-3.3.2-4.5 1z" fill="#2b211c" />
     </svg>
   );
 }
@@ -63,17 +149,17 @@ export function ListingCard() {
       <div className="listing-body">
         <p className="l-name">Smile Studio Dental</p>
         <p className="l-rating">
-          <b>4.9</b> <span className="stars">★★★★★</span> <span className="l-muted">(186)</span>
+          <b>4.9</b> <Stars /> <span className="l-muted">(186)</span>
         </p>
         <p className="l-muted">Dentist · Andheri West, Mumbai</p>
         <p>
           <span className="l-open">Open</span> <span className="l-muted">· Closes 9 pm</span>
         </p>
         <div className="l-photos">
-          <span style={{ background: "#cfe1f7" }} />
-          <span style={{ background: "#f4dccb" }} />
-          <span style={{ background: "#d8ead9" }} />
-          <span style={{ background: "#e6dcf5" }} />
+          <Thumb kind="chair" />
+          <Thumb kind="desk" />
+          <Thumb kind="smile" />
+          <Thumb kind="team" />
         </div>
         <div className="l-actions">
           <span>Call</span>
@@ -87,7 +173,7 @@ export function ListingCard() {
 
 /* ---------- hero: the flow lane ---------- */
 
-const CHIPS = ["Name", "★ 186 reviews", "Timings", "Photos", "Phone", "Address"];
+const CHIPS = ["Name", "Reviews", "Timings", "Photos", "Phone", "Address"];
 
 export function FlowLane() {
   return (
@@ -120,7 +206,9 @@ export function WebsiteMock() {
           <span className="site-brand">
             <span className="site-logo">S</span>Smile Studio Dental
           </span>
-          <span className="site-call">Call now</span>
+          <span className="site-call">
+            <PhoneGlyph /> Call now
+          </span>
         </div>
         <div className="site-hero">
           <div>
@@ -136,7 +224,7 @@ export function WebsiteMock() {
           </div>
         </div>
         <div className="site-review">
-          <span className="stars">★★★★★</span>
+          <Stars size={13} />
           <span>
             <b>4.9</b> from 186 Google reviews
           </span>
@@ -273,46 +361,124 @@ export function InteriorArt() {
   );
 }
 
-/* ---------- small icons for the "what comes across" grid ---------- */
+/* ---------- "what comes across" vignettes ---------- */
 
-const ic = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+function Arrow() {
+  return (
+    <svg width="26" height="14" viewBox="0 0 26 14" className="mv-arrow" aria-hidden>
+      <path d="M1 7h21M17 2l5 5-5 5" fill="none" stroke="#2558f5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
-export const Icons = {
-  star: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path {...ic} d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" />
-    </svg>
+function Pair({ from, to }: { from: React.ReactNode; to: React.ReactNode }) {
+  return (
+    <div className="mv" aria-hidden>
+      <div className="mv-from">{from}</div>
+      <Arrow />
+      <div className="mv-to">{to}</div>
+    </div>
+  );
+}
+
+export const Vignettes = {
+  reviews: (
+    <Pair
+      from={
+        <span className="mv-line">
+          <b>4.9</b> <Stars size={10} /> <span className="mv-muted">(186)</span>
+        </span>
+      }
+      to={
+        <div className="mv-quote">
+          <Stars size={10} />
+          <p>&ldquo;Very gentle with my kids.&rdquo;</p>
+          <span className="mv-muted">Priya S.</span>
+        </div>
+      }
+    />
   ),
-  clock: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <circle {...ic} cx="12" cy="12" r="8.5" />
-      <path {...ic} d="M12 7.5V12l3 2" />
-    </svg>
+  hours: (
+    <Pair
+      from={
+        <span className="mv-line">
+          <span className="mv-open">Open</span> <span className="mv-muted">· Closes 9 pm</span>
+        </span>
+      }
+      to={
+        <div className="mv-hours">
+          <p>
+            <span>Mon to Sat</span>
+            <span>10 to 9</span>
+          </p>
+          <p>
+            <span>Sunday</span>
+            <span className="mv-muted">Closed</span>
+          </p>
+        </div>
+      }
+    />
   ),
-  photo: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <rect {...ic} x="3.5" y="5" width="17" height="14" rx="2.5" />
-      <circle {...ic} cx="9" cy="10" r="1.6" />
-      <path {...ic} d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4" />
-    </svg>
+  photos: (
+    <Pair
+      from={
+        <span className="mv-thumbs">
+          <Thumb kind="chair" />
+          <Thumb kind="desk" />
+        </span>
+      }
+      to={
+        <div className="mv-gallery">
+          <Thumb kind="chair" />
+          <Thumb kind="desk" />
+          <Thumb kind="smile" />
+          <Thumb kind="team" />
+        </div>
+      }
+    />
   ),
   phone: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path {...ic} d="M6.5 3.5h3l1.5 4-2 1.3a10 10 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5z" />
-    </svg>
+    <Pair
+      from={<span className="mv-pill">Call</span>}
+      to={
+        <span className="mv-callbtn">
+          <PhoneGlyph size={13} /> Call the clinic
+        </span>
+      }
+    />
   ),
-  pin: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path {...ic} d="M12 21s6.5-5.8 6.5-11a6.5 6.5 0 1 0-13 0c0 5.2 6.5 11 6.5 11z" />
-      <circle {...ic} cx="12" cy="10" r="2.3" />
-    </svg>
+  address: (
+    <Pair
+      from={
+        <span className="mv-line">
+          <Pin size={13} /> Andheri West
+        </span>
+      }
+      to={
+        <div className="mv-map">
+          <svg viewBox="0 0 120 56" preserveAspectRatio="xMidYMid slice">
+            <rect width="120" height="56" fill="#e8f0e6" />
+            <path d="M-4 40 C 30 30, 60 50, 124 30" fill="none" stroke="#fff" strokeWidth="7" />
+            <path d="M44 -4 L 54 60" stroke="#fff" strokeWidth="5" />
+          </svg>
+          <span className="mv-mappin">
+            <Pin size={18} />
+          </span>
+          <span className="mv-dir">Get directions</span>
+        </div>
+      }
+    />
   ),
-  list: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path {...ic} d="M9 6.5h11M9 12h11M9 17.5h11" />
-      <circle cx="4.8" cy="6.5" r="1.2" fill="currentColor" />
-      <circle cx="4.8" cy="12" r="1.2" fill="currentColor" />
-      <circle cx="4.8" cy="17.5" r="1.2" fill="currentColor" />
-    </svg>
+  services: (
+    <Pair
+      from={<span className="mv-line mv-muted">Cleaning, braces, implants</span>}
+      to={
+        <div className="mv-chips">
+          <span>Cleaning</span>
+          <span>Braces</span>
+          <span>Implants</span>
+        </div>
+      }
+    />
   ),
 };

@@ -2,11 +2,13 @@ import Link from "next/link";
 import {
   DentistArt,
   FlowLane,
-  Icons,
   InteriorArt,
   ListingCard,
   LogoMark,
   MiniSite,
+  Cross,
+  Tick,
+  Vignettes,
   PasteBar,
   TherapistArt,
   WebsiteMock,
@@ -23,12 +25,24 @@ const jsonLd = {
 };
 
 const MAPPING = [
-  { icon: Icons.star, from: "Reviews and rating", to: "A reviews section that builds trust" },
-  { icon: Icons.clock, from: "Opening hours", to: "Timings, always up to date" },
-  { icon: Icons.photo, from: "Photos", to: "A gallery of your clinic or studio" },
-  { icon: Icons.phone, from: "Phone number", to: "A one-tap call button" },
-  { icon: Icons.pin, from: "Address", to: "A map and directions" },
-  { icon: Icons.list, from: "Services", to: "A clear list of what you offer" },
+  { visual: Vignettes.reviews, from: "Reviews and rating", to: "A reviews section that builds trust" },
+  { visual: Vignettes.hours, from: "Opening hours", to: "Timings, always up to date" },
+  { visual: Vignettes.photos, from: "Photos", to: "A gallery of your clinic or studio" },
+  { visual: Vignettes.phone, from: "Phone number", to: "A one-tap call button" },
+  { visual: Vignettes.address, from: "Address", to: "A map and directions" },
+  { visual: Vignettes.services, from: "Services", to: "A clear list of what you offer" },
+];
+
+const OLD_WAY = [
+  "Long back-and-forth over calls and email",
+  "Every small change means waiting, and often paying again",
+  "Your details typed in from scratch",
+];
+
+const NEW_WAY = [
+  "See your website straight away",
+  "Change words, photos and timings yourself, any time",
+  "Built from the details already on your Google listing",
 ];
 
 const SITES = [
@@ -134,17 +148,10 @@ export default function Home() {
           </div>
           <div className="mapping">
             {MAPPING.map((m) => (
-              <div key={m.from} className="map-row">
-                <span className="map-icon">{m.icon}</span>
-                <div>
-                  <p className="map-from">{m.from}</p>
-                  <p className="map-to">
-                    <span className="arrow" aria-hidden>
-                      →
-                    </span>
-                    {m.to}
-                  </p>
-                </div>
+              <div key={m.from} className="map-card">
+                {m.visual}
+                <p className="map-from">{m.from}</p>
+                <p className="map-to">{m.to}</p>
               </div>
             ))}
           </div>
@@ -173,9 +180,12 @@ export default function Home() {
               <p className="cmp-price">₹30,000 to ₹50,000</p>
               <p className="cmp-sub">commonly quoted by agencies for a basic website</p>
               <ul>
-                <li>Long back-and-forth over calls and email</li>
-                <li>Every small change means waiting, and often paying again</li>
-                <li>Your details typed in from scratch</li>
+                {OLD_WAY.map((t) => (
+                  <li key={t}>
+                    <Cross />
+                    {t}
+                  </li>
+                ))}
               </ul>
             </div>
             <div className="cmp cmp-new">
@@ -183,9 +193,12 @@ export default function Home() {
               <p className="cmp-price">One link</p>
               <p className="cmp-sub">is all you need to get started</p>
               <ul>
-                <li>See your website straight away</li>
-                <li>Change words, photos and timings yourself, any time</li>
-                <li>Built from the details already on your Google listing</li>
+                {NEW_WAY.map((t) => (
+                  <li key={t}>
+                    <Tick />
+                    {t}
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
