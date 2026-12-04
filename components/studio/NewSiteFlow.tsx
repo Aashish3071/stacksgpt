@@ -1,0 +1,211 @@
+"use client";
+/* eslint-disable @next/next/no-img-element -- listing photos come from our proxy */
+
+import Link from "next/link";
+import { useState, useTransition, type FormEvent } from "react";
+import { choosePlaceAction, createSiteAction, lookupAction, type FoundPlace, type LookupResult } from "@/app/studio/actions";
+import type { PlaceCandidate } from "@/lib/places/types";
+import { CATEGORIES } from "@/lib/sites/categories";
+import { CATEGORY_IDS, type CategoryId } from "@/lib/sites/content";
+
+type Step =
+  | { name: "input" }
+  | { name: "choose"; candidates: PlaceCandidate[] }
+  | { name: "confirm"; place: FoundPlace }
+  | { name: "building"; place: FoundPlace; category: CategoryId };
+
+const CATEGORY_HINTS: Record<CategoryId, string> = {
+  dentist: "Treatments, timings and a one-tap call button",
+  therapist: "A calm, private page with a confidential enquiry",
+  interior_designer: "Your work shown properly, with a consultation request",
+};
+
+export function NewSiteFlow({ demo }: { demo: boolean }) {
+  const [step, setStep] = useState<Step>({ name: "input" });
+  const [error, setError] = useState<string | null>(null);
+  const [category, setCategory] = useState<CategoryId | null>(null);
+  const [pending, startTransition] = useTransition();
+  const [showHelp, setShowHelp] = useState(false);
+
+  function handle(result: LookupResult) {
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    setError(null);
+    if ("place" in result) {
+      setCategory(result.place.suggestedCategory);
+      setStep({ name: "confirm", place: result.place });
+    } else {
+      setStep({ name: "choose", candidates: result.candidates });
+    }
+  }
+
+  function onLookup(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const input = String(new FormData(e.currentTarget).get("link") ?? "");
+    startTransition(async () => handle(await lookupAction(input)));
+  }
+
+  function onChoose(id: string) {
+    startTransition(async () => handle(await choosePlaceAction(id)));
+  }
+
+  function onCreate(place: FoundPlace) {
+    if (!category) {
+      setError("Please choose what kind of business this is.");
+      return;
+    }
+    setError(null);
+    setStep({ name: "building", place, category });
+    startTransition(async () => {
+      // Redirects to the editor on success.
+      const result = await createSiteAction(place.id, category);
+      if (result && !result.ok) {
+        setError(result.message);
+        setStep({ name: "confirm", place });
+      }
+    });
+  }
+
+  return (
+    <div className="st-flow">
+      <ol className="st-progress" aria-label="Progress">
+        <li className={step.name === "input" || step.name === "choose" ? "is-current" : "is-done"}>Find your listing</li>
+        <li className={step.name === "confirm" ? "is-current" : step.name === "building" ? "is-done" : ""}>Confirm details</li>
+        <li className={step.name === "building" ? "is-current" : ""}>Build</li>
+      </ol>
+
+      {demo && (
+        <p className="st-demo">
+          <b>Demo mode.</b> No Google Maps key is set, so any search shows sample businesses.
+        </p>
+      )}
+
+      {(step.name === "input" || step.name === "choose") && (
+        <section className="st-card st-flow-card">
+          <h1>Find your business on Google</h1>
+          <p className="st-lead">Paste the link to your Google Maps listing, or type your business name and area.</p>
+          <form onSubmit={onLookup} className="st-lookup">
+            <label className="st-visually-hidden" htmlFor="link">
+              Google Maps link or business name
+            </label>
+            <input
+              id="link"
+              name="link"
+              type="text"
+              required
+              autoFocus
+              autoComplete="off"
+              placeholder="maps.app.goo.gl/… or Smile Studio Dental, Andheri"
+            />
+            <button className="st-btn" disabled={pending}>
+              {pending ? "Looking…" : "Find my business"}
+            </button>
+          </form>
+
+          <button type="button" className="st-link-btn st-help-toggle" onClick={() => setShowHelp((v) => !v)} aria-expanded={showHelp}>
+            How do I find my Google Maps link?
+          </button>
+          {showHelp && (
+            <ol className="st-help">
+              <li>Open the Google Maps app, or google.com/maps on a computer.</li>
+              <li>Search for your business and open its listing.</li>
+              <li>
+                Tap <b>Share</b>, then <b>Copy link</b>.
+              </li>
+              <li>Come back here and paste it in the box above.</li>
+            </ol>
+          )}
+
+          {step.name === "choose" && (
+            <div className="st-candidates">
+              <p className="st-sub">Which one is yours?</p>
+              <ul>
+                {step.candidates.map((c) => (
+                  <li key={c.id}>
+                    <button type="button" onClick={() => onChoose(c.id)} disabled={pending}>
+                      <span className="st-cand-name">{c.name}</span>
+                      <span className="st-cand-meta">
+                        {c.typeLabel ? `${c.typeLabel} · ` : ""}
+                        {c.address}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
+      {step.name === "confirm" && (
+        <section className="st-card st-flow-card">
+          <h1>Is this your business?</h1>
+          <div className="st-place">
+            <div className="st-place-photo">{step.place.photoUrl ? <img src={step.place.photoUrl} alt="" /> : null}</div>
+            <div>
+              <p className="st-place-name">{step.place.name}</p>
+              {step.place.typeLabel && <p className="st-place-meta">{step.place.typeLabel}</p>}
+              <p className="st-place-meta">{step.place.address}</p>
+              {step.place.rating ? (
+                <p className="st-place-meta">
+                  ★ {step.place.rating.toFixed(1)} · {step.place.ratingCount} Google reviews
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <button type="button" className="st-link-btn" onClick={() => setStep({ name: "input" })}>
+            No, search again
+          </button>
+
+          <fieldset className="st-cats">
+            <legend>What kind of business is it?</legend>
+            {CATEGORY_IDS.map((id) => (
+              <label key={id} className={`st-cat ${category === id ? "is-on" : ""}`}>
+                <input type="radio" name="category" value={id} checked={category === id} onChange={() => setCategory(id)} />
+                <span className="st-cat-name">{CATEGORIES[id].label}</span>
+                <span className="st-cat-hint">{CATEGORY_HINTS[id]}</span>
+                {step.place.suggestedCategory === id && <span className="st-badge">Suggested</span>}
+              </label>
+            ))}
+          </fieldset>
+
+          <div className="st-flow-actions">
+            <button type="button" className="st-btn st-btn-lg" onClick={() => onCreate(step.place)} disabled={pending}>
+              Create my website
+            </button>
+            <p className="st-hint">
+              You can build a draft now. Before it goes live, we will confirm that you own this listing.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {step.name === "building" && (
+        <section className="st-card st-flow-card st-building" aria-live="polite">
+          <span className="st-spinner" aria-hidden />
+          <h1>Building your website</h1>
+          <p className="st-lead">
+            Reading your listing and writing the first draft for {step.place.name}. This usually takes under a minute.
+          </p>
+          <ul className="st-build-list">
+            <li>Name, address, timings and photos from Google</li>
+            <li>A design suited to your kind of business</li>
+            <li>A first draft of the text, ready for you to change</li>
+          </ul>
+        </section>
+      )}
+
+      {error && (
+        <p className="st-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <p className="st-back">
+        <Link href="/studio">Back to your websites</Link>
+      </p>
+    </div>
+  );
+}

@@ -1,0 +1,42 @@
+import "server-only";
+
+/**
+ * Server-side configuration. Every external service is optional in
+ * development: without a key the builder runs in demo mode with sample
+ * businesses and a local sign-in, so the whole flow can be tried offline.
+ */
+function read(name: string): string | undefined {
+  const value = process.env[name]?.trim();
+  return value ? value : undefined;
+}
+
+export const env = {
+  databaseUrl: read("DATABASE_URL"),
+  authSecret: read("BETTER_AUTH_SECRET"),
+  appUrl: (read("NEXT_PUBLIC_APP_URL") ?? "http://localhost:3000").replace(/\/+$/, ""),
+  googleClientId: read("GOOGLE_CLIENT_ID"),
+  googleClientSecret: read("GOOGLE_CLIENT_SECRET"),
+  mapsApiKey: read("GOOGLE_MAPS_API_KEY"),
+  anthropicApiKey: read("ANTHROPIC_API_KEY"),
+  isProduction: process.env.NODE_ENV === "production",
+};
+
+/** Google sign-in is offered only when both OAuth values are present. */
+export const googleSignInEnabled = Boolean(env.googleClientId && env.googleClientSecret);
+
+/** Email/password sign-in for local development only. Never on in production. */
+export const devSignInEnabled = !env.isProduction && read("DEV_SIGN_IN") === "1";
+
+/**
+ * Without a Maps key, lookups return sample businesses instead of real ones.
+ * Production never falls back to samples: it reports that lookups are off.
+ */
+export const placesDemoMode = !env.mapsApiKey && !env.isProduction;
+
+/** Without an Anthropic key, website copy comes from category templates. */
+export const aiCopyEnabled = Boolean(env.anthropicApiKey);
+
+export function requireEnv(value: string | undefined, name: string): string {
+  if (!value) throw new Error(`${name} is not set. See .env.example.`);
+  return value;
+}

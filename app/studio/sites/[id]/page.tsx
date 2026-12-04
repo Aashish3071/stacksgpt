@@ -1,0 +1,31 @@
+import { notFound } from "next/navigation";
+import { Editor } from "@/components/studio/Editor";
+import { requireUser } from "@/lib/auth";
+import { getPlace } from "@/lib/places/client";
+import { getOwnedSite } from "@/lib/sites/store";
+
+export const metadata = { title: "Edit website" };
+export const dynamic = "force-dynamic";
+
+export default async function EditSitePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, id);
+  if (!site) notFound();
+  const place = await getPlace(site.placeId).catch(() => null);
+
+  if (!place) {
+    return (
+      <main className="st-wrap st-page st-narrow">
+        <div className="st-card st-flow-card">
+          <h1>We could not load your Google listing</h1>
+          <p className="st-lead">
+            Your draft is safe. Google did not return the listing just now. Please try again in a few minutes.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  return <Editor siteId={site.id} initialCategory={site.category} initialContent={site.content} place={place} />;
+}
