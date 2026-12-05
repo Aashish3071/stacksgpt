@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { templateContent } from "@/lib/sites/categories";
 import { SiteContentSchema } from "@/lib/sites/content";
-import { breaksRules, mergeDraft } from "@/lib/sites/copy";
+import { breaksRules, mergeDraft, parseDraft } from "@/lib/sites/copy";
 
 const base = templateContent("dentist", { name: "Smile Studio Dental", area: "Andheri West, Mumbai" });
 
@@ -52,5 +52,28 @@ describe("mergeDraft", () => {
     expect(merged.faq).toEqual(base.faq);
     expect(merged.source).toBe("ai");
     expect(SiteContentSchema.safeParse(merged).success).toBe(true);
+  });
+});
+
+describe("parseDraft", () => {
+  const draft = {
+    headline: "Gentle dental care in Andheri",
+    subheadline: "Call us to book a visit.",
+    aboutHeading: "About us",
+    aboutBody: "We see adults and children.",
+    servicesHeading: "Treatments",
+    services: [{ name: "Fillings", description: "Repairs for small chips." }],
+    faq: [{ q: "Do I need an appointment?", a: "Please call ahead." }],
+  };
+
+  it("reads plain and fenced JSON replies", () => {
+    expect(parseDraft(JSON.stringify(draft))).toEqual(draft);
+    expect(parseDraft("Here it is:\n```json\n" + JSON.stringify(draft) + "\n```")).toEqual(draft);
+  });
+
+  it("rejects broken or wrongly shaped replies", () => {
+    expect(parseDraft("Sorry, I can't help with that.")).toBeNull();
+    expect(parseDraft('{"headline": "x"')).toBeNull();
+    expect(parseDraft('{"headline": "x"}')).toBeNull();
   });
 });

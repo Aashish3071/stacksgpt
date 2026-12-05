@@ -17,7 +17,11 @@ export const env = {
   googleClientId: read("GOOGLE_CLIENT_ID"),
   googleClientSecret: read("GOOGLE_CLIENT_SECRET"),
   mapsApiKey: read("GOOGLE_MAPS_API_KEY"),
-  anthropicApiKey: read("ANTHROPIC_API_KEY"),
+  freemodelApiKey: read("FREEMODEL_API_KEY"),
+  // FreeModel's OpenAI-compatible endpoint and model. Override if their
+  // dashboard shows different values.
+  freemodelBaseUrl: (read("FREEMODEL_BASE_URL") ?? "https://cc.freemodel.dev/v1").replace(/\/+$/, ""),
+  freemodelModel: read("FREEMODEL_MODEL") ?? "fm-v1-lite",
   isProduction: process.env.NODE_ENV === "production",
 };
 
@@ -33,8 +37,8 @@ export const devSignInEnabled = !env.isProduction && read("DEV_SIGN_IN") === "1"
  */
 export const placesDemoMode = !env.mapsApiKey && !env.isProduction;
 
-/** Without an Anthropic key, website copy comes from category templates. */
-export const aiCopyEnabled = Boolean(env.anthropicApiKey);
+/** Without a FreeModel key, website copy comes from category templates. */
+export const aiCopyEnabled = Boolean(env.freemodelApiKey);
 
 export function requireEnv(value: string | undefined, name: string): string {
   if (!value) throw new Error(`${name} is not set. See .env.example.`);

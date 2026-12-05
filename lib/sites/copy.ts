@@ -1,19 +1,18 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { aiCopyEnabled } from "@/lib/env";
+import { aiCopyEnabled, env } from "@/lib/env";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES, templateContent } from "./categories";
 import type { CategoryId, SiteContent } from "./content";
 
 /**
- * First-draft website copy. Claude writes it from the listing's facts; a
- * category template is used when no key is set, when the model declines, or
- * when a field breaks the rules below. The owner can edit everything after.
+ * First-draft website copy. A language model (FreeModel, OpenAI-compatible
+ * chat API) writes it from the listing's facts; a category template is used
+ * when no key is set, when the call fails or returns unusable JSON, or when a
+ * field breaks the rules below. The owner can edit everything after.
  */
 
-const MODEL = "claude-opus-5-5";
+const TIMEOUT_MS = 60_000;
 
 // Plain shapes only: limits are enforced after parsing, not in the schema.
 const DraftSchema = z.object({
@@ -36,6 +35,9 @@ Use only the facts you are given. Never invent qualifications, years of experien
 Do not use superlatives or comparisons such as "best", "top", "leading", "number one", "world-class", "state-of-the-art" or "cutting-edge". Do not promise results ("painless", "guaranteed", "cure").
 
 Reviews are provided only so you understand what clients value. Do not quote them, name reviewers, or mention ratings.
+
+Reply with one JSON object only, no other text, in exactly this shape:
+{"headline": string, "subheadline": string, "aboutHeading": string, "aboutBody": string, "servicesHeading": string, "services": [{"name": string, "description": string}], "faq": [{"q": string, "a": string}]}
 
 Lengths: headline up to 8 words; subheadline one or two sentences; about body 2 to 4 sentences; 3 to 6 services, each with a one-sentence description; 3 or 4 FAQ entries with short, honest answers that point people to call or ask when a detail is unknown.`;
 
@@ -107,37 +109,66 @@ function factsFor(place: Place, category: CategoryId) {
   };
 }
 
-let client: Anthropic | null = null;
+/** Pulls the JSON object out of a reply, tolerating code fences or stray text. */
+export function parseDraft(text: string): Draft | null {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    const parsed = DraftSchema.safeParse(JSON.parse(text.slice(start, end + 1)));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+type ChatResponse = { choices?: { message?: { content?: string | null }; finish_reason?: string }[] };
+
+async function complete(user: string, jsonMode: boolean): Promise<Response> {
+  return fetch(`${env.freemodelBaseUrl}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${env.freemodelApiKey}`,
+    },
+    body: JSON.stringify({
+      model: env.freemodelModel,
+      max_tokens: 4000,
+      temperature: 0.4,
+      messages: [
+        { role: "system", content: SYSTEM },
+        { role: "user", content: user },
+      ],
+      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    cache: "no-store",
+  });
+}
 
 export async function draftContent(place: Place, category: CategoryId): Promise<SiteContent> {
   const base = templateContent(category, { name: place.name, area: place.area });
   if (!aiCopyEnabled) return base;
 
-  client ??= new Anthropic({ timeout: 60_000, maxRetries: 1 });
+  const user = `Write the first draft of the website for this ${CATEGORIES[category].noun}.\n\nFacts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}`;
   try {
-    const response = await client.beta.messages.parse({
-      model: MODEL,
-      max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: SYSTEM,
-      output_config: { effort: "medium", format: betaZodOutputFormat(DraftSchema) },
-      messages: [
-        {
-          role: "user",
-          content: `Write the first draft of the website for this ${CATEGORIES[category].noun}.\n\nFacts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}`,
-        },
-      ],
-    });
-
-    if (response.stop_reason === "refusal" || !response.parsed_output) return base;
-    return mergeDraft(base, response.parsed_output);
-  } catch (error) {
-    if (error instanceof Anthropic.APIError) {
-      console.error(`Copy draft failed (${error.status}): ${error.message}`);
-    } else {
-      console.error("Copy draft failed:", error);
+    let res = await complete(user, true);
+    // Some models reject JSON mode; the prompt already asks for JSON.
+    if (res.status === 400) res = await complete(user, false);
+    if (!res.ok) {
+      console.error(`Copy draft failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+      return base;
     }
+    const data = (await res.json()) as ChatResponse;
+    const choice = data.choices?.[0];
+    const draft = choice?.finish_reason === "length" ? null : parseDraft(choice?.message?.content ?? "");
+    if (!draft) {
+      console.error("Copy draft failed: reply was not usable JSON");
+      return base;
+    }
+    return mergeDraft(base, draft);
+  } catch (error) {
+    console.error("Copy draft failed:", error);
     return base;
   }
 }

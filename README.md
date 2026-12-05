@@ -35,7 +35,7 @@ npm run dev
 ```
 
 Without `GOOGLE_MAPS_API_KEY` the builder uses three sample businesses, and
-without `ANTHROPIC_API_KEY` it uses template text. After changing
+without `FREEMODEL_API_KEY` it uses template text. After changing
 `lib/db/schema.ts`, run `npm run db:generate` and commit the new migration.
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
