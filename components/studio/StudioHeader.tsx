@@ -10,7 +10,7 @@ export function StudioHeader({ user }: { user?: CurrentUser | null }) {
         <Link href="/studio" className="st-brand">
           <LogoMark size={24} />
           <span>StacksGPT</span>
-          <span className="st-brand-tag">Studio</span>
+          <span className="st-brand-tag">Websites</span>
         </Link>
         {user && (
           <div className="st-user">

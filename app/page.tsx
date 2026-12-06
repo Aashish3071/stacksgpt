@@ -1,3 +1,5 @@
+import "@fontsource-variable/inter/index.css";
+import "./landing.css";
 import Link from "next/link";
 import {
   DentistArt,
@@ -6,7 +8,6 @@ import {
   ListingCard,
   LogoMark,
   MiniSite,
-  Cross,
   Tick,
   Vignettes,
   TherapistArt,
@@ -24,31 +25,31 @@ const jsonLd = {
 };
 
 const MAPPING = [
-  { visual: Vignettes.reviews, from: "Reviews and rating", to: "A reviews section that builds trust" },
-  { visual: Vignettes.hours, from: "Opening hours", to: "Timings, always up to date" },
-  { visual: Vignettes.photos, from: "Photos", to: "A gallery of your clinic or studio" },
-  { visual: Vignettes.phone, from: "Phone number", to: "A one-tap call button" },
-  { visual: Vignettes.address, from: "Address", to: "A map and directions" },
-  { visual: Vignettes.services, from: "Services", to: "A clear list of what you offer" },
+  { visual: Vignettes.reviews, from: "Reviews and rating", to: "Let visitors hear from past customers" },
+  { visual: Vignettes.hours, from: "Opening hours", to: "Show when you’re open" },
+  { visual: Vignettes.photos, from: "Photos", to: "Give people a look inside" },
+  { visual: Vignettes.phone, from: "Phone number", to: "Let customers call with a tap" },
+  { visual: Vignettes.address, from: "Address", to: "Help visitors find the door" },
+  { visual: Vignettes.services, from: "Business category", to: "Introduce the services you offer" },
 ];
 
-const OLD_WAY = [
-  "Long back-and-forth over calls and email",
-  "Every small change means waiting, and often paying again",
-  "Your details typed in from scratch",
+const LISTING_DETAILS = [
+  "Your address and directions",
+  "Opening hours and contact details",
+  "Photos and reviews from your listing",
 ];
 
-const NEW_WAY = [
-  "See your website straight away",
-  "Change words, photos and timings yourself, any time",
-  "Built from the details already on your Google listing",
+const STUDIO_EDITS = [
+  "“Put teeth cleaning first in my list of treatments.”",
+  "“Make the welcome message sound warmer.”",
+  "“Shorten the introduction to two sentences.”",
 ];
 
 const SITES = [
   {
     label: "Dentists",
     theme: { bg: "#f3fbfa", ink: "#0b3b37", accent: "#0f766e", soft: "#d9f0ed" },
-    url: "brightsmiledental.in",
+    url: "brightsmiledental.stacksgpt.com",
     name: "Bright Smile Dental",
     title: "Modern dental care, close to home",
     button: "Book a check-up",
@@ -57,7 +58,7 @@ const SITES = [
   {
     label: "Therapists",
     theme: { bg: "#f8f6fc", ink: "#2e2840", accent: "#6d5ba8", soft: "#ebe6f5" },
-    url: "dranitarao.in",
+    url: "dranitarao.stacksgpt.com",
     name: "Dr Anita Rao",
     title: "A safe space to talk things through",
     button: "Request a session",
@@ -66,7 +67,7 @@ const SITES = [
   {
     label: "Interior designers",
     theme: { bg: "#fbf7f2", ink: "#26241f", accent: "#c2643c", soft: "#f3e6d9", font: "Georgia, serif" },
-    url: "formandhearth.in",
+    url: "formandhearth.stacksgpt.com",
     name: "Form & Hearth",
     title: "Homes designed around how you live",
     button: "See our projects",
@@ -75,22 +76,10 @@ const SITES = [
 ];
 
 const FAQ = [
-  {
-    q: "Do I need any technical knowledge?",
-    a: "No. If you can paste a link and type a message, you can use StacksGPT. Everything is explained in plain language as you go.",
-  },
-  {
-    q: "What if my business is not on Google yet?",
-    a: "You will need a Google Business Profile, the listing that appears on Google Maps. We will show you how to set one up, step by step.",
-  },
-  {
-    q: "Can I change the website later?",
-    a: "Yes, as often as you like. Update timings, photos, services or prices yourself, without waiting for anyone.",
-  },
-  {
-    q: "What will it cost?",
-    a: "We will share pricing before we open. Our aim is a good website for a fraction of what an agency would charge.",
-  },
+  { q: "Where do I find my listing?", a: "Find your business in Google Maps, choose Share and copy the link. You can also start with your business name and city." },
+  { q: "Can I change the words myself?", a: "Yes. Type directly into the editor or ask for a change in your own words. Check the result on phone and desktop before you publish." },
+  { q: "When does my website go live?", a: "Your site goes live when you select Publish. Later edits stay private until you select Update." },
+  { q: "What address will my website use?", a: "Choose an available name for your site on stacksgpt.com. You can share the published address with customers." },
 ];
 
 /** The hero's paste box. Opens the builder with the link already filled in. */
@@ -109,7 +98,7 @@ function PasteForm() {
         type="text"
         required
         maxLength={2000}
-        placeholder="Paste your Google Maps link"
+        placeholder="Paste a Maps link or enter your business name and city"
         aria-label="Your Google Maps link, or your business name and area"
       />
       <button type="submit" className="paste-btn">
@@ -121,7 +110,7 @@ function PasteForm() {
 
 export default function Home() {
   return (
-    <>
+    <div className="builder-landing">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <header className="nav wrap">
@@ -134,7 +123,7 @@ export default function Home() {
             Sign in
           </Link>
           <Link href="/studio/new" className="nav-cta">
-            Build your website
+            Get started
           </Link>
         </nav>
       </header>
@@ -142,15 +131,14 @@ export default function Home() {
       <main>
         <section className="hero">
           <div className="wrap hero-head">
-            <p className="kicker">For clinics, practices and studios in India</p>
+            <p className="kicker">For local businesses in India</p>
             <h1>
-              Paste your Google listing
+              Turn your Google listing
               <br />
-              <span className="blue">Get your website</span>
+              <span className="blue">into a website.</span>
             </h1>
             <p className="lead">
-              StacksGPT turns your Google Business Profile into a professional website you can edit yourself. No
-              agency, no technical work.
+              Bring your photos, hours and reviews over from Google Maps. Tell us what you’d like to change, then publish a site you can share with customers.
             </p>
             <PasteForm />
           </div>
@@ -159,20 +147,19 @@ export default function Home() {
             <ListingCard />
             <FlowLane />
             <div className="stage-site">
-              <div className="site-tag">Your new website</div>
+              <div className="site-tag">Your website</div>
               <WebsiteMock />
             </div>
           </div>
-          <p className="wrap stage-note">Example only. The clinic shown is fictional.</p>
+          <p className="wrap stage-note">Example website for a fictional dental clinic.</p>
         </section>
 
         <section className="wrap section">
           <div className="section-head">
-            <p className="kicker">Nothing to type twice</p>
-            <h2>Everything on your listing, put to work.</h2>
+            <p className="kicker">The basics are already there.</p>
+            <h2>Give customers the details they came for.</h2>
             <p className="section-lead">
-              You have already filled in your Google listing. StacksGPT uses those details to build each part of your
-              website for you.
+              Your Google listing gives you a head start on the questions people ask before they visit.
             </p>
           </div>
           <div className="mapping">
@@ -188,8 +175,8 @@ export default function Home() {
 
         <section className="wrap section">
           <div className="section-head">
-            <p className="kicker">Designed for your field</p>
-            <h2>A website that looks like it belongs to your profession.</h2>
+            <p className="kicker">Example websites</p>
+            <h2>What would yours look like?</h2>
           </div>
           <div className="sites">
             {SITES.map((s) => (
@@ -199,30 +186,30 @@ export default function Home() {
               </figure>
             ))}
           </div>
-          <p className="more">Also for physiotherapists, skin clinics, architects, counsellors and other local practices.</p>
+          <p className="more">Explore a treatment, request a session or discover a design project. Each example gives visitors a different place to start.</p>
         </section>
 
         <section className="wrap section">
           <div className="compare">
             <div className="cmp cmp-old">
-              <p className="cmp-label">The usual way</p>
-              <p className="cmp-price">₹30,000 to ₹50,000</p>
-              <p className="cmp-sub">commonly quoted by agencies for a basic website</p>
+              <p className="cmp-label">Start with your listing</p>
+              <p className="cmp-price">The basics are already there.</p>
+              <p className="cmp-sub">Bring over the details you’ve already shared on Google.</p>
               <ul>
-                {OLD_WAY.map((t) => (
+                {LISTING_DETAILS.map((t) => (
                   <li key={t}>
-                    <Cross />
+                    <Tick />
                     {t}
                   </li>
                 ))}
               </ul>
             </div>
             <div className="cmp cmp-new">
-              <p className="cmp-label">With StacksGPT</p>
-              <p className="cmp-price">One link</p>
-              <p className="cmp-sub">is all you need to get started</p>
+              <p className="cmp-label">Make it yours</p>
+              <p className="cmp-price">Ask for a change.</p>
+              <p className="cmp-sub">Try an instruction like one of these.</p>
               <ul>
-                {NEW_WAY.map((t) => (
+                {STUDIO_EDITS.map((t) => (
                   <li key={t}>
                     <Tick />
                     {t}
@@ -236,7 +223,7 @@ export default function Home() {
         <section className="wrap section faq-wrap">
           <div className="section-head">
             <p className="kicker">Questions</p>
-            <h2>Good to know</h2>
+            <h2>Before you build</h2>
           </div>
           <div className="faq">
             {FAQ.map((f) => (
@@ -251,11 +238,11 @@ export default function Home() {
         <section className="wrap closing">
           <div className="closing-card">
             <div>
-              <h2>See your website before you decide.</h2>
-              <p>Built in India, for India&apos;s clinics, practices and studios. Nothing goes online until you publish.</p>
+              <h2>Start with the business you’ve already built.</h2>
+              <p>Find your business on Google Maps. We’ll turn its details into a website you can make your own.</p>
             </div>
             <Link href="/studio/new" className="closing-btn">
-              Build your website
+              Get started
             </Link>
           </div>
         </section>
@@ -268,6 +255,6 @@ export default function Home() {
         </span>
         <span>© {new Date().getFullYear()} StacksGPT. Made in India.</span>
       </footer>
-    </>
+    </div>
   );
 }

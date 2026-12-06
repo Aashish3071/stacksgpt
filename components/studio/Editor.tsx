@@ -48,6 +48,7 @@ export function Editor(props: Props) {
   const [tab, setTab] = useState<"chat" | "manual">(aiEnabled ? "chat" : "manual");
   const [save, setSave] = useState<SaveState>({ kind: "saved" });
   const [live, setLive] = useState<PublishState | null>(props.initialLive);
+  const [view, setView] = useState<"edit" | "preview">("edit");
   const [publishOpen, setPublishOpen] = useState(false);
   const [aiWorking, setAiWorking] = useState(false);
   const [flash, setFlash] = useState(0);
@@ -123,20 +124,20 @@ export function Editor(props: Props) {
         ? "Unsaved changes"
         : save.kind === "error"
           ? save.message
-          : "Saved";
+          : "Changes saved";
 
   const publishLabel = !live ? "Publish" : hasChanges ? "Update" : "Live";
-  const address = live ? live.url.replace(/^https?:\/\//, "") : "Not published yet";
+  const address = live ? live.url.replace(/^https?:\/\//, "") : "Unpublished";
 
   return (
-    <div className="ed">
+    <div className="ed" data-view={view}>
       <header className="ed-top">
         <div className="ed-top-left">
           <Link href="/studio" className="st-icon-btn" title="Your websites" aria-label="Back to your websites">
             <Icon name="arrowLeft" />
           </Link>
           <span className="ed-sep" aria-hidden />
-          <p className="ed-title">{place.name}</p>
+          <h1 className="ed-title">{place.name}</h1>
           {place.demo && (
             <span className="st-badge" title="Demo mode is on, so this listing is not real.">
               Sample listing
@@ -206,6 +207,10 @@ export function Editor(props: Props) {
         </div>
       </header>
 
+      <div className="ed-workspace-switch" role="group" aria-label="Workspace view">
+        <button aria-pressed={view === "edit"} onClick={() => setView("edit")}><Icon name="sliders" size={15} /> Edit website</button>
+        <button aria-pressed={view === "preview"} onClick={() => setView("preview")}><Icon name="eye" size={15} /> Preview only</button>
+      </div>
       <div className="ed-main">
         <aside className="ed-panel" aria-label="Edit your website">
           <div className="ed-tabs" role="tablist" aria-label="How to edit">
@@ -217,7 +222,7 @@ export function Editor(props: Props) {
               onClick={() => setTab("chat")}
             >
               <Icon name="chat" size={16} />
-              Ask AI
+              Chat
             </button>
             <button
               type="button"
@@ -227,7 +232,7 @@ export function Editor(props: Props) {
               onClick={() => setTab("manual")}
             >
               <Icon name="sliders" size={16} />
-              Edit by hand
+              Edit manually
             </button>
           </div>
 
@@ -256,7 +261,7 @@ export function Editor(props: Props) {
           )}
         </aside>
 
-        <section className={`ed-preview ${aiWorking ? "is-working" : ""}`} aria-label="Live preview" aria-busy={aiWorking}>
+        <section className={`ed-preview ${aiWorking ? "is-working" : ""}`} aria-label="Website preview" aria-busy={aiWorking}>
           {aiWorking && <div className="ed-progress" aria-hidden />}
           {aiWorking && (
             <p className="ed-working" role="status">
@@ -272,7 +277,7 @@ export function Editor(props: Props) {
               if ((e.target as HTMLElement).closest("a")) e.preventDefault();
             }}
           >
-            <div className="ed-chrome" aria-hidden>
+            <div className="ed-chrome"><span className="ed-draft-label">Website preview</span>
               <span className="ed-url">
                 <Icon name={live ? "globe" : "info"} size={12} />
                 {address}

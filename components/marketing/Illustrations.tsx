@@ -7,10 +7,10 @@
 export function LogoMark({ size = 30 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <path d="M16 31.5s11.5-9.9 11.5-19A11.5 11.5 0 0 0 4.5 12.5c0 9.1 11.5 19 11.5 19z" fill="#2558f5" />
-      <path d="M9.5 9.2a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1.3h-13z" fill="#ffc53d" />
+      <path d="M16 31.5s11.5-9.9 11.5-19A11.5 11.5 0 0 0 4.5 12.5c0 9.1 11.5 19 11.5 19z" fill="#5740b3" />
+      <path d="M9.5 9.2a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1.3h-13z" fill="#c8f19a" />
       <path d="M9.5 10.5h13v6.3a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2z" fill="#fff" />
-      <rect x="11.5" y="12.4" width="5.5" height="1.7" rx="0.85" fill="#2558f5" />
+      <rect x="11.5" y="12.4" width="5.5" height="1.7" rx="0.85" fill="#5740b3" />
       <rect x="11.5" y="15.1" width="8.5" height="1.5" rx="0.75" fill="#b9c8fb" />
     </svg>
   );
@@ -119,7 +119,7 @@ export function PasteBar() {
         <Pin size={20} />
       </span>
       <span className="paste-field">
-        <span className="paste-typed">maps.app.goo.gl/SmileStudioDental</span>
+        <span className="paste-typed">maps.app.goo.gl/SmileParkDental</span>
         <span className="caret" />
       </span>
       <span className="paste-btn">Create my website</span>
@@ -147,7 +147,7 @@ export function ListingCard() {
         </span>
       </div>
       <div className="listing-body">
-        <p className="l-name">Smile Studio Dental</p>
+        <p className="l-name">Smile Park Dental</p>
         <p className="l-rating">
           <b>4.9</b> <Stars /> <span className="l-muted">(186)</span>
         </p>
@@ -199,12 +199,12 @@ export function WebsiteMock() {
           <i />
           <i />
         </span>
-        <span className="url">smilestudiodental.in</span>
+        <span className="url">smileparkdental.stacksgpt.com</span>
       </div>
       <div className="site">
         <div className="site-nav">
           <span className="site-brand">
-            <span className="site-logo">S</span>Smile Studio Dental
+            <span className="site-logo">S</span>Smile Park Dental
           </span>
           <span className="site-call">
             <PhoneGlyph /> Call now

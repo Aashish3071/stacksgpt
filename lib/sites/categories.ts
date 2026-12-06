@@ -82,7 +82,7 @@ export const CATEGORIES: Record<CategoryId, Category> = {
   interior_designer: {
     id: "interior_designer",
     label: "Interior designer",
-    noun: "studio",
+    noun: "design practice",
     palette: "clay",
     font: "classic",
     action: "enquiry",
@@ -101,9 +101,9 @@ export const CATEGORIES: Record<CategoryId, Category> = {
       { q: "Can I see past work?", a: "Yes. Ask us for examples of completed projects similar to yours." },
     ],
     headline: () => "Homes designed around how you live",
-    subheadline: (f) => `${f.name} is an interior design studio${near(f.area)}. Tell us about your space.`,
+    subheadline: (f) => `${f.name} is an interior design practice${near(f.area)}. Tell us about your space.`,
     about: (f) => ({
-      heading: "About the studio",
+      heading: "About the practice",
       body: `${f.name} designs homes${near(f.area)} that are practical to live in and pleasant to come back to. Every project starts with understanding how you use your space.`,
     }),
   },

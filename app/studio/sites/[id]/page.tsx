@@ -22,7 +22,7 @@ export default async function EditSitePage({ params }: { params: Promise<{ id: s
         <div className="st-card st-flow-card">
           <h1>We could not load your Google listing</h1>
           <p className="st-lead">
-            Your draft is safe. Google did not return the listing just now. Please try again in a few minutes.
+            Your changes are saved. Google did not return the listing just now. Please try again in a few minutes.
           </p>
         </div>
       </main>

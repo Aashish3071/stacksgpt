@@ -25,8 +25,6 @@ type Props = {
 const SUGGESTIONS = [
   "Make the headline shorter and warmer",
   "Use calmer colours",
-  "Add a question about parking",
-  "Put a WhatsApp button at the top",
   "Hide the photos section",
 ];
 
@@ -107,21 +105,18 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
   return (
     <div className="chat">
       <div className="chat-list" ref={listRef} aria-live="polite">
-        <div className="chat-msg">
-          <Avatar />
-          <div className="chat-body">
-            <p>
-              Your first draft is ready, made from your Google listing. Tell me what you would like to change, in your
-              own words, and I will update the website.
-            </p>
+        {messages.length === 0 && (
+          <div className="chat-intro">
+            <LogoMark size={35} />
+            <h2>What would you like to change?</h2>
+            <p>Ask for an edit and see it on your website.</p>
           </div>
-        </div>
-
+        )}
         {messages.length === 0 && enabled && (
           <div className="chat-suggest">
-            <p className="chat-suggest-label">Try asking</p>
+            <p className="chat-suggest-label">Try a request</p>
             {SUGGESTIONS.map((s) => (
-              <button key={s} type="button" onClick={() => void send(s)} disabled={working}>
+              <button key={s} type="button" onClick={() => { setDraft(s); inputRef.current?.focus(); }} disabled={working}>
                 {s}
                 <Icon name="arrowRight" size={16} />
               </button>
@@ -198,12 +193,12 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
               onChange={(e) => setDraft(e.target.value.slice(0, MAX))}
               onKeyDown={onKeyDown}
               rows={2}
-              placeholder="Describe a change, for example: add that we are closed on public holidays"
+              placeholder="Ask for a change to your website…"
               aria-label="What would you like to change?"
               disabled={working}
             />
             <div className="chat-box-foot">
-              <span>Enter to send, Shift + Enter for a new line</span>
+              <span>Shift + Enter for a new line</span>
               <button type="submit" className="chat-send" disabled={working || !draft.trim()} aria-label="Send">
                 <Icon name="arrowUp" size={16} strokeWidth={2.25} />
               </button>
@@ -211,7 +206,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
           </div>
         ) : (
           <p className="chat-off">
-            AI editing is not switched on for this account yet. You can change everything in Edit by hand.
+            AI editing is not switched on for this account yet. You can change everything in Edit manually.
           </p>
         )}
       </form>

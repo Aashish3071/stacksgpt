@@ -7,7 +7,7 @@ import type { Place, PlaceCandidate } from "./types";
 const SAMPLES: Place[] = [
   {
     id: "demo-smile-studio-dental",
-    name: "Smile Studio Dental",
+    name: "Smile Park Dental",
     address: "Shop 4, Sea Breeze Apartments, Lokhandwala Road, Andheri West, Mumbai 400053",
     area: "Andheri West, Mumbai",
     phone: "098200 00000",

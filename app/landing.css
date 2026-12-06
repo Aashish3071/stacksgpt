@@ -1,0 +1,50 @@
+/* Marketing chrome only. Each example site retains its own business identity. */
+.builder-landing {
+  --bg: #f8f8fb;
+  --ink: #201e31;
+  --text: #484557;
+  --muted: #656274;
+  --line: #dedce7;
+  --blue: #5740b3;
+  --blue-dark: #41308b;
+  --blue-soft: #eeebfa;
+  --navy: #272337;
+  --display: "Inter Variable", Arial, sans-serif;
+  --font: var(--display);
+  --shadow: 0 1px 2px #2723370a, 0 12px 28px -18px #38304b40;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+.builder-landing .nav { border-bottom: 1px solid var(--line) }
+.builder-landing .brand { letter-spacing: -.055em }
+.builder-landing .hero {
+  background-color: #f4f3fa;
+  background-image: radial-gradient(#81759c36 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.builder-landing .hero h1 { font-weight: 740; letter-spacing: -.065em; line-height: 1.03 }
+.builder-landing h2 { letter-spacing: -.05em; font-weight: 710 }
+.builder-landing .lead { max-width: 36em; font-size: clamp(17px, 1.55vw, 21px); line-height: 1.55 }
+.builder-landing .kicker { font-size: 14px; font-weight: 620; letter-spacing: .005em }
+.builder-landing .hero .kicker::before { width: 9px; height: 9px; border-radius: 50%; background: #c8f19a; border: 1px solid #697f50 }
+.builder-landing .paste { border-color: #bdb5d1; box-shadow: 0 4px 0 #e0dce9; border-radius: 12px }
+.builder-landing .paste-input::placeholder { color: #686375 }
+.builder-landing .paste-form:focus-within { outline: 2px solid var(--blue); outline-offset: 2px }
+.builder-landing .paste-btn,.builder-landing .nav-cta { letter-spacing: -.02em; border-radius: 8px }
+.builder-landing .paste-btn:hover { background: var(--blue-dark) }
+.builder-landing .stage-note { color: #625d71 }
+.builder-landing .lane-track,.builder-landing .lane-track::after { border-color: #a69abb }
+.builder-landing .map-card,.builder-landing .faq details { border-color: var(--line) }
+.builder-landing .cmp-new { background: var(--navy); color: #eeeaf7 }
+.builder-landing .cmp-new .cmp-label { color: #c8f19a }
+.builder-landing .cmp-old .mark path,.builder-landing .cmp-new .mark path { stroke: var(--blue) }
+.builder-landing .closing-card { background-color: var(--navy); color: #e3deed }
+.builder-landing .closing-btn { background: #c8f19a }
+.builder-landing .closing-btn:hover { background: #dcf8be }
+@media (max-width: 560px) {
+  .builder-landing .nav { gap: 8px }
+  .builder-landing .nav-actions { gap: 2px }
+  .builder-landing .nav-link { display: inline-flex; padding-inline: 5px }
+  .builder-landing .nav-cta { padding-inline: 10px }
+}

@@ -23,7 +23,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
             a minute.
           </p>
           <ul className="st-ticks">
-            {["Your draft is saved as you go", "Nothing goes online until you publish", "We never post to your Google listing"].map(
+            {["Your changes are saved as you go", "Nothing goes online until you publish", "We never post to your Google listing"].map(
               (t) => (
                 <li key={t}>
                   <Icon name="check" />

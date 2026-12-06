@@ -128,7 +128,7 @@ async function followShortLink(start: URL): Promise<URL | null> {
 const NOT_GOOGLE =
   "That link is not from Google Maps. Open your business on Google Maps, tap Share, and copy the link.";
 const UNREADABLE =
-  "We could not read that link. Try typing your business name and city instead, for example \"Smile Studio Dental, Andheri\".";
+  "We could not read that link. Try typing your business name and city instead, for example \"Smile Park Dental, Andheri\".";
 
 export async function resolveInput(raw: string): Promise<ResolvedInput> {
   const input = raw.trim().slice(0, MAX_INPUT);

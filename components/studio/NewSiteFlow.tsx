@@ -109,7 +109,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
               autoFocus
               defaultValue={initialQuery}
               autoComplete="off"
-              placeholder="maps.app.goo.gl/… or Smile Studio Dental, Andheri"
+              placeholder="maps.app.goo.gl/… or Smile Park Dental, Andheri"
             />
             <button className="st-btn" disabled={pending}>
               {pending ? "Looking…" : "Find my business"}
@@ -189,7 +189,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
               Create my website
               <Icon name="arrowRight" size={16} />
             </button>
-            <p className="st-hint">This makes a draft. Nothing goes online until you publish it.</p>
+            <p className="st-hint">You can review your website before you publish.</p>
           </div>
         </section>
       )}
@@ -199,13 +199,13 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
           <span className="st-spinner" aria-hidden />
           <h1>Building your website</h1>
           <p className="st-lead">
-            Reading your listing and writing the first draft for {step.place.name}. This usually takes under a minute.
+            Building a website for {step.place.name} from your Google listing.
           </p>
           <ul className="st-build-list">
             {[
               "Name, address, timings and photos from Google",
               "A design suited to your kind of business",
-              "A first draft of the text, ready for you to change",
+              "Website copy you can edit",
             ].map((t) => (
               <li key={t}>
                 <Icon name="check" size={16} />

@@ -5,7 +5,7 @@ import "@/components/site/site.css";
 import "./studio.css";
 
 export const metadata: Metadata = {
-  title: { default: "StacksGPT Studio", template: "%s · StacksGPT Studio" },
+  title: { default: "StacksGPT", template: "%s · StacksGPT" },
   robots: { index: false, follow: false },
 };
 

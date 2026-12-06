@@ -24,13 +24,13 @@ function PasteBox({ first = false }: { first?: boolean }) {
   return (
     <form action="/studio/new" method="get" className="st-card st-prompt">
       <label htmlFor="q" className="st-prompt-label">
-        {first ? "Start with your Google listing" : "New website"}
+        {first ? "Start with your Google listing" : "Find your business"}
       </label>
       <p className="st-prompt-sub">Paste your Google Maps link, or type the business name and area.</p>
       <div className="st-prompt-row">
-        <input id="q" name="q" type="text" required autoComplete="off" placeholder="maps.app.goo.gl/… or Smile Studio Dental, Andheri" />
+        <input id="q" name="q" type="text" required autoComplete="off" maxLength={2000} placeholder="Google Maps link or business name and city" />
         <button className="st-btn">
-          Build website
+          Find my business
           <Icon name="arrowRight" size={16} />
         </button>
       </div>
@@ -38,12 +38,14 @@ function PasteBox({ first = false }: { first?: boolean }) {
   );
 }
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
+  const { filter } = await searchParams;
+  const activeFilter = filter === "live" || filter === "unpublished" ? filter : "all";
   const user = await requireUser();
   const sites = await listSites(user.id);
   // Names and photos are read live from Google; they are not stored.
   const places = await Promise.all(sites.map((s) => getPlace(s.placeId).catch(() => null)));
-  const firstName = user.name.split(" ")[0];
+  const liveCount = sites.filter((site) => site.published).length;
 
   if (sites.length === 0) {
     return (
@@ -51,9 +53,9 @@ export default async function Dashboard() {
         <StudioHeader user={user} />
         <main className="st-wrap st-page">
           <section className="st-empty">
-            <h1>Let&apos;s build your website</h1>
+            <h1>Which business is yours?</h1>
             <p className="st-lead">
-              We read your Google listing, write a first draft, and you change anything by simply asking.
+              Start with your Google Maps listing. Your website stays private until you publish.
             </p>
             <PasteBox first />
             <ol className="st-empty-steps">
@@ -62,12 +64,12 @@ export default async function Dashboard() {
                 Paste the link from Google Maps, or search by name.
               </li>
               <li>
-                <b>Review the draft</b>
-                Your timings, photos and reviews are already in.
+                <b>Preview your website</b>
+                Check your hours, photos and reviews.
               </li>
               <li>
                 <b>Ask for changes</b>
-                Then put it online with your own web address.
+                Edit in your own words, then publish when you’re ready.
               </li>
             </ol>
           </section>
@@ -80,27 +82,41 @@ export default async function Dashboard() {
     <>
       <StudioHeader user={user} />
       <main className="st-wrap st-page">
-        <div className="st-page-head">
-          <div>
-            <h1>Welcome back, {firstName}</h1>
-            <p>
-              {sites.length} {sites.length === 1 ? "website" : "websites"}
-              {sites.some((s) => s.published) ? `, ${sites.filter((s) => s.published).length} live` : ""}
-            </p>
+        <div className="st-overview">
+          <div className="st-overview-copy">
+            <h1>Which business are you building for?</h1>
+            <p>Start with a Google listing. Make the website yours.</p>
           </div>
+          <PasteBox />
         </div>
 
-        <PasteBox />
-
-        <h2 className="st-section-title">Your websites</h2>
+        <div className="st-library-head">
+          <h2 className="st-section-title">Your websites</h2>
+          <nav className="st-filters" aria-label="Filter websites">
+            {([
+              ["all", "All", sites.length],
+              ["unpublished", "Unpublished", sites.length - liveCount],
+              ["live", "Live", liveCount],
+            ] as const).map(([value, label, count]) => (
+              <Link key={value} href={value === "all" ? "/studio" : `/studio?filter=${value}`} aria-current={activeFilter === value ? "page" : undefined}>
+                {label} <span>{count}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
+        {((activeFilter === "live" && liveCount === 0) || (activeFilter === "unpublished" && liveCount === sites.length)) && (
+          <p className="st-filter-empty">No {activeFilter} websites yet.</p>
+        )}
         <ul className="st-sites">
           {sites.map((s, i) => {
+            if (activeFilter === "live" && !s.published || activeFilter === "unpublished" && s.published) return null;
             const place = places[i];
             const name = place?.name ?? "Your website";
             return (
               <li key={s.id} className="st-site">
                 <Link href={`/studio/sites/${s.id}`} className="st-site-link" aria-label={`Edit ${name}`} />
                 <div className="st-site-thumb" aria-hidden>
+                  {!place && <span className="st-thumb-missing">Preview unavailable</span>}
                   {place && (
                     <div className="st-site-thumb-in" inert>
                       <SiteView place={place} content={s.content} category={s.category} />
@@ -117,7 +133,7 @@ export default async function Dashboard() {
                         Live
                       </span>
                     ) : (
-                      <span className="st-badge">Draft</span>
+                      <span className="st-badge">Unpublished</span>
                     )}
                     <span>{edited(s.updatedAt)}</span>
                   </p>
