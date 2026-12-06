@@ -53,7 +53,7 @@ const BANNED = [
   /\bcure[sd]?\b/i,
   /\baward/i,
   /\b\d+\+?\s*(years|yrs)\b/i,
-  /₹|\brs\.?\s?\d|\binr\b/i,
+  /[₹$£€¥]|\b(rs|usd|inr|aud|cad|gbp|eur)\.?\s?\d|\b\d+\s?(rs|usd|inr|aud|cad|gbp|eur|dollars|rupees|pounds|euros)\b/i,
   /!/,
 ];
 

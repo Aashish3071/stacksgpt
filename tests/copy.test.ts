@@ -18,11 +18,15 @@ describe("breaksRules", () => {
     expect(breaksRules("The best dentist in Mumbai")).toBe(true);
     expect(breaksRules("Over 15 years of experience")).toBe(true);
     expect(breaksRules("Cleaning from ₹999")).toBe(true);
+    expect(breaksRules("Cleaning from $99")).toBe(true);
+    expect(breaksRules("A first visit is £40")).toBe(true);
+    expect(breaksRules("Sessions cost 80 dollars")).toBe(true);
     expect(breaksRules("Painless treatment")).toBe(true);
     expect(breaksRules("Book now!")).toBe(true);
   });
 
   it("allows plain copy", () => {
+    expect(breaksRules("We see 3 patients an hour")).toBe(false);
     expect(breaksRules("Gentle dental care for the whole family")).toBe(false);
   });
 });
