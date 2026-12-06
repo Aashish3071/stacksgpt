@@ -20,8 +20,8 @@ export const env = {
   freemodelApiKey: read("FREEMODEL_API_KEY"),
   // FreeModel's OpenAI-compatible endpoint and model. Override if their
   // dashboard shows different values.
-  freemodelBaseUrl: (read("FREEMODEL_BASE_URL") ?? "https://cc.freemodel.dev/v1").replace(/\/+$/, ""),
-  freemodelModel: read("FREEMODEL_MODEL") ?? "fm-v1-lite",
+  freemodelBaseUrl: (read("FREEMODEL_BASE_URL") ?? "https://freemodel.in/v1").replace(/\/+$/, ""),
+  freemodelModel: read("FREEMODEL_MODEL") ?? "gpt-6-luna",
   isProduction: process.env.NODE_ENV === "production",
 };
 
