@@ -1130,16 +1130,22 @@ h2 {
   max-width: 32em;
 }
 
-.closing-badge {
+.closing-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #fff;
+  height: 52px;
+  padding: 0 24px;
+  font-family: var(--display);
+  font-size: 17px;
   font-weight: 700;
-  border-radius: 999px;
-  padding: 12px 22px;
+  color: var(--navy);
+  background: #fff;
+  border-radius: 12px;
+  text-decoration: none;
+}
+
+.closing-btn:hover {
+  background: #eef2ff;
 }
 
 /* footer */
@@ -1371,5 +1377,93 @@ h2 {
   .cmp,
   .closing-card {
     padding: 30px 24px;
+  }
+}
+
+/* ---------- header actions and the real paste box ---------- */
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-link,
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 16px;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.nav-link {
+  color: var(--ink);
+}
+
+.nav-link:hover {
+  background: var(--white);
+}
+
+.nav-cta {
+  color: #fff;
+  background: var(--blue);
+}
+
+.nav-cta:hover {
+  filter: brightness(1.08);
+}
+
+.paste-form {
+  margin-inline: auto;
+}
+
+.paste-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.paste-input::placeholder {
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.paste-form:focus-within {
+  border-color: var(--blue);
+}
+
+.paste-form .paste-btn {
+  border: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .nav-link {
+    display: none;
+  }
+  .paste-form {
+    flex-wrap: wrap;
+    padding: 8px;
+  }
+  .paste-form .paste-icon {
+    display: none;
+  }
+  .paste-input {
+    flex-basis: 100%;
+    padding-inline: 8px;
+  }
+  .paste-form .paste-btn {
+    width: 100%;
   }
 }

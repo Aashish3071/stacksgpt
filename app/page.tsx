@@ -9,7 +9,6 @@ import {
   Cross,
   Tick,
   Vignettes,
-  PasteBar,
   TherapistArt,
   WebsiteMock,
 } from "@/components/marketing/Illustrations";
@@ -94,6 +93,32 @@ const FAQ = [
   },
 ];
 
+/** The hero's paste box. Opens the builder with the link already filled in. */
+function PasteForm() {
+  return (
+    <form className="paste paste-form" action="/studio/new" method="get">
+      <span className="paste-icon" aria-hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+          <circle cx="12" cy="9.5" r="2.5" />
+        </svg>
+      </span>
+      <input
+        className="paste-input"
+        name="q"
+        type="text"
+        required
+        maxLength={2000}
+        placeholder="Paste your Google Maps link"
+        aria-label="Your Google Maps link, or your business name and area"
+      />
+      <button type="submit" className="paste-btn">
+        Build my website
+      </button>
+    </form>
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -104,10 +129,14 @@ export default function Home() {
           <LogoMark />
           <span>StacksGPT</span>
         </Link>
-        <span className="status">
-          <span className="status-dot" aria-hidden />
-          Opening soon
-        </span>
+        <nav className="nav-actions" aria-label="Account">
+          <Link href="/studio" className="nav-link">
+            Sign in
+          </Link>
+          <Link href="/studio/new" className="nav-cta">
+            Build your website
+          </Link>
+        </nav>
       </header>
 
       <main>
@@ -123,7 +152,7 @@ export default function Home() {
               StacksGPT turns your Google Business Profile into a professional website you can edit yourself. No
               agency, no technical work.
             </p>
-            <PasteBar />
+            <PasteForm />
           </div>
 
           <div className="wrap stage">
@@ -222,13 +251,12 @@ export default function Home() {
         <section className="wrap closing">
           <div className="closing-card">
             <div>
-              <h2>StacksGPT is opening soon.</h2>
-              <p>Built in India, for India&apos;s clinics, practices and studios. Please check back shortly.</p>
+              <h2>See your website before you decide.</h2>
+              <p>Built in India, for India&apos;s clinics, practices and studios. Nothing goes online until you publish.</p>
             </div>
-            <span className="closing-badge">
-              <span className="status-dot" aria-hidden />
-              Opening soon
-            </span>
+            <Link href="/studio/new" className="closing-btn">
+              Build your website
+            </Link>
           </div>
         </section>
       </main>

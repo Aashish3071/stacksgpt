@@ -7,9 +7,9 @@ export const metadata = { title: "Create a website" };
 export const dynamic = "force-dynamic";
 
 export default async function NewSitePage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
-  const user = await requireUser();
   const q = (await searchParams).q;
   const initialQuery = (Array.isArray(q) ? q[0] : q)?.slice(0, 2000) ?? "";
+  const user = await requireUser(initialQuery ? `/studio/new?q=${encodeURIComponent(initialQuery)}` : "/studio/new");
   return (
     <>
       <StudioHeader user={user} />

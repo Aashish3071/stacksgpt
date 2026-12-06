@@ -2,14 +2,15 @@ import { redirect } from "next/navigation";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { SignInPanel } from "@/components/studio/SignInPanel";
 import { Icon } from "@/components/ui/Icon";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, safeNext } from "@/lib/auth";
 import { devSignInEnabled, googleSignInEnabled } from "@/lib/env";
 
 export const metadata = { title: "Sign in" };
 export const dynamic = "force-dynamic";
 
-export default async function SignInPage() {
-  if (await getCurrentUser()) redirect("/studio");
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+  const next = safeNext((await searchParams).next);
+  if (await getCurrentUser()) redirect(next);
 
   return (
     <>
@@ -32,7 +33,7 @@ export default async function SignInPage() {
             )}
           </ul>
         </div>
-        <SignInPanel google={googleSignInEnabled} dev={devSignInEnabled} />
+        <SignInPanel google={googleSignInEnabled} dev={devSignInEnabled} next={next} />
       </main>
     </>
   );

@@ -15,7 +15,7 @@ function GoogleG() {
   );
 }
 
-export function SignInPanel({ google, dev }: { google: boolean; dev: boolean }) {
+export function SignInPanel({ google, dev, next = "/studio" }: { google: boolean; dev: boolean; next?: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -23,7 +23,7 @@ export function SignInPanel({ google, dev }: { google: boolean; dev: boolean }) 
   async function withGoogle() {
     setBusy(true);
     setError(null);
-    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: "/studio" });
+    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: next });
     if (error) {
       setError("Google sign-in did not work. Please try again.");
       setBusy(false);
@@ -45,7 +45,7 @@ export function SignInPanel({ google, dev }: { google: boolean; dev: boolean }) 
       setBusy(false);
       return;
     }
-    router.push("/studio");
+    router.push(next);
     router.refresh();
   }
 

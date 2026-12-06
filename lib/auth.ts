@@ -55,9 +55,17 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   return result?.user ?? null;
 }
 
-/** For pages and actions that need a signed-in owner. */
-export async function requireUser(): Promise<CurrentUser> {
+/** Only studio paths are allowed as a place to return to after sign-in. */
+export function safeNext(next: unknown): string {
+  return typeof next === "string" && /^\/studio(\/|\?|$)/.test(next) ? next : "/studio";
+}
+
+/**
+ * For pages and actions that need a signed-in owner. `next` is where to send
+ * them after signing in.
+ */
+export async function requireUser(next?: string): Promise<CurrentUser> {
   const current = await getCurrentUser();
-  if (!current) redirect("/studio/sign-in");
+  if (!current) redirect(next ? `/studio/sign-in?next=${encodeURIComponent(safeNext(next))}` : "/studio/sign-in");
   return current;
 }
