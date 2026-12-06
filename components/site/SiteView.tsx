@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- photos come from our own proxy at many sizes */
 import type { CSSProperties, ReactNode } from "react";
+import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "@/lib/sites/categories";
@@ -18,11 +19,11 @@ function digits(phone: string): string {
   return phone.replace(/[^\d+]/g, "");
 }
 
-function whatsappNumber(raw: string): string {
-  let d = raw.replace(/\D/g, "");
-  if (d.length === 10) d = `91${d}`;
-  if (d.length === 11 && d.startsWith("0")) d = `91${d.slice(1)}`;
-  return d;
+function whatsappNumber(raw: string, listingPhone?: string): string | undefined {
+  if (!raw.trim()) return undefined;
+  const country = listingPhone ? parsePhoneNumberFromString(listingPhone)?.country : undefined;
+  const number = parsePhoneNumberFromString(raw.replace(/^00/, "+"), country);
+  return number?.isPossible() ? number.number.slice(1) : undefined;
 }
 
 function directionsUrl(place: Place): string {
@@ -36,18 +37,8 @@ function splitHours(line: string): [string, string] {
   return i > 0 ? [line.slice(0, i), line.slice(i + 1).trim()] : [line, ""];
 }
 
-/** Today's weekday in India, so server and browser agree. */
-function indiaToday(): string {
-  return new Intl.DateTimeFormat("en-IN", { weekday: "long", timeZone: "Asia/Kolkata" }).format(new Date());
-}
-
-function indiaYear(): string {
-  return new Intl.DateTimeFormat("en-IN", { year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date());
-}
-
-function todayHours(place: Place): string | null {
-  const today = indiaToday();
-  const line = place.hours?.lines.find((l) => l.startsWith(today));
+function todayHours(place: Place, today: string | null): string | null {
+  const line = today ? place.hours?.lines.find((l) => l.startsWith(today)) : undefined;
   return line ? splitHours(line)[1] : null;
 }
 
@@ -83,8 +74,12 @@ export function SiteView({ place, content, category }: Props) {
   const phone = content.contact.phone || place.internationalPhone || place.phone || "";
   const whatsapp = content.contact.whatsapp;
   const email = content.contact.email;
-  const today = todayHours(place);
-  const todayName = indiaToday();
+  const localDate = new Date(Date.now() + (place.utcOffsetMinutes ?? 0) * 60000);
+  const todayName = place.timeZone || place.utcOffsetMinutes != null
+    ? localDate.toLocaleDateString("en", { weekday: "long", timeZone: place.timeZone ?? "UTC" })
+    : null;
+  const today = todayHours(place, todayName);
+  const waNumber = whatsappNumber(whatsapp, place.internationalPhone);
   const show = content.sections;
   const photos = place.photos;
   const kind = place.primaryTypeLabel ?? cat.label;
@@ -92,8 +87,8 @@ export function SiteView({ place, content, category }: Props) {
   const call: ActionLink | null = phone
     ? { key: "call", label: "Call now", href: `tel:${digits(phone)}`, icon: <Icon name="call" /> }
     : null;
-  const wa: ActionLink | null = whatsapp
-    ? { key: "wa", label: "WhatsApp", href: `https://wa.me/${whatsappNumber(whatsapp)}`, icon: <WhatsAppIcon />, external: true }
+  const wa: ActionLink | null = waNumber
+    ? { key: "wa", label: "WhatsApp", href: `https://wa.me/${waNumber}`, icon: <WhatsAppIcon />, external: true }
     : null;
   const dir: ActionLink = { key: "dir", label: "Get directions", href: directionsUrl(place), icon: <Icon name="pin" />, external: true };
   const mail: ActionLink | null = email ? { key: "mail", label: "Send an enquiry", href: `mailto:${email}`, icon: <Icon name="mail" /> } : null;
@@ -446,7 +441,7 @@ export function SiteView({ place, content, category }: Props) {
           </div>
           <div className="sg-foot-base">
             <p>
-              © {indiaYear()} {place.name}
+              © {localDate.getUTCFullYear()} {place.name}
             </p>
             <p>Made with StacksGPT</p>
           </div>

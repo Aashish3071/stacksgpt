@@ -151,7 +151,7 @@ export function ListingCard() {
         <p className="l-rating">
           <b>4.9</b> <Stars /> <span className="l-muted">(186)</span>
         </p>
-        <p className="l-muted">Dentist · Andheri West, Mumbai</p>
+        <p className="l-muted">Dentist · Riverside</p>
         <p>
           <span className="l-open">Open</span> <span className="l-muted">· Closes 9 pm</span>
         </p>
@@ -173,7 +173,7 @@ export function ListingCard() {
 
 /* ---------- hero: the flow lane ---------- */
 
-const CHIPS = ["Name", "Reviews", "Timings", "Photos", "Phone", "Address"];
+const CHIPS = ["Name", "Reviews", "Hours", "Photos", "Phone", "Address"];
 
 export function FlowLane() {
   return (
@@ -212,7 +212,7 @@ export function WebsiteMock() {
         </div>
         <div className="site-hero">
           <div>
-            <p className="site-kicker">Dental clinic · Andheri West</p>
+            <p className="site-kicker">Dental clinic · Riverside</p>
             <p className="site-title">Gentle dental care for the whole family</p>
             <div className="site-ctas">
               <span className="btn-solid">Book a visit</span>
@@ -232,7 +232,7 @@ export function WebsiteMock() {
         </div>
         <div className="site-info">
           <div>
-            <p className="lbl">Timings</p>
+            <p className="lbl">Hours</p>
             <p>Mon to Sat, 10 am to 9 pm</p>
           </div>
           <div>
@@ -451,7 +451,7 @@ export const Vignettes = {
     <Pair
       from={
         <span className="mv-line">
-          <Pin size={13} /> Andheri West
+          <Pin size={13} /> Riverside
         </span>
       }
       to={

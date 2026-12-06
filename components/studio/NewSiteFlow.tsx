@@ -16,7 +16,7 @@ type Step =
   | { name: "building"; place: FoundPlace; category: CategoryId };
 
 const CATEGORY_HINTS: Record<CategoryId, string> = {
-  dentist: "Treatments, timings and a one-tap call button",
+  dentist: "Treatments, hours and a one-tap call button",
   therapist: "A calm, private page with a confidential enquiry",
   interior_designer: "Your work shown properly, with a consultation request",
 };
@@ -109,7 +109,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
               autoFocus
               defaultValue={initialQuery}
               autoComplete="off"
-              placeholder="maps.app.goo.gl/… or Smile Park Dental, Andheri"
+              placeholder="maps.app.goo.gl/… or business name and city"
             />
             <button className="st-btn" disabled={pending}>
               {pending ? "Looking…" : "Find my business"}
@@ -203,7 +203,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
           </p>
           <ul className="st-build-list">
             {[
-              "Name, address, timings and photos from Google",
+              "Name, address, hours and photos from Google",
               "A design suited to your kind of business",
               "Website copy you can edit",
             ].map((t) => (

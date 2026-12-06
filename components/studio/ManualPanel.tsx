@@ -144,11 +144,11 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
             onChange={(e) => update((d) => void (d.contact.phone = e.target.value))}
           />
         </Field>
-        <Field label="WhatsApp number" hint="Adds a WhatsApp button. Leave empty to hide it.">
+        <Field label="WhatsApp number" hint="Include the country code to add a WhatsApp button. Leave empty to hide it.">
           <input
             inputMode="tel"
             value={content.contact.whatsapp}
-            placeholder="98200 00000"
+            placeholder="+1 202 555 0143"
             maxLength={20}
             onChange={(e) => update((d) => void (d.contact.whatsapp = e.target.value))}
           />
@@ -299,7 +299,7 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
         <div>
           <p className="ed-google-title">From your Google listing</p>
           <p>
-            Your name, address, timings, photos and reviews come live from Google. Change them on your Google Business
+            Your name, address, hours, photos and reviews come live from Google. Change them on your Google Business
             Profile and this website follows.
           </p>
         </div>

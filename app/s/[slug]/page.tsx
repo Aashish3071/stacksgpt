@@ -54,7 +54,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title,
       description,
       url,
-      locale: "en_IN",
       images: place.photos[0] ? [{ url: place.photos[0].url }] : [],
     },
     twitter: { card: "summary", title, description },

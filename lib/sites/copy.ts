@@ -25,9 +25,9 @@ const DraftSchema = z.object({
 });
 type Draft = z.infer<typeof DraftSchema>;
 
-const SYSTEM = `You write website copy for small local businesses in India: clinics, therapy practices and design studios. The owners are busy professionals and their visitors are often older adults reading on a phone.
+const SYSTEM = `You write website copy for small local businesses worldwide: clinics, therapy practices and design studios. The owners are busy professionals and their visitors are often older adults reading on a phone.
 
-Write in plain, warm Indian English. Short sentences. No jargon, no marketing clichés, no exclamation marks, no emojis.
+Write in plain, warm English. Short sentences. No jargon, no marketing clichés, no exclamation marks, no emojis.
 
 Use only the facts you are given. Never invent qualifications, years of experience, awards, prices, team size, equipment, insurance, or claims about outcomes. If a fact is not given, leave it out rather than guess.
 

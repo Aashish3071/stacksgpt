@@ -21,6 +21,8 @@ export type Place = {
   address: string;
   area?: string;
   phone?: string;
+  timeZone?: string;
+  utcOffsetMinutes?: number;
   internationalPhone?: string;
   website?: string;
   mapsUrl?: string;

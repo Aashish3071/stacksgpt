@@ -8,12 +8,12 @@ const SAMPLES: Place[] = [
   {
     id: "demo-smile-studio-dental",
     name: "Smile Park Dental",
-    address: "Shop 4, Sea Breeze Apartments, Lokhandwala Road, Andheri West, Mumbai 400053",
-    area: "Andheri West, Mumbai",
-    phone: "098200 00000",
-    internationalPhone: "+91 98200 00000",
+    address: "4 Riverside Walk, London",
+    area: "Riverside, London",
+    phone: "020 7946 0123",
+    internationalPhone: "+44 20 7946 0123",
     mapsUrl: "https://maps.google.com/",
-    location: { lat: 19.1365, lng: 72.8296 },
+    location: { lat: 51.5072, lng: -0.1276 },
     rating: 4.9,
     ratingCount: 186,
     primaryType: "dentist",
@@ -47,12 +47,12 @@ const SAMPLES: Place[] = [
   {
     id: "demo-dr-anita-rao",
     name: "Dr Anita Rao, Counselling Psychologist",
-    address: "2nd Floor, Lakeview Chambers, 100 Feet Road, Indiranagar, Bengaluru 560038",
-    area: "Indiranagar, Bengaluru",
-    phone: "080 4000 0000",
-    internationalPhone: "+91 80 4000 0000",
+    address: "24 Lakeview Road, Toronto",
+    area: "Lakeview, Toronto",
     mapsUrl: "https://maps.google.com/",
-    location: { lat: 12.9719, lng: 77.6412 },
+    phone: "(416) 555-0138",
+    internationalPhone: "+1 416 555 0138",
+    location: { lat: 43.6532, lng: -79.3832 },
     rating: 4.8,
     ratingCount: 64,
     primaryType: "psychologist",
@@ -83,12 +83,12 @@ const SAMPLES: Place[] = [
   {
     id: "demo-form-and-hearth",
     name: "Form & Hearth Interiors",
-    address: "14, Koregaon Park Lane 6, Pune 411001",
-    area: "Koregaon Park, Pune",
-    phone: "020 6600 0000",
-    internationalPhone: "+91 20 6600 0000",
+    address: "14 Park Lane, New York",
+    area: "New York",
+    phone: "(212) 555-0143",
+    internationalPhone: "+1 212 555 0143",
     mapsUrl: "https://maps.google.com/",
-    location: { lat: 18.5362, lng: 73.8939 },
+    location: { lat: 40.7128, lng: -74.0060 },
     rating: 4.7,
     ratingCount: 41,
     primaryType: "interior_designer",
@@ -119,7 +119,14 @@ const SAMPLES: Place[] = [
 ];
 
 export function demoPlace(id: string): Place | null {
-  return SAMPLES.find((p) => p.id === id) ?? null;
+  const place = SAMPLES.find((p) => p.id === id);
+  if (!place) return null;
+  const zones: Record<string, string> = {
+    "demo-smile-studio-dental": "Europe/London",
+    "demo-dr-anita-rao": "America/Toronto",
+    "demo-form-and-hearth": "America/New_York",
+  };
+  return { ...place, timeZone: zones[id] };
 }
 
 function toCandidate(p: Place): PlaceCandidate {

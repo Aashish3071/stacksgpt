@@ -168,7 +168,7 @@ export function PublishPanel(props: Props) {
             )}
           </div>
           <div className="pub-foot">
-            <span>Published {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(live.publishedAt))}</span>
+            <span>Published {new Intl.DateTimeFormat("en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(live.publishedAt))}</span>
             <button type="button" className="pub-offline" disabled={busy !== null} onClick={() => void takeOffline()}>
               {busy === "offline" ? "Taking offline…" : "Take offline"}
             </button>

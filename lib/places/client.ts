@@ -13,6 +13,7 @@ const DETAIL_FIELDS = [
   "formattedAddress",
   "shortFormattedAddress",
   "addressComponents",
+  "utcOffsetMinutes",
   "nationalPhoneNumber",
   "internationalPhoneNumber",
   "websiteUri",
@@ -43,6 +44,7 @@ type RawPlace = {
   formattedAddress?: string;
   shortFormattedAddress?: string;
   addressComponents?: { longText?: string; types?: string[] }[];
+  utcOffsetMinutes?: number;
   nationalPhoneNumber?: string;
   internationalPhoneNumber?: string;
   websiteUri?: string;
@@ -94,6 +96,7 @@ function normalise(raw: RawPlace): Place {
     name: raw.displayName?.text ?? "Your business",
     address: raw.formattedAddress ?? "",
     area: areaOf(raw),
+    utcOffsetMinutes: raw.utcOffsetMinutes,
     phone: raw.nationalPhoneNumber,
     internationalPhone: raw.internationalPhoneNumber,
     website: raw.websiteUri,
@@ -135,7 +138,7 @@ function normalise(raw: RawPlace): Place {
 export const getPlace = cache(async (placeId: string): Promise<Place | null> => {
   if (placesDemoMode) return demoPlace(placeId);
   if (!/^[A-Za-z0-9_-]{10,300}$/.test(placeId)) return null;
-  const res = await fetch(`${API}/places/${encodeURIComponent(placeId)}?languageCode=en&regionCode=IN`, {
+  const res = await fetch(`${API}/places/${encodeURIComponent(placeId)}?languageCode=en`, {
     headers: headers(DETAIL_FIELDS),
     cache: "no-store",
   });
@@ -146,7 +149,7 @@ export const getPlace = cache(async (placeId: string): Promise<Place | null> => 
 
 export async function searchPlaces(query: string, near?: { lat: number; lng: number }): Promise<PlaceCandidate[]> {
   if (placesDemoMode) return demoSearch(query);
-  const body: Record<string, unknown> = { textQuery: query, languageCode: "en", regionCode: "IN", pageSize: 5 };
+  const body: Record<string, unknown> = { textQuery: query, languageCode: "en", pageSize: 5 };
   if (near) body.locationBias = { circle: { center: { latitude: near.lat, longitude: near.lng }, radius: 2000 } };
   const res = await fetch(`${API}/places:searchText`, {
     method: "POST",

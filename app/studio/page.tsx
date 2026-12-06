@@ -17,7 +17,7 @@ function edited(date: Date): string {
   if (minutes < 60) return `Edited ${minutes} min ago`;
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `Edited ${hours} hr ago`;
-  return `Edited ${new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(date)}`;
+  return `Edited ${new Intl.DateTimeFormat("en", { day: "numeric", month: "short", timeZone: "UTC" }).format(date)}`;
 }
 
 function PasteBox({ first = false }: { first?: boolean }) {

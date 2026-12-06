@@ -17,7 +17,6 @@ export const metadata: Metadata = {
     title: SEO_TITLE,
     description: SEO_DESCRIPTION,
     url: "/",
-    locale: "en_IN",
     images: [{ url: "/logo.jpg", alt: SITE_NAME }],
   },
   twitter: {
@@ -37,7 +36,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

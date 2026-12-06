@@ -131,7 +131,7 @@ export default function Home() {
       <main>
         <section className="hero">
           <div className="wrap hero-head">
-            <p className="kicker">For local businesses in India</p>
+            <p className="kicker">For local businesses</p>
             <h1>
               Turn your Google listing
               <br />
@@ -253,7 +253,7 @@ export default function Home() {
           <LogoMark size={22} />
           <span>StacksGPT</span>
         </span>
-        <span>© {new Date().getFullYear()} StacksGPT. Made in India.</span>
+        <span>© {new Date().getFullYear()} StacksGPT.</span>
       </footer>
     </div>
   );
