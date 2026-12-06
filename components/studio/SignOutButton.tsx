@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { authClient } from "@/lib/auth-client";
 
 export function SignOutButton() {
@@ -10,8 +11,10 @@ export function SignOutButton() {
   return (
     <button
       type="button"
-      className="st-link-btn"
+      className="st-icon-btn"
       disabled={busy}
+      title="Sign out"
+      aria-label="Sign out"
       onClick={async () => {
         setBusy(true);
         await authClient.signOut();
@@ -19,7 +22,7 @@ export function SignOutButton() {
         router.refresh();
       }}
     >
-      Sign out
+      <Icon name="logout" />
     </button>
   );
 }

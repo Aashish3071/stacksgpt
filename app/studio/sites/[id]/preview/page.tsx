@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteView } from "@/components/site/SiteView";
+import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
 import { getPlace } from "@/lib/places/client";
 import { getOwnedSite } from "@/lib/sites/store";
@@ -20,9 +21,12 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
     <>
       <div className="st-preview-bar">
         <span>
-          <b>Preview.</b> Only you can see this page.
+          <b>Preview</b> · only you can see this page
         </span>
-        <Link href={`/studio/sites/${site.id}`}>Back to editing</Link>
+        <Link href={`/studio/sites/${site.id}`}>
+          <Icon name="arrowLeft" size={16} />
+          Back to editor
+        </Link>
       </div>
       <SiteView place={place} content={site.content} category={site.category} />
     </>

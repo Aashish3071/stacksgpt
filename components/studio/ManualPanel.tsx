@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { deleteSiteAction } from "@/app/studio/actions";
+import { Icon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "@/lib/sites/categories";
 import {
@@ -234,7 +235,8 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
             className="ed-add"
             onClick={() => update((d) => void d.services.items.push({ name: "New service", description: "" }))}
           >
-            + Add a service
+            <Icon name="plus" size={15} />
+            Add a service
           </button>
         )}
       </Group>
@@ -268,7 +270,8 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
         </ol>
         {content.faq.length < 8 && (
           <button type="button" className="ed-add" onClick={() => update((d) => void d.faq.push({ q: "New question", a: "" }))}>
-            + Add a question
+            <Icon name="plus" size={15} />
+            Add a question
           </button>
         )}
       </Group>
@@ -292,11 +295,14 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
       </Group>
 
       <div className="ed-google">
-        <p className="ed-google-title">From your Google listing</p>
-        <p>
-          Your name, address, timings, photos and reviews are shown live from Google. To change them, update your
-          Google Business Profile and this website will follow.
-        </p>
+        <Icon name="info" size={16} />
+        <div>
+          <p className="ed-google-title">From your Google listing</p>
+          <p>
+            Your name, address, timings, photos and reviews come live from Google. Change them on your Google Business
+            Profile and this website follows.
+          </p>
+        </div>
       </div>
 
       <form
@@ -305,7 +311,10 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
           if (!window.confirm("Delete this website? If it is online, it will be taken down. This cannot be undone.")) e.preventDefault();
         }}
       >
-        <button className="ed-delete">Delete this website</button>
+        <button className="ed-delete">
+          <Icon name="trash" size={15} />
+          Delete this website
+        </button>
       </form>
     </>
   );

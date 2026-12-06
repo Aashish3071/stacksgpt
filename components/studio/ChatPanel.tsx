@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { chatAction, undoChatAction, type ChatActionResult } from "@/app/studio/actions";
+import { LogoMark } from "@/components/marketing/Illustrations";
+import { Icon } from "@/components/ui/Icon";
 import type { SiteContent } from "@/lib/sites/content";
 import type { MessageRecord } from "@/lib/sites/store";
 
@@ -30,12 +32,10 @@ const SUGGESTIONS = [
 
 const MAX = 1000;
 
-function Mark() {
+function Avatar() {
   return (
-    <span className="chat-mark" aria-hidden>
-      <svg viewBox="0 0 24 24" width="16" height="16">
-        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" fill="currentColor" />
-      </svg>
+    <span className="chat-avatar" aria-hidden>
+      <LogoMark size={16} />
     </span>
   );
 }
@@ -107,71 +107,77 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
   return (
     <div className="chat">
       <div className="chat-list" ref={listRef} aria-live="polite">
-        <div className="chat-msg is-assistant">
-          <Mark />
-          <div className="chat-bubble">
+        <div className="chat-msg">
+          <Avatar />
+          <div className="chat-body">
             <p>
               Your first draft is ready, made from your Google listing. Tell me what you would like to change, in your
-              own words, and I will update the website for you.
+              own words, and I will update the website.
             </p>
           </div>
         </div>
 
         {messages.length === 0 && enabled && (
           <div className="chat-suggest">
-            <p>You could try:</p>
-            <div>
-              {SUGGESTIONS.map((s) => (
-                <button key={s} type="button" onClick={() => void send(s)} disabled={working}>
-                  {s}
-                </button>
-              ))}
-            </div>
+            <p className="chat-suggest-label">Try asking</p>
+            {SUGGESTIONS.map((s) => (
+              <button key={s} type="button" onClick={() => void send(s)} disabled={working}>
+                {s}
+                <Icon name="arrowRight" size={16} />
+              </button>
+            ))}
           </div>
         )}
 
-        {messages.map((m) => (
-          <div key={m.id} className={`chat-msg is-${m.role}`}>
-            {m.role === "assistant" && <Mark />}
-            <div className="chat-bubble">
-              <p>{m.text}</p>
-              {m.changed.length > 0 && (
-                <p className="chat-changed">
-                  <span>Updated:</span> {m.changed.join(", ")}
-                </p>
-              )}
-              {m.id === undoId && (
-                <button
-                  type="button"
-                  className="chat-undo"
-                  disabled={working}
-                  onClick={() => void run(null, () => undoChatAction(siteId, m.id))}
-                >
-                  Undo this change
-                </button>
-              )}
+        {messages.map((m) =>
+          m.role === "user" ? (
+            <div key={m.id} className="chat-msg is-user">
+              <p className="chat-user">{m.text}</p>
             </div>
-          </div>
-        ))}
+          ) : (
+            <div key={m.id} className="chat-msg">
+              <Avatar />
+              <div className="chat-body">
+                <p>{m.text}</p>
+                {m.changed.length > 0 && (
+                  <div className="chat-change">
+                    <span className="chat-change-icon" aria-hidden>
+                      <Icon name="check" size={12} strokeWidth={3} />
+                    </span>
+                    <span className="chat-change-text">
+                      <b>Updated</b> {m.changed.join(", ").toLowerCase()}
+                    </span>
+                    {m.id === undoId && (
+                      <button
+                        type="button"
+                        className="chat-undo"
+                        disabled={working}
+                        onClick={() => void run(null, () => undoChatAction(siteId, m.id))}
+                      >
+                        <Icon name="undo" size={14} />
+                        Undo
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          ),
+        )}
 
         {pending !== null && (
           <>
             {pending && (
               <div className="chat-msg is-user">
-                <div className="chat-bubble">
-                  <p>{pending}</p>
-                </div>
+                <p className="chat-user">{pending}</p>
               </div>
             )}
-            <div className="chat-msg is-assistant">
-              <Mark />
-              <div className="chat-bubble chat-typing" role="status">
-                <span className="chat-dots" aria-hidden>
-                  <i />
-                  <i />
-                  <i />
+            <div className="chat-msg">
+              <Avatar />
+              <div className="chat-body" role="status">
+                <span className="chat-thinking">
+                  <span className="chat-shimmer">{pending ? "Updating your website…" : "Undoing that change…"}</span>
                 </span>
-                {pending ? "Updating your website…" : "Undoing…"}
               </div>
             </div>
           </>
@@ -191,21 +197,21 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
               value={draft}
               onChange={(e) => setDraft(e.target.value.slice(0, MAX))}
               onKeyDown={onKeyDown}
-              rows={3}
-              placeholder="For example: make the colours warmer, or add that we are closed on public holidays"
+              rows={2}
+              placeholder="Describe a change, for example: add that we are closed on public holidays"
               aria-label="What would you like to change?"
               disabled={working}
             />
             <div className="chat-box-foot">
-              <span>Press Enter to send</span>
-              <button type="submit" className="st-btn st-btn-sm" disabled={working || !draft.trim()}>
-                Send
+              <span>Enter to send, Shift + Enter for a new line</span>
+              <button type="submit" className="chat-send" disabled={working || !draft.trim()} aria-label="Send">
+                <Icon name="arrowUp" size={16} strokeWidth={2.25} />
               </button>
             </div>
           </div>
         ) : (
           <p className="chat-off">
-            AI editing is not switched on for this account yet. You can change everything in <b>Edit by hand</b>.
+            AI editing is not switched on for this account yet. You can change everything in Edit by hand.
           </p>
         )}
       </form>

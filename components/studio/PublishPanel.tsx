@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { checkSlugAction, publishAction, unpublishAction, type PublishState } from "@/app/studio/actions";
+import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
 import { SITES_DOMAIN, slugify, slugProblem, SLUG_MAX } from "@/lib/sites/address";
 
 /**
@@ -115,88 +116,114 @@ export function PublishPanel(props: Props) {
     <div className="pub" ref={panelRef} role="dialog" aria-label="Publish your website">
       {live ? (
         <>
-          <p className="pub-title">{justPublished ? "Your website is online" : "Your website is live"}</p>
-          <div className="pub-live">
-            <span className="pub-dot" aria-hidden />
-            <a href={live.url} target="_blank" rel="noreferrer">
-              {live.url.replace(/^https?:\/\//, "")}
-            </a>
+          <div className="pub-head">
+            <p className="pub-title">{justPublished ? "Your website is online" : "Published"}</p>
+            <p className="pub-note">Anyone with the link can see it.</p>
           </div>
-          <div className="pub-row">
-            <button type="button" className="st-btn st-btn-ghost st-btn-sm" onClick={() => void copy(live.url)}>
-              {copied ? "Link copied" : "Copy link"}
-            </button>
-            <a
-              className="st-btn st-btn-ghost st-btn-sm"
-              href={`https://wa.me/?text=${encodeURIComponent(`Our new website: ${live.url}`)}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Share on WhatsApp
-            </a>
-          </div>
-
-          {hasChanges ? (
-            <div className="pub-changes">
-              <p>You have changes that are not on the live website yet.</p>
-              <button type="button" className="st-btn" disabled={busy !== null} onClick={() => void publish(live.slug)}>
-                {busy === "publish" ? "Updating…" : "Update live website"}
-              </button>
+          <div className="pub-body">
+            <div className="pub-live">
+              <span className="ed-live-dot" aria-hidden />
+              <a href={live.url} target="_blank" rel="noreferrer">
+                {live.url.replace(/^https?:\/\//, "")}
+              </a>
+              <Icon name="external" size={15} />
             </div>
-          ) : (
-            <p className="pub-note">The live website matches what you see in the editor.</p>
-          )}
+            <div className="pub-row">
+              <button type="button" className="st-btn st-btn-ghost st-btn-sm" onClick={() => void copy(live.url)}>
+                <Icon name={copied ? "check" : "copy"} size={15} />
+                {copied ? "Copied" : "Copy link"}
+              </button>
+              <a
+                className="st-btn st-btn-ghost st-btn-sm"
+                href={`https://wa.me/?text=${encodeURIComponent(`Our new website: ${live.url}`)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <WhatsAppIcon size={15} />
+                Share
+              </a>
+            </div>
 
-          {error && (
-            <p className="pub-error" role="alert">
-              {error}
-            </p>
-          )}
-          <button type="button" className="pub-offline" disabled={busy !== null} onClick={() => void takeOffline()}>
-            {busy === "offline" ? "Taking offline…" : "Take website offline"}
-          </button>
+            {hasChanges ? (
+              <>
+                <p className="pub-changes">
+                  <Icon name="info" size={15} />
+                  You have changes that are not on the live website yet.
+                </p>
+                <button type="button" className="st-btn pub-go" disabled={busy !== null} onClick={() => void publish(live.slug)}>
+                  {busy === "publish" ? "Updating…" : "Update live website"}
+                </button>
+              </>
+            ) : (
+              <p className="pub-synced">
+                <Icon name="check" size={15} />
+                The live website is up to date.
+              </p>
+            )}
+
+            {error && (
+              <p className="pub-error" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
+          <div className="pub-foot">
+            <span>Published {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(live.publishedAt))}</span>
+            <button type="button" className="pub-offline" disabled={busy !== null} onClick={() => void takeOffline()}>
+              {busy === "offline" ? "Taking offline…" : "Take offline"}
+            </button>
+          </div>
         </>
       ) : (
         <>
-          <p className="pub-title">Put your website online</p>
-          <p className="pub-note">Choose the web address people will type or tap.</p>
-          <label className="pub-field">
-            <span className="ed-label">Web address</span>
-            <span className={`pub-address is-${check.kind}`}>
-              {prefix && <span className="pub-fix">{prefix}</span>}
-              <input
-                value={slug}
-                maxLength={SLUG_MAX}
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
-                aria-describedby="pub-check"
-              />
-              {suffix && <span className="pub-fix">{suffix}</span>}
-            </span>
-          </label>
-          <p id="pub-check" className={`pub-check is-${check.kind}`} role="status">
-            {check.kind === "checking" && "Checking…"}
-            {check.kind === "ok" && "✓ This address is available"}
-            {check.kind === "bad" && check.message}
-          </p>
-          {error && (
-            <p className="pub-error" role="alert">
-              {error}
+          <div className="pub-head">
+            <p className="pub-title">Publish your website</p>
+            <p className="pub-note">Choose the address people will type or tap.</p>
+          </div>
+          <div className="pub-body">
+            <label className="pub-field">
+              <span className="ed-label">Web address</span>
+              <span className={`pub-address is-${check.kind}`}>
+                {prefix && <span className="pub-fix is-pre">{prefix}</span>}
+                <input
+                  value={slug}
+                  maxLength={SLUG_MAX}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
+                  aria-describedby="pub-check"
+                />
+                {suffix && <span className="pub-fix">{suffix}</span>}
+              </span>
+            </label>
+            <p id="pub-check" className={`pub-check is-${check.kind}`} role="status">
+              {check.kind === "checking" && "Checking…"}
+              {check.kind === "ok" && (
+                <>
+                  <Icon name="check" size={14} />
+                  Available
+                </>
+              )}
+              {check.kind === "bad" && check.message}
             </p>
-          )}
-          <button
-            type="button"
-            className="st-btn pub-go"
-            disabled={check.kind !== "ok" || busy !== null}
-            onClick={() => void publish(slug)}
-          >
-            {busy === "publish" ? "Publishing…" : "Publish now"}
-          </button>
-          <p className="pub-small">
-            You can keep editing after this. Your changes go online only when you press Update.
-          </p>
+            {error && (
+              <p className="pub-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button
+              type="button"
+              className="st-btn pub-go"
+              disabled={check.kind !== "ok" || busy !== null}
+              onClick={() => void publish(slug)}
+            >
+              {busy === "publish" ? "Publishing…" : "Publish"}
+            </button>
+          </div>
+          <div className="pub-foot">
+            <span>You can keep editing after publishing. Changes go live when you press Update.</span>
+          </div>
         </>
       )}
     </div>

@@ -1,3 +1,5 @@
+import "@fontsource-variable/inter/opsz.css";
+import "@fontsource-variable/source-serif-4/opsz.css";
 import "@/components/site/site.css";
 
 export default function SiteNotFound() {

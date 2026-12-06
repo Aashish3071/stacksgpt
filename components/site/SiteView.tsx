@@ -1,13 +1,15 @@
 /* eslint-disable @next/next/no-img-element -- photos come from our own proxy at many sizes */
 import type { CSSProperties, ReactNode } from "react";
+import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "@/lib/sites/categories";
 import { PALETTES, type CategoryId, type SiteContent } from "@/lib/sites/content";
 
 /**
  * The website an owner gets. Pure and client-safe: the editor renders it for
- * the live preview, and the server renders it for full-page previews.
- * Layout responds to its own width (container queries), not the window.
+ * the live preview, the dashboard for thumbnails, and the server for
+ * published sites. Layout responds to its own width (container queries),
+ * not the window, so previews at any size show the real layout.
  */
 
 type Props = { place: Place; content: SiteContent; category: CategoryId };
@@ -24,8 +26,9 @@ function whatsappNumber(raw: string): string {
 }
 
 function directionsUrl(place: Place): string {
+  if (place.demo) return "https://www.google.com/maps";
   const params = new URLSearchParams({ api: "1", query: place.name, query_place_id: place.id });
-  return place.demo ? "https://www.google.com/maps" : `https://www.google.com/maps/search/?${params}`;
+  return `https://www.google.com/maps/search/?${params}`;
 }
 
 function splitHours(line: string): [string, string] {
@@ -38,20 +41,24 @@ function indiaToday(): string {
   return new Intl.DateTimeFormat("en-IN", { weekday: "long", timeZone: "Asia/Kolkata" }).format(new Date());
 }
 
-function todayLine(place: Place): string | null {
+function indiaYear(): string {
+  return new Intl.DateTimeFormat("en-IN", { year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date());
+}
+
+function todayHours(place: Place): string | null {
   const today = indiaToday();
   const line = place.hours?.lines.find((l) => l.startsWith(today));
   return line ? splitHours(line)[1] : null;
 }
 
-function Stars({ value, size = 14 }: { value: number; size?: number }) {
+function Stars({ value, size = 15 }: { value: number; size?: number }) {
   return (
-    <span className="sg-stars" aria-label={`${value} out of 5`}>
+    <span className="sg-stars" role="img" aria-label={`${value.toFixed(1)} out of 5 stars`}>
       {[0, 1, 2, 3, 4].map((i) => (
         <svg key={i} width={size} height={size} viewBox="0 0 20 20" aria-hidden>
           <path
-            d="M10 1.6l2.5 5.3 5.8.7-4.3 4 1.1 5.8L10 14.6l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"
-            fill={i < Math.round(value) ? "#f2a516" : "#d9dde3"}
+            d="M10 1.8l2.4 5.1 5.6.6-4.2 3.8 1.2 5.5L10 14l-5 2.8 1.2-5.5L2 7.5l5.6-.6z"
+            fill={i < Math.round(value) ? "#f5a623" : "#e2e4e8"}
           />
         </svg>
       ))}
@@ -59,38 +66,16 @@ function Stars({ value, size = 14 }: { value: number; size?: number }) {
   );
 }
 
-const Icon = {
-  phone: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path d="M6.6 2.8c.5-.4 1.3-.3 1.7.3l2.2 3.3c.4.6.3 1.3-.2 1.8L8.9 9.4a12.6 12.6 0 0 0 5.7 5.7l1.2-1.4c.5-.5 1.2-.6 1.8-.2l3.3 2.2c.6.4.7 1.2.3 1.7l-1.6 2.1c-.6.8-1.6 1.1-2.6.8C10.6 18.5 5.5 13.4 3.6 7.1c-.3-1 0-2 .8-2.6z" fill="currentColor" />
-    </svg>
-  ),
-  whatsapp: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path d="M12 2.5a9.4 9.4 0 0 0-8.1 14.2L2.6 21.4l4.8-1.3A9.4 9.4 0 1 0 12 2.5zm5.4 13.3c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z" fill="currentColor" />
-    </svg>
-  ),
-  pin: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z" fill="currentColor" />
-      <circle cx="12" cy="10" r="2.6" fill="var(--sg-surface)" />
-    </svg>
-  ),
-  mail: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  ),
-  clock: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  ),
-};
+type ActionLink = { key: string; label: string; href: string; icon: ReactNode; external?: boolean };
 
-type ActionLink = { label: string; href: string; icon: ReactNode; external?: boolean };
+function ActionA({ a, className }: { a: ActionLink; className: string }) {
+  return (
+    <a className={className} href={a.href} {...(a.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+      {a.icon}
+      <span>{a.label}</span>
+    </a>
+  );
+}
 
 export function SiteView({ place, content, category }: Props) {
   const palette = PALETTES[content.theme.palette];
@@ -98,17 +83,20 @@ export function SiteView({ place, content, category }: Props) {
   const phone = content.contact.phone || place.internationalPhone || place.phone || "";
   const whatsapp = content.contact.whatsapp;
   const email = content.contact.email;
-  const directions = directionsUrl(place);
-  const today = todayLine(place);
+  const today = todayHours(place);
+  const todayName = indiaToday();
   const show = content.sections;
   const photos = place.photos;
+  const kind = place.primaryTypeLabel ?? cat.label;
 
-  const call: ActionLink | null = phone ? { label: "Call now", href: `tel:${digits(phone)}`, icon: Icon.phone } : null;
-  const wa: ActionLink | null = whatsapp
-    ? { label: "WhatsApp", href: `https://wa.me/${whatsappNumber(whatsapp)}`, icon: Icon.whatsapp, external: true }
+  const call: ActionLink | null = phone
+    ? { key: "call", label: "Call now", href: `tel:${digits(phone)}`, icon: <Icon name="call" /> }
     : null;
-  const dir: ActionLink = { label: "Get directions", href: directions, icon: Icon.pin, external: true };
-  const mail: ActionLink | null = email ? { label: "Send an enquiry", href: `mailto:${email}`, icon: Icon.mail } : null;
+  const wa: ActionLink | null = whatsapp
+    ? { key: "wa", label: "WhatsApp", href: `https://wa.me/${whatsappNumber(whatsapp)}`, icon: <WhatsAppIcon />, external: true }
+    : null;
+  const dir: ActionLink = { key: "dir", label: "Get directions", href: directionsUrl(place), icon: <Icon name="pin" />, external: true };
+  const mail: ActionLink | null = email ? { key: "mail", label: "Send an enquiry", href: `mailto:${email}`, icon: <Icon name="mail" /> } : null;
 
   const primary =
     (content.hero.primaryAction === "call" && call) ||
@@ -117,42 +105,34 @@ export function SiteView({ place, content, category }: Props) {
     (content.hero.primaryAction === "directions" && dir) ||
     call ||
     dir;
-  const secondary = [call, wa, dir].filter((a): a is ActionLink => Boolean(a) && a !== primary)[0];
-  const barActions = [call, wa, dir].filter((a): a is ActionLink => Boolean(a)).slice(0, 3);
+  const others = [call, wa, mail, dir].filter((a): a is ActionLink => Boolean(a) && a !== primary);
+  const secondary = others[0];
+  const barActions = [primary, ...others].filter(Boolean).slice(0, 2) as ActionLink[];
 
   const style = {
     "--sg-primary": palette.primary,
-    "--sg-primary-ink": palette.primaryInk,
-    "--sg-bg": palette.bg,
-    "--sg-surface": palette.surface,
+    "--sg-on-primary": palette.primaryInk,
+    "--sg-tint": palette.bg,
     "--sg-soft": palette.soft,
     "--sg-ink": palette.ink,
     "--sg-muted": palette.muted,
   } as CSSProperties;
 
-  const A = ({ a, className }: { a: ActionLink; className: string }) => (
-    <a className={className} href={a.href} {...(a.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-      <span className="sg-ico">{a.icon}</span>
-      {a.label}
-    </a>
-  );
-
   const nav = [
-    show.about && ["About", "#about"],
+    show.about && (content.about.body || content.about.heading) && ["About", "#about"],
     show.services && content.services.items.length > 0 && [content.services.heading || "Services", "#services"],
-    show.hours && place.hours && ["Timings", "#hours"],
-    ["Contact", "#contact"],
+    show.reviews && place.reviews.length > 0 && ["Reviews", "#reviews"],
+    ["Contact", "#visit"],
   ].filter(Boolean) as [string, string][];
+
+  const openLine = today === null ? null : /closed/i.test(today) ? "Closed today" : `Open today, ${today}`;
 
   return (
     <div className={`sg sg-font-${content.theme.font}`} style={style}>
       <header className="sg-top">
         <div className="sg-wrap sg-top-in">
           <a href="#top" className="sg-brand">
-            <span className="sg-mono" aria-hidden>
-              {place.name.trim().charAt(0).toUpperCase()}
-            </span>
-            <span className="sg-brand-name">{place.name}</span>
+            {place.name}
           </a>
           <nav className="sg-nav" aria-label="Sections">
             {nav.map(([label, href]) => (
@@ -161,143 +141,166 @@ export function SiteView({ place, content, category }: Props) {
               </a>
             ))}
           </nav>
-          {primary && <A a={primary} className="sg-btn sg-btn-sm" />}
+          {primary && <ActionA a={primary} className="sg-btn sg-btn-sm" />}
         </div>
       </header>
 
       <main id="top">
-        <section className="sg-hero sg-wrap">
+        <section className={`sg-hero sg-wrap ${photos[0] ? "" : "is-text"}`}>
           <div className="sg-hero-copy">
-            <p className="sg-kicker">
-              {place.primaryTypeLabel ?? cat.label}
-              {place.area ? ` · ${place.area}` : ""}
+            <p className="sg-kind">
+              {kind}
+              {place.area ? ` in ${place.area}` : ""}
             </p>
             <h1>{content.hero.headline}</h1>
             {content.hero.subheadline && <p className="sg-lead">{content.hero.subheadline}</p>}
             <div className="sg-ctas">
-              {primary && <A a={primary} className="sg-btn" />}
-              {secondary && <A a={secondary} className="sg-btn sg-btn-ghost" />}
+              {primary && <ActionA a={primary} className="sg-btn" />}
+              {secondary && <ActionA a={secondary} className="sg-btn sg-btn-line" />}
             </div>
             {place.rating && place.ratingCount ? (
               <p className="sg-rating">
                 <Stars value={place.rating} />
-                <b>{place.rating.toFixed(1)}</b> from {place.ratingCount} Google reviews
+                <span>
+                  <b>{place.rating.toFixed(1)}</b> from {place.ratingCount} reviews on Google
+                </span>
               </p>
             ) : null}
           </div>
           {photos[0] && (
-            <figure className="sg-hero-photo">
-              <img src={photos[0].url} alt={`${place.name}`} />
+            <figure className="sg-hero-media">
+              <img src={photos[0].url} alt={place.name} />
+              {openLine && show.hours && (
+                <figcaption className="sg-open">
+                  <span className={`sg-open-dot ${/closed/i.test(openLine) ? "is-closed" : ""}`} aria-hidden />
+                  {openLine}
+                </figcaption>
+              )}
             </figure>
           )}
         </section>
 
-        <section className="sg-strip" id="contact">
-          <div className="sg-wrap sg-strip-in">
+        <section className="sg-facts" aria-label="At a glance">
+          <div className="sg-wrap sg-facts-in">
             {today !== null && (
-              <div>
-                <span className="sg-ico">{Icon.clock}</span>
+              <div className="sg-fact">
+                <Icon name="clock" />
                 <div>
-                  <p className="sg-label">Today</p>
-                  <p>{today}</p>
+                  <p className="sg-fact-label">Today</p>
+                  <p className="sg-fact-value">{today}</p>
                 </div>
               </div>
             )}
             {phone && (
-              <div>
-                <span className="sg-ico">{Icon.phone}</span>
+              <div className="sg-fact">
+                <Icon name="call" />
                 <div>
-                  <p className="sg-label">Phone</p>
-                  <p>
+                  <p className="sg-fact-label">Phone</p>
+                  <p className="sg-fact-value">
                     <a href={`tel:${digits(phone)}`}>{phone}</a>
                   </p>
                 </div>
               </div>
             )}
-            <div>
-              <span className="sg-ico">{Icon.pin}</span>
+            <div className="sg-fact">
+              <Icon name="pin" />
               <div>
-                <p className="sg-label">Address</p>
-                <p>{place.address}</p>
+                <p className="sg-fact-label">Address</p>
+                <p className="sg-fact-value">{place.address}</p>
               </div>
             </div>
           </div>
         </section>
 
         {show.about && (content.about.body || content.about.heading) && (
-          <section className="sg-section sg-wrap sg-about" id="about">
-            <div>
+          <section className={`sg-section sg-wrap sg-about ${photos[1] ? "" : "is-text"}`} id="about">
+            {photos[1] && (
+              <figure className="sg-about-media">
+                <img src={photos[1].url} alt="" loading="lazy" />
+              </figure>
+            )}
+            <div className="sg-about-copy">
               <h2>{content.about.heading}</h2>
               <p className="sg-body">{content.about.body}</p>
             </div>
-            {photos[1] && (
-              <figure className="sg-about-photo">
-                <img src={photos[1].url} alt="" />
-              </figure>
-            )}
           </section>
         )}
 
         {show.services && content.services.items.length > 0 && (
-          <section className="sg-section sg-wrap" id="services">
-            <h2>{content.services.heading}</h2>
-            <div className="sg-cards">
-              {content.services.items.map((s, i) => (
-                <article key={`${s.name}-${i}`} className="sg-card">
-                  <span className="sg-card-num">{String(i + 1).padStart(2, "0")}</span>
-                  <h3>{s.name}</h3>
-                  {s.description && <p>{s.description}</p>}
-                </article>
-              ))}
+          <section className="sg-section sg-band" id="services">
+            <div className="sg-wrap">
+              <div className="sg-head">
+                <h2>{content.services.heading}</h2>
+                {call && (
+                  <p className="sg-head-aside">
+                    Not sure what you need? <a href={call.href}>Call us</a> and we will help.
+                  </p>
+                )}
+              </div>
+              <ul className="sg-services">
+                {content.services.items.map((s, i) => (
+                  <li key={`${s.name}-${i}`}>
+                    <h3>{s.name}</h3>
+                    {s.description && <p>{s.description}</p>}
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
         )}
 
         {show.reviews && place.reviews.length > 0 && (
-          <section className="sg-section sg-soft-bg" id="reviews">
-            <div className="sg-wrap">
-              <div className="sg-head-row">
-                <h2>What people say</h2>
-                {place.rating ? (
-                  <p className="sg-rating">
-                    <Stars value={place.rating} />
-                    <b>{place.rating.toFixed(1)}</b> on Google
-                  </p>
-                ) : null}
-              </div>
-              <div className="sg-reviews">
-                {place.reviews.slice(0, 3).map((r, i) => (
-                  <figure key={i} className="sg-review">
-                    <Stars value={r.rating} size={13} />
-                    <blockquote>{r.text.length > 320 ? `${r.text.slice(0, 317)}…` : r.text}</blockquote>
-                    <figcaption>
-                      {r.authorUri ? (
-                        <a href={r.authorUri} target="_blank" rel="noopener noreferrer">
-                          {r.author}
-                        </a>
-                      ) : (
-                        r.author
-                      )}
-                      {r.relativeTime ? <span> · {r.relativeTime}</span> : null}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-              <p className="sg-attrib">Reviews from Google</p>
+          <section className="sg-section sg-wrap" id="reviews">
+            <div className="sg-head">
+              <h2>What people say</h2>
+              {place.rating ? (
+                <div className="sg-score">
+                  <p className="sg-score-num">{place.rating.toFixed(1)}</p>
+                  <div>
+                    <Stars value={place.rating} size={16} />
+                    <p>{place.ratingCount ? `${place.ratingCount} reviews on Google` : "On Google"}</p>
+                  </div>
+                </div>
+              ) : null}
             </div>
+            <div className="sg-reviews">
+              {place.reviews.slice(0, 3).map((r, i) => (
+                <figure key={i} className="sg-review">
+                  <Stars value={r.rating} size={14} />
+                  <blockquote>{r.text.length > 320 ? `${r.text.slice(0, 317)}…` : r.text}</blockquote>
+                  <figcaption>
+                    <span className="sg-review-avatar" aria-hidden>
+                      {r.author.trim().charAt(0).toUpperCase()}
+                    </span>
+                    <span>
+                      <b>
+                        {r.authorUri ? (
+                          <a href={r.authorUri} target="_blank" rel="noopener noreferrer">
+                            {r.author}
+                          </a>
+                        ) : (
+                          r.author
+                        )}
+                      </b>
+                      {r.relativeTime && <span className="sg-review-time">{r.relativeTime}</span>}
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+            <p className="sg-attrib">Reviews from Google</p>
           </section>
         )}
 
         {show.gallery && photos.length > 2 && (
           <section className="sg-section sg-wrap" id="photos">
             <h2>Photos</h2>
-            <div className="sg-gallery">
-              {photos.slice(2, 8).map((p, i) => (
+            <div className={`sg-gallery is-${Math.min(photos.length - 2, 5)}`}>
+              {photos.slice(2, 7).map((p, i) => (
                 <figure key={i}>
                   <img src={p.url} alt="" loading="lazy" />
                   {p.attribution && (
                     <figcaption>
-                      Photo:{" "}
                       {p.attribution.uri ? (
                         <a href={p.attribution.uri} target="_blank" rel="noopener noreferrer">
                           {p.attribution.name}
@@ -313,85 +316,147 @@ export function SiteView({ place, content, category }: Props) {
           </section>
         )}
 
-        {(show.hours && place.hours) || show.location ? (
-          <section className="sg-section sg-wrap sg-visit">
-            {show.hours && place.hours && (
-              <div id="hours" className="sg-panel">
-                <h2>Timings</h2>
-                <table className="sg-hours">
-                  <tbody>
-                    {place.hours.lines.map((line) => {
-                      const [day, time] = splitHours(line);
-                      const isToday = day === indiaToday();
-                      return (
-                        <tr key={day} className={isToday ? "sg-today" : undefined}>
-                          <th scope="row">{day}</th>
-                          <td>{time}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            {show.location && (
-              <div id="location" className="sg-panel sg-location">
-                <h2>Visit us</h2>
-                <div className="sg-map" aria-hidden>
-                  <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
-                    <rect width="400" height="180" fill="var(--sg-soft)" />
-                    <path d="M-10 130 C 90 100, 180 160, 260 120 S 380 80, 420 96" fill="none" stroke="var(--sg-surface)" strokeWidth="16" />
-                    <path d="M120 -10 L 150 200" stroke="var(--sg-surface)" strokeWidth="10" />
-                    <path d="M300 -10 L 280 200" stroke="var(--sg-surface)" strokeWidth="8" />
-                  </svg>
-                  <span className="sg-map-pin">{Icon.pin}</span>
+        {((show.hours && place.hours) || show.location) && (
+          <section className="sg-section sg-wrap" id="visit">
+            <div className="sg-visit">
+              {show.hours && place.hours && (
+                <div className="sg-visit-col" id="hours">
+                  <h2>Opening hours</h2>
+                  <table className="sg-hours">
+                    <tbody>
+                      {place.hours.lines.map((line) => {
+                        const [day, time] = splitHours(line);
+                        const isToday = day === todayName;
+                        return (
+                          <tr key={day} className={isToday ? "is-today" : undefined}>
+                            <th scope="row">
+                              {day}
+                              {isToday && <span className="sg-today-tag">Today</span>}
+                            </th>
+                            <td>{time}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
-                <p className="sg-body">{place.address}</p>
-                <A a={dir} className="sg-btn sg-btn-ghost" />
-              </div>
-            )}
+              )}
+              {show.location && (
+                <div className="sg-visit-col" id="location">
+                  <h2>Visit us</h2>
+                  <ul className="sg-contact">
+                    <li>
+                      <Icon name="pin" />
+                      <span>{place.address}</span>
+                    </li>
+                    {phone && (
+                      <li>
+                        <Icon name="call" />
+                        <a href={`tel:${digits(phone)}`}>{phone}</a>
+                      </li>
+                    )}
+                    {whatsapp && wa && (
+                      <li>
+                        <WhatsAppIcon />
+                        <a href={wa.href} target="_blank" rel="noopener noreferrer">
+                          {whatsapp}
+                        </a>
+                      </li>
+                    )}
+                    {email && (
+                      <li>
+                        <Icon name="mail" />
+                        <a href={`mailto:${email}`}>{email}</a>
+                      </li>
+                    )}
+                  </ul>
+                  <ActionA a={dir} className="sg-btn sg-btn-line" />
+                </div>
+              )}
+            </div>
           </section>
-        ) : null}
+        )}
 
         {show.faq && content.faq.length > 0 && (
           <section className="sg-section sg-wrap sg-faq-wrap" id="faq">
-            <h2>Questions</h2>
+            <div className="sg-faq-intro">
+              <h2>Questions</h2>
+              <p className="sg-body">Anything else you would like to know? We are happy to help.</p>
+              {primary && <ActionA a={primary} className="sg-btn sg-btn-line" />}
+            </div>
             <div className="sg-faq">
               {content.faq.map((f, i) => (
                 <details key={i}>
-                  <summary>{f.q}</summary>
+                  <summary>
+                    {f.q}
+                    <Icon name="plus" size={20} />
+                  </summary>
                   <p>{f.a}</p>
                 </details>
               ))}
             </div>
           </section>
         )}
+
+        <section className="sg-cta">
+          <div className="sg-wrap sg-cta-in">
+            <div>
+              <h2>Visit {place.name}</h2>
+              <p>{place.area ?? place.address}</p>
+            </div>
+            <div className="sg-ctas">
+              {primary && <ActionA a={primary} className="sg-btn sg-btn-invert" />}
+              {secondary && <ActionA a={secondary} className="sg-btn sg-btn-ghost-invert" />}
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="sg-foot">
-        <div className="sg-wrap sg-foot-in">
-          <div>
-            <p className="sg-foot-name">{place.name}</p>
-            <p>{place.address}</p>
-            {phone && (
+        <div className="sg-wrap">
+          <div className="sg-foot-grid">
+            <div>
+              <p className="sg-foot-name">{place.name}</p>
+              <p>{place.address}</p>
+            </div>
+            <div>
+              <p className="sg-foot-label">Contact</p>
+              {phone && (
+                <p>
+                  <a href={`tel:${digits(phone)}`}>{phone}</a>
+                </p>
+              )}
+              {email && (
+                <p>
+                  <a href={`mailto:${email}`}>{email}</a>
+                </p>
+              )}
               <p>
-                <a href={`tel:${digits(phone)}`}>{phone}</a>
+                <a href={dir.href} target="_blank" rel="noopener noreferrer">
+                  Directions
+                </a>
               </p>
-            )}
-            {email && (
-              <p>
-                <a href={`mailto:${email}`}>{email}</a>
-              </p>
+            </div>
+            {today !== null && (
+              <div>
+                <p className="sg-foot-label">Today</p>
+                <p>{today}</p>
+              </div>
             )}
           </div>
-          <p className="sg-made">Website made with StacksGPT</p>
+          <div className="sg-foot-base">
+            <p>
+              © {indiaYear()} {place.name}
+            </p>
+            <p>Made with StacksGPT</p>
+          </div>
         </div>
       </footer>
 
       {barActions.length > 0 && (
         <nav className="sg-bar" aria-label="Quick actions">
-          {barActions.map((a) => (
-            <A key={a.label} a={a} className="sg-bar-btn" />
+          {barActions.map((a, i) => (
+            <ActionA key={a.key} a={a} className={`sg-bar-btn ${i === 0 ? "is-primary" : ""}`} />
           ))}
         </nav>
       )}

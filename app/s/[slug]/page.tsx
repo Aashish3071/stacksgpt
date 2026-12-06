@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import "@fontsource-variable/inter/opsz.css";
+import "@fontsource-variable/source-serif-4/opsz.css";
 import "@/components/site/site.css";
 import { SiteView } from "@/components/site/SiteView";
 import { getPlace, PlacesUnavailableError } from "@/lib/places/client";

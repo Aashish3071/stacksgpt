@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { choosePlaceAction, createSiteAction, lookupAction, type FoundPlace, type LookupResult } from "@/app/studio/actions";
+import { Icon } from "@/components/ui/Icon";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { CATEGORIES } from "@/lib/sites/categories";
 import { CATEGORY_IDS, type CategoryId } from "@/lib/sites/content";
@@ -87,7 +88,8 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
 
       {demo && (
         <p className="st-demo">
-          <b>Demo mode.</b> No Google Maps key is set, so any search shows sample businesses.
+          <Icon name="info" size={16} />
+          <span>Demo mode: no Google Maps key is set, so searches show sample businesses.</span>
         </p>
       )}
 
@@ -140,6 +142,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
                         {c.typeLabel ? `${c.typeLabel} · ` : ""}
                         {c.address}
                       </span>
+                      <Icon name="chevronRight" size={16} />
                     </button>
                   </li>
                 ))}
@@ -160,7 +163,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
               <p className="st-place-meta">{step.place.address}</p>
               {step.place.rating ? (
                 <p className="st-place-meta">
-                  ★ {step.place.rating.toFixed(1)} · {step.place.ratingCount} Google reviews
+                  {step.place.rating.toFixed(1)} stars from {step.place.ratingCount} Google reviews
                 </p>
               ) : null}
             </div>
@@ -184,10 +187,9 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
           <div className="st-flow-actions">
             <button type="button" className="st-btn st-btn-lg" onClick={() => onCreate(step.place)} disabled={pending}>
               Create my website
+              <Icon name="arrowRight" size={16} />
             </button>
-            <p className="st-hint">
-              You can build a draft now. Before it goes live, we will confirm that you own this listing.
-            </p>
+            <p className="st-hint">This makes a draft. Nothing goes online until you publish it.</p>
           </div>
         </section>
       )}
@@ -200,9 +202,16 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
             Reading your listing and writing the first draft for {step.place.name}. This usually takes under a minute.
           </p>
           <ul className="st-build-list">
-            <li>Name, address, timings and photos from Google</li>
-            <li>A design suited to your kind of business</li>
-            <li>A first draft of the text, ready for you to change</li>
+            {[
+              "Name, address, timings and photos from Google",
+              "A design suited to your kind of business",
+              "A first draft of the text, ready for you to change",
+            ].map((t) => (
+              <li key={t}>
+                <Icon name="check" size={16} />
+                {t}
+              </li>
+            ))}
           </ul>
         </section>
       )}
@@ -214,7 +223,10 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
       )}
 
       <p className="st-back">
-        <Link href="/studio">Back to your websites</Link>
+        <Link href="/studio">
+          <Icon name="arrowLeft" size={16} />
+          Back to your websites
+        </Link>
       </p>
     </div>
   );

@@ -51,6 +51,7 @@ export function SignInPanel({ google, dev }: { google: boolean; dev: boolean }) 
 
   return (
     <div className="st-card st-signin-card">
+      <h2>Sign in</h2>
       {google ? (
         <button type="button" className="st-google" onClick={withGoogle} disabled={busy}>
           <GoogleG />
@@ -58,8 +59,7 @@ export function SignInPanel({ google, dev }: { google: boolean; dev: boolean }) 
         </button>
       ) : (
         <p className="st-note">
-          Google sign-in is not set up on this server yet. Add <code>GOOGLE_CLIENT_ID</code> and{" "}
-          <code>GOOGLE_CLIENT_SECRET</code> to enable it.
+          Google sign-in is not set up on this server yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable it.
         </p>
       )}
 
@@ -77,7 +77,7 @@ export function SignInPanel({ google, dev }: { google: boolean; dev: boolean }) 
           <button className="st-btn st-btn-dark" disabled={busy}>
             Sign in for testing
           </button>
-          <p className="st-hint">Only shown when DEV_SIGN_IN=1 outside production.</p>
+          <p className="st-hint">Shown only when DEV_SIGN_IN=1, never in production.</p>
         </form>
       )}
 

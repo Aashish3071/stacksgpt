@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { saveSiteAction, type PublishState } from "@/app/studio/actions";
 import { SiteView } from "@/components/site/SiteView";
+import { Icon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
 import type { CategoryId, SiteContent } from "@/lib/sites/content";
 import type { MessageRecord } from "@/lib/sites/store";
@@ -122,62 +123,101 @@ export function Editor(props: Props) {
         ? "Unsaved changes"
         : save.kind === "error"
           ? save.message
-          : "All changes saved";
+          : "Saved";
 
   const publishLabel = !live ? "Publish" : hasChanges ? "Update" : "Live";
+  const address = live ? live.url.replace(/^https?:\/\//, "") : "Not published yet";
 
   return (
     <div className="ed">
       <header className="ed-top">
-        <Link href="/studio" className="ed-back">
-          ← Your websites
-        </Link>
-        <p className="ed-title">{place.name}</p>
-        <p className={`ed-status is-${save.kind}`} role="status">
-          {statusText}
-        </p>
+        <div className="ed-top-left">
+          <Link href="/studio" className="st-icon-btn" title="Your websites" aria-label="Back to your websites">
+            <Icon name="arrowLeft" />
+          </Link>
+          <span className="ed-sep" aria-hidden />
+          <p className="ed-title">{place.name}</p>
+          {place.demo && (
+            <span className="st-badge" title="Demo mode is on, so this listing is not real.">
+              Sample listing
+            </span>
+          )}
+        </div>
+
         <div className="ed-device" role="group" aria-label="Preview size">
-          <button type="button" className={device === "desktop" ? "is-on" : ""} onClick={() => setDevice("desktop")}>
+          <button
+            type="button"
+            className={device === "desktop" ? "is-on" : ""}
+            aria-pressed={device === "desktop"}
+            onClick={() => setDevice("desktop")}
+          >
+            <Icon name="monitor" size={16} />
             Computer
           </button>
-          <button type="button" className={device === "phone" ? "is-on" : ""} onClick={() => setDevice("phone")}>
+          <button
+            type="button"
+            className={device === "phone" ? "is-on" : ""}
+            aria-pressed={device === "phone"}
+            onClick={() => setDevice("phone")}
+          >
+            <Icon name="phone" size={16} />
             Phone
           </button>
         </div>
-        <Link href={`/studio/sites/${siteId}/preview`} className="st-btn st-btn-ghost st-btn-sm" target="_blank">
-          Full preview
-        </Link>
-        <div className="ed-publish">
-          <button
-            type="button"
-            className={`st-btn st-btn-sm ed-publish-btn ${live && !hasChanges ? "is-live" : ""}`}
-            aria-expanded={publishOpen}
-            onClick={() => setPublishOpen((o) => !o)}
+
+        <div className="ed-top-right">
+          <p className={`ed-status is-${save.kind}`} role="status">
+            {save.kind === "saved" && <Icon name="check" size={15} />}
+            {save.kind === "saving" && <span className="st-spinner" aria-hidden />}
+            <span>{statusText}</span>
+          </p>
+          <Link
+            href={`/studio/sites/${siteId}/preview`}
+            className="st-btn st-btn-ghost st-btn-sm ed-preview-link"
+            target="_blank"
           >
-            {live && <span className={`ed-live-dot ${hasChanges ? "is-pending" : ""}`} aria-hidden />}
-            {publishLabel}
-          </button>
-          {publishOpen && (
-            <PublishPanel
-              siteId={siteId}
-              businessName={place.name}
-              initialSlug={live?.slug ?? initialSlug}
-              live={live}
-              hasChanges={hasChanges}
-              beforePublish={saveNow}
-              onPublished={setLive}
-              onUnpublished={() => setLive(null)}
-              onClose={closePublish}
-            />
-          )}
+            <Icon name="eye" size={16} />
+            Preview
+          </Link>
+          <div className="ed-publish">
+            <button
+              type="button"
+              className={`st-btn st-btn-sm ed-publish-btn ${live && !hasChanges ? "is-live" : ""}`}
+              aria-expanded={publishOpen}
+              onClick={() => setPublishOpen((o) => !o)}
+            >
+              {live ? <span className={`ed-live-dot ${hasChanges ? "is-pending" : ""}`} aria-hidden /> : <Icon name="globe" size={16} />}
+              {publishLabel}
+            </button>
+            {publishOpen && (
+              <PublishPanel
+                siteId={siteId}
+                businessName={place.name}
+                initialSlug={live?.slug ?? initialSlug}
+                live={live}
+                hasChanges={hasChanges}
+                beforePublish={saveNow}
+                onPublished={setLive}
+                onUnpublished={() => setLive(null)}
+                onClose={closePublish}
+              />
+            )}
+          </div>
         </div>
       </header>
 
       <div className="ed-main">
         <aside className="ed-panel" aria-label="Edit your website">
           <div className="ed-tabs" role="tablist" aria-label="How to edit">
-            <button type="button" role="tab" aria-selected={tab === "chat"} className={tab === "chat" ? "is-on" : ""} onClick={() => setTab("chat")}>
-              Ask AI to change it
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "chat"}
+              className={tab === "chat" ? "is-on" : ""}
+              onClick={() => setTab("chat")}
+            >
+              <Icon name="chat" size={16} />
+              Ask AI
             </button>
             <button
               type="button"
@@ -186,15 +226,10 @@ export function Editor(props: Props) {
               className={tab === "manual" ? "is-on" : ""}
               onClick={() => setTab("manual")}
             >
+              <Icon name="sliders" size={16} />
               Edit by hand
             </button>
           </div>
-
-          {place.demo && (
-            <p className="st-demo">
-              <b>Sample business.</b> Demo mode is on, so this listing is not real.
-            </p>
-          )}
 
           {/* Kept mounted so the conversation survives switching tabs. */}
           <div className="ed-tab-chat" hidden={tab !== "chat"}>
@@ -222,9 +257,11 @@ export function Editor(props: Props) {
         </aside>
 
         <section className={`ed-preview ${aiWorking ? "is-working" : ""}`} aria-label="Live preview" aria-busy={aiWorking}>
+          {aiWorking && <div className="ed-progress" aria-hidden />}
           {aiWorking && (
             <p className="ed-working" role="status">
-              Updating your website…
+              <span className="st-spinner" aria-hidden />
+              Updating your website
             </p>
           )}
           <div
@@ -235,6 +272,12 @@ export function Editor(props: Props) {
               if ((e.target as HTMLElement).closest("a")) e.preventDefault();
             }}
           >
+            <div className="ed-chrome" aria-hidden>
+              <span className="ed-url">
+                <Icon name={live ? "globe" : "info"} size={12} />
+                {address}
+              </span>
+            </div>
             <SiteView place={place} content={content} category={category} />
           </div>
         </section>
