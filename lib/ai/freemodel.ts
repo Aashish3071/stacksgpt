@@ -1,5 +1,6 @@
 import "server-only";
-import { env } from "@/lib/env";
+import { aiFake, env } from "@/lib/env";
+import { fakeCompletion } from "./fake";
 
 /**
  * Minimal client for FreeModel's OpenAI-compatible chat API. Returns the
@@ -34,6 +35,7 @@ async function post(messages: ChatMessage[], maxTokens: number, jsonMode: boolea
 
 /** Asks for a JSON reply. Returns the raw text, or null on failure or truncation. */
 export async function completeJson(messages: ChatMessage[], maxTokens = 4000): Promise<string | null> {
+  if (aiFake) return fakeCompletion(messages);
   if (!env.freemodelApiKey) return null;
   try {
     let res = await post(messages, maxTokens, true);

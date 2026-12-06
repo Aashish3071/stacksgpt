@@ -43,8 +43,11 @@ npm run db:migrate
 npm run dev
 ```
 
-Without `GOOGLE_MAPS_API_KEY` the builder uses three sample businesses, and
-without `FREEMODEL_API_KEY` it uses template text. After changing
+Without `GOOGLE_MAPS_API_KEY` the builder uses three sample businesses. In
+development, `AI_FAKE=1` swaps FreeModel for a stand-in that spends no tokens
+and handles a few chat requests; set `FREEMODEL_API_KEY` only in production,
+so the key is used only by real owners. Without either, drafts use template
+text and chat editing is off. After changing
 `lib/db/schema.ts`, run `npm run db:generate` and commit the new migration.
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.

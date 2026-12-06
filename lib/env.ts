@@ -37,8 +37,14 @@ export const devSignInEnabled = !env.isProduction && read("DEV_SIGN_IN") === "1"
  */
 export const placesDemoMode = !env.mapsApiKey && !env.isProduction;
 
-/** Without a FreeModel key, website copy comes from category templates. */
-export const aiCopyEnabled = Boolean(env.freemodelApiKey);
+/**
+ * A stand-in model for development and tests (AI_FAKE=1). It never calls
+ * FreeModel, so the key is spent only on real owners. Never on in production.
+ */
+export const aiFake = !env.isProduction && read("AI_FAKE") === "1";
+
+/** Without a FreeModel key (or the stand-in), website copy comes from category templates. */
+export const aiCopyEnabled = aiFake || Boolean(env.freemodelApiKey);
 
 export function requireEnv(value: string | undefined, name: string): string {
   if (!value) throw new Error(`${name} is not set. See .env.example.`);
