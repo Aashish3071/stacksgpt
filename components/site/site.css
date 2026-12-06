@@ -713,3 +713,26 @@
     transition: none;
   }
 }
+
+/* Shown when a published site cannot be displayed. */
+.sg-down {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  font-family: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  color: #1b2333;
+  background: #f6f7f9;
+}
+
+.sg-down h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.sg-down p {
+  margin: 0;
+  color: #5b6475;
+}

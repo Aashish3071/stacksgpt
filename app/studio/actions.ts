@@ -3,14 +3,31 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { placesDemoMode } from "@/lib/env";
+import { aiCopyEnabled, placesDemoMode } from "@/lib/env";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
 import { resolveInput } from "@/lib/places/resolve";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
-import { CATEGORY_IDS, SiteContentSchema, type CategoryId } from "@/lib/sites/content";
+import { CATEGORY_IDS, SiteContentSchema, type CategoryId, type SiteContent } from "@/lib/sites/content";
 import { draftContent } from "@/lib/sites/copy";
-import { deleteSite, insertSite, sitesCreatedToday, updateSiteContent } from "@/lib/sites/store";
+import { siteAddress, slugProblem } from "@/lib/sites/address";
+import { chatEdit } from "@/lib/sites/chat";
+import { changedParts } from "@/lib/sites/rules";
+import {
+  addMessages,
+  chatMessagesToday,
+  deleteSite,
+  getMessageSnapshot,
+  getOwnedSite,
+  insertSite,
+  listMessages,
+  publishSite,
+  sitesCreatedToday,
+  slugTaken,
+  unpublishSite,
+  updateSiteContent,
+  type MessageRecord,
+} from "@/lib/sites/store";
 
 const DAILY_SITE_LIMIT = 10;
 
@@ -139,3 +156,120 @@ export async function deleteSiteAction(id: string): Promise<void> {
   redirect("/studio");
 }
 
+
+/* ---------- Publishing ---------- */
+
+export type PublishState = { slug: string; url: string; publishedAt: string; content: SiteContent; category: CategoryId };
+export type PublishActionResult = { ok: true; state: PublishState } | { ok: false; message: string };
+
+export async function checkSlugAction(siteId: string, slug: string): Promise<{ ok: boolean; message?: string }> {
+  await requireUser();
+  const clean = String(slug ?? "").trim().toLowerCase();
+  const problem = slugProblem(clean);
+  if (problem) return { ok: false, message: problem };
+  if (await slugTaken(clean, siteId)) return { ok: false, message: "That address is already taken. Try adding your area." };
+  return { ok: true };
+}
+
+/** Publishes the saved draft. The editor saves any pending changes first. */
+export async function publishAction(siteId: string, slug: string): Promise<PublishActionResult> {
+  const user = await requireUser();
+  const clean = String(slug ?? "").trim().toLowerCase();
+  const problem = slugProblem(clean);
+  if (problem) return { ok: false, message: problem };
+  if (await slugTaken(clean, siteId)) return { ok: false, message: "That address is already taken. Try adding your area." };
+
+  const result = await publishSite(user.id, siteId, clean);
+  if (!result.ok) {
+    return { ok: false, message: result.reason === "taken" ? "That address was just taken. Please choose another." : "This website could not be found." };
+  }
+  const site = await getOwnedSite(user.id, siteId);
+  if (!site?.published) return { ok: false, message: "This website could not be found." };
+  revalidatePath("/studio");
+  return {
+    ok: true,
+    state: {
+      slug: clean,
+      url: siteAddress(clean),
+      publishedAt: site.published.at.toISOString(),
+      content: site.published.content,
+      category: site.published.category,
+    },
+  };
+}
+
+export async function unpublishAction(siteId: string): Promise<{ ok: true }> {
+  const user = await requireUser();
+  await unpublishSite(user.id, siteId);
+  revalidatePath("/studio");
+  return { ok: true };
+}
+
+/* ---------- Chat with the AI editor ---------- */
+
+const DAILY_CHAT_LIMIT = 150;
+const MAX_MESSAGE = 1000;
+
+export type ChatActionResult =
+  | { ok: true; messages: MessageRecord[]; content: SiteContent | null }
+  | { ok: false; message: string };
+
+export async function chatAction(siteId: string, message: string): Promise<ChatActionResult> {
+  const user = await requireUser();
+  const text = typeof message === "string" ? message.trim() : "";
+  if (!text) return { ok: false, message: "Type what you would like to change." };
+  if (text.length > MAX_MESSAGE) return { ok: false, message: `Please keep it under ${MAX_MESSAGE} characters.` };
+  if (!aiCopyEnabled) return { ok: false, message: "AI editing is not set up yet. You can still edit by hand." };
+
+  const site = await getOwnedSite(user.id, siteId);
+  if (!site) return { ok: false, message: "This website could not be found." };
+  if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
+    return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow, or edit by hand." };
+  }
+
+  let place;
+  try {
+    place = await getPlace(site.placeId);
+  } catch (error) {
+    if (error instanceof PlacesUnavailableError) return { ok: false, message: UNAVAILABLE };
+    throw error;
+  }
+  if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
+
+  const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
+  const outcome = await chatEdit({ place, category: site.category, content: site.content, history, message: text });
+
+  if (outcome.ok && outcome.content) {
+    await updateSiteContent(user.id, site.id, outcome.content);
+  }
+  const messages = await addMessages(site.id, [
+    { role: "user", text },
+    {
+      role: "assistant",
+      text: outcome.reply,
+      changed: outcome.ok ? outcome.changed : [],
+      contentBefore: outcome.ok && outcome.content ? site.content : null,
+    },
+  ]);
+  return { ok: true, messages, content: outcome.ok ? outcome.content : null };
+}
+
+/** Puts the site back to how it was before an AI change. */
+export async function undoChatAction(siteId: string, messageId: string): Promise<ChatActionResult> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, siteId);
+  if (!site) return { ok: false, message: "This website could not be found." };
+  const snapshot = await getMessageSnapshot(site.id, String(messageId));
+  if (!snapshot) return { ok: false, message: "That change can no longer be undone." };
+
+  await updateSiteContent(user.id, site.id, snapshot);
+  const messages = await addMessages(site.id, [
+    {
+      role: "assistant",
+      text: "Done. I have put your website back to how it was before that change.",
+      changed: changedParts(site.content, snapshot),
+      contentBefore: site.content,
+    },
+  ]);
+  return { ok: true, messages, content: snapshot };
+}

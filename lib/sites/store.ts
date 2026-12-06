@@ -1,8 +1,10 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, count, desc, eq, gt } from "drizzle-orm";
+import { and, count, desc, eq, gt, isNotNull } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { SiteContentSchema, type CategoryId, type SiteContent } from "./content";
+
+export type Published = { content: SiteContent; category: CategoryId; at: Date };
 
 export type SiteRecord = {
   id: string;
@@ -10,17 +12,29 @@ export type SiteRecord = {
   category: CategoryId;
   status: string;
   content: SiteContent;
+  slug: string | null;
+  published: Published | null;
   createdAt: Date;
   updatedAt: Date;
 };
 
 function toRecord(row: typeof schema.site.$inferSelect): SiteRecord {
+  const published =
+    row.publishedContent && row.publishedAt
+      ? {
+          content: SiteContentSchema.parse(row.publishedContent),
+          category: (row.publishedCategory ?? row.category) as CategoryId,
+          at: row.publishedAt,
+        }
+      : null;
   return {
     id: row.id,
     placeId: row.placeId,
     category: row.category as CategoryId,
     status: row.status,
     content: SiteContentSchema.parse(row.content),
+    slug: row.slug,
+    published,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -85,5 +99,139 @@ export async function sitesCreatedToday(userId: string): Promise<number> {
     .select({ n: count() })
     .from(schema.site)
     .where(and(eq(schema.site.userId, userId), gt(schema.site.createdAt, since)));
+  return row?.n ?? 0;
+}
+
+/* ---------- Publishing ---------- */
+
+export type PublishResult = { ok: true; slug: string; at: Date } | { ok: false; reason: "taken" | "missing" };
+
+function isUniqueViolation(error: unknown): boolean {
+  const e = error as { code?: string; cause?: { code?: string } };
+  return e?.code === "23505" || e?.cause?.code === "23505";
+}
+
+/** Copies the current draft to the live site, claiming the address. */
+export async function publishSite(userId: string, id: string, slug: string): Promise<PublishResult> {
+  const db = getDb();
+  const [row] = await db
+    .select()
+    .from(schema.site)
+    .where(and(eq(schema.site.id, id), eq(schema.site.userId, userId)))
+    .limit(1);
+  if (!row) return { ok: false, reason: "missing" };
+
+  const at = new Date();
+  try {
+    await db
+      .update(schema.site)
+      .set({ slug, publishedContent: row.content, publishedCategory: row.category, publishedAt: at, status: "published" })
+      .where(and(eq(schema.site.id, id), eq(schema.site.userId, userId)));
+  } catch (error) {
+    if (isUniqueViolation(error)) return { ok: false, reason: "taken" };
+    throw error;
+  }
+  return { ok: true, slug, at };
+}
+
+/** Takes the live site offline. The address stays reserved for this site. */
+export async function unpublishSite(userId: string, id: string): Promise<void> {
+  await getDb()
+    .update(schema.site)
+    .set({ publishedContent: null, publishedCategory: null, publishedAt: null, status: "draft" })
+    .where(and(eq(schema.site.id, id), eq(schema.site.userId, userId)));
+}
+
+export async function slugTaken(slug: string, exceptSiteId?: string): Promise<boolean> {
+  const [row] = await getDb().select({ id: schema.site.id }).from(schema.site).where(eq(schema.site.slug, slug)).limit(1);
+  return Boolean(row && row.id !== exceptSiteId);
+}
+
+/** The live version of a site, for the public page. */
+export async function getPublishedSite(slug: string): Promise<{ placeId: string; published: Published } | null> {
+  const [row] = await getDb()
+    .select()
+    .from(schema.site)
+    .where(and(eq(schema.site.slug, slug), isNotNull(schema.site.publishedContent)))
+    .limit(1);
+  if (!row) return null;
+  const record = toRecord(row);
+  return record.published ? { placeId: record.placeId, published: record.published } : null;
+}
+
+/* ---------- Chat with the AI editor ---------- */
+
+export type MessageRecord = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  changed: string[];
+  canUndo: boolean;
+  createdAt: string;
+};
+
+function newMessageId(): string {
+  return `msg_${randomBytes(9).toString("base64url")}`;
+}
+
+function toMessage(row: typeof schema.siteMessage.$inferSelect): MessageRecord {
+  return {
+    id: row.id,
+    role: row.role === "user" ? "user" : "assistant",
+    text: row.text,
+    changed: Array.isArray(row.changed) ? (row.changed as string[]) : [],
+    canUndo: row.contentBefore != null,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+/** Messages in order, oldest first. Callers must check the site belongs to the user. */
+export async function listMessages(siteId: string, limit = 200): Promise<MessageRecord[]> {
+  const rows = await getDb()
+    .select()
+    .from(schema.siteMessage)
+    .where(eq(schema.siteMessage.siteId, siteId))
+    .orderBy(desc(schema.siteMessage.createdAt))
+    .limit(limit);
+  return rows.reverse().map(toMessage);
+}
+
+export async function addMessages(
+  siteId: string,
+  messages: { role: "user" | "assistant"; text: string; changed?: string[]; contentBefore?: SiteContent | null }[],
+): Promise<MessageRecord[]> {
+  const base = Date.now();
+  const rows = messages.map((m, i) => ({
+    id: newMessageId(),
+    siteId,
+    role: m.role,
+    text: m.text,
+    changed: m.changed?.length ? m.changed : null,
+    contentBefore: m.contentBefore ?? null,
+    // Distinct timestamps keep the order stable.
+    createdAt: new Date(base + i),
+  }));
+  const inserted = await getDb().insert(schema.siteMessage).values(rows).returning();
+  return inserted.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).map(toMessage);
+}
+
+export async function getMessageSnapshot(siteId: string, messageId: string): Promise<SiteContent | null> {
+  const [row] = await getDb()
+    .select({ contentBefore: schema.siteMessage.contentBefore })
+    .from(schema.siteMessage)
+    .where(and(eq(schema.siteMessage.id, messageId), eq(schema.siteMessage.siteId, siteId)))
+    .limit(1);
+  const parsed = SiteContentSchema.safeParse(row?.contentBefore);
+  return parsed.success ? parsed.data : null;
+}
+
+/** Owner messages to the AI in the last 24 hours, across all their sites. */
+export async function chatMessagesToday(userId: string): Promise<number> {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const [row] = await getDb()
+    .select({ n: count() })
+    .from(schema.siteMessage)
+    .innerJoin(schema.site, eq(schema.site.id, schema.siteMessage.siteId))
+    .where(and(eq(schema.site.userId, userId), eq(schema.siteMessage.role, "user"), gt(schema.siteMessage.createdAt, since)));
   return row?.n ?? 0;
 }

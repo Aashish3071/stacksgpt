@@ -1,4 +1,4 @@
-import { boolean, index, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 /* ---------- Authentication (shape required by better-auth) ---------- */
 
@@ -81,10 +81,35 @@ export const site = pgTable(
     category: text("category").notNull(),
     status: text("status").notNull().default("draft"),
     content: jsonb("content").notNull(),
+    /** Web address: {slug}.stacksgpt.com. Kept after unpublishing so it stays reserved. */
+    slug: text("slug"),
+    /** Snapshot shown on the live site; null when the site is not published. */
+    publishedContent: jsonb("published_content"),
+    publishedCategory: text("published_category"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("site_user_idx").on(t.userId)],
+  (t) => [index("site_user_idx").on(t.userId), uniqueIndex("site_slug_idx").on(t.slug)],
 );
 
 export type SiteRow = typeof site.$inferSelect;
+
+/** The chat with the AI editor, one row per message. */
+export const siteMessage = pgTable(
+  "site_message",
+  {
+    id: text("id").primaryKey(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "cascade" }),
+    role: text("role").notNull(), // "user" | "assistant"
+    text: text("text").notNull(),
+    /** Labels of the parts of the site this reply changed, if any. */
+    changed: jsonb("changed"),
+    /** The site's content before this reply changed it, so it can be undone. */
+    contentBefore: jsonb("content_before"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("site_message_site_idx").on(t.siteId, t.createdAt)],
+);

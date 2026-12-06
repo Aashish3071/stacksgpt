@@ -1,14 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { SITES_DOMAIN, slugFromHost } from "@/lib/sites/address";
 
 /**
  * One deployment serves both hosts:
  *   stacksgpt.com       marketing site
  *   app.stacksgpt.com   the builder, whose pages live under /studio
  *
+ *   {slug}.stacksgpt.com  a published customer website, served from /s/{slug}
+ *
  * On the app host, /new is served from /studio/new, and /studio/new
  * redirects to /new so addresses stay clean. On the marketing host in
  * production, /studio redirects to the app host. Locally and on preview
- * deployments, /studio works on any host.
+ * deployments, /studio works on any host, and published sites are at
+ * /s/{slug} (or {slug}.localhost).
  */
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL;
@@ -25,6 +29,22 @@ export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   if (PASSTHROUGH.test(pathname)) return NextResponse.next();
+
+  // A published site on its own address.
+  const slug = slugFromHost(host);
+  if (slug && !isAppHost(host)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/s/${slug}${pathname === "/" ? "" : pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
+  // /s/{slug} on any other host: the real address once subdomains are set up.
+  const sitePath = pathname.match(/^\/s\/([a-z0-9-]+)\/?$/);
+  if (sitePath) {
+    return SITES_DOMAIN
+      ? NextResponse.redirect(`https://${sitePath[1]}.${SITES_DOMAIN}/${search}`, 308)
+      : NextResponse.next();
+  }
 
   if (isAppHost(host)) {
     if (pathname === "/studio" || pathname.startsWith("/studio/")) {

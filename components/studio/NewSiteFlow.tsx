@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- listing photos come from our proxy */
 
 import Link from "next/link";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { choosePlaceAction, createSiteAction, lookupAction, type FoundPlace, type LookupResult } from "@/app/studio/actions";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { CATEGORIES } from "@/lib/sites/categories";
@@ -20,7 +20,7 @@ const CATEGORY_HINTS: Record<CategoryId, string> = {
   interior_designer: "Your work shown properly, with a consultation request",
 };
 
-export function NewSiteFlow({ demo }: { demo: boolean }) {
+export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initialQuery?: string }) {
   const [step, setStep] = useState<Step>({ name: "input" });
   const [error, setError] = useState<string | null>(null);
   const [category, setCategory] = useState<CategoryId | null>(null);
@@ -40,6 +40,15 @@ export function NewSiteFlow({ demo }: { demo: boolean }) {
       setStep({ name: "choose", candidates: result.candidates });
     }
   }
+
+  // Arriving from the dashboard's box with a link already pasted: look it up.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !initialQuery.trim()) return;
+    started.current = true;
+    startTransition(async () => handle(await lookupAction(initialQuery)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on arrival
+  }, []);
 
   function onLookup(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -96,6 +105,7 @@ export function NewSiteFlow({ demo }: { demo: boolean }) {
               type="text"
               required
               autoFocus
+              defaultValue={initialQuery}
               autoComplete="off"
               placeholder="maps.app.goo.gl/… or Smile Studio Dental, Andheri"
             />

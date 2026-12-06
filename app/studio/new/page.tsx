@@ -6,13 +6,15 @@ import { placesDemoMode } from "@/lib/env";
 export const metadata = { title: "Create a website" };
 export const dynamic = "force-dynamic";
 
-export default async function NewSitePage() {
+export default async function NewSitePage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const user = await requireUser();
+  const q = (await searchParams).q;
+  const initialQuery = (Array.isArray(q) ? q[0] : q)?.slice(0, 2000) ?? "";
   return (
     <>
       <StudioHeader user={user} />
       <main className="st-wrap st-page st-narrow">
-        <NewSiteFlow demo={placesDemoMode} />
+        <NewSiteFlow demo={placesDemoMode} initialQuery={initialQuery} />
       </main>
     </>
   );

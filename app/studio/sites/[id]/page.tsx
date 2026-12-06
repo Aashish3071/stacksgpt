@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { Editor } from "@/components/studio/Editor";
 import { requireUser } from "@/lib/auth";
 import { getPlace } from "@/lib/places/client";
-import { getOwnedSite } from "@/lib/sites/store";
+import { aiCopyEnabled } from "@/lib/env";
+import { siteAddress } from "@/lib/sites/address";
+import { getOwnedSite, listMessages } from "@/lib/sites/store";
 
 export const metadata = { title: "Edit website" };
 export const dynamic = "force-dynamic";
@@ -27,5 +29,28 @@ export default async function EditSitePage({ params }: { params: Promise<{ id: s
     );
   }
 
-  return <Editor siteId={site.id} initialCategory={site.category} initialContent={site.content} place={place} />;
+  const messages = await listMessages(site.id);
+  const live =
+    site.published && site.slug
+      ? {
+          slug: site.slug,
+          url: siteAddress(site.slug),
+          publishedAt: site.published.at.toISOString(),
+          content: site.published.content,
+          category: site.published.category,
+        }
+      : null;
+
+  return (
+    <Editor
+      siteId={site.id}
+      initialCategory={site.category}
+      initialContent={site.content}
+      place={place}
+      aiEnabled={aiCopyEnabled}
+      initialMessages={messages}
+      initialSlug={site.slug}
+      initialLive={live}
+    />
+  );
 }

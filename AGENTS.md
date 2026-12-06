@@ -13,4 +13,5 @@ page (`app/page.tsx`) and the website builder under `app/studio` (see README).
   the database. Store the place ID and fetch details live.
 - Website copy must not invent facts: no prices, years of experience, awards,
   "best"-style superlatives or promises of results. `lib/sites/copy.ts`
-  enforces this; keep its tests passing.
+  enforces this for first drafts and `lib/sites/rules.ts` for chat edits
+  (facts the owner types in chat are allowed); keep their tests passing.

@@ -7,6 +7,8 @@ owner can edit. One Next.js app serves two hosts:
 - `app.stacksgpt.com`: the builder ("Studio", `app/studio`). `middleware.ts`
   serves `/new` on the app host from `/studio/new`. Locally, open
   `http://localhost:3000/studio`.
+- `{slug}.stacksgpt.com`: published customer websites (`app/s/[slug]`).
+  Locally they are at `/s/{slug}`, or `{slug}.localhost:3000`.
 
 ## Builder
 
@@ -15,15 +17,22 @@ owner can edit. One Next.js app serves two hosts:
    (`lib/places/resolve.ts`), pick their listing and confirm the category.
 3. A first draft is written from the listing (`lib/sites/copy.ts`, falling
    back to templates in `lib/sites/categories.ts`) and saved as a draft site.
-4. The editor (`components/studio/Editor.tsx`) autosaves changes and previews
-   the site on phone and computer sizes (`components/site/SiteView.tsx`).
+4. The editor (`components/studio/Editor.tsx`) previews the site on phone and
+   computer sizes (`components/site/SiteView.tsx`). Owners change it either by
+   asking the AI in plain words (`ChatPanel`, `lib/sites/chat.ts`) or by hand
+   (`ManualPanel`, autosaved). Every AI change is checked by
+   `lib/sites/rules.ts`, saved, and can be undone.
+5. Publishing (`PublishPanel`) copies the saved draft to the live site at the
+   address the owner chooses. Later edits stay in the draft until the owner
+   presses Update; the site can also be taken offline.
 
 Only the Google place ID is stored. Name, address, hours, rating, reviews and
 photos are fetched live from the Places API, as Google's terms require, and
 photos go through a signed proxy (`app/api/places/photo`).
 
-Not built yet: publishing (subdomains and custom domains) and verifying that
-the person signing in owns the listing.
+Not built yet: custom domains, and verifying that the person signing in owns
+the listing. Until verification exists, anyone signed in can publish a site
+for any listing.
 
 ## Develop
 

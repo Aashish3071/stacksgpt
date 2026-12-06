@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import { aiCopyEnabled, env } from "@/lib/env";
+import { completeJson, extractJson } from "@/lib/ai/freemodel";
+import { aiCopyEnabled } from "@/lib/env";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES, templateContent } from "./categories";
 import type { CategoryId, SiteContent } from "./content";
@@ -11,8 +12,6 @@ import type { CategoryId, SiteContent } from "./content";
  * when no key is set, when the call fails or returns unusable JSON, or when a
  * field breaks the rules below. The owner can edit everything after.
  */
-
-const TIMEOUT_MS = 60_000;
 
 // Plain shapes only: limits are enforced after parsing, not in the schema.
 const DraftSchema = z.object({
@@ -62,6 +61,15 @@ export function breaksRules(text: string): boolean {
   return BANNED.some((re) => re.test(text));
 }
 
+/**
+ * True if every rule the text breaks is also "broken" by something the
+ * owner wrote: an owner who tells us their price or their 12 years of
+ * practice may have it on their site; the model may not invent it.
+ */
+export function ownerSupplied(text: string, ownerTexts: string[]): boolean {
+  return BANNED.filter((re) => re.test(text)).every((re) => ownerTexts.some((t) => re.test(t)));
+}
+
 function clip(text: string, max: number): string {
   const t = text.replace(/\s+/g, " ").trim();
   if (t.length <= max) return t;
@@ -97,7 +105,7 @@ export function mergeDraft(base: SiteContent, draft: Draft): SiteContent {
   return out;
 }
 
-function factsFor(place: Place, category: CategoryId) {
+export function factsFor(place: Place, category: CategoryId) {
   return {
     business_name: place.name,
     kind_of_business: CATEGORIES[category].label,
@@ -109,66 +117,27 @@ function factsFor(place: Place, category: CategoryId) {
   };
 }
 
-/** Pulls the JSON object out of a reply, tolerating code fences or stray text. */
+/** Reads a draft out of a model reply; null if it is not the expected shape. */
 export function parseDraft(text: string): Draft | null {
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
-  try {
-    const parsed = DraftSchema.safeParse(JSON.parse(text.slice(start, end + 1)));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
-}
-
-type ChatResponse = { choices?: { message?: { content?: string | null }; finish_reason?: string }[] };
-
-async function complete(user: string, jsonMode: boolean): Promise<Response> {
-  return fetch(`${env.freemodelBaseUrl}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${env.freemodelApiKey}`,
-    },
-    body: JSON.stringify({
-      model: env.freemodelModel,
-      max_tokens: 4000,
-      temperature: 0.4,
-      messages: [
-        { role: "system", content: SYSTEM },
-        { role: "user", content: user },
-      ],
-      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
-    }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-    cache: "no-store",
-  });
+  const parsed = DraftSchema.safeParse(extractJson(text));
+  return parsed.success ? parsed.data : null;
 }
 
 export async function draftContent(place: Place, category: CategoryId): Promise<SiteContent> {
   const base = templateContent(category, { name: place.name, area: place.area });
   if (!aiCopyEnabled) return base;
 
-  const user = `Write the first draft of the website for this ${CATEGORIES[category].noun}.\n\nFacts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}`;
-  try {
-    let res = await complete(user, true);
-    // Some models reject JSON mode; the prompt already asks for JSON.
-    if (res.status === 400) res = await complete(user, false);
-    if (!res.ok) {
-      console.error(`Copy draft failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
-      return base;
-    }
-    const data = (await res.json()) as ChatResponse;
-    const choice = data.choices?.[0];
-    const draft = choice?.finish_reason === "length" ? null : parseDraft(choice?.message?.content ?? "");
-    if (!draft) {
-      console.error("Copy draft failed: reply was not usable JSON");
-      return base;
-    }
-    return mergeDraft(base, draft);
-  } catch (error) {
-    console.error("Copy draft failed:", error);
+  const reply = await completeJson([
+    { role: "system", content: SYSTEM },
+    {
+      role: "user",
+      content: `Write the first draft of the website for this ${CATEGORIES[category].noun}.\n\nFacts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}`,
+    },
+  ]);
+  const draft = reply ? parseDraft(reply) : null;
+  if (!draft) {
+    if (reply) console.error("Copy draft failed: reply was not usable JSON");
     return base;
   }
+  return mergeDraft(base, draft);
 }

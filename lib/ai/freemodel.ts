@@ -1,0 +1,69 @@
+import "server-only";
+import { env } from "@/lib/env";
+
+/**
+ * Minimal client for FreeModel's OpenAI-compatible chat API. Returns the
+ * reply text, or null when the call fails for any reason; callers decide
+ * what to fall back to. Errors are logged without the request body.
+ */
+
+export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
+
+type ChatResponse = { choices?: { message?: { content?: string | null }; finish_reason?: string }[] };
+
+const TIMEOUT_MS = 60_000;
+
+async function post(messages: ChatMessage[], maxTokens: number, jsonMode: boolean): Promise<Response> {
+  return fetch(`${env.freemodelBaseUrl}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${env.freemodelApiKey}`,
+    },
+    body: JSON.stringify({
+      model: env.freemodelModel,
+      max_tokens: maxTokens,
+      temperature: 0.4,
+      messages,
+      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    cache: "no-store",
+  });
+}
+
+/** Asks for a JSON reply. Returns the raw text, or null on failure or truncation. */
+export async function completeJson(messages: ChatMessage[], maxTokens = 4000): Promise<string | null> {
+  if (!env.freemodelApiKey) return null;
+  try {
+    let res = await post(messages, maxTokens, true);
+    // Some models reject JSON mode; the prompts already ask for JSON.
+    if (res.status === 400) res = await post(messages, maxTokens, false);
+    if (!res.ok) {
+      console.error(`FreeModel request failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+      return null;
+    }
+    const data = (await res.json()) as ChatResponse;
+    const choice = data.choices?.[0];
+    if (choice?.finish_reason === "length") {
+      console.error("FreeModel reply was cut off at the token limit");
+      return null;
+    }
+    return choice?.message?.content ?? null;
+  } catch (error) {
+    console.error("FreeModel request failed:", error);
+    return null;
+  }
+}
+
+/** Pulls the first JSON object out of a reply, tolerating code fences or stray text. */
+export function extractJson(text: string): unknown {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    return JSON.parse(text.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}
