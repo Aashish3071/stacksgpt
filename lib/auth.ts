@@ -7,10 +7,23 @@ import { redirect } from "next/navigation";
 import { getDb, schema } from "@/lib/db";
 import { devSignInEnabled, env, googleSignInEnabled } from "@/lib/env";
 
+/**
+ * Locally, localhost serves the builder and 127.0.0.1 the homepage, so
+ * sign-in has to accept both. Production trusts only the app's own address.
+ */
+function localOrigins(): string[] {
+  if (env.isProduction) return [];
+  const url = new URL(env.appUrl);
+  if (url.hostname !== "localhost" && url.hostname !== "127.0.0.1") return [];
+  const port = url.port ? `:${url.port}` : "";
+  return [`${url.protocol}//localhost${port}`, `${url.protocol}//127.0.0.1${port}`];
+}
+
 function createAuth() {
   return betterAuth({
     appName: "StacksGPT",
     baseURL: env.appUrl,
+    trustedOrigins: localOrigins(),
     secret: env.authSecret ?? (env.isProduction ? undefined : "dev-only-secret-change-me-0123456789"),
     database: drizzleAdapter(getDb(), {
       provider: "pg",
