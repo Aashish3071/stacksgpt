@@ -216,6 +216,12 @@
 }
 
 @container sg (max-width: 559px) {
+  .sg-visit-col { padding: 22px 20px }
+  .sg-hours { font-size: 15px }
+  .sg-hours td { white-space: nowrap; padding-inline-start: 12px }
+}
+
+@container sg (max-width: 559px) {
   .sg-ctas .sg-btn {
     flex: 1 1 auto;
   }

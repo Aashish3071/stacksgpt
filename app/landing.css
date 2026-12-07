@@ -155,3 +155,14 @@
   .builder-landing .nav-link, .builder-landing .nav-cta { padding: 0 10px; font-size: 15px }
   .builder-landing .nav .lang-menu summary span { display: none }
 }
+.builder-landing .paste-input { text-overflow: ellipsis }
+.builder-landing .paste-input::placeholder { text-overflow: ellipsis }
+@media (max-width: 560px) {
+  .builder-landing .paste-input { font-size: 16px }
+}
+.builder-landing .map-card { min-width: 0; overflow: hidden }
+@media (max-width: 400px) {
+  .builder-landing .nav .brand { font-size: 18px; gap: 6px }
+  .builder-landing .nav .brand svg { width: 24px; height: 24px }
+  .builder-landing .nav-link, .builder-landing .nav-cta { padding: 0 9px; font-size: 14px; height: 38px }
+}

@@ -3310,3 +3310,46 @@ a.st-brand-tag:hover { background:#e4dff6 }
   .st-scene *, .st-scene-pin { animation: none !important }
 }
 .st-scene-chips::before { content: ""; position: absolute; left: 14px; right: -40px; top: 12px; border-top: 2px dashed rgba(255,255,255,.35) }
+
+/* ---------- Phones and small tablets ---------- */
+
+@media (max-width: 900px) {
+  /* iOS zooms into any field under 16px; keep fields at 16px on touch screens. */
+  .st input, .st textarea, .st select,
+  .ed input, .ed textarea, .ed select,
+  .st-auth input { font-size: 16px }
+
+  /* Editor: settings take the whole panel instead of pushing the chat down. */
+  .ed-panel:has(.ed-settings) .ed-tab-chat { display: none }
+  .ed-settings { flex: 1; min-height: 0; overflow-y: auto; align-content: start; border-bottom: 0 }
+  .ed-tab-chat { flex: 1; min-height: 0; display: flex; flex-direction: column }
+
+  /* A compact chat start so the suggestions and the box fit one screen. */
+  .chat-intro { padding: 4px 0 2px }
+  .chat-intro > svg, .chat-intro > img, .chat-intro .chat-logo { display: none }
+  .chat-intro h2 { font-size: 22px; margin: 4px 0 4px; max-width: none }
+  .chat-list { padding: 14px 16px 10px; gap: 14px }
+  .chat-suggest button { padding: 9px 11px }
+
+  /* The getting-started card stays, but smaller. */
+  .ob-guide { margin: 8px 10px !important; padding: 10px 12px !important }
+
+  .ed-top { padding-inline: 8px; gap: 6px }
+  .ed-title { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .ed-top .st-badge { display: none }
+  .ed-workspace-switch button { flex: 1; max-width: 200px; height: 34px }
+
+  /* Pop-overs fit the screen. */
+  .pub { max-height: calc(100dvh - 80px); overflow-y: auto }
+  .st-menu { right: 0; max-width: calc(100vw - 24px) }
+}
+
+@media (max-width: 420px) {
+  .st-header-in { gap: 8px }
+  .st-brand-tag { display: none }
+  .st-user-name { display: none }
+}
+
+/* Disabled gradient buttons keep readable text. */
+.st-btn:disabled { color: rgba(255, 255, 255, .85) }
+@media (max-width: 900px) { .cmt-hint { top: auto; bottom: 12px; left: 12px; right: 12px; justify-content: center } }
