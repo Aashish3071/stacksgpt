@@ -14,10 +14,12 @@ export function StudioHeader({ user }: { user?: CurrentUser | null }) {
         </Link>
         {user && (
           <div className="st-user">
-            <span className="st-user-name">{user.name || user.email}</span>
-            <span className="st-avatar" aria-hidden>
-              {(user.name || user.email).charAt(0).toUpperCase()}
-            </span>
+            <Link href="/studio/account" className="st-user-link" title="Account settings">
+              <span className="st-user-name">{user.name || user.email}</span>
+              <span className="st-avatar" aria-hidden>
+                {(user.name || user.email).charAt(0).toUpperCase()}
+              </span>
+            </Link>
             <SignOutButton />
           </div>
         )}

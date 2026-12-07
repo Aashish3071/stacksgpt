@@ -8,13 +8,19 @@ import { devSignInEnabled, googleSignInEnabled } from "@/lib/env";
 export const metadata = { title: "Sign in" };
 export const dynamic = "force-dynamic";
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
-  const next = safeNext((await searchParams).next);
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; deleted?: string }> }) {
+  const params = await searchParams;
+  const next = safeNext(params.next);
   if (await getCurrentUser()) redirect(next);
 
   return (
     <>
       <StudioHeader />
+      {params.deleted === "1" && (
+        <p className="st-wrap st-notice" role="status">
+          Your account and websites have been deleted.
+        </p>
+      )}
       <main className="st-wrap st-signin">
         <div className="st-signin-copy">
           <h1>Your website, made from your Google listing</h1>

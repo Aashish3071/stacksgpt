@@ -7,6 +7,7 @@ import type { SVGProps } from "react";
 
 const PATHS = {
   arrowLeft: <path d="M19 12H5M11 18l-6-6 6-6" />,
+  download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
   arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,
   arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
   monitor: (
