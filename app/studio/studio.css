@@ -2609,7 +2609,6 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-sent-text { font-size:15px; line-height:1.5; color:var(--st-ink-2); overflow-wrap:anywhere }
 .st-sent-actions { display:grid; gap:8px; justify-items:center; width:100% }
 .st-sent-actions .st-btn { width:100%; justify-content:center }
-
 /* Password sign-in */
 .st-email-alt { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 14px; font-size:13px }
 .st-email-alt .st-link-btn { font-size:13px }
@@ -2619,10 +2618,3 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-acct-password > p:first-child { color:var(--st-muted) }
 .st-acct-password .st-btn { justify-self:start }
 
-.st .st-overview { background:#f3f0f8; border:1px solid #ded9e7; text-align:start; justify-content:stretch; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); padding:clamp(24px,3.6vw,48px); border-radius:14px }
-.st .st-overview h1 { color:var(--st-ink); font-size:clamp(28px,3.4vw,44px) }
-.st-overview-copy > p { color:var(--st-muted); margin:12px 0 0 }
-.st-overview .st-prompt { border:1px solid #d0c7de; box-shadow:0 2px 5px #21172e09 }
-.st-site { border-radius:10px }
-.st .ed-preview { background:#eeedf2 }
-@media(max-width:900px) { .st .st-overview { grid-template-columns:1fr } }

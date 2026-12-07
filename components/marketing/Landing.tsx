@@ -1,14 +1,45 @@
 import "@fontsource-variable/inter/index.css";
 import "@/app/landing.css";
 import Link from "next/link";
-import Image from "next/image";
-import { Tick } from "@/components/marketing/Illustrations";
-import { EXAMPLES } from "@/lib/sites/examples";
-import { PRICING } from "@/lib/i18n/pricing";
+import {
+  DentistArt,
+  FlowLane,
+  InteriorArt,
+  ListingCard,
+  MiniSite,
+  Tick,
+  vignettes,
+  TherapistArt,
+  WebsiteMock,
+} from "@/components/marketing/Illustrations";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
 import { landingPath, type UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES, type Messages } from "@/lib/i18n/messages";
 import { SITE_NAME, siteUrl } from "@/app/site";
+
+/** The parts of each example website that are not words. */
+const SITES = [
+  {
+    theme: { bg: "#f3fbfa", ink: "#0b3b37", accent: "#0f766e", soft: "#d9f0ed" },
+    url: "brightsmiledental.stacksgpt.com",
+    name: "Bright Smile Dental",
+    art: <DentistArt />,
+  },
+  {
+    theme: { bg: "#f8f6fc", ink: "#2e2840", accent: "#6d5ba8", soft: "#ebe6f5" },
+    url: "dranitarao.stacksgpt.com",
+    name: "Dr Anita Rao",
+    art: <TherapistArt />,
+  },
+  {
+    theme: { bg: "#fbf7f2", ink: "#26241f", accent: "#c2643c", soft: "#f3e6d9", font: "Georgia, serif" },
+    url: "formandhearth.stacksgpt.com",
+    name: "Form & Hearth",
+    art: <InteriorArt />,
+  },
+];
+
+const VIGNETTE_ORDER = ["reviews", "hours", "photos", "phone", "address", "services"] as const;
 
 /** The hero's paste box. Opens the builder with the link already filled in. */
 function PasteForm({ t }: { t: Messages["landing"] }) {
@@ -40,7 +71,7 @@ function PasteForm({ t }: { t: Messages["landing"] }) {
 export function Landing({ locale }: { locale: UiLocale }) {
   const m = MESSAGES[locale];
   const t = m.landing;
-  const featured = EXAMPLES[0];
+  const v = vignettes(m.art);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -56,8 +87,8 @@ export function Landing({ locale }: { locale: UiLocale }) {
       <MarketingHeader locale={locale} />
 
       <main>
-        <section className="hero product-hero"><div className="wrap product-hero-grid">
-          <div className="hero-head">
+        <section className="hero">
+          <div className="wrap hero-head">
             <p className="kicker">{t.kicker}</p>
             <h1>
               {t.titleLine1}
@@ -68,13 +99,15 @@ export function Landing({ locale }: { locale: UiLocale }) {
             <PasteForm t={t} />
           </div>
 
-          <figure className="featured-example">
-            <Link href={`/example/${featured.slug}`} aria-label={`${PRICING[locale].example}: ${featured.name}`}>
-              <div className="featured-image"><Image src={featured.image} alt="" fill priority sizes="(min-width: 900px) 45vw, 92vw" /></div>
-              <div className="sample-caption"><div><small>{t.examplesKicker}</small><strong>{featured.name}</strong></div><span>{PRICING[locale].example} ↗</span></div>
-            </Link>
-          </figure>
+          <div className="wrap stage">
+            <ListingCard t={m.art} />
+            <FlowLane t={m.art} />
+            <div className="stage-site">
+              <div className="site-tag">{t.yourWebsite}</div>
+              <WebsiteMock t={m.art} />
+            </div>
           </div>
+          <p className="wrap stage-note">{t.stageNote}</p>
         </section>
 
         <section className="wrap section">
@@ -84,8 +117,9 @@ export function Landing({ locale }: { locale: UiLocale }) {
             <p className="section-lead">{t.basicsLead}</p>
           </div>
           <div className="mapping">
-            {t.mapping.map((pair) => (
-              <div key={pair.from} className="map-card">
+            {t.mapping.map((pair, i) => (
+              <div key={VIGNETTE_ORDER[i]} className="map-card">
+                {v[VIGNETTE_ORDER[i]]}
                 <p className="map-from">{pair.from}</p>
                 <p className="map-to">{pair.to}</p>
               </div>
@@ -98,12 +132,12 @@ export function Landing({ locale }: { locale: UiLocale }) {
             <p className="kicker">{t.examplesKicker}</p>
             <h2>{t.examplesTitle}</h2>
           </div>
-          <div className="sites" id="examples">
-            {EXAMPLES.map((site, i) => (
-              <Link className="sample-tile" key={site.slug} href={`/example/${site.slug}`}>
-                <div className="sample-photo"><Image src={site.image} alt="" fill sizes="(min-width: 900px) 30vw, 90vw" /></div>
-                <div className="sample-caption"><div><small>{t.examples[i].label}</small><strong>{site.name}</strong></div><span aria-hidden>↗</span></div>
-              </Link>
+          <div className="sites">
+            {SITES.map((s, i) => (
+              <figure key={s.url} className="site-card">
+                <MiniSite theme={s.theme} url={s.url} name={s.name} title={t.examples[i].title} button={t.examples[i].button} art={s.art} />
+                <figcaption>{t.examples[i].label}</figcaption>
+              </figure>
             ))}
           </div>
           <p className="more">{t.examplesMore}</p>
