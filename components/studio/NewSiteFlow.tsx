@@ -128,6 +128,9 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
                 Tap <b>Share</b>, then <b>Copy link</b>.
               </li>
               <li>Come back here and paste it in the box above.</li>
+              <li>
+                Not on Google Maps yet? <a href="/no-listing">Here is how to add your business</a>.
+              </li>
             </ol>
           )}
 
@@ -148,6 +151,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
                   </li>
                 ))}
               </ul>
+              <p className="st-attrib">Results from Google Maps</p>
             </div>
           )}
         </section>
@@ -167,6 +171,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
                   {step.place.rating.toFixed(1)} stars from {step.place.ratingCount} Google reviews
                 </p>
               ) : null}
+              <p className="st-attrib">From Google Maps</p>
             </div>
           </div>
           <button type="button" className="st-link-btn" onClick={() => setStep({ name: "input" })}>
@@ -253,6 +258,12 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
       {error && (
         <p className="st-error" role="alert">
           {error}
+          {step.name === "input" && (
+            <>
+              {" "}
+              <a href="/no-listing">No Google listing yet?</a>
+            </>
+          )}
         </p>
       )}
 

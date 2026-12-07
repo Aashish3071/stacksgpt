@@ -14,7 +14,15 @@ import { CLOSED_WORDS, fill, LANGUAGES, SITE_TEXT, siteLanguage } from "@/lib/si
  * not the window, so previews at any size show the real layout.
  */
 
-type Props = { place: Place; content: SiteContent; category: CategoryId };
+type Props = {
+  place: Place;
+  content: SiteContent;
+  category: CategoryId;
+  /** Set on the published site, where visitors get a "Report this website" link. */
+  slug?: string;
+};
+
+const MAIN_SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://stacksgpt.com").replace(/\/+$/, "");
 
 function digits(phone: string): string {
   return phone.replace(/[^\d+]/g, "");
@@ -73,7 +81,7 @@ function ActionA({ a, className }: { a: ActionLink; className: string }) {
   );
 }
 
-export function SiteView({ place, content, category }: Props) {
+export function SiteView({ place, content, category, slug }: Props) {
   const palette = PALETTES[content.theme.palette];
   const cat = CATEGORIES[category];
   const lang = siteLanguage(content);
@@ -451,7 +459,17 @@ export function SiteView({ place, content, category }: Props) {
             <p>
               © {localDate.getUTCFullYear()} {place.name}
             </p>
-            <p>{fill(t.madeWith, { brand: "StacksGPT" })}</p>
+            <p className="sg-foot-links">
+              <span>{fill(t.detailsFrom, { source: "Google Maps" })}</span>
+              <a href={MAIN_SITE} target="_blank" rel="noopener">
+                {fill(t.madeWith, { brand: "StacksGPT" })}
+              </a>
+              {slug && (
+                <a href={`${MAIN_SITE}/report?site=${slug}`} target="_blank" rel="noopener nofollow">
+                  {t.report}
+                </a>
+              )}
+            </p>
           </div>
         </div>
       </footer>

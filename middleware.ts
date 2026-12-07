@@ -22,6 +22,8 @@ function isAppHost(host: string): boolean {
   return host === APP_HOST || host.startsWith("app.");
 }
 
+const SHARED_PAGES = /^\/(?:privacy|terms|report|no-listing)\/?$/;
+
 const PASSTHROUGH = /^\/(?:api|_next|demo|favicon\.ico|logo\.jpg|robots\.txt|sitemap\.xml)(?:\/|$)/;
 
 export function middleware(request: NextRequest) {
@@ -47,6 +49,8 @@ export function middleware(request: NextRequest) {
   }
 
   if (isAppHost(host)) {
+    // Shared pages, linked from the builder and from published sites.
+    if (SHARED_PAGES.test(pathname)) return NextResponse.next();
     if (pathname === "/studio" || pathname.startsWith("/studio/")) {
       const clean = pathname.slice("/studio".length) || "/";
       return NextResponse.redirect(new URL(`${clean}${search}`, request.url), 308);

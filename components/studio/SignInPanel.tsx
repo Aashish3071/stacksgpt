@@ -86,6 +86,10 @@ export function SignInPanel({ google, dev, next = "/studio" }: { google: boolean
           {error}
         </p>
       )}
+
+      <p className="st-hint st-legal">
+        By continuing, you agree to the <a href="/terms">Terms of Service</a> and the <a href="/privacy">Privacy Policy</a>.
+      </p>
     </div>
   );
 }

@@ -77,5 +77,5 @@ export default async function PublishedSite({ params }: Params) {
     );
   }
 
-  return <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} />;
+  return <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={slug} />;
 }

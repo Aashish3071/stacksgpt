@@ -13,6 +13,7 @@ import {
   TherapistArt,
   WebsiteMock,
 } from "@/components/marketing/Illustrations";
+import { MarketingFooter } from "@/components/marketing/Shell";
 import { SEO_DESCRIPTION, SITE_NAME, siteUrl } from "./site";
 
 const jsonLd = {
@@ -248,13 +249,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="foot wrap">
-        <span className="brand small">
-          <LogoMark size={22} />
-          <span>StacksGPT</span>
-        </span>
-        <span>© {new Date().getFullYear()} StacksGPT.</span>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

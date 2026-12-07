@@ -113,3 +113,24 @@ export const siteMessage = pgTable(
   },
   (t) => [index("site_message_site_idx").on(t.siteId, t.createdAt)],
 );
+
+/**
+ * Reports from visitors about a published site (wrong business, abuse,
+ * impersonation). Reviewed by hand. The reporter's IP is not kept, only a
+ * salted hash of it, to limit how many reports one person can send a day.
+ */
+export const siteReport = pgTable(
+  "site_report",
+  {
+    id: text("id").primaryKey(),
+    slug: text("slug").notNull(),
+    reason: text("reason").notNull(),
+    details: text("details").notNull().default(""),
+    /** Optional, so we can reply. */
+    email: text("email"),
+    ipHash: text("ip_hash").notNull(),
+    status: text("status").notNull().default("open"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("site_report_slug_idx").on(t.slug), index("site_report_ip_idx").on(t.ipHash, t.createdAt)],
+);

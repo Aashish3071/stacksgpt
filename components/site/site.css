@@ -979,3 +979,12 @@
 .sg-contact a[href^="mailto:"] {
   text-align: start;
 }
+
+.sg-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.sg-foot-links a {
+  color: inherit;
+}
