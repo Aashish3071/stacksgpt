@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { dnsRecordsFor, normalizeDomain, type DnsRecord } from "@/lib/domains/names";
 import { addDomain, domainsEnabled, domainStatus, removeDomain, type Verification } from "@/lib/domains/vercel";
@@ -58,7 +57,6 @@ export async function connectDomainAction(siteId: string, input: string): Promis
   }
   await setCustomDomain(user.id, siteId, domain);
   const view = await describe(user.id, siteId, domain);
-  revalidatePath(`/studio/sites/${siteId}/domain`);
   return { ok: true, view };
 }
 
@@ -83,6 +81,5 @@ export async function removeDomainAction(siteId: string): Promise<DomainResult> 
     if (!simulate()) await removeDomain(site.customDomain);
     await setCustomDomain(user.id, siteId, null);
   }
-  revalidatePath(`/studio/sites/${siteId}/domain`);
   return { ok: true, view: null };
 }
