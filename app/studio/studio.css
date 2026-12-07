@@ -3215,3 +3215,98 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-header .st-user-btn [class*="avatar"] { color: #4c32b0 !important; background: #fff !important }
 .st-header .st-user-btn:hover, .st-header .st-user-btn[aria-expanded="true"] { background: rgba(255,255,255,.14) !important; border-color: rgba(255,255,255,.25) !important }
 .st-header .lang-menu summary:hover, .st-header .lang-menu[open] summary { background: rgba(255,255,255,.14) !important }
+
+/* ---------- Sign-in panel: a Google listing turning into a website ---------- */
+
+.st-auth-pins { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden }
+.st-auth-pins span { position: absolute; bottom: -40px; color: rgba(255,255,255,.16); animation: st-pin-rise 16s linear infinite }
+.st-auth-pins span:nth-child(1) { left: 8%; animation-delay: 0s }
+.st-auth-pins span:nth-child(2) { left: 30%; animation-delay: -6s; transform: scale(.7) }
+.st-auth-pins span:nth-child(3) { left: 55%; animation-delay: -11s }
+.st-auth-pins span:nth-child(4) { left: 78%; animation-delay: -3s; transform: scale(.8) }
+.st-auth-pins span:nth-child(5) { left: 92%; animation-delay: -9s }
+@keyframes st-pin-rise {
+  0% { translate: 0 0; opacity: 0 }
+  10% { opacity: 1 }
+  50% { translate: 18px -50vh }
+  90% { opacity: 1 }
+  100% { translate: -10px -100vh; opacity: 0 }
+}
+
+.st-scene { position: relative; height: 230px; max-width: 520px; margin-top: 40px }
+.st-scene .st-auth-mock { position: absolute; right: 0; top: 0; width: 300px; margin: 0; max-width: none }
+
+.st-scene-listing {
+  position: absolute; left: 0; top: 34px; width: 150px; padding: 8px 8px 12px;
+  display: grid; gap: 7px; border-radius: 12px; background: #fff;
+  box-shadow: 0 24px 48px -18px rgba(10,4,40,.6); transform: rotate(-4deg);
+}
+.st-scene-map {
+  position: relative; height: 62px; border-radius: 8px; overflow: hidden;
+  background:
+    linear-gradient(100deg, transparent 46%, #fff 46% 52%, transparent 52%),
+    linear-gradient(170deg, transparent 58%, #ffe9a8 58% 63%, transparent 63%),
+    #e3f0e1;
+}
+.st-scene-pin { position: absolute; left: 50%; top: 14px; translate: -50% 0; color: #ea4335; animation: st-pin-drop 6s ease-in-out infinite }
+.st-scene-pin svg { fill: #ea4335; stroke: #fff }
+@keyframes st-pin-drop {
+  0% { transform: translateY(-30px); opacity: 0 }
+  8% { transform: translateY(0); opacity: 1 }
+  12% { transform: translateY(-6px) }
+  16%, 100% { transform: translateY(0) }
+}
+.st-scene-line { display: block; height: 7px; width: 80%; border-radius: 4px; background: #2b1d6b }
+.st-scene-line.is-short { width: 55%; background: #d9d3ea }
+.st-scene-stars { font-size: 11px; letter-spacing: 1px; color: #f5a524; line-height: 1 }
+
+.st-scene-chips { position: absolute; left: 128px; top: 96px; width: 110px; height: 30px }
+.st-chip {
+  position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 4px;
+  height: 26px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 650;
+  color: #2b1d6b; background: #fff; box-shadow: 0 8px 18px -8px rgba(10,4,40,.6);
+  opacity: 0; animation: st-chip-fly 6s ease-in-out infinite;
+}
+.st-chip:nth-child(1) { animation-delay: .9s }
+.st-chip:nth-child(2) { animation-delay: 1.4s }
+.st-chip:nth-child(3) { animation-delay: 1.9s }
+.st-chip:nth-child(4) { animation-delay: 2.4s }
+@keyframes st-chip-fly {
+  0% { transform: translate(0, 0) scale(.6); opacity: 0 }
+  6% { opacity: 1; transform: translate(10px, -14px) scale(1) }
+  22% { transform: translate(96px, -28px) scale(1); opacity: 1 }
+  28%, 100% { transform: translate(128px, -10px) scale(.5); opacity: 0 }
+}
+
+/* The website builds itself, then starts over. */
+.st-scene .st-auth-mock-hero b { transform-origin: left; animation: st-build-line 6s ease-out infinite }
+.st-scene .st-auth-mock-hero b + b { animation-delay: .3s }
+.st-scene .st-auth-mock-hero span { animation: st-build-pop 6s ease-out infinite }
+.st-scene .st-auth-mock-row em { animation: st-build-tile 6s ease-out infinite }
+.st-scene .st-auth-mock-row em:nth-child(2) { animation-delay: .2s }
+.st-scene .st-auth-mock-row em:nth-child(3) { animation-delay: .4s }
+@keyframes st-build-line {
+  0%, 30% { transform: scaleX(0); opacity: .3 }
+  42%, 92% { transform: scaleX(1); opacity: 1 }
+  100% { transform: scaleX(1); opacity: 0 }
+}
+@keyframes st-build-pop {
+  0%, 46% { transform: scale(0) }
+  54% { transform: scale(1.12) }
+  58%, 92% { transform: scale(1); opacity: 1 }
+  100% { transform: scale(1); opacity: 0 }
+}
+@keyframes st-build-tile {
+  0%, 56% { transform: translateY(10px); opacity: 0 }
+  66%, 92% { transform: translateY(0); opacity: 1 }
+  100% { opacity: 0 }
+}
+
+@media (max-width: 900px) {
+  .st-scene { display: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-auth-pins, .st-scene-chips { display: none }
+  .st-scene *, .st-scene-pin { animation: none !important }
+}
+.st-scene-chips::before { content: ""; position: absolute; left: 14px; right: -40px; top: 12px; border-top: 2px dashed rgba(255,255,255,.35) }
