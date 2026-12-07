@@ -16,6 +16,7 @@ import {
   type CategoryId,
   type SiteContent,
 } from "@/lib/sites/content";
+import { isLanguage, LANGUAGE_IDS, LANGUAGES, siteLanguage } from "@/lib/sites/languages";
 
 /** The "Edit by hand" tab: every part of the site as plain form fields. */
 
@@ -67,6 +68,25 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
                   </option>
                 ))}
               </optgroup>
+            ))}
+          </select>
+        </Field>
+        <Field
+          label="Website language"
+          hint="Changes the buttons and headings the page adds. To translate your own text too, ask in Chat, for example “Translate the website into Spanish”."
+        >
+          <select
+            value={siteLanguage(content)}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (isLanguage(value)) update((d) => void (d.language = value));
+            }}
+          >
+            {LANGUAGE_IDS.map((id) => (
+              <option key={id} value={id}>
+                {LANGUAGES[id].native}
+                {id !== "en" ? ` (${LANGUAGES[id].english})` : ""}
+              </option>
             ))}
           </select>
         </Field>

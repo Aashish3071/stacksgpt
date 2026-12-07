@@ -87,9 +87,16 @@ function chatReply(messages: ChatMessage[]): string {
     done.push("added a question about parking");
   }
 
+  const lang = ask.match(/\b(spanish|french|german)\b/)?.[1];
+  if (lang) {
+    // The stand-in cannot translate; it only switches the site's labels.
+    next.language = { spanish: "es", french: "fr", german: "de" }[lang];
+    done.push(`switched the page labels to ${lang}`);
+  }
+
   if (done.length === 0) {
     return JSON.stringify({
-      reply: "This is the test model, so I can only change the colours, the headline, a parking question or a WhatsApp button.",
+      reply: "This is the test model, so I can only change the colours, the headline, a parking question, a WhatsApp button or the language (Spanish, French or German).",
       site: null,
     });
   }

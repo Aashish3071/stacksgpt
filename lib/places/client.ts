@@ -135,10 +135,11 @@ function normalise(raw: RawPlace): Place {
  * Live listing details. Deduplicated within one request with React `cache`,
  * but never stored, in line with the Google Maps Platform terms.
  */
-export const getPlace = cache(async (placeId: string): Promise<Place | null> => {
+export const getPlace = cache(async (placeId: string, language: string = "en"): Promise<Place | null> => {
   if (placesDemoMode) return demoPlace(placeId);
   if (!/^[A-Za-z0-9_-]{10,300}$/.test(placeId)) return null;
-  const res = await fetch(`${API}/places/${encodeURIComponent(placeId)}?languageCode=en`, {
+  const lang = /^[a-z]{2}$/.test(language) ? language : "en";
+  const res = await fetch(`${API}/places/${encodeURIComponent(placeId)}?languageCode=${lang}`, {
     headers: headers(DETAIL_FIELDS),
     cache: "no-store",
   });

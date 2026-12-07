@@ -7,6 +7,7 @@ import "@/components/site/site.css";
 import { SiteView } from "@/components/site/SiteView";
 import { getPlace, PlacesUnavailableError } from "@/lib/places/client";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
+import { siteLanguage } from "@/lib/sites/languages";
 import { getPublishedSite } from "@/lib/sites/store";
 
 /**
@@ -24,7 +25,7 @@ const load = cache(async (slug: string) => {
   const site = await getPublishedSite(slug);
   if (!site) return null;
   try {
-    const place = await getPlace(site.placeId);
+    const place = await getPlace(site.placeId, siteLanguage(site.published.content));
     return place ? { site, place } : null;
   } catch (error) {
     if (error instanceof PlacesUnavailableError) return { site, place: null };
@@ -54,6 +55,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title,
       description,
       url,
+      locale: siteLanguage(site.published.content),
       images: place.photos[0] ? [{ url: place.photos[0].url }] : [],
     },
     twitter: { card: "summary", title, description },

@@ -9,5 +9,7 @@ export default defineConfig({
       "server-only": fileURLToPath(new URL("./tests/server-only-stub.ts", import.meta.url)),
     },
   },
+  // tsconfig keeps JSX for Next.js; tests that render components need it compiled.
+  oxc: { jsx: { runtime: "automatic" } },
   test: { include: ["tests/**/*.test.ts"] },
 });

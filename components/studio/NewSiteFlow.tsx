@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { CATEGORIES, groupedCategories } from "@/lib/sites/categories";
 import { CATEGORY_IDS, type CategoryId } from "@/lib/sites/content";
+import { isLanguage, LANGUAGE_IDS, LANGUAGES, type LanguageId } from "@/lib/sites/languages";
 
 type Step =
   | { name: "input" }
@@ -19,6 +20,12 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
   const [step, setStep] = useState<Step>({ name: "input" });
   const [error, setError] = useState<string | null>(null);
   const [category, setCategory] = useState<CategoryId | null>(null);
+  const [language, setLanguage] = useState<LanguageId>("en");
+  // Start with the owner's browser language when the site supports it.
+  useEffect(() => {
+    const guess = navigator.language?.slice(0, 2).toLowerCase();
+    if (isLanguage(guess)) setLanguage(guess);
+  }, []);
   const [pending, startTransition] = useTransition();
   const [showHelp, setShowHelp] = useState(false);
 
@@ -64,7 +71,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
     setStep({ name: "building", place, category });
     startTransition(async () => {
       // Redirects to the editor on success.
-      const result = await createSiteAction(place.id, category);
+      const result = await createSiteAction(place.id, category, language);
       if (result && !result.ok) {
         setError(result.message);
         setStep({ name: "confirm", place });
@@ -194,6 +201,21 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
                 {CATEGORIES[category].hint}
               </p>
             )}
+          </div>
+
+          <div className="ed-field st-cat-field">
+            <label className="ed-label" htmlFor="site-language">
+              Website language
+            </label>
+            <select id="site-language" value={language} onChange={(e) => isLanguage(e.target.value) && setLanguage(e.target.value)}>
+              {LANGUAGE_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {LANGUAGES[id].native}
+                  {id !== "en" ? ` (${LANGUAGES[id].english})` : ""}
+                </option>
+              ))}
+            </select>
+            <p className="st-cat-note">The words on your website, its buttons and your Google details will be in this language.</p>
           </div>
 
           <div className="st-flow-actions">

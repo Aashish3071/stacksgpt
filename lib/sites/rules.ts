@@ -1,5 +1,6 @@
 import { breaksRules, ownerSupplied } from "./copy";
 import type { SiteContent } from "./content";
+import { siteLanguage } from "./languages";
 
 /**
  * Checks an AI-edited site against what the owner actually said. Any text
@@ -94,5 +95,7 @@ const PART_LABELS: [keyof SiteContent, string][] = [
 
 /** Plain labels for the parts of the site that differ. */
 export function changedParts(before: SiteContent, after: SiteContent): string[] {
-  return PART_LABELS.filter(([k]) => JSON.stringify(before[k]) !== JSON.stringify(after[k])).map(([, label]) => label);
+  const parts = PART_LABELS.filter(([k]) => JSON.stringify(before[k]) !== JSON.stringify(after[k])).map(([, label]) => label);
+  if (siteLanguage(before) !== siteLanguage(after)) parts.push("Language");
+  return parts;
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LANGUAGE_IDS } from "./languages";
 
 /** Shared by the server (validation) and the editor (types). No secrets here. */
 
@@ -77,6 +78,8 @@ export const SiteContentSchema = z.object({
     whatsapp: text(20).regex(/^[+\d\s()-]*$/, "Use digits, spaces and + only"),
     email: z.union([z.literal(""), z.email().max(120)]),
   }),
+  /** The language the site is written in. Missing on older sites, which are English. */
+  language: z.enum(LANGUAGE_IDS).optional(),
   /** Whether the first draft came from the language model or from the category template. */
   source: z.enum(["ai", "template"]),
 });

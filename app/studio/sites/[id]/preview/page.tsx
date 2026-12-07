@@ -4,6 +4,7 @@ import { SiteView } from "@/components/site/SiteView";
 import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
 import { getPlace } from "@/lib/places/client";
+import { siteLanguage } from "@/lib/sites/languages";
 import { getOwnedSite } from "@/lib/sites/store";
 
 export const metadata = { title: "Preview" };
@@ -14,7 +15,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   const user = await requireUser();
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
-  const place = await getPlace(site.placeId).catch(() => null);
+  const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
   if (!place) notFound();
 
   return (

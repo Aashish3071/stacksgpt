@@ -967,3 +967,15 @@
   margin: 0;
   color: #71717a;
 }
+
+/* Phone numbers and emails read left to right, even on right-to-left sites. */
+.sg a[href^="tel:"]:not([class]),
+.sg a[href^="mailto:"]:not([class]),
+.sg a[href^="https://wa.me/"]:not([class]) {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+.sg-contact a[href^="tel:"],
+.sg-contact a[href^="mailto:"] {
+  text-align: start;
+}

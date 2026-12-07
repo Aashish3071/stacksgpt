@@ -4,6 +4,7 @@ import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "./categories";
 import { ACTIONS, PALETTE_IDS, PALETTES, SECTION_IDS, SiteContentSchema, type CategoryId, type SiteContent } from "./content";
 import { factsFor } from "./copy";
+import { LANGUAGE_IDS, LANGUAGES, siteLanguage } from "./languages";
 import { enforceRules, changedParts } from "./rules";
 
 /**
@@ -17,7 +18,7 @@ const SYSTEM = `You edit the website of a small local business worldwide for its
 You receive facts from the business's Google listing, the website as JSON, and the owner's request. Reply with one JSON object only, no other text:
 {"reply": string, "site": object or null}
 
-"reply": one to three short sentences to the owner in plain English. Say what you changed, or ask one clear question if you need a fact from them. No jargon, no exclamation marks, no emojis.
+"reply": one to three short sentences to the owner, in the language the owner writes to you in. Say what you changed, or ask one clear question if you need a fact from them. No jargon, no exclamation marks, no emojis.
 "site": the complete updated website object, in exactly the same shape you received, with only the requested changes made and everything else unchanged. Use null when nothing should change (for example when you are asking a question).
 
 What can be changed in the website object:
@@ -30,12 +31,13 @@ What can be changed in the website object:
 - faq: up to 8 items of {"q" up to 160, "a" up to 600}.
 - sections: true or false for each of ${SECTION_IDS.map((s) => `"${s}"`).join(", ")}, to show or hide that part of the page.
 - contact.phone, contact.whatsapp (digits, spaces, + only, up to 20) and contact.email. Empty phone means the Google listing's number is used.
+- language: the website's language code, one of ${LANGUAGE_IDS.map((l) => `"${l}" (${LANGUAGES[l].english})`).join(", ")}.
 Leave "version" and "source" as they are.
 
 Things that come from Google and cannot be changed here: business name, address, opening hours, photos, rating and reviews. If asked, explain that the owner should update their Google Business Profile and the website will follow.
 
 Writing rules:
-- Plain, warm English. Short sentences. No marketing clichés, no exclamation marks, no emojis.
+- Plain, warm language. Short sentences. Keep website text in the website's language (given below) unless the owner asks to change the language; then set "language" and rewrite the text in the new language. No marketing clichés, no exclamation marks, no emojis.
 - Use only facts from the Google listing or that the owner has told you in this conversation. Never invent prices, qualifications, years of experience, awards, team members, equipment or results. If the owner asks for something that needs a fact you do not have, ask them for it and set "site" to null.
 - No superlatives such as "best", "top", "leading", "world-class", and no promises such as "painless" or "guaranteed", unless the owner gives you that exact wording.
 - Never put a phone number or email on the site unless the owner gave it to you.`;
@@ -63,7 +65,9 @@ function readReply(text: string): Reply | null {
 
 function validate(site: unknown, current: SiteContent) {
   if (!site || typeof site !== "object") return SiteContentSchema.safeParse(null);
-  return SiteContentSchema.safeParse({ ...(site as object), version: 1, source: current.source });
+  const s = site as { language?: unknown };
+  // A reply that leaves out the language keeps the current one.
+  return SiteContentSchema.safeParse({ ...s, language: s.language ?? current.language, version: 1, source: current.source });
 }
 
 export async function chatEdit(input: {
@@ -79,7 +83,7 @@ export async function chatEdit(input: {
     { role: "system", content: SYSTEM },
     {
       role: "user",
-      content: `This is a ${CATEGORIES[category].noun}.\n\nFacts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}`,
+      content: `This is a ${CATEGORIES[category].noun}. The website is written in ${LANGUAGES[siteLanguage(content)].english}.\n\nFacts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}`,
     },
     { role: "assistant", content: '{"reply": "Thank you. What would you like to change?", "site": null}' },
     ...history.map<ChatMessage>((t) => ({ role: t.role, content: t.text })),

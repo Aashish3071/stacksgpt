@@ -4,6 +4,7 @@ import { StudioHeader } from "@/components/studio/StudioHeader";
 import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
 import { getPlace } from "@/lib/places/client";
+import { siteLanguage } from "@/lib/sites/languages";
 import { siteAddressLabel } from "@/lib/sites/address";
 import { CATEGORIES } from "@/lib/sites/categories";
 import { listSites } from "@/lib/sites/store";
@@ -44,7 +45,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const user = await requireUser();
   const sites = await listSites(user.id);
   // Names and photos are read live from Google; they are not stored.
-  const places = await Promise.all(sites.map((s) => getPlace(s.placeId).catch(() => null)));
+  const places = await Promise.all(sites.map((s) => getPlace(s.placeId, siteLanguage(s.content)).catch(() => null)));
   const liveCount = sites.filter((site) => site.published).length;
 
   if (sites.length === 0) {

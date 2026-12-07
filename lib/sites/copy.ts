@@ -5,6 +5,7 @@ import { aiCopyEnabled } from "@/lib/env";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES, templateContent } from "./categories";
 import type { CategoryId, SiteContent } from "./content";
+import { LANGUAGES, type LanguageId } from "./languages";
 
 /**
  * First-draft website copy. A language model (FreeModel, OpenAI-compatible
@@ -25,9 +26,9 @@ const DraftSchema = z.object({
 });
 type Draft = z.infer<typeof DraftSchema>;
 
-const SYSTEM = `You write website copy for small local businesses worldwide: clinics, therapy practices and design studios. The owners are busy professionals and their visitors are often older adults reading on a phone.
+const SYSTEM_BASE = `You write website copy for small local businesses worldwide: clinics, therapy practices and design studios. The owners are busy professionals and their visitors are often older adults reading on a phone.
 
-Write in plain, warm English. Short sentences. No jargon, no marketing clichés, no exclamation marks, no emojis.
+Write in plain, warm language. Short sentences. No jargon, no marketing clichés, no exclamation marks, no emojis.
 
 Use only the facts you are given. Never invent qualifications, years of experience, awards, prices, team size, equipment, insurance, or claims about outcomes. If a fact is not given, leave it out rather than guess.
 
@@ -54,7 +55,14 @@ const BANNED = [
   /\baward/i,
   /\b\d+\+?\s*(years|yrs)\b/i,
   /[₹$£€¥]|\b(rs|usd|inr|aud|cad|gbp|eur)\.?\s?\d|\b\d+\s?(rs|usd|inr|aud|cad|gbp|eur|dollars|rupees|pounds|euros)\b/i,
-  /!/,
+  /[!！]/,
+  // The same rules in the other site languages (see languages.ts).
+  /\b(el|la|los|las|lo) mejor(es)?\b|\b(o|a|os|as) melhor(es)?\b|\b(le|la|les) meilleur(e|s|es)?\b|\b(il|la|i|le|gli) miglior[ei]\b|\bbeste[nrs]?\b|\bnajlepsz|\ben iyi\b|\bterbaik\b|सर्वश्रेष्ठ|सबसे अच्छ|الأفضل|最高|一番|日本一/i,
+  /\bl[ií]der(es)?\b|\bleader\b|\bführend|\btoonaangevend|\bwiodąc|\bterkemuka\b|الرائد/i,
+  /\bn[úu]mero (uno|um)\b|\bnuméro un\b|\bnummer (eins|één|1)\b|\bn[º°]\s?1\b/i,
+  /\bgarant|\bgaransi|\bgwarant|\bgegarandeerd|\bdijamin\b|गारंटी|ضمان|مضمون|保証/i,
+  /\b\d+\+?\s*(años|ans|jahre[n]?|anni|anos|jaar|lat|yıl|tahun)\b|\d+\s*(साल|वर्ष|سنوات|سنة|年)/i,
+  /\b\d+([.,]\d+)?\s?(zł|tl|rp|yen|euro|reais|lira)\b|\brp\.?\s?\d|\d\s?円/i,
 ];
 
 export function breaksRules(text: string): boolean {
@@ -123,21 +131,63 @@ export function parseDraft(text: string): Draft | null {
   return parsed.success ? parsed.data : null;
 }
 
-export async function draftContent(place: Place, category: CategoryId): Promise<SiteContent> {
-  const base = templateContent(category, { name: place.name, area: place.area });
+/** The system prompt, with the language the site is to be written in. */
+export function draftSystemPrompt(language: LanguageId = "en"): string {
+  return `${SYSTEM_BASE}\n\n${languageRule(language)}`;
+}
+
+export function languageRule(language: LanguageId): string {
+  const name = LANGUAGES[language].english;
+  return language === "en"
+    ? "Write all website text in English."
+    : `Write all website text in ${name}, as a native speaker would write it for local customers. Keep the business name exactly as given. The JSON keys stay in English.`;
+}
+
+export async function draftContent(place: Place, category: CategoryId, language: LanguageId = "en"): Promise<SiteContent> {
+  const base: SiteContent = { ...templateContent(category, { name: place.name, area: place.area }), language };
   if (!aiCopyEnabled) return base;
 
-  const reply = await completeJson([
-    { role: "system", content: SYSTEM },
+  const messages = [
+    { role: "system" as const, content: draftSystemPrompt(language) },
     {
-      role: "user",
+      role: "user" as const,
       content: `Write the first draft of the website for this ${CATEGORIES[category].noun}.\n\nFacts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}`,
     },
-  ]);
-  const draft = reply ? parseDraft(reply) : null;
+  ];
+  const reply = await completeJson(messages);
+  let draft = reply ? parseDraft(reply) : null;
   if (!draft) {
     if (reply) console.error("Copy draft failed: reply was not usable JSON");
     return base;
   }
+
+  // The fallback template is in English, so for other languages ask once
+  // more rather than mix English into the page.
+  const bad = draftProblems(draft);
+  if (language !== "en" && bad.length > 0 && reply) {
+    const again = await completeJson([
+      ...messages,
+      { role: "assistant", content: reply },
+      {
+        role: "user",
+        content: `These parts break the writing rules (no superlatives, prices, years of experience, guarantees or exclamation marks): ${bad.join(", ")}. Send the whole JSON object again with those parts rewritten.`,
+      },
+    ]);
+    draft = (again && parseDraft(again)) || draft;
+  }
   return mergeDraft(base, draft);
+}
+
+/** Names of the draft fields that would be replaced by the template. */
+export function draftProblems(draft: Draft): string[] {
+  const bad = (t: string) => breaksRules(t);
+  const out: string[] = [];
+  if (bad(draft.headline)) out.push("headline");
+  if (bad(draft.subheadline)) out.push("subheadline");
+  if (bad(draft.aboutHeading)) out.push("aboutHeading");
+  if (bad(draft.aboutBody)) out.push("aboutBody");
+  if (bad(draft.servicesHeading)) out.push("servicesHeading");
+  draft.services.forEach((x, i) => (bad(x.name) || bad(x.description)) && out.push(`services[${i}]`));
+  draft.faq.forEach((x, i) => (bad(x.q) || bad(x.a)) && out.push(`faq[${i}]`));
+  return out;
 }

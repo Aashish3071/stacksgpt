@@ -9,6 +9,7 @@ import { resolveInput } from "@/lib/places/resolve";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
 import { CATEGORY_IDS, SiteContentSchema, type CategoryId, type SiteContent } from "@/lib/sites/content";
+import { isLanguage, siteLanguage } from "@/lib/sites/languages";
 import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit } from "@/lib/sites/chat";
@@ -112,23 +113,24 @@ export async function choosePlaceAction(placeId: string): Promise<LookupResult> 
 }
 
 /** Step 2: build the first draft and open the editor. */
-export async function createSiteAction(placeId: string, category: string): Promise<{ ok: false; message: string }> {
+export async function createSiteAction(placeId: string, category: string, language: string = "en"): Promise<{ ok: false; message: string }> {
   const user = await requireUser();
   if (!CATEGORY_IDS.includes(category as CategoryId)) return { ok: false, message: "Please choose a type of business." };
+  if (!isLanguage(language)) return { ok: false, message: "Please choose a language." };
   if ((await sitesCreatedToday(user.id)) >= DAILY_SITE_LIMIT) {
     return { ok: false, message: "You have created several websites today. Please try again tomorrow." };
   }
 
   let place;
   try {
-    place = await getPlace(placeId);
+    place = await getPlace(placeId, language);
   } catch (error) {
     if (error instanceof PlacesUnavailableError) return { ok: false, message: UNAVAILABLE };
     throw error;
   }
   if (!place) return { ok: false, message: "We could not load that business from Google. Please try again." };
 
-  const content = await draftContent(place, category as CategoryId);
+  const content = await draftContent(place, category as CategoryId, language);
   const id = await insertSite({ userId: user.id, placeId: place.id, category: category as CategoryId, content });
   revalidatePath("/studio");
   redirect(`/studio/sites/${id}`);
@@ -229,7 +231,7 @@ export async function chatAction(siteId: string, message: string): Promise<ChatA
 
   let place;
   try {
-    place = await getPlace(site.placeId);
+    place = await getPlace(site.placeId, siteLanguage(site.content));
   } catch (error) {
     if (error instanceof PlacesUnavailableError) return { ok: false, message: UNAVAILABLE };
     throw error;
