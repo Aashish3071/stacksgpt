@@ -3036,3 +3036,24 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-acct-profile .st-acct-head > div { padding-bottom: 6px }
 .st-acct .st-methods { border-radius: 12px }
 .st-acct .st-method-icon { background: var(--st-accent-soft); color: var(--st-accent) }
+
+/* ---------- Purple gradient theme (matches the sign-in page) ---------- */
+.st-header { background: linear-gradient(120deg,#2b1d6b,#4c32b0 60%,#6a3fd0); border-bottom: 0 }
+.st-header .st-brand-home, .st-header .lang-menu summary, .st-header .st-user-btn { color: #fff !important }
+.st-header .st-brand-tag { background: rgba(255,255,255,.14) !important; color: #fff !important }
+.st-btn:not(.st-btn-ghost):not(.st-btn-danger-ghost):not(.st-btn-dark) { background: linear-gradient(135deg,#5740b3,#7a4fe0); box-shadow: 0 8px 20px -10px rgba(87,64,179,.7) }
+.st-page h1 { background: linear-gradient(90deg,#2b1d6b,#6a3fd0); -webkit-background-clip: text; background-clip: text; color: transparent }
+.st-card { border-radius: 16px }
+.ed-top { background: linear-gradient(120deg,#2b1d6b,#4c32b0 60%,#6a3fd0) !important }
+.st .st-overview {
+  background:
+    radial-gradient(rgba(255,255,255,.10) 1px, transparent 1px) 0 0/19px 19px,
+    radial-gradient(45% 70% at 5% 0%, rgba(255,140,186,.45), transparent 70%),
+    radial-gradient(45% 70% at 100% 100%, rgba(80,200,255,.35), transparent 70%),
+    linear-gradient(150deg,#2b1d6b,#4c32b0 50%,#6a3fd0) !important;
+}
+.st-header .st-user-name, .st-header .st-user-btn * { color: #fff !important }
+.ed-publish-btn.is-live { color: #fff !important; border-color: rgba(255,255,255,.4) !important; background: rgba(255,255,255,.12) !important }
+.st-header .st-user-btn [class*="avatar"] { color: #4c32b0 !important; background: #fff !important }
+.st-header .st-user-btn:hover, .st-header .st-user-btn[aria-expanded="true"] { background: rgba(255,255,255,.14) !important; border-color: rgba(255,255,255,.25) !important }
+.st-header .lang-menu summary:hover, .st-header .lang-menu[open] summary { background: rgba(255,255,255,.14) !important }
