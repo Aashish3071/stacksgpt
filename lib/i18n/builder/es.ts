@@ -164,6 +164,15 @@ export const builderEs: Builder = {
     newLine: "Mayús + Intro para una nueva línea",
     send: "Enviar",
     off: "La edición con IA aún no está activada. Inténtelo más tarde.",
+    attach: "Adjuntar fotos o archivos",
+    attachHint: "Fotos, archivos PDF, Word o de texto, hasta 10 MB cada uno",
+    uploading: "Subiendo…",
+    remove: "Quitar {name}",
+    tooLarge: "{name} supera los 10 MB.",
+    wrongType: "No se puede adjuntar {name}. Use una foto o un archivo PDF, Word o de texto.",
+    tooMany: "Puede adjuntar hasta 6 archivos a la vez.",
+    uploadFailed: "No se pudo subir {name}. Inténtelo de nuevo.",
+    dropHere: "Suelte aquí los archivos para adjuntarlos",
   },
   parts: {
     "Colours and style": "colores y estilo",
@@ -173,6 +182,7 @@ export const builderEs: Builder = {
     Questions: "preguntas",
     "Sections shown": "secciones visibles",
     "Contact details": "datos de contacto",
+    Photos: "fotos",
     Language: "idioma",
   },
   manual: {

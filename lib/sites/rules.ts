@@ -49,6 +49,8 @@ export function enforceRules(
   let blocked = false;
 
   for (const [path, value] of strings(after)) {
+    // Photo URLs are checked against the owner's uploads in chatEdit.
+    if (path[0] === "photos") continue;
     const old = getAt(before, path);
     if (old === value) continue;
 
@@ -92,6 +94,7 @@ const PART_LABELS: [keyof SiteContent, string][] = [
   ["sections", "Sections shown"],
   ["order", "Sections shown"],
   ["contact", "Contact details"],
+  ["photos", "Photos"],
 ];
 
 /** Plain labels for the parts of the site that differ. */

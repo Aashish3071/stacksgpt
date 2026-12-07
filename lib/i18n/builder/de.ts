@@ -162,6 +162,15 @@ export const builderDe: Builder = {
     newLine: "Umschalt + Enter für eine neue Zeile",
     send: "Senden",
     off: "Die KI-Bearbeitung ist noch nicht eingeschaltet. Bitte versuchen Sie es später noch einmal.",
+    attach: "Fotos oder Dateien anhängen",
+    attachHint: "Fotos, PDF-, Word- oder Textdateien, jeweils bis 10 MB",
+    uploading: "Wird hochgeladen…",
+    remove: "{name} entfernen",
+    tooLarge: "{name} ist größer als 10 MB.",
+    wrongType: "{name} kann nicht angehängt werden. Bitte verwenden Sie ein Foto oder eine PDF-, Word- oder Textdatei.",
+    tooMany: "Sie können bis zu 6 Dateien auf einmal anhängen.",
+    uploadFailed: "{name} konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.",
+    dropHere: "Dateien hier ablegen, um sie anzuhängen",
   },
   parts: {
     "Colours and style": "Farben und Stil",
@@ -171,6 +180,7 @@ export const builderDe: Builder = {
     Questions: "Fragen",
     "Sections shown": "Angezeigte Bereiche",
     "Contact details": "Kontaktdaten",
+    Photos: "Fotos",
     Language: "Sprache",
   },
   manual: {

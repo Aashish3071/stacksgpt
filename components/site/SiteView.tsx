@@ -2,7 +2,7 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
-import type { Place } from "@/lib/places/types";
+import type { Place, PlacePhoto } from "@/lib/places/types";
 import { CATEGORIES } from "@/lib/sites/categories";
 import { paletteFromAccent } from "@/lib/sites/color";
 import { DEFAULT_ORDER, PALETTES, type CategoryId, type OrderId, type SiteContent } from "@/lib/sites/content";
@@ -100,7 +100,8 @@ export function SiteView({ place, content, category, slug, editable }: Props) {
   const today = todayHours(place, todayName);
   const waNumber = whatsappNumber(whatsapp, place.internationalPhone);
   const show = content.sections;
-  const photos = place.photos;
+  // The owner's own uploads come first, then the Google listing's photos.
+  const photos: PlacePhoto[] = [...(content.photos ?? []).map((p) => ({ url: p.url, alt: p.alt })), ...place.photos];
   const kind = place.primaryTypeLabel ?? cat.label;
   // A full-width photo hero needs a photo; without one, cover falls back to split.
   const layout = content.theme.layout === "cover" && !photos[0] ? "split" : (content.theme.layout ?? "split");
@@ -299,7 +300,7 @@ export function SiteView({ place, content, category, slug, editable }: Props) {
               </div>
               {photos[1] && (
                 <figure className="sg-about-media">
-                  <img src={photos[1].url} alt="" loading="lazy" />
+                  <img src={photos[1].url} alt={photos[1].alt ?? ""} loading="lazy" />
                 </figure>
               )}
             </div>
@@ -394,7 +395,7 @@ export function SiteView({ place, content, category, slug, editable }: Props) {
               <div className={`sg-gallery is-${gallery.length}`}>
                 {gallery.map((p, i) => (
                   <figure key={i}>
-                    <img src={p.url} alt="" loading="lazy" />
+                    <img src={p.url} alt={p.alt ?? ""} loading="lazy" />
                     {p.attribution && (
                       <figcaption>
                         {p.attribution.uri ? (
