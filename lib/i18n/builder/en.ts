@@ -173,6 +173,15 @@ export const builderEn = {
     newLine: "Shift + Enter for a new line",
     send: "Send",
     off: "AI editing is not switched on yet. Please try again later.",
+    attach: "Attach photos or files",
+    attachHint: "Photos, PDF, Word or text files, up to 10 MB each",
+    uploading: "Uploading…",
+    remove: "Remove {name}",
+    tooLarge: "{name} is larger than 10 MB.",
+    wrongType: "{name} can’t be attached. Please use a photo, PDF, Word or text file.",
+    tooMany: "You can attach up to 6 files at a time.",
+    uploadFailed: "{name} could not be uploaded. Please try again.",
+    dropHere: "Drop files here to attach them",
   },
 
   /** Names of the parts of a website, shown after an AI change ("Updated about, services"). */
@@ -184,6 +193,7 @@ export const builderEn = {
     Questions: "questions",
     "Sections shown": "sections shown",
     "Contact details": "contact details",
+    Photos: "photos",
     Language: "language",
   } as Record<string, string>,
 

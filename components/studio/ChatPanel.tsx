@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { upload } from "@vercel/blob/client";
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
 import { chatAction, undoChatAction, type ChatActionResult } from "@/app/studio/actions";
 import { LogoMark } from "@/components/marketing/Illustrations";
 import { Icon } from "@/components/ui/Icon";
 import type { SiteContent } from "@/lib/sites/content";
 import type { MessageRecord } from "@/lib/sites/store";
+import { IMAGE_TYPES, MAX_FILES_PER_MESSAGE, MAX_UPLOAD_BYTES, uploadType, type Attachment } from "@/lib/upload-types";
 import { useI18n } from "./I18n";
 
 /**
@@ -23,7 +25,11 @@ type Props = {
   onWorking: (working: boolean) => void;
   /** A comment left on a part of the preview, sent as soon as it arrives. */
   queued?: QueuedComment | null;
+  /** True when file storage is set up, so owners can attach photos and documents. */
+  uploads?: boolean;
 };
+
+type Pending = { key: number; name: string; contentType: string; preview: string | null; url: string | null };
 
 export type QueuedComment = { id: number; text: string; target: string; label: string };
 
@@ -37,16 +43,94 @@ function Avatar() {
   );
 }
 
-export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onWorking, queued }: Props) {
+export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onWorking, queued, uploads = false }: Props) {
   const [messages, setMessages] = useState<MessageRecord[]>(initialMessages);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [files, setFiles] = useState<Pending[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const nextKey = useRef(0);
   const working = pending !== null;
+  const uploading = files.some((f) => !f.url);
   const { t: all, msg } = useI18n();
   const t = all.chat;
+
+  // Free the photo previews when files are removed or sent.
+  const previews = useRef(new Set<string>());
+  useEffect(() => {
+    const set = previews.current;
+    return () => set.forEach((u) => URL.revokeObjectURL(u));
+  }, []);
+
+  function dropFile(key: number) {
+    setFiles((prev) => {
+      const gone = prev.find((f) => f.key === key);
+      if (gone?.preview) {
+        URL.revokeObjectURL(gone.preview);
+        previews.current.delete(gone.preview);
+      }
+      return prev.filter((f) => f.key !== key);
+    });
+  }
+
+  function addFiles(list: FileList | File[]) {
+    if (!uploads || working) return;
+    setError(null);
+    const incoming = Array.from(list);
+    const room = MAX_FILES_PER_MESSAGE - files.length;
+    if (incoming.length > room) setError(t.tooMany);
+    for (const file of incoming.slice(0, Math.max(room, 0))) {
+      const contentType = uploadType(file.name, file.type);
+      if (!contentType) {
+        setError(t.wrongType.replace("{name}", file.name));
+        continue;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        setError(t.tooLarge.replace("{name}", file.name));
+        continue;
+      }
+      const key = nextKey.current++;
+      const preview = IMAGE_TYPES.includes(contentType) ? URL.createObjectURL(file) : null;
+      if (preview) previews.current.add(preview);
+      const name = file.name || (preview ? "photo.png" : "file");
+      setFiles((prev) => [...prev, { key, name, contentType, preview, url: null }]);
+      const safe = name.replace(/[^\w.-]+/g, "-").replace(/^-+/, "").slice(-80) || "file";
+      upload(`sites/${siteId}/${safe}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/upload",
+        clientPayload: JSON.stringify({ siteId }),
+        contentType,
+      })
+        .then((blob) => setFiles((prev) => prev.map((f) => (f.key === key ? { ...f, url: blob.url } : f))))
+        .catch(() => {
+          setError(t.uploadFailed.replace("{name}", name));
+          dropFile(key);
+        });
+    }
+  }
+
+  function onPaste(e: ClipboardEvent<HTMLTextAreaElement>) {
+    if (!uploads || e.clipboardData.files.length === 0) return;
+    e.preventDefault();
+    addFiles(e.clipboardData.files);
+  }
+
+  function onDragOver(e: DragEvent) {
+    if (!uploads || !e.dataTransfer.types.includes("Files")) return;
+    e.preventDefault();
+    setDragging(true);
+  }
+
+  function onDrop(e: DragEvent) {
+    if (!uploads) return;
+    e.preventDefault();
+    setDragging(false);
+    addFiles(e.dataTransfer.files);
+  }
 
   useEffect(() => {
     const list = listRef.current;
@@ -84,10 +168,19 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
 
   async function send(text: string) {
     const message = text.trim();
-    if (!message || working) return;
+    if ((!message && files.length === 0) || working || uploading) return;
+    const sent = files;
+    const attached: Attachment[] = sent.map((f) => ({ url: f.url!, name: f.name, contentType: f.contentType }));
+    const shown = [message, attached.length ? `📎 ${attached.map((a) => a.name).join(", ")}` : ""].filter(Boolean).join("\n\n");
     setDraft("");
-    const ok = await run(message, () => chatAction(siteId, message));
-    if (!ok) setDraft(message);
+    setFiles([]);
+    const ok = await run(shown, () => chatAction(siteId, message, undefined, attached));
+    if (ok) {
+      sent.forEach((f) => f.preview && URL.revokeObjectURL(f.preview));
+    } else {
+      setDraft(message);
+      setFiles(sent);
+    }
     inputRef.current?.focus();
   }
 
@@ -197,20 +290,66 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
           </p>
         )}
         {enabled ? (
-          <div className="chat-box">
+          <div
+            className={`chat-box${dragging ? " is-drop" : ""}`}
+            onDragOver={onDragOver}
+            onDragLeave={() => setDragging(false)}
+            onDrop={onDrop}
+          >
+            {dragging && <p className="chat-drop">{t.dropHere}</p>}
+            {files.length > 0 && (
+              <ul className="chat-files">
+                {files.map((f) => (
+                  <li key={f.key} className={f.url ? "" : "is-loading"}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of the chosen file */}
+                    {f.preview ? <img src={f.preview} alt="" /> : <Icon name="file" size={16} />}
+                    <span className="chat-file-name">{f.url ? f.name : t.uploading}</span>
+                    <button type="button" onClick={() => dropFile(f.key)} aria-label={t.remove.replace("{name}", f.name)} disabled={working}>
+                      <Icon name="close" size={12} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <textarea
               ref={inputRef}
               value={draft}
               onChange={(e) => setDraft(e.target.value.slice(0, MAX))}
               onKeyDown={onKeyDown}
+              onPaste={onPaste}
               rows={2}
               placeholder={t.placeholder}
               aria-label={t.inputLabel}
               disabled={working}
             />
             <div className="chat-box-foot">
+              {uploads && (
+                <>
+                  <button
+                    type="button"
+                    className="chat-attach"
+                    onClick={() => fileRef.current?.click()}
+                    disabled={working || files.length >= MAX_FILES_PER_MESSAGE}
+                    aria-label={t.attach}
+                    title={`${t.attach}. ${t.attachHint}`}
+                  >
+                    <Icon name="paperclip" size={16} />
+                  </button>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    multiple
+                    hidden
+                    accept="image/jpeg,image/png,image/webp,image/gif,.pdf,.docx,.txt,.md,.csv"
+                    onChange={(e) => {
+                      if (e.target.files) addFiles(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                </>
+              )}
               <span>{t.newLine}</span>
-              <button type="submit" className="chat-send" disabled={working || !draft.trim()} aria-label={t.send}>
+              <button type="submit" className="chat-send" disabled={working || uploading || (!draft.trim() && files.length === 0)} aria-label={t.send}>
                 <Icon name="arrowUp" size={16} strokeWidth={2.25} />
               </button>
             </div>

@@ -164,6 +164,15 @@ export const builderFr: Builder = {
     newLine: "Maj + Entrée pour aller à la ligne",
     send: "Envoyer",
     off: "La modification par IA n’est pas encore activée. Réessayez plus tard.",
+    attach: "Joindre des photos ou des fichiers",
+    attachHint: "Photos, fichiers PDF, Word ou texte, 10 Mo maximum chacun",
+    uploading: "Envoi en cours…",
+    remove: "Retirer {name}",
+    tooLarge: "{name} dépasse 10 Mo.",
+    wrongType: "{name} ne peut pas être joint. Utilisez une photo ou un fichier PDF, Word ou texte.",
+    tooMany: "Vous pouvez joindre jusqu’à 6 fichiers à la fois.",
+    uploadFailed: "{name} n’a pas pu être envoyé. Veuillez réessayer.",
+    dropHere: "Déposez vos fichiers ici pour les joindre",
   },
   parts: {
     "Colours and style": "couleurs et style",
@@ -173,6 +182,7 @@ export const builderFr: Builder = {
     Questions: "questions",
     "Sections shown": "sections affichées",
     "Contact details": "coordonnées",
+    Photos: "photos",
     Language: "langue",
   },
   manual: {
