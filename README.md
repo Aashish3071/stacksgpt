@@ -30,16 +30,23 @@ Only the Google place ID is stored. Name, address, hours, rating, reviews and
 photos are fetched live from the Places API, as Google's terms require, and
 photos go through a signed proxy (`app/api/places/photo`).
 
-StacksGPT's own pages are in English, German, French and Spanish
-(`lib/i18n`). The landing page has an address per language (`/`, `/de`, `/fr`,
-`/es`). On a first visit to `/`, `middleware.ts` sends people to their language:
-the browser's language if we have it, otherwise their country's
-(`x-vercel-ip-country`) when the browser is in English. Search engines are
-never redirected. The choice is kept in the `sg_lang` cookie, shared with
-app.stacksgpt.com, where sign-in, the new-website flow and the help page for
-businesses without a listing are translated. `?hl=de` on any page switches
-language. To change a line, edit `lib/i18n/messages/en.ts` and the same key in
-every other language; `tests/ui-locales.test.ts` fails if one is missing.
+StacksGPT's own pages are in English, German, French, Spanish, Italian, Dutch,
+Portuguese and Polish (`lib/i18n`). The landing page has an address per
+language (`/`, `/de`, `/fr`, `/es`, `/it`, `/nl`, `/pt`, `/pl`). On a first
+visit to `/`, `middleware.ts` sends people to their language: the browser's
+language if we have it, otherwise their country's (`x-vercel-ip-country`) when
+the browser is in English. Search engines are never redirected. The choice is
+kept in the `sg_lang` cookie, shared with app.stacksgpt.com, where the whole
+Studio is translated. `?hl=de` on any page switches language. Privacy and terms
+stay in English until they have had a legal review.
+
+Landing, sign-in and new-website texts are in `lib/i18n/messages`; the rest of
+the Studio (dashboard, editor, chat, publishing, domains, account, report form)
+is in `lib/i18n/builder`, served to client components by
+`components/studio/I18n.tsx`. Server actions return English messages, which the
+page translates by their text. To change a line, edit the English file and the
+same key in every other language; `tests/ui-locales.test.ts` and
+`tests/builder-i18n.test.ts` fail if a key, placeholder or plural form is missing.
 
 Owners can choose one of 13 languages for their site (`lib/sites/languages.ts`);
 the AI writes in it and the site's own labels are translated. Published sites

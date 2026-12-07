@@ -6,8 +6,13 @@ import { requireUser } from "@/lib/auth";
 import { getPlace } from "@/lib/places/client";
 import { siteLanguage } from "@/lib/sites/languages";
 import { getOwnedSite } from "@/lib/sites/store";
+import type { Metadata } from "next";
+import { getBuilder } from "@/lib/i18n/builder/server";
 
-export const metadata = { title: "Preview" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { b } = await getBuilder();
+  return { title: b.editor.previewPageTitle };
+}
 export const dynamic = "force-dynamic";
 
 export default async function PreviewPage({ params }: { params: Promise<{ id: string }> }) {
@@ -17,16 +22,17 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   if (!site) notFound();
   const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
   if (!place) notFound();
+  const t = (await getBuilder()).b.editor;
 
   return (
     <>
       <div className="st-preview-bar">
         <span>
-          <b>Preview</b> · only you can see this page
+          <b>{t.previewPageTitle}</b> · {t.previewBar}
         </span>
         <Link href={`/studio/sites/${site.id}`}>
           <Icon name="arrowLeft" size={16} />
-          Back to editor
+          {t.backToEditor}
         </Link>
       </div>
       <SiteView place={place} content={site.content} category={site.category} />

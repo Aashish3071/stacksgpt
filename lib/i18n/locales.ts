@@ -6,7 +6,7 @@
  * This file runs in middleware too, so it imports nothing server-only.
  */
 
-export const UI_LOCALES = ["en", "de", "fr", "es"] as const;
+export const UI_LOCALES = ["en", "de", "fr", "es", "it", "nl", "pt", "pl"] as const;
 export type UiLocale = (typeof UI_LOCALES)[number];
 export const DEFAULT_LOCALE: UiLocale = "en";
 
@@ -22,6 +22,10 @@ export const LOCALE_NAMES: Record<UiLocale, string> = {
   de: "Deutsch",
   fr: "Français",
   es: "Español",
+  it: "Italiano",
+  nl: "Nederlands",
+  pt: "Português",
+  pl: "Polski",
 };
 
 export function isUiLocale(value: unknown): value is UiLocale {
@@ -31,7 +35,11 @@ export function isUiLocale(value: unknown): value is UiLocale {
 /** Where visitors in each country are shown by default, when their browser is set to English or sends nothing. */
 const COUNTRY_LOCALE: Record<string, UiLocale> = {
   DE: "de", AT: "de", CH: "de", LI: "de", LU: "de",
-  FR: "fr", BE: "fr", MC: "fr",
+  FR: "fr", MC: "fr",
+  IT: "it", SM: "it", VA: "it",
+  NL: "nl", BE: "nl", SR: "nl",
+  PT: "pt", BR: "pt", AO: "pt", MZ: "pt",
+  PL: "pl",
   ES: "es", MX: "es", AR: "es", CO: "es", CL: "es", PE: "es", VE: "es", EC: "es", GT: "es", CU: "es",
   BO: "es", DO: "es", HN: "es", PY: "es", SV: "es", NI: "es", CR: "es", PA: "es", UY: "es", PR: "es",
 };

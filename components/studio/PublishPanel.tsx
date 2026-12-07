@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { checkSlugAction, publishAction, unpublishAction, type PublishState } from "@/app/studio/actions";
 import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
 import { SITES_DOMAIN, slugify, slugProblem, SLUG_MAX } from "@/lib/sites/address";
+import { useI18n } from "./I18n";
 
 /**
  * Publishing, opened from the editor's top bar. First time: choose a web
@@ -34,6 +35,8 @@ export function PublishPanel(props: Props) {
   const [justPublished, setJustPublished] = useState(false);
   const [copied, setCopied] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const { t: all, msg, locale } = useI18n();
+  const t = all.publish;
 
   // Close on Escape or a click outside.
   useEffect(() => {
@@ -55,15 +58,16 @@ export function PublishPanel(props: Props) {
     if (live) return;
     const problem = slugProblem(slug);
     if (problem) {
-      setCheck(slug ? { kind: "bad", message: problem } : { kind: "idle" });
+      setCheck(slug ? { kind: "bad", message: msg(problem) } : { kind: "idle" });
       return;
     }
     setCheck({ kind: "checking" });
     const timer = setTimeout(async () => {
       const result = await checkSlugAction(siteId, slug);
-      setCheck(result.ok ? { kind: "ok" } : { kind: "bad", message: result.message ?? "Please choose another." });
+      setCheck(result.ok ? { kind: "ok" } : { kind: "bad", message: result.message ? msg(result.message) : t.chooseAnother });
     }, 400);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- msg and t only change with the language
   }, [slug, siteId, live]);
 
   async function publish(address: string) {
@@ -71,25 +75,25 @@ export function PublishPanel(props: Props) {
     setBusy("publish");
     try {
       if (!(await beforePublish())) {
-        setError("Your latest edits could not be saved, so nothing was published. Please check them first.");
+        setError(t.saveFailed);
         return;
       }
       const result = await publishAction(siteId, address);
       if (!result.ok) {
-        setError(result.message);
+        setError(msg(result.message));
         return;
       }
       setJustPublished(!live);
       onPublished(result.state);
     } catch {
-      setError("Publishing did not work. Please try again.");
+      setError(t.failed);
     } finally {
       setBusy(null);
     }
   }
 
   async function takeOffline() {
-    if (!window.confirm("Take your website offline? People will not be able to see it until you publish again.")) return;
+    if (!window.confirm(t.offlineConfirm)) return;
     setBusy("offline");
     try {
       await unpublishAction(siteId);
@@ -113,12 +117,12 @@ export function PublishPanel(props: Props) {
   const suffix = SITES_DOMAIN ? `.${SITES_DOMAIN}` : null;
 
   return (
-    <div className="pub" ref={panelRef} role="dialog" aria-label="Publish your website">
+    <div className="pub" ref={panelRef} role="dialog" aria-label={t.dialog}>
       {live ? (
         <>
           <div className="pub-head">
-            <p className="pub-title">{justPublished ? "Your website is online" : "Published"}</p>
-            <p className="pub-note">Anyone with the link can see it.</p>
+            <p className="pub-title">{justPublished ? t.online : t.published}</p>
+            <p className="pub-note">{t.anyone}</p>
           </div>
           <div className="pub-body">
             <div className="pub-live">
@@ -131,16 +135,16 @@ export function PublishPanel(props: Props) {
             <div className="pub-row">
               <button type="button" className="st-btn st-btn-ghost st-btn-sm" onClick={() => void copy(live.url)}>
                 <Icon name={copied ? "check" : "copy"} size={15} />
-                {copied ? "Copied" : "Copy link"}
+                {copied ? t.copied : t.copyLink}
               </button>
               <a
                 className="st-btn st-btn-ghost st-btn-sm"
-                href={`https://wa.me/?text=${encodeURIComponent(`Our new website: ${live.url}`)}`}
+                href={`https://wa.me/?text=${encodeURIComponent(t.shareText.replace("{url}", live.url))}`}
                 target="_blank"
                 rel="noreferrer"
               >
                 <WhatsAppIcon size={15} />
-                Share
+                {t.share}
               </a>
             </div>
 
@@ -148,16 +152,16 @@ export function PublishPanel(props: Props) {
               <>
                 <p className="pub-changes">
                   <Icon name="info" size={15} />
-                  You have changes that are not on the live website yet.
+                  {t.pending}
                 </p>
                 <button type="button" className="st-btn pub-go" disabled={busy !== null} onClick={() => void publish(live.slug)}>
-                  {busy === "publish" ? "Updating…" : "Update live website"}
+                  {busy === "publish" ? t.updating : t.updateLive}
                 </button>
               </>
             ) : (
               <p className="pub-synced">
                 <Icon name="check" size={15} />
-                The live website is up to date.
+                {t.upToDate}
               </p>
             )}
 
@@ -169,26 +173,26 @@ export function PublishPanel(props: Props) {
 
             <a className="pub-domain" href={`/studio/sites/${siteId}/domain`}>
               <Icon name="globe" size={16} />
-              Use your own domain
+              {t.ownDomain}
               <Icon name="chevronRight" size={14} />
             </a>
           </div>
           <div className="pub-foot">
-            <span>Published {new Intl.DateTimeFormat("en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(live.publishedAt))}</span>
+            <span>{t.publishedOn.replace("{date}", new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(live.publishedAt)))}</span>
             <button type="button" className="pub-offline" disabled={busy !== null} onClick={() => void takeOffline()}>
-              {busy === "offline" ? "Taking offline…" : "Take offline"}
+              {busy === "offline" ? t.takingOffline : t.takeOffline}
             </button>
           </div>
         </>
       ) : (
         <>
           <div className="pub-head">
-            <p className="pub-title">Publish your website</p>
-            <p className="pub-note">Choose the address people will type or tap.</p>
+            <p className="pub-title">{t.title}</p>
+            <p className="pub-note">{t.note}</p>
           </div>
           <div className="pub-body">
             <label className="pub-field">
-              <span className="ed-label">Web address</span>
+              <span className="ed-label">{t.address}</span>
               <span className={`pub-address is-${check.kind}`}>
                 {prefix && <span className="pub-fix is-pre">{prefix}</span>}
                 <input
@@ -204,11 +208,11 @@ export function PublishPanel(props: Props) {
               </span>
             </label>
             <p id="pub-check" className={`pub-check is-${check.kind}`} role="status">
-              {check.kind === "checking" && "Checking…"}
+              {check.kind === "checking" && t.checking}
               {check.kind === "ok" && (
                 <>
                   <Icon name="check" size={14} />
-                  Available
+                  {t.available}
                 </>
               )}
               {check.kind === "bad" && check.message}
@@ -224,11 +228,11 @@ export function PublishPanel(props: Props) {
               disabled={check.kind !== "ok" || busy !== null}
               onClick={() => void publish(slug)}
             >
-              {busy === "publish" ? "Publishing…" : "Publish"}
+              {busy === "publish" ? t.publishing : t.publish}
             </button>
           </div>
           <div className="pub-foot">
-            <span>You can keep editing after publishing. Changes go live when you press Update.</span>
+            <span>{t.foot}</span>
           </div>
         </>
       )}

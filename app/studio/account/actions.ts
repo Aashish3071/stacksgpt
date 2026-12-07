@@ -20,7 +20,10 @@ export async function renameAction(_prev: AccountState, form: FormData): Promise
 
 export async function deleteAccountAction(_prev: AccountState, form: FormData): Promise<AccountState> {
   const user = await requireUser();
-  if (String(form.get("confirm") ?? "").trim().toUpperCase() !== "DELETE") {
+  // The word to type is translated ("LÖSCHEN", "SUPPRIMER"…); English always works too.
+  const typed = String(form.get("confirm") ?? "").trim().toUpperCase();
+  const word = String(form.get("word") ?? "").trim().toUpperCase();
+  if (!typed || (typed !== "DELETE" && typed !== word)) {
     return { ok: false, message: "Type DELETE to confirm." };
   }
   // Sign out first so the browser's session cookie is cleared, then delete.

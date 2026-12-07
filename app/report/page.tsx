@@ -1,34 +1,39 @@
 import type { Metadata } from "next";
 import { DocPage } from "@/components/marketing/Shell";
+import { I18nProvider } from "@/components/studio/I18n";
+import { getBuilder } from "@/lib/i18n/builder/server";
 import { REPORT_REASONS } from "@/lib/sites/reports";
 import { CONTACT_EMAIL, siteUrl } from "../site";
 import { ReportForm } from "./ReportForm";
 
-export const metadata: Metadata = {
-  title: "Report a website | StacksGPT",
-  description:
-    "Tell us about a website made with StacksGPT that uses your business without permission, is wrong or misleading, or contains harmful content.",
-  alternates: { canonical: siteUrl("/report") },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { b } = await getBuilder();
+  return {
+    title: `${b.report.metaTitle} | StacksGPT`,
+    description: b.report.description,
+    alternates: { canonical: siteUrl("/report") },
+  };
+}
 
 type Props = { searchParams: Promise<{ site?: string }> };
 
 export default async function Report({ searchParams }: Props) {
   const { site } = await searchParams;
   const slug = typeof site === "string" && /^[a-z0-9-]{1,63}$/.test(site) ? site : "";
+  const { locale, b, base } = await getBuilder();
+  const t = b.report;
   return (
-    <DocPage title="Report a website">
-      <p>
-        Websites made with StacksGPT are built by business owners from their Google Maps listing. If one uses your business without
-        permission, is misleading or contains harmful content, tell us here. We review every report.
-      </p>
+    <DocPage title={t.title} locale={locale}>
+      <p>{t.intro}</p>
       <p className="doc-note">
-        If the opening hours, address, photos or reviews are wrong, they come from Google. The business owner can correct them in
-        their Google Business Profile, and anyone can <a href="https://support.google.com/maps/answer/3094088">suggest an edit on Google Maps</a>.
+        {t.googleNoteBefore} <a href="https://support.google.com/maps/answer/3094088">{t.googleNoteLink}</a>
+        {t.googleNoteAfter}
       </p>
-      <ReportForm slug={slug} reasons={Object.entries(REPORT_REASONS)} />
+      <I18nProvider locale={locale} t={b} base={{ errors: base.errors, categories: base.categories, categoryGroups: base.categoryGroups }}>
+        <ReportForm slug={slug} reasons={Object.keys(REPORT_REASONS)} />
+      </I18nProvider>
       <p>
-        You can also write to us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        {t.writeToUs} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
     </DocPage>
   );

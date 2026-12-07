@@ -6,6 +6,7 @@ import { LogoMark } from "@/components/marketing/Illustrations";
 import { Icon } from "@/components/ui/Icon";
 import type { SiteContent } from "@/lib/sites/content";
 import type { MessageRecord } from "@/lib/sites/store";
+import { useI18n } from "./I18n";
 
 /**
  * The chat tab: the owner says what to change in their own words and the
@@ -21,12 +22,6 @@ type Props = {
   onContent: (content: SiteContent) => void;
   onWorking: (working: boolean) => void;
 };
-
-const SUGGESTIONS = [
-  "Make the headline shorter and warmer",
-  "Use calmer colours",
-  "Hide the photos section",
-];
 
 const MAX = 1000;
 
@@ -46,6 +41,8 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const working = pending !== null;
+  const { t: all, msg } = useI18n();
+  const t = all.chat;
 
   useEffect(() => {
     const list = listRef.current;
@@ -61,19 +58,19 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     onWorking(true);
     try {
       if (!(await beforeSend())) {
-        setError("Your last edits could not be saved. Please check them and try again.");
+        setError(t.saveFirstFailed);
         return false;
       }
       const result = await call();
       if (!result.ok) {
-        setError(result.message);
+        setError(msg(result.message));
         return false;
       }
       setMessages((prev) => [...prev, ...result.messages]);
       if (result.content) onContent(result.content);
       return true;
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t.failed);
       return false;
     } finally {
       setPending(null);
@@ -108,14 +105,14 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
         {messages.length === 0 && (
           <div className="chat-intro">
             <LogoMark size={35} />
-            <h2>What would you like to change?</h2>
-            <p>Ask for an edit and see it on your website.</p>
+            <h2>{t.introTitle}</h2>
+            <p>{t.introText}</p>
           </div>
         )}
         {messages.length === 0 && enabled && (
           <div className="chat-suggest">
-            <p className="chat-suggest-label">Try a request</p>
-            {SUGGESTIONS.map((s) => (
+            <p className="chat-suggest-label">{t.tryRequest}</p>
+            {t.suggestions.map((s) => (
               <button key={s} type="button" onClick={() => { setDraft(s); inputRef.current?.focus(); }} disabled={working}>
                 {s}
                 <Icon name="arrowRight" size={16} />
@@ -140,7 +137,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
                       <Icon name="check" size={12} strokeWidth={3} />
                     </span>
                     <span className="chat-change-text">
-                      <b>Updated</b> {m.changed.join(", ").toLowerCase()}
+                      <b>{t.updated}</b> {m.changed.map((part) => all.parts[part] ?? part.toLowerCase()).join(", ")}
                     </span>
                     {m.id === undoId && (
                       <button
@@ -150,7 +147,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
                         onClick={() => void run(null, () => undoChatAction(siteId, m.id))}
                       >
                         <Icon name="undo" size={14} />
-                        Undo
+                        {t.undo}
                       </button>
                     )}
                   </div>
@@ -171,7 +168,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
               <Avatar />
               <div className="chat-body" role="status">
                 <span className="chat-thinking">
-                  <span className="chat-shimmer">{pending ? "Updating your website…" : "Undoing that change…"}</span>
+                  <span className="chat-shimmer">{pending ? t.working : t.undoing}</span>
                 </span>
               </div>
             </div>
@@ -193,20 +190,20 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
               onChange={(e) => setDraft(e.target.value.slice(0, MAX))}
               onKeyDown={onKeyDown}
               rows={2}
-              placeholder="Ask for a change to your website…"
-              aria-label="What would you like to change?"
+              placeholder={t.placeholder}
+              aria-label={t.inputLabel}
               disabled={working}
             />
             <div className="chat-box-foot">
-              <span>Shift + Enter for a new line</span>
-              <button type="submit" className="chat-send" disabled={working || !draft.trim()} aria-label="Send">
+              <span>{t.newLine}</span>
+              <button type="submit" className="chat-send" disabled={working || !draft.trim()} aria-label={t.send}>
                 <Icon name="arrowUp" size={16} strokeWidth={2.25} />
               </button>
             </div>
           </div>
         ) : (
           <p className="chat-off">
-            AI editing is not switched on for this account yet. You can change everything in Edit manually.
+            {t.off}
           </p>
         )}
       </form>

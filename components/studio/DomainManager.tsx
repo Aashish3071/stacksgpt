@@ -2,16 +2,18 @@
 
 import { useState, useTransition } from "react";
 import { checkDomainAction, connectDomainAction, removeDomainAction, type DomainResult, type DomainView } from "@/app/studio/sites/[id]/domain/actions";
+import { useI18n } from "./I18n";
 import { Icon } from "@/components/ui/Icon";
 
 function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false);
+  const { t } = useI18n();
   return (
     <button
       type="button"
       className="st-icon-btn"
-      title="Copy"
-      aria-label={`Copy ${text}`}
+      title={t.domain.copy}
+      aria-label={t.domain.copyValue.replace("{text}", text)}
       onClick={async () => {
         await navigator.clipboard.writeText(text);
         setDone(true);
@@ -28,12 +30,14 @@ export function DomainManager({ siteId, initial, published }: { siteId: string; 
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const { t: all, msg, count } = useI18n();
+  const t = all.domain;
 
   const run = (fn: () => Promise<DomainResult>) =>
     start(async () => {
       const result = await fn();
       if (!result.ok) {
-        setError(result.message);
+        setError(msg(result.message));
         return;
       }
       setError(null);
@@ -50,7 +54,7 @@ export function DomainManager({ siteId, initial, published }: { siteId: string; 
         }}
       >
         <label className="st-field">
-          <span>Your domain</span>
+          <span>{t.yourDomain}</span>
           <input
             type="text"
             value={input}
@@ -63,8 +67,7 @@ export function DomainManager({ siteId, initial, published }: { siteId: string; 
           />
         </label>
         <p className="st-hint">
-          Enter a domain you have bought from a domain provider (such as GoDaddy, Namecheap, Squarespace, Cloudflare or your local
-          provider). We recommend the www form, for example www.yourbusiness.com.
+          {t.providerHint}
         </p>
         {error && (
           <p className="st-error" role="alert">
@@ -72,7 +75,7 @@ export function DomainManager({ siteId, initial, published }: { siteId: string; 
           </p>
         )}
         <button className="st-btn" disabled={pending}>
-          {pending ? "Connecting…" : "Connect domain"}
+          {pending ? t.connecting : t.connect}
         </button>
       </form>
     );
@@ -85,10 +88,10 @@ export function DomainManager({ siteId, initial, published }: { siteId: string; 
         {view.live ? (
           <span className="st-badge is-live">
             <span className="st-dot" />
-            Working
+            {t.working}
           </span>
         ) : (
-          <span className="st-badge">Waiting for your domain settings</span>
+          <span className="st-badge">{t.waiting}</span>
         )}
       </div>
 
@@ -96,28 +99,27 @@ export function DomainManager({ siteId, initial, published }: { siteId: string; 
         <p>
           {published ? (
             <>
-              Your website is now at{" "}
+              {t.nowAt}{" "}
               <a href={`https://${view.domain}`} target="_blank" rel="noopener noreferrer">
                 https://{view.domain}
               </a>
-              . It has a secure (https) certificate, which renews by itself. Your StacksGPT address forwards visitors there.
+              {t.nowAtAfter}
             </>
           ) : (
-            <>Your domain is ready. It will show your website as soon as you publish it.</>
+            <>{t.ready}</>
           )}
         </p>
       ) : (
         <>
           <p>
-            Sign in at your domain provider, open the DNS settings for your domain and add {view.records.length + view.verification.length === 1 ? "this record" : "these records"}.
-            Remove any other A or CNAME record with the same name.
+            {count(view.records.length + view.verification.length, t.addRecords)}
           </p>
           <table className="st-dom-table">
             <thead>
               <tr>
-                <th>Type</th>
-                <th>Name</th>
-                <th>Value</th>
+                <th>{t.type}</th>
+                <th>{t.name}</th>
+                <th>{t.value}</th>
               </tr>
             </thead>
             <tbody>
@@ -136,8 +138,7 @@ export function DomainManager({ siteId, initial, published }: { siteId: string; 
             </tbody>
           </table>
           <p className="st-hint">
-            Changes usually work within an hour, but can take up to 48 hours. We set up a secure (https) certificate automatically once
-            they do. {view.configured ? "Your records look right; we are finishing the setup." : ""}
+            {t.timing} {view.configured ? t.looksRight : ""}
           </p>
         </>
       )}
@@ -150,7 +151,7 @@ export function DomainManager({ siteId, initial, published }: { siteId: string; 
       <div className="st-dom-actions">
         {!view.live && (
           <button type="button" className="st-btn" disabled={pending} onClick={() => run(() => checkDomainAction(siteId))}>
-            {pending ? "Checking…" : "Check again"}
+            {pending ? t.checking : t.checkAgain}
           </button>
         )}
         <button
@@ -158,10 +159,10 @@ export function DomainManager({ siteId, initial, published }: { siteId: string; 
           className="st-btn st-btn-ghost"
           disabled={pending}
           onClick={() => {
-            if (confirm(`Stop using ${view.domain} for this website?`)) run(() => removeDomainAction(siteId));
+            if (confirm(t.stopConfirm.replace("{domain}", view.domain))) run(() => removeDomainAction(siteId));
           }}
         >
-          Remove domain
+          {t.remove}
         </button>
       </div>
     </div>

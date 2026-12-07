@@ -33,8 +33,18 @@ describe("StacksGPT page languages", () => {
   });
 
   it("lists every language for search engines, with English as the default", () => {
-    expect(landingAlternates()).toEqual({ en: "/", de: "/de", fr: "/fr", es: "/es", "x-default": "/" });
-    expect(UI_LOCALES.map(landingPath)).toEqual(["/", "/de", "/fr", "/es"]);
+    expect(landingAlternates()).toEqual({
+      en: "/",
+      de: "/de",
+      fr: "/fr",
+      es: "/es",
+      it: "/it",
+      nl: "/nl",
+      pt: "/pt",
+      pl: "/pl",
+      "x-default": "/",
+    });
+    expect(UI_LOCALES.map(landingPath)).toEqual(["/", "/de", "/fr", "/es", "/it", "/nl", "/pt", "/pl"]);
     expect(localeFromLandingPath("/de")).toBe("de");
     expect(localeFromLandingPath("/fr/")).toBe("fr");
     expect(localeFromLandingPath("/en")).toBeNull();
@@ -61,7 +71,9 @@ describe("choosing a visitor's language", () => {
   it("uses the browser's language when we have it", () => {
     expect(detectLocale({ acceptLanguage: "fr-CA,fr;q=0.9,en;q=0.8", country: "CA" })).toBe("fr");
     expect(detectLocale({ acceptLanguage: "es-US,es;q=0.9", country: "US" })).toBe("es");
-    expect(detectLocale({ acceptLanguage: "it-IT,de;q=0.7", country: "IT" })).toBe("de");
+    expect(detectLocale({ acceptLanguage: "it-IT,de;q=0.7", country: "DE" })).toBe("it");
+    expect(detectLocale({ acceptLanguage: "pl-PL", country: "GB" })).toBe("pl");
+    expect(detectLocale({ acceptLanguage: "ja-JP,nl;q=0.7", country: "JP" })).toBe("nl");
   });
 
   it("uses the region when the browser is in English or sends nothing", () => {

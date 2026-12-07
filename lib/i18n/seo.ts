@@ -3,7 +3,16 @@ import { SITE_NAME } from "@/app/site";
 import { landingPath, UI_LOCALES, type UiLocale } from "./locales";
 import { MESSAGES } from "./messages";
 
-const OG_LOCALE: Record<UiLocale, string> = { en: "en_US", de: "de_DE", fr: "fr_FR", es: "es_ES" };
+const OG_LOCALE: Record<UiLocale, string> = {
+  en: "en_US",
+  de: "de_DE",
+  fr: "fr_FR",
+  es: "es_ES",
+  it: "it_IT",
+  nl: "nl_NL",
+  pt: "pt_PT",
+  pl: "pl_PL",
+};
 
 /** Every language of the landing page, so search engines show each visitor theirs. */
 export function landingAlternates(): Record<string, string> {

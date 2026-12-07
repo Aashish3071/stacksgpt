@@ -17,6 +17,7 @@ import {
   type SiteContent,
 } from "@/lib/sites/content";
 import { isLanguage, LANGUAGE_IDS, LANGUAGES, siteLanguage } from "@/lib/sites/languages";
+import { useI18n } from "./I18n";
 
 /** The "Edit by hand" tab: every part of the site as plain form fields. */
 
@@ -55,16 +56,18 @@ function Counter({ value, max }: { value: string; max: number }) {
 
 export function ManualPanel({ siteId, place, content, category, update, changeCategory }: Props) {
   const googlePhone = place.internationalPhone || place.phone || "";
+  const { t: all, base } = useI18n();
+  const t = all.manual;
   return (
     <>
-      <Group title="Look and feel" open>
-        <Field label="Type of business">
+      <Group title={t.lookAndFeel} open>
+        <Field label={t.businessType}>
           <select value={category} onChange={(e) => changeCategory(e.target.value as CategoryId)}>
             {groupedCategories().map(({ group, items }) => (
-              <optgroup key={group} label={group}>
+              <optgroup key={group} label={base.categoryGroups[group]}>
                 {items.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.label}
+                    {base.categories[c.id].label}
                   </option>
                 ))}
               </optgroup>
@@ -72,8 +75,8 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
           </select>
         </Field>
         <Field
-          label="Website language"
-          hint="Changes the buttons and headings the page adds. To translate your own text too, ask in Chat, for example “Translate the website into Spanish”."
+          label={t.websiteLanguage}
+          hint={t.languageHint}
         >
           <select
             value={siteLanguage(content)}
@@ -91,7 +94,7 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
           </select>
         </Field>
         <div className="ed-field">
-          <span className="ed-label">Colours</span>
+          <span className="ed-label">{t.colours}</span>
           <div className="ed-swatches">
             {PALETTE_IDS.map((id) => (
               <button
@@ -100,17 +103,17 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
                 className={`ed-swatch ${content.theme.palette === id ? "is-on" : ""}`}
                 onClick={() => update((d) => void (d.theme.palette = id))}
                 aria-pressed={content.theme.palette === id}
-                title={PALETTES[id].label}
+                title={t.palettes[id]}
               >
                 <span style={{ background: PALETTES[id].primary }} />
                 <span style={{ background: PALETTES[id].soft }} />
-                <em>{PALETTES[id].label}</em>
+                <em>{t.palettes[id]}</em>
               </button>
             ))}
           </div>
         </div>
         <div className="ed-field">
-          <span className="ed-label">Heading style</span>
+          <span className="ed-label">{t.headingStyle}</span>
           <div className="ed-segment">
             {(["modern", "classic"] as const).map((f) => (
               <button
@@ -119,15 +122,15 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
                 className={content.theme.font === f ? "is-on" : ""}
                 onClick={() => update((d) => void (d.theme.font = f))}
               >
-                <span className={`ed-font-${f}`}>{f === "modern" ? "Modern" : "Classic"}</span>
+                <span className={`ed-font-${f}`}>{f === "modern" ? t.modern : t.classic}</span>
               </button>
             ))}
           </div>
         </div>
       </Group>
 
-      <Group title="Top of the page" open>
-        <Field label="Headline">
+      <Group title={t.topOfPage} open>
+        <Field label={t.headline}>
           <input
             value={content.hero.headline}
             maxLength={90}
@@ -135,7 +138,7 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
           />
           <Counter value={content.hero.headline} max={90} />
         </Field>
-        <Field label="Text under the headline">
+        <Field label={t.subheadline}>
           <textarea
             rows={3}
             value={content.hero.subheadline}
@@ -144,22 +147,22 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
           />
           <Counter value={content.hero.subheadline} max={240} />
         </Field>
-        <Field label="Main button" hint="The first thing visitors are asked to do.">
+        <Field label={t.mainButton} hint={t.mainButtonHint}>
           <select
             value={content.hero.primaryAction}
             onChange={(e) => update((d) => void (d.hero.primaryAction = e.target.value as SiteContent["hero"]["primaryAction"]))}
           >
             {ACTIONS.map((a) => (
               <option key={a} value={a}>
-                {ACTION_LABELS[a]}
+                {t.actions[a]}
               </option>
             ))}
           </select>
         </Field>
       </Group>
 
-      <Group title="Phone, WhatsApp and email">
-        <Field label="Phone number" hint={googlePhone ? `Leave empty to use ${googlePhone} from Google.` : undefined}>
+      <Group title={t.contactGroup}>
+        <Field label={t.phone} hint={googlePhone ? t.phoneHint.replace("{phone}", googlePhone) : undefined}>
           <input
             inputMode="tel"
             value={content.contact.phone}
@@ -168,7 +171,7 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
             onChange={(e) => update((d) => void (d.contact.phone = e.target.value))}
           />
         </Field>
-        <Field label="WhatsApp number" hint="Include the country code to add a WhatsApp button. Leave empty to hide it.">
+        <Field label={t.whatsapp} hint={t.whatsappHint}>
           <input
             inputMode="tel"
             value={content.contact.whatsapp}
@@ -177,7 +180,7 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
             onChange={(e) => update((d) => void (d.contact.whatsapp = e.target.value))}
           />
         </Field>
-        <Field label="Email for enquiries" hint="Shown on the site so people can write to you.">
+        <Field label={t.email} hint={t.emailHint}>
           <input
             type="email"
             value={content.contact.email}
@@ -188,15 +191,15 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
         </Field>
       </Group>
 
-      <Group title="About">
-        <Field label="Heading">
+      <Group title={t.about}>
+        <Field label={t.heading}>
           <input
             value={content.about.heading}
             maxLength={80}
             onChange={(e) => update((d) => void (d.about.heading = e.target.value))}
           />
         </Field>
-        <Field label="Text">
+        <Field label={t.text}>
           <textarea
             rows={6}
             value={content.about.body}
@@ -207,8 +210,8 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
         </Field>
       </Group>
 
-      <Group title={content.services.heading || "Services"}>
-        <Field label="Section heading">
+      <Group title={content.services.heading || t.services}>
+        <Field label={t.sectionHeading}>
           <input
             value={content.services.heading}
             maxLength={80}
@@ -219,18 +222,18 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
           {content.services.items.map((s, i) => (
             <li key={i} className="ed-item">
               <input
-                aria-label={`Service ${i + 1} name`}
+                aria-label={t.serviceName.replace("{n}", String(i + 1))}
                 value={s.name}
                 maxLength={60}
-                placeholder="Name"
+                placeholder={t.namePlaceholder}
                 onChange={(e) => update((d) => void (d.services.items[i].name = e.target.value))}
               />
               <textarea
-                aria-label={`Service ${i + 1} description`}
+                aria-label={t.serviceDescription.replace("{n}", String(i + 1))}
                 rows={2}
                 value={s.description}
                 maxLength={240}
-                placeholder="One sentence about it"
+                placeholder={t.descriptionPlaceholder}
                 onChange={(e) => update((d) => void (d.services.items[i].description = e.target.value))}
               />
               <div className="ed-item-tools">
@@ -244,10 +247,10 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
                     })
                   }
                 >
-                  Move up
+                  {t.moveUp}
                 </button>
                 <button type="button" onClick={() => update((d) => void d.services.items.splice(i, 1))}>
-                  Remove
+                  {t.remove}
                 </button>
               </div>
             </li>
@@ -257,50 +260,50 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
           <button
             type="button"
             className="ed-add"
-            onClick={() => update((d) => void d.services.items.push({ name: "New service", description: "" }))}
+            onClick={() => update((d) => void d.services.items.push({ name: t.newService, description: "" }))}
           >
             <Icon name="plus" size={15} />
-            Add a service
+            {t.addService}
           </button>
         )}
       </Group>
 
-      <Group title="Questions">
+      <Group title={t.questions}>
         <ol className="ed-list">
           {content.faq.map((f, i) => (
             <li key={i} className="ed-item">
               <input
-                aria-label={`Question ${i + 1}`}
+                aria-label={t.question.replace("{n}", String(i + 1))}
                 value={f.q}
                 maxLength={160}
-                placeholder="Question"
+                placeholder={t.questionPlaceholder}
                 onChange={(e) => update((d) => void (d.faq[i].q = e.target.value))}
               />
               <textarea
-                aria-label={`Answer ${i + 1}`}
+                aria-label={t.answer.replace("{n}", String(i + 1))}
                 rows={3}
                 value={f.a}
                 maxLength={600}
-                placeholder="Answer"
+                placeholder={t.answerPlaceholder}
                 onChange={(e) => update((d) => void (d.faq[i].a = e.target.value))}
               />
               <div className="ed-item-tools">
                 <button type="button" onClick={() => update((d) => void d.faq.splice(i, 1))}>
-                  Remove
+                  {t.remove}
                 </button>
               </div>
             </li>
           ))}
         </ol>
         {content.faq.length < 8 && (
-          <button type="button" className="ed-add" onClick={() => update((d) => void d.faq.push({ q: "New question", a: "" }))}>
+          <button type="button" className="ed-add" onClick={() => update((d) => void d.faq.push({ q: t.newQuestion, a: "" }))}>
             <Icon name="plus" size={15} />
-            Add a question
+            {t.addQuestion}
           </button>
         )}
       </Group>
 
-      <Group title="Show or hide sections">
+      <Group title={t.showHide}>
         <ul className="ed-toggles">
           {SECTION_IDS.map((id) => (
             <li key={id}>
@@ -311,7 +314,7 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
                   onChange={(e) => update((d) => void (d.sections[id] = e.target.checked))}
                 />
                 <span className="ed-switch" aria-hidden />
-                {SECTION_LABELS[id]}
+                {t.sections[id]}
               </label>
             </li>
           ))}
@@ -321,10 +324,9 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
       <div className="ed-google">
         <Icon name="info" size={16} />
         <div>
-          <p className="ed-google-title">From your Google listing</p>
+          <p className="ed-google-title">{t.googleTitle}</p>
           <p>
-            Your name, address, hours, photos and reviews come live from Google. Change them on your Google Business
-            Profile and this website follows.
+            {t.googleText}
           </p>
         </div>
       </div>
@@ -332,12 +334,12 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
       <form
         action={deleteSiteAction.bind(null, siteId)}
         onSubmit={(e) => {
-          if (!window.confirm("Delete this website? If it is online, it will be taken down. This cannot be undone.")) e.preventDefault();
+          if (!window.confirm(t.deleteConfirm)) e.preventDefault();
         }}
       >
         <button className="ed-delete">
           <Icon name="trash" size={15} />
-          Delete this website
+          {t.deleteButton}
         </button>
       </form>
     </>

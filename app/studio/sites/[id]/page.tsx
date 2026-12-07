@@ -6,8 +6,13 @@ import { siteLanguage } from "@/lib/sites/languages";
 import { aiCopyEnabled } from "@/lib/env";
 import { siteAddress } from "@/lib/sites/address";
 import { getOwnedSite, listMessages } from "@/lib/sites/store";
+import type { Metadata } from "next";
+import { getBuilder } from "@/lib/i18n/builder/server";
 
-export const metadata = { title: "Edit website" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { b } = await getBuilder();
+  return { title: b.editor.metaTitle };
+}
 export const dynamic = "force-dynamic";
 
 export default async function EditSitePage({ params }: { params: Promise<{ id: string }> }) {
@@ -18,13 +23,12 @@ export default async function EditSitePage({ params }: { params: Promise<{ id: s
   const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
 
   if (!place) {
+    const t = (await getBuilder()).b.editor;
     return (
       <main className="st-wrap st-page st-narrow">
         <div className="st-card st-flow-card">
-          <h1>We could not load your Google listing</h1>
-          <p className="st-lead">
-            Your changes are saved. Google did not return the listing just now. Please try again in a few minutes.
-          </p>
+          <h1>{t.loadFailedTitle}</h1>
+          <p className="st-lead">{t.loadFailedText}</p>
         </div>
       </main>
     );

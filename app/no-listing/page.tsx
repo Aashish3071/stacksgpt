@@ -11,6 +11,10 @@ const TITLE: Record<UiLocale, string> = {
   de: "Noch kein Google-Eintrag?",
   fr: "Pas encore de fiche Google ?",
   es: "¿Todavía no tiene ficha en Google?",
+  it: "Non ha ancora una scheda Google?",
+  nl: "Nog geen Google-vermelding?",
+  pt: "Ainda não tem ficha no Google?",
+  pl: "Nie masz jeszcze wizytówki Google?",
 };
 
 const DESCRIPTION: Record<UiLocale, string> = {
@@ -18,6 +22,10 @@ const DESCRIPTION: Record<UiLocale, string> = {
   de: "So tragen Sie Ihr Unternehmen mit einem kostenlosen Unternehmensprofil in Google Maps ein, auch wenn Sie von zu Hause arbeiten oder zu Kunden fahren.",
   fr: "Comment ajouter votre entreprise sur Google Maps avec un profil gratuit, même si vous travaillez à domicile ou chez vos clients, et quand revenir.",
   es: "Cómo poner su negocio en Google Maps con un Perfil de Empresa gratuito, también si trabaja desde casa o se desplaza a sus clientes, y cuándo volver.",
+  it: "Come inserire la Sua attività su Google Maps con un Profilo dell’attività gratuito, anche se lavora da casa o va dai clienti, e quando tornare qui.",
+  nl: "Zo zet u uw bedrijf op Google Maps met een gratis Bedrijfsprofiel, ook als u vanuit huis werkt of bij klanten langsgaat, en wanneer u terugkomt.",
+  pt: "Como colocar a sua empresa no Google Maps com um Perfil da Empresa gratuito, mesmo que trabalhe em casa ou vá ter com os clientes, e quando voltar.",
+  pl: "Jak dodać firmę do Map Google z bezpłatnym Profilem Firmy, także jeśli pracujesz z domu lub dojeżdżasz do klientów, i kiedy tu wrócić.",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -277,6 +285,186 @@ const BODY: Record<UiLocale, ReactNode> = {
     <p>
       <Link href="/studio/new">Crear mi sitio web</Link>
     </p>
+    </>
+  ),
+  it: (
+    <>
+      <p>StacksGPT crea il Suo sito dalla scheda della Sua attività su Google Maps. Se la Sua attività non è ancora su Google Maps, può aggiungerla con un Profilo dell’attività gratuito. Aiuta anche le persone a trovarLa nella Ricerca Google e su Maps.</p>
+
+      <h2>1. Controlli di non essere già presente</h2>
+      <p>Cerchi il nome della Sua attività e la città su <a href="https://www.google.com/maps">Google Maps</a>. A volte clienti o Google aggiungono un’attività prima del titolare. Se la trova, la apra e scelga l’opzione per rivendicarla come titolare.</p>
+
+      <h2>2. Crei il Suo Profilo dell’attività</h2>
+      <ol>
+        <li>Vada su <a href="https://www.google.com/business/">google.com/business</a> e acceda con un account Google che userà a lungo per l’attività.</li>
+        <li>Inserisca il nome dell’attività e scelga la categoria più adatta, ad esempio «Dentista» o «Interior designer».</li>
+        <li>Aggiunga l’indirizzo dove i clienti La visitano, o le zone che serve se va Lei da loro.</li>
+        <li>Aggiunga telefono e orari, così compariranno anche sul Suo sito.</li>
+      </ol>
+      <p>
+        La guida di Google ha tutti i dettagli:{" "}
+        <a href="https://support.google.com/business/answer/2911778?hl=it">Aggiungere o rivendicare il Profilo dell’attività</a>.
+      </p>
+
+      <h2>3. Lo faccia verificare</h2>
+      <p>
+        Google Le chiede di dimostrare che l’attività è Sua, ad esempio per telefono, email o con un breve video. Finché non è verificata, la scheda potrebbe non comparire su Google Maps. Possono servire alcuni giorni. Scopra{" "}
+        <a href="https://support.google.com/business/answer/7107242?hl=it">come funziona la verifica</a>.
+      </p>
+
+      <h2>4. La renda interessante</h2>
+      <ul>
+        <li>Aggiunga alcune foto nitide dell’esterno, dell’interno e del Suo lavoro.</li>
+        <li>Scriva una breve descrizione di ciò che fa.</li>
+        <li>Chieda ai clienti soddisfatti di lasciare una recensione.</li>
+      </ul>
+      <p>Tutto ciò che aggiunge su Google compare automaticamente sul Suo sito StacksGPT e resta aggiornato quando lo modifica lì.</p>
+
+      <h2>Lavora da casa o va dai clienti?</h2>
+      <p>Può comunque avere un profilo. Indichi che serve i clienti presso di loro, elenchi le zone che copre e nasconda l’indirizzo di casa.</p>
+
+      <h2>Quando la scheda è online</h2>
+      <p>
+        Trovi la Sua attività su Google Maps, scelga <b>Condividi</b>, copi il link e lo incolli in StacksGPT. Può anche scrivere il nome dell’attività e la città.
+      </p>
+      <p>
+        <Link href="/studio/new">Crea il mio sito</Link>
+      </p>
+    </>
+  ),
+  nl: (
+    <>
+      <p>StacksGPT maakt uw website van de vermelding van uw bedrijf in Google Maps. Staat uw bedrijf nog niet op Google Maps, dan kunt u het toevoegen met een gratis Google Bedrijfsprofiel. Daarmee vinden mensen u ook in Google Zoeken en Maps.</p>
+
+      <h2>1. Controleer of u er al op staat</h2>
+      <p>Zoek uw bedrijfsnaam en plaats op <a href="https://www.google.com/maps">Google Maps</a>. Soms voegen klanten of Google een bedrijf toe voordat de eigenaar dat doet. Vindt u het, open het dan en kies de optie om het als eigenaar te claimen.</p>
+
+      <h2>2. Maak uw Bedrijfsprofiel</h2>
+      <ol>
+        <li>Ga naar <a href="https://www.google.com/business/">google.com/business</a> en log in met een Google-account dat u voor het bedrijf blijft gebruiken.</li>
+        <li>Vul uw bedrijfsnaam in en kies de categorie die het best past, zoals “Tandarts” of “Interieurontwerper”.</li>
+        <li>Voeg het adres toe waar klanten u bezoeken, of de regio’s waar u naar klanten gaat.</li>
+        <li>Voeg uw telefoonnummer en openingstijden toe, zodat die ook op uw website komen.</li>
+      </ol>
+      <p>
+        De handleiding van Google geeft alle details:{" "}
+        <a href="https://support.google.com/business/answer/2911778?hl=nl">Uw Bedrijfsprofiel toevoegen of claimen</a>.
+      </p>
+
+      <h2>3. Laat het verifiëren</h2>
+      <p>
+        Google vraagt u te bewijzen dat het bedrijf van u is, bijvoorbeeld via telefoon, e-mail of een korte video. Tot het geverifieerd is, staat uw vermelding misschien niet op Google Maps. Dat kan een paar dagen duren. Lees{" "}
+        <a href="https://support.google.com/business/answer/7107242?hl=nl">hoe verificatie werkt</a>.
+      </p>
+
+      <h2>4. Maak het de moeite waard</h2>
+      <ul>
+        <li>Voeg een paar duidelijke foto’s toe van buiten, binnen en van uw werk.</li>
+        <li>Schrijf een korte beschrijving van wat u doet.</li>
+        <li>Vraag tevreden klanten om een review.</li>
+      </ul>
+      <p>Alles wat u op Google toevoegt, verschijnt automatisch op uw StacksGPT-website en blijft actueel als u het daar wijzigt.</p>
+
+      <h2>Werkt u vanuit huis of gaat u naar klanten?</h2>
+      <p>Dan kunt u toch een profiel hebben. Geef aan dat u klanten op locatie bedient, noem de regio’s die u bedient en verberg uw huisadres.</p>
+
+      <h2>Als uw vermelding live staat</h2>
+      <p>
+        Zoek uw bedrijf in Google Maps, kies <b>Delen</b>, kopieer de link en plak die in StacksGPT. U kunt ook uw bedrijfsnaam en plaats typen.
+      </p>
+      <p>
+        <Link href="/studio/new">Maak mijn website</Link>
+      </p>
+    </>
+  ),
+  pt: (
+    <>
+      <p>O StacksGPT cria o seu site a partir da ficha da sua empresa no Google Maps. Se a sua empresa ainda não está no Google Maps, pode adicioná-la com um Perfil da Empresa gratuito no Google. Também ajuda as pessoas a encontrá-lo na Pesquisa Google e no Maps.</p>
+
+      <h2>1. Confirme que ainda não aparece</h2>
+      <p>Procure o nome da sua empresa e a cidade no <a href="https://www.google.com/maps">Google Maps</a>. Por vezes, clientes ou o Google adicionam uma empresa antes do proprietário. Se a encontrar, abra-a e escolha a opção para a reivindicar como proprietário.</p>
+
+      <h2>2. Crie o seu Perfil da Empresa</h2>
+      <ol>
+        <li>Aceda a <a href="https://www.google.com/business/">google.com/business</a> e entre com uma conta Google que vá continuar a usar para a empresa.</li>
+        <li>Escreva o nome da empresa e escolha a categoria mais adequada, por exemplo «Dentista» ou «Designer de interiores».</li>
+        <li>Adicione a morada onde os clientes o visitam, ou as zonas que serve se for o próprio a deslocar-se.</li>
+        <li>Adicione o telefone e o horário, para aparecerem também no seu site.</li>
+      </ol>
+      <p>
+        O guia do Google tem todos os detalhes:{" "}
+        <a href="https://support.google.com/business/answer/2911778?hl=pt-PT">Adicionar ou reivindicar o seu Perfil da Empresa</a>.
+      </p>
+
+      <h2>3. Faça a verificação</h2>
+      <p>
+        O Google pede-lhe que prove que a empresa é sua, por exemplo por telefone, email ou um vídeo curto. Até estar verificada, a ficha pode não aparecer no Google Maps. Pode demorar alguns dias. Veja{" "}
+        <a href="https://support.google.com/business/answer/7107242?hl=pt-PT">como funciona a verificação</a>.
+      </p>
+
+      <h2>4. Torne-a apelativa</h2>
+      <ul>
+        <li>Adicione algumas fotos nítidas do exterior, do interior e do seu trabalho.</li>
+        <li>Escreva uma descrição curta do que faz.</li>
+        <li>Peça aos clientes satisfeitos que deixem uma avaliação.</li>
+      </ul>
+      <p>Tudo o que adicionar no Google aparece automaticamente no seu site StacksGPT e mantém-se atualizado quando o altera lá.</p>
+
+      <h2>Trabalha em casa ou desloca-se aos clientes?</h2>
+      <p>Pode ter um perfil na mesma. Indique que atende os clientes no local deles, liste as zonas que cobre e esconda a morada de casa.</p>
+
+      <h2>Quando a sua ficha estiver online</h2>
+      <p>
+        Encontre a sua empresa no Google Maps, escolha <b>Partilhar</b>, copie o link e cole-o no StacksGPT. Também pode escrever o nome da empresa e a cidade.
+      </p>
+      <p>
+        <Link href="/studio/new">Criar o meu site</Link>
+      </p>
+    </>
+  ),
+  pl: (
+    <>
+      <p>StacksGPT buduje Twoją stronę z wizytówki firmy w Mapach Google. Jeśli Twojej firmy nie ma jeszcze w Mapach Google, możesz ją dodać za pomocą bezpłatnego Profilu Firmy w Google. Pomaga on też klientom znaleźć Cię w wyszukiwarce i Mapach Google.</p>
+
+      <h2>1. Sprawdź, czy Twoja firma już tam nie jest</h2>
+      <p>Wyszukaj nazwę firmy i miejscowość w <a href="https://www.google.com/maps">Google Maps</a>. Czasem klienci lub Google dodają firmę, zanim zrobi to właściciel. Jeśli ją znajdziesz, otwórz wizytówkę i wybierz opcję przejęcia jej jako właściciel.</p>
+
+      <h2>2. Utwórz Profil Firmy</h2>
+      <ol>
+        <li>Wejdź na <a href="https://www.google.com/business/">google.com/business</a> i zaloguj się kontem Google, którego będziesz dalej używać dla firmy.</li>
+        <li>Wpisz nazwę firmy i wybierz najlepiej pasującą kategorię, na przykład „Dentysta” lub „Projektant wnętrz”.</li>
+        <li>Dodaj adres, pod którym przyjmujesz klientów, albo obszar, na którym do nich dojeżdżasz.</li>
+        <li>Dodaj numer telefonu i godziny otwarcia, aby pojawiły się też na stronie.</li>
+      </ol>
+      <p>
+        Szczegóły znajdziesz w przewodniku Google:{" "}
+        <a href="https://support.google.com/business/answer/2911778?hl=pl">Dodawanie lub przejmowanie Profilu Firmy</a>.
+      </p>
+
+      <h2>3. Zweryfikuj profil</h2>
+      <p>
+        Google poprosi o potwierdzenie, że firma należy do Ciebie, na przykład telefonicznie, e-mailem lub krótkim filmem. Do czasu weryfikacji wizytówka może nie być widoczna w Mapach Google. Może to potrwać kilka dni. Zobacz,{" "}
+        <a href="https://support.google.com/business/answer/7107242?hl=pl">jak działa weryfikacja</a>.
+      </p>
+
+      <h2>4. Zadbaj o wizytówkę</h2>
+      <ul>
+        <li>Dodaj kilka wyraźnych zdjęć z zewnątrz, ze środka i swojej pracy.</li>
+        <li>Napisz krótki opis tego, czym się zajmujesz.</li>
+        <li>Poproś zadowolonych klientów o opinię.</li>
+      </ul>
+      <p>Wszystko, co dodasz w Google, automatycznie pojawi się na Twojej stronie StacksGPT i będzie aktualne, gdy to tam zmienisz.</p>
+
+      <h2>Pracujesz z domu albo dojeżdżasz do klientów?</h2>
+      <p>Nadal możesz mieć profil. Zaznacz, że obsługujesz klientów u nich, wypisz obszar działania i ukryj adres domowy.</p>
+
+      <h2>Gdy wizytówka będzie widoczna</h2>
+      <p>
+        Znajdź firmę w Mapach Google, wybierz <b>Udostępnij</b>, skopiuj link i wklej go w StacksGPT. Możesz też wpisać nazwę firmy i miejscowość.
+      </p>
+      <p>
+        <Link href="/studio/new">Zbuduj moją stronę</Link>
+      </p>
     </>
   ),
 };

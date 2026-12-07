@@ -9,6 +9,7 @@ import type { Place } from "@/lib/places/types";
 import type { CategoryId, SiteContent } from "@/lib/sites/content";
 import type { MessageRecord } from "@/lib/sites/store";
 import { ChatPanel } from "./ChatPanel";
+import { useI18n } from "./I18n";
 import { ManualPanel } from "./ManualPanel";
 import { PublishPanel } from "./PublishPanel";
 
@@ -52,6 +53,8 @@ export function Editor(props: Props) {
   const [publishOpen, setPublishOpen] = useState(false);
   const [aiWorking, setAiWorking] = useState(false);
   const [flash, setFlash] = useState(0);
+  const { t: all, msg } = useI18n();
+  const t = all.editor;
 
   const version = useRef(0);
   const savedVersion = useRef(0);
@@ -119,33 +122,33 @@ export function Editor(props: Props) {
 
   const statusText =
     save.kind === "saving"
-      ? "Saving…"
+      ? t.saving
       : save.kind === "dirty"
-        ? "Unsaved changes"
+        ? t.unsaved
         : save.kind === "error"
-          ? save.message
-          : "Changes saved";
+          ? msg(save.message)
+          : t.saved;
 
-  const publishLabel = !live ? "Publish" : hasChanges ? "Update" : "Live";
-  const address = live ? live.url.replace(/^https?:\/\//, "") : "Unpublished";
+  const publishLabel = !live ? t.publish : hasChanges ? t.update : t.live;
+  const address = live ? live.url.replace(/^https?:\/\//, "") : t.unpublished;
 
   return (
     <div className="ed" data-view={view}>
       <header className="ed-top">
         <div className="ed-top-left">
-          <Link href="/studio" className="st-icon-btn" title="Your websites" aria-label="Back to your websites">
+          <Link href="/studio" className="st-icon-btn" title={t.yourWebsites} aria-label={t.back}>
             <Icon name="arrowLeft" />
           </Link>
           <span className="ed-sep" aria-hidden />
           <h1 className="ed-title">{place.name}</h1>
           {place.demo && (
-            <span className="st-badge" title="Demo mode is on, so this listing is not real.">
-              Sample listing
+            <span className="st-badge" title={t.sampleTitle}>
+              {t.sample}
             </span>
           )}
         </div>
 
-        <div className="ed-device" role="group" aria-label="Preview size">
+        <div className="ed-device" role="group" aria-label={t.previewSize}>
           <button
             type="button"
             className={device === "desktop" ? "is-on" : ""}
@@ -153,7 +156,7 @@ export function Editor(props: Props) {
             onClick={() => setDevice("desktop")}
           >
             <Icon name="monitor" size={16} />
-            Computer
+            {t.computer}
           </button>
           <button
             type="button"
@@ -162,7 +165,7 @@ export function Editor(props: Props) {
             onClick={() => setDevice("phone")}
           >
             <Icon name="phone" size={16} />
-            Phone
+            {t.phone}
           </button>
         </div>
 
@@ -178,7 +181,7 @@ export function Editor(props: Props) {
             target="_blank"
           >
             <Icon name="eye" size={16} />
-            Preview
+            {t.preview}
           </Link>
           <div className="ed-publish">
             <button
@@ -207,13 +210,13 @@ export function Editor(props: Props) {
         </div>
       </header>
 
-      <div className="ed-workspace-switch" role="group" aria-label="Workspace view">
-        <button aria-pressed={view === "edit"} onClick={() => setView("edit")}><Icon name="sliders" size={15} /> Edit website</button>
-        <button aria-pressed={view === "preview"} onClick={() => setView("preview")}><Icon name="eye" size={15} /> Preview only</button>
+      <div className="ed-workspace-switch" role="group" aria-label={t.workspaceView}>
+        <button aria-pressed={view === "edit"} onClick={() => setView("edit")}><Icon name="sliders" size={15} /> {t.editWebsite}</button>
+        <button aria-pressed={view === "preview"} onClick={() => setView("preview")}><Icon name="eye" size={15} /> {t.previewOnly}</button>
       </div>
       <div className="ed-main">
-        <aside className="ed-panel" aria-label="Edit your website">
-          <div className="ed-tabs" role="tablist" aria-label="How to edit">
+        <aside className="ed-panel" aria-label={t.editPanel}>
+          <div className="ed-tabs" role="tablist" aria-label={t.howToEdit}>
             <button
               type="button"
               role="tab"
@@ -222,7 +225,7 @@ export function Editor(props: Props) {
               onClick={() => setTab("chat")}
             >
               <Icon name="chat" size={16} />
-              Chat
+              {t.chat}
             </button>
             <button
               type="button"
@@ -232,7 +235,7 @@ export function Editor(props: Props) {
               onClick={() => setTab("manual")}
             >
               <Icon name="sliders" size={16} />
-              Edit manually
+              {t.manual}
             </button>
           </div>
 
@@ -261,12 +264,12 @@ export function Editor(props: Props) {
           )}
         </aside>
 
-        <section className={`ed-preview ${aiWorking ? "is-working" : ""}`} aria-label="Website preview" aria-busy={aiWorking}>
+        <section className={`ed-preview ${aiWorking ? "is-working" : ""}`} aria-label={t.websitePreview} aria-busy={aiWorking}>
           {aiWorking && <div className="ed-progress" aria-hidden />}
           {aiWorking && (
             <p className="ed-working" role="status">
               <span className="st-spinner" aria-hidden />
-              Updating your website
+              {t.updating}
             </p>
           )}
           <div
@@ -277,7 +280,7 @@ export function Editor(props: Props) {
               if ((e.target as HTMLElement).closest("a")) e.preventDefault();
             }}
           >
-            <div className="ed-chrome"><span className="ed-draft-label">Website preview</span>
+            <div className="ed-chrome"><span className="ed-draft-label">{t.websitePreview}</span>
               <span className="ed-url">
                 <Icon name={live ? "globe" : "info"} size={12} />
                 {address}

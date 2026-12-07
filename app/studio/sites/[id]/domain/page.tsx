@@ -9,8 +9,13 @@ import { env } from "@/lib/env";
 import { siteAddressLabel } from "@/lib/sites/address";
 import { getOwnedSite } from "@/lib/sites/store";
 import { checkDomainAction } from "./actions";
+import type { Metadata } from "next";
+import { getBuilder } from "@/lib/i18n/builder/server";
 
-export const metadata = { title: "Your own domain" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { b } = await getBuilder();
+  return { title: b.domain.metaTitle };
+}
 export const dynamic = "force-dynamic";
 
 export default async function DomainPage({ params }: { params: Promise<{ id: string }> }) {
@@ -21,18 +26,18 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
 
   const available = domainsEnabled() || !env.isProduction;
   const initial = available && site.customDomain ? await checkDomainAction(id) : null;
+  const t = (await getBuilder()).b.domain;
 
   return (
     <>
       <StudioHeader user={user} />
       <main className="st-wrap st-page st-acct">
-        <h1>Use your own domain</h1>
+        <h1>{t.title}</h1>
         <p className="st-lead st-dom-lead">
-          Show your website at an address like www.yourbusiness.com instead of{" "}
-          {site.slug ? siteAddressLabel(site.slug) : "your StacksGPT address"}.
+          {t.leadBefore} {site.slug ? siteAddressLabel(site.slug) : t.leadFallback}.
         </p>
         {!site.published && (
-          <p className="st-note">Your website is not published yet. You can connect a domain now; it will show your website once you publish.</p>
+          <p className="st-note">{t.notPublished}</p>
         )}
         {!domainsEnabled() && !env.isProduction && (
           <p className="st-note">Development mode: domains are not sent to Vercel, and every domain counts as working straight away.</p>
@@ -40,12 +45,12 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
         {available ? (
           <DomainManager siteId={id} initial={initial?.ok ? initial.view : null} published={Boolean(site.published)} />
         ) : (
-          <p className="st-card st-dom-card">Own domains are not available yet. Please check back soon.</p>
+          <p className="st-card st-dom-card">{t.unavailable}</p>
         )}
         <p className="st-back">
           <Link href={`/studio/sites/${id}`}>
             <Icon name="arrowLeft" size={16} />
-            Back to the editor
+            {t.back}
           </Link>
         </p>
       </main>

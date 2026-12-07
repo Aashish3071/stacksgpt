@@ -3,10 +3,14 @@ import { de } from "./de";
 import { en, type ErrorKey, type Messages } from "./en";
 import { es } from "./es";
 import { fr } from "./fr";
+import { it } from "./it";
+import { nl } from "./nl";
+import { pl } from "./pl";
+import { pt } from "./pt";
 
 export type { ErrorKey, Messages };
 
-export const MESSAGES: Record<UiLocale, Messages> = { en, de, fr, es };
+export const MESSAGES: Record<UiLocale, Messages> = { en, de, fr, es, it, nl, pt, pl };
 
 /** Fill `{name}`-style holes: fill("{count} reviews", { count: 3 }). */
 export function fill(text: string, values: Record<string, string | number>): string {
