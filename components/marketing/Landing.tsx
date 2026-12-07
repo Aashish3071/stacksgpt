@@ -67,6 +67,52 @@ function PasteForm({ t }: { t: Messages["landing"] }) {
   );
 }
 
+/** Moving bits around the hero: cursors editing a page, a colour being picked, text being typed. Decorative only. */
+function HeroMotion() {
+  const cursor = (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
+      <path d="M4 3l15 7.5-6.5 1.8L10 19z" fill="currentColor" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+  );
+  return (
+    <div className="hm" aria-hidden>
+      <div className="hm-card hm-type">
+        <i className="hm-line is-head" />
+        <i className="hm-line" />
+        <i className="hm-line is-short" />
+        <span className="hm-caret" />
+      </div>
+      <div className="hm-card hm-palette">
+        <span style={{ background: "#e2477f" }} />
+        <span style={{ background: "#7a4fe0" }} />
+        <span style={{ background: "#21a37a" }} />
+        <span style={{ background: "#f5a524" }} />
+      </div>
+      <div className="hm-card hm-blocks">
+        <b />
+        <b />
+        <b />
+        <b />
+      </div>
+      <div className="hm-card hm-done">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+        <i className="hm-line" />
+      </div>
+      <div className="hm-cursor hm-cursor-a">
+        {cursor}
+        <span className="hm-tag">✦ AI</span>
+        <span className="hm-ripple" />
+      </div>
+      <div className="hm-cursor hm-cursor-b">
+        {cursor}
+        <span className="hm-ripple" />
+      </div>
+    </div>
+  );
+}
+
 /** The landing page in one language: stacksgpt.com, stacksgpt.com/de, /fr, /es. */
 export function Landing({ locale }: { locale: UiLocale }) {
   const m = MESSAGES[locale];
@@ -88,6 +134,7 @@ export function Landing({ locale }: { locale: UiLocale }) {
 
       <main>
         <section className="hero">
+          <HeroMotion />
           <div className="wrap hero-head">
             <p className="kicker">{t.kicker}</p>
             <h1>
