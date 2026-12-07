@@ -145,8 +145,33 @@ export const it: Messages = {
     legalAnd: "e la",
     legalPrivacy: "nostra informativa sulla privacy",
     legalAfter: ".",
+    continueTitle: "Manca un solo passo al Suo sito",
+    continueLead: "Acceda per continuare. Conserviamo la scheda che ha incollato e creiamo subito dopo il Suo sito.",
+    pastedLabel: "La Sua scheda",
+    journeyLabel: "Passi verso il Suo sito",
+    journey: ["Incolli la scheda", "Acceda", "Controlli e pubblichi"],
+    or: "oppure",
+    emailLabel: "Indirizzo email",
+    emailPlaceholder: "lei@lasuaattivita.it",
+    emailButton: "Inviami un link di accesso",
+    emailSending: "Invio…",
+    sentTitle: "Controlli la Sua email",
+    sentText: "Abbiamo inviato un link di accesso a {email}. Lo apra per continuare a creare il Suo sito.",
+    sentHint: "Il link è valido per 15 minuti. Se non trova l’email, controlli la cartella spam.",
+    useAnother: "Usa un’altra email",
+    resend: "Invia di nuovo il link",
+    resent: "Inviato di nuovo",
+    emailFailed: "Non siamo riusciti a inviare l’email. Controlli l’indirizzo e riprovi.",
+    linkExpired: "Questo link di accesso è scaduto o è già stato usato. Inserisca la Sua email per riceverne uno nuovo.",
   },
 
+  signInEmail: {
+    subject: "Il Suo link di accesso a StacksGPT",
+    heading: "Acceda a StacksGPT",
+    intro: "Prema il pulsante per accedere e iniziare a creare il Suo sito. Il link è valido per 15 minuti e una sola volta.",
+    button: "Accedi",
+    ignore: "Se non ha richiesto questa email, può ignorarla. Nessuno può accedere senza questo link.",
+  },
   newSite: {
     metaTitle: "Crea un sito",
     progress: "Avanzamento",
@@ -189,6 +214,7 @@ export const it: Messages = {
     chooseType: "Scelga che tipo di attività è.",
     noListing: "Non ha ancora una scheda Google?",
     back: "Torna ai Suoi siti",
+    searchAgain: "No, cerca di nuovo",
   },
 
   categoryGroups: {
@@ -233,5 +259,6 @@ export const it: Messages = {
     notGoogle: "Questo link non è di Google Maps. Apra la Sua attività su Google Maps, tocchi «Condividi» e copi il link.",
     tooShort: "Scriva una parte più lunga del nome della Sua attività.",
     unreadable: "Non riusciamo a leggere questo link. Provi a scrivere nome e città dell’attività, ad esempio «Smile Park Dental, Milano».",
+    notBusiness: "Questo è un indirizzo, non la scheda di un’attività. Cerchi la Sua attività per nome, oppure apra la sua scheda su Google Maps e condivida quel link.",
   },
 };

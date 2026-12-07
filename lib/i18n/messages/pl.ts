@@ -145,8 +145,33 @@ export const pl: Messages = {
     legalAnd: "i",
     legalPrivacy: "Politykę prywatności",
     legalAfter: ".",
+    continueTitle: "Jeszcze jeden krok do Twojej strony",
+    continueLead: "Zaloguj się, aby kontynuować. Zapamiętamy wklejoną wizytówkę i od razu potem zbudujemy Twoją stronę.",
+    pastedLabel: "Twoja wizytówka",
+    journeyLabel: "Kroki do Twojej strony",
+    journey: ["Wklej wizytówkę", "Zaloguj się", "Sprawdź i opublikuj"],
+    or: "lub",
+    emailLabel: "Adres e-mail",
+    emailPlaceholder: "ty@twojafirma.pl",
+    emailButton: "Wyślij mi link do logowania",
+    emailSending: "Wysyłanie…",
+    sentTitle: "Sprawdź skrzynkę",
+    sentText: "Wysłaliśmy link do logowania na {email}. Otwórz go, aby dalej tworzyć stronę.",
+    sentHint: "Link działa przez 15 minut. Jeśli nie widzisz wiadomości, sprawdź folder spam.",
+    useAnother: "Użyj innego adresu",
+    resend: "Wyślij link ponownie",
+    resent: "Wysłano ponownie",
+    emailFailed: "Nie udało się wysłać wiadomości. Sprawdź adres i spróbuj ponownie.",
+    linkExpired: "Ten link do logowania wygasł albo został już użyty. Wpisz e-mail, aby dostać nowy.",
   },
 
+  signInEmail: {
+    subject: "Twój link do logowania w StacksGPT",
+    heading: "Zaloguj się do StacksGPT",
+    intro: "Kliknij przycisk, aby się zalogować i zacząć tworzyć stronę. Link działa przez 15 minut i tylko raz.",
+    button: "Zaloguj się",
+    ignore: "Jeśli nie prosiłeś o tę wiadomość, możesz ją zignorować. Bez tego linku nikt się nie zaloguje.",
+  },
   newSite: {
     metaTitle: "Utwórz stronę",
     progress: "Postęp",
@@ -189,6 +214,7 @@ export const pl: Messages = {
     chooseType: "Wybierz, jaki to rodzaj firmy.",
     noListing: "Nie masz jeszcze wizytówki Google?",
     back: "Wróć do swoich stron",
+    searchAgain: "Nie, szukaj ponownie",
   },
 
   categoryGroups: {
@@ -233,5 +259,6 @@ export const pl: Messages = {
     notGoogle: "Ten link nie pochodzi z Map Google. Otwórz firmę w Mapach Google, dotknij „Udostępnij” i skopiuj link.",
     tooShort: "Wpisz trochę więcej z nazwy firmy.",
     unreadable: "Nie udało się odczytać tego linku. Wpisz zamiast tego nazwę firmy i miasto, na przykład „Smile Park Dental, Warszawa”.",
+    notBusiness: "To jest adres, a nie wizytówka firmy. Wyszukaj firmę po nazwie albo otwórz jej wizytówkę w Mapach Google i udostępnij ten link.",
   },
 };

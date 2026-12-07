@@ -199,7 +199,7 @@ export function NewSiteFlow({
             </div>
           </div>
           <button type="button" className="st-link-btn" onClick={() => setStep({ name: "input" })}>
-            No, search again
+            {t.searchAgain}
           </button>
 
           <div className="ed-field st-cat-field">

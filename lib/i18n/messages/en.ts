@@ -149,8 +149,33 @@ export const en = {
     legalAnd: "and the",
     legalPrivacy: "Privacy Policy",
     legalAfter: ".",
+    continueTitle: "One step to your website",
+    continueLead: "Sign in to continue. We keep the listing you pasted and build your website straight after.",
+    pastedLabel: "Your listing",
+    journeyLabel: "Steps to your website",
+    journey: ["Paste your listing", "Sign in", "Check and publish"],
+    or: "or",
+    emailLabel: "Email address",
+    emailPlaceholder: "you@yourbusiness.com",
+    emailButton: "Email me a sign-in link",
+    emailSending: "Sending…",
+    sentTitle: "Check your email",
+    sentText: "We sent a sign-in link to {email}. Open it to continue building your website.",
+    sentHint: "The link works for 15 minutes. If you cannot find the email, look in your spam folder.",
+    useAnother: "Use a different email",
+    resend: "Send the link again",
+    resent: "Sent again",
+    emailFailed: "We could not send the email. Please check the address and try again.",
+    linkExpired: "That sign-in link has expired or was already used. Enter your email to get a new one.",
   },
 
+  signInEmail: {
+    subject: "Your StacksGPT sign-in link",
+    heading: "Sign in to StacksGPT",
+    intro: "Press the button to sign in and start building your website. The link works for 15 minutes and only once.",
+    button: "Sign in",
+    ignore: "If you did not ask for this email, you can ignore it. Nobody can sign in without this link.",
+  },
   newSite: {
     metaTitle: "Create a website",
     progress: "Progress",
@@ -193,6 +218,7 @@ export const en = {
     chooseType: "Please choose what kind of business this is.",
     noListing: "No Google listing yet?",
     back: "Back to your websites",
+    searchAgain: "No, search again",
   },
 
   categoryGroups: {
@@ -239,6 +265,7 @@ export const en = {
     tooShort: "Please type a little more of your business name.",
     unreadable:
       "We could not read that link. Try typing your business name and city instead, for example \"Smile Park Dental, London\".",
+    notBusiness: "That is a street address, not a business listing. Search for your business by name, or open its listing on Google Maps and share that link.",
   },
 };
 

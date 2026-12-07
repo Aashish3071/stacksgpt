@@ -145,8 +145,33 @@ export const pt: Messages = {
     legalAnd: "e a",
     legalPrivacy: "Política de Privacidade",
     legalAfter: ".",
+    continueTitle: "Falta só um passo para o seu site",
+    continueLead: "Entre para continuar. Guardamos a ficha que colou e criamos o seu site logo a seguir.",
+    pastedLabel: "A sua ficha",
+    journeyLabel: "Passos até ao seu site",
+    journey: ["Colar a ficha", "Entrar", "Rever e publicar"],
+    or: "ou",
+    emailLabel: "Endereço de email",
+    emailPlaceholder: "voce@asuaempresa.pt",
+    emailButton: "Enviar-me um link de acesso",
+    emailSending: "A enviar…",
+    sentTitle: "Veja o seu email",
+    sentText: "Enviámos um link de acesso para {email}. Abra-o para continuar a criar o seu site.",
+    sentHint: "O link é válido durante 15 minutos. Se não encontrar o email, veja na pasta de spam.",
+    useAnother: "Usar outro email",
+    resend: "Enviar o link de novo",
+    resent: "Enviado de novo",
+    emailFailed: "Não foi possível enviar o email. Verifique o endereço e tente de novo.",
+    linkExpired: "Esse link de acesso expirou ou já foi usado. Escreva o seu email para receber um novo.",
   },
 
+  signInEmail: {
+    subject: "O seu link de acesso ao StacksGPT",
+    heading: "Entrar no StacksGPT",
+    intro: "Carregue no botão para entrar e começar a criar o seu site. O link é válido durante 15 minutos e só uma vez.",
+    button: "Entrar",
+    ignore: "Se não pediu este email, pode ignorá-lo. Ninguém consegue entrar sem este link.",
+  },
   newSite: {
     metaTitle: "Criar um site",
     progress: "Progresso",
@@ -189,6 +214,7 @@ export const pt: Messages = {
     chooseType: "Escolha que tipo de empresa é.",
     noListing: "Ainda não tem ficha no Google?",
     back: "Voltar aos seus sites",
+    searchAgain: "Não, pesquisar de novo",
   },
 
   categoryGroups: {
@@ -233,5 +259,6 @@ export const pt: Messages = {
     notGoogle: "Esse link não é do Google Maps. Abra a sua empresa no Google Maps, toque em «Partilhar» e copie o link.",
     tooShort: "Escreva um pouco mais do nome da sua empresa.",
     unreadable: "Não conseguimos ler esse link. Experimente escrever o nome e a cidade da empresa, por exemplo «Smile Park Dental, Lisboa».",
+    notBusiness: "Isso é uma morada, não a ficha de uma empresa. Pesquise a sua empresa pelo nome, ou abra a ficha no Google Maps e partilhe esse link.",
   },
 };

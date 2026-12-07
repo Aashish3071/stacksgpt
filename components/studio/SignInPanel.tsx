@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { authClient } from "@/lib/auth-client";
 import { en, type Messages } from "@/lib/i18n/messages/en";
 
@@ -18,18 +19,56 @@ function GoogleG() {
 
 export function SignInPanel({
   google,
+  email: emailEnabled = false,
   dev,
   next = "/studio",
+  linkError = false,
   t = en.signIn,
 }: {
   google: boolean;
+  /** Offer sign-in by an emailed one-time link. */
+  email?: boolean;
   dev: boolean;
   next?: string;
+  /** The owner came back from an expired or used email link. */
+  linkError?: boolean;
   t?: Messages["signIn"];
 }) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(linkError ? t.linkExpired : null);
   const [busy, setBusy] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [resent, setResent] = useState(false);
+
+  async function sendLink(address: string): Promise<boolean> {
+    setBusy(true);
+    setError(null);
+    const { error } = await authClient.signIn.magicLink({
+      email: address,
+      callbackURL: next,
+      newUserCallbackURL: next,
+      errorCallbackURL: `/studio/sign-in?link=expired&next=${encodeURIComponent(next)}`,
+    });
+    setBusy(false);
+    if (error) {
+      setError(t.emailFailed);
+      return false;
+    }
+    return true;
+  }
+
+  async function withEmail(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const address = String(new FormData(e.currentTarget).get("email") ?? "").trim();
+    if (!address) return;
+    if (await sendLink(address)) setSentTo(address);
+  }
+
+  async function resend() {
+    if (!sentTo) return;
+    setResent(false);
+    if (await sendLink(sentTo)) setResent(true);
+  }
 
   async function withGoogle() {
     setBusy(true);
@@ -60,6 +99,44 @@ export function SignInPanel({
     router.refresh();
   }
 
+  if (sentTo) {
+    return (
+      <div className="st-card st-signin-card st-sent" role="status">
+        <span className="st-sent-icon" aria-hidden>
+          <Icon name="mail" size={22} />
+        </span>
+        <h2>{t.sentTitle}</h2>
+        <p className="st-sent-text">
+          {t.sentText.split("{email}")[0]}
+          <b>{sentTo}</b>
+          {t.sentText.split("{email}")[1]}
+        </p>
+        <p className="st-hint">{t.sentHint}</p>
+        <div className="st-sent-actions">
+          <button type="button" className="st-btn st-btn-ghost" onClick={() => void resend()} disabled={busy}>
+            {busy ? t.emailSending : resent ? t.resent : t.resend}
+          </button>
+          <button
+            type="button"
+            className="st-link-btn"
+            onClick={() => {
+              setSentTo(null);
+              setResent(false);
+              setError(null);
+            }}
+          >
+            {t.useAnother}
+          </button>
+        </div>
+        {error && (
+          <p className="st-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="st-card st-signin-card">
       <h2>{t.cardTitle}</h2>
@@ -72,6 +149,26 @@ export function SignInPanel({
         <p className="st-note">
           Google sign-in is not set up on this server yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable it.
         </p>
+      )}
+
+      {emailEnabled && (
+        <>
+          {google && (
+            <p className="st-or" aria-hidden>
+              <span>{t.or}</span>
+            </p>
+          )}
+          <form className="st-email" onSubmit={withEmail}>
+            <label className="st-field">
+              <span>{t.emailLabel}</span>
+              <input name="email" type="email" required autoComplete="email" inputMode="email" placeholder={t.emailPlaceholder} />
+            </label>
+            <button className="st-btn" disabled={busy}>
+              <Icon name="mail" size={16} />
+              {busy ? t.emailSending : t.emailButton}
+            </button>
+          </form>
+        </>
       )}
 
       {dev && (

@@ -142,8 +142,33 @@ export const nl: Messages = {
     legalAnd: "en het",
     legalPrivacy: "Privacybeleid",
     legalAfter: ".",
+    continueTitle: "Nog één stap naar uw website",
+    continueLead: "Log in om verder te gaan. We onthouden de vermelding die u hebt geplakt en maken direct daarna uw website.",
+    pastedLabel: "Uw vermelding",
+    journeyLabel: "Stappen naar uw website",
+    journey: ["Vermelding plakken", "Inloggen", "Controleren en publiceren"],
+    or: "of",
+    emailLabel: "E-mailadres",
+    emailPlaceholder: "u@uwbedrijf.nl",
+    emailButton: "Stuur mij een inloglink",
+    emailSending: "Versturen…",
+    sentTitle: "Kijk in uw e-mail",
+    sentText: "We hebben een inloglink gestuurd naar {email}. Open hem om verder te gaan met uw website.",
+    sentHint: "De link werkt 15 minuten. Kunt u de e-mail niet vinden, kijk dan in uw spammap.",
+    useAnother: "Ander e-mailadres gebruiken",
+    resend: "Link opnieuw sturen",
+    resent: "Opnieuw gestuurd",
+    emailFailed: "We konden de e-mail niet versturen. Controleer het adres en probeer het opnieuw.",
+    linkExpired: "Deze inloglink is verlopen of al gebruikt. Vul uw e-mailadres in voor een nieuwe.",
   },
 
+  signInEmail: {
+    subject: "Uw inloglink voor StacksGPT",
+    heading: "Inloggen bij StacksGPT",
+    intro: "Klik op de knop om in te loggen en uw website te maken. De link werkt 15 minuten en maar één keer.",
+    button: "Inloggen",
+    ignore: "Hebt u deze e-mail niet aangevraagd, dan kunt u hem negeren. Zonder deze link kan niemand inloggen.",
+  },
   newSite: {
     metaTitle: "Website maken",
     progress: "Voortgang",
@@ -186,6 +211,7 @@ export const nl: Messages = {
     chooseType: "Kies wat voor bedrijf dit is.",
     noListing: "Nog geen Google-vermelding?",
     back: "Terug naar uw websites",
+    searchAgain: "Nee, opnieuw zoeken",
   },
 
   categoryGroups: {
@@ -230,5 +256,6 @@ export const nl: Messages = {
     notGoogle: "Deze link komt niet van Google Maps. Open uw bedrijf in Google Maps, tik op Delen en kopieer de link.",
     tooShort: "Typ iets meer van uw bedrijfsnaam.",
     unreadable: "We konden deze link niet lezen. Typ in plaats daarvan uw bedrijfsnaam en plaats, bijvoorbeeld “Smile Park Dental, Utrecht”.",
+    notBusiness: "Dat is een adres, geen bedrijfsvermelding. Zoek uw bedrijf op naam, of open de vermelding in Google Maps en deel die link.",
   },
 };

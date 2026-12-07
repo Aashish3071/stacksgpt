@@ -7,6 +7,7 @@ import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, placesDemoMode } from "@/lib/env";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
+import { isAddressOnly } from "@/lib/places/kind";
 import { resolveInput } from "@/lib/places/resolve";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
@@ -54,9 +55,14 @@ export type LookupResult =
 
 const UNAVAILABLE = "Google Maps lookups are not available right now. Please try again in a few minutes.";
 
-async function describe(placeId: string): Promise<FoundPlace | null> {
+const NOT_BUSINESS =
+  "That is a street address, not a business listing. Search for your business by name, or open its listing on Google Maps and share that link.";
+
+/** A place for the confirm step; "address" when Google only knows it as an address. */
+async function describe(placeId: string): Promise<FoundPlace | "address" | null> {
   const place = await getPlace(placeId);
   if (!place) return null;
+  if (isAddressOnly(place.types)) return "address";
   return {
     id: place.id,
     name: place.name,
@@ -90,6 +96,7 @@ async function lookup(input: string): Promise<LookupResult> {
 
     if (resolved.kind === "place") {
       const place = await describe(resolved.placeId);
+      if (place === "address") return { ok: false, message: NOT_BUSINESS };
       return place
         ? { ok: true, demo: placesDemoMode, place }
         : { ok: false, message: "We could not find that business on Google. Try typing its name and area." };
@@ -101,7 +108,9 @@ async function lookup(input: string): Promise<LookupResult> {
     }
     if (candidates.length === 1 || (resolved.near && !placesDemoMode)) {
       const place = await describe(candidates[0].id);
-      if (place) return { ok: true, demo: placesDemoMode, place };
+      if (place === "address") {
+        if (candidates.length === 1) return { ok: false, message: NOT_BUSINESS };
+      } else if (place) return { ok: true, demo: placesDemoMode, place };
     }
     return { ok: true, demo: placesDemoMode, candidates };
   } catch (error) {
@@ -123,6 +132,7 @@ async function choosePlace(placeId: string): Promise<LookupResult> {
   if (typeof placeId !== "string" || placeId.length > 300) return { ok: false, message: "Please choose again." };
   try {
     const place = await describe(placeId);
+    if (place === "address") return { ok: false, message: NOT_BUSINESS };
     return place ? { ok: true, demo: placesDemoMode, place } : { ok: false, message: "That business is no longer available." };
   } catch (error) {
     if (error instanceof PlacesUnavailableError) return { ok: false, message: UNAVAILABLE };
@@ -151,6 +161,7 @@ async function createSite(placeId: string, category: string, language: string): 
     throw error;
   }
   if (!place) return { ok: false, message: "We could not load that business from Google. Please try again." };
+  if (isAddressOnly(place.types)) return { ok: false, message: NOT_BUSINESS };
 
   const content = await draftContent(place, category as CategoryId, language);
   const id = await insertSite({ userId: user.id, placeId: place.id, category: category as CategoryId, content });

@@ -2538,3 +2538,74 @@
   font-family: "Schibsted Grotesk Variable", "Inter Variable", system-ui, sans-serif;
   font-weight: 700;
 }
+
+/* ---------- first-run help ---------- */
+
+.st-journey { display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 22px; padding:0; list-style:none; font-size:13px; color:var(--st-muted) }
+.st-journey li { display:flex; align-items:center; gap:8px }
+.st-journey li.is-current { color:var(--st-ink); font-weight:600 }
+.st-journey li.is-done { color:var(--st-ok) }
+.st-journey-dot { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; border:1px solid var(--st-line); background:var(--st-panel); font-size:12px; font-weight:600 }
+.st-journey li.is-current .st-journey-dot { background:var(--st-accent); border-color:var(--st-accent); color:white }
+.st-journey li.is-done .st-journey-dot { background:#e7f5ec; border-color:#bfe3cb; color:var(--st-ok) }
+.st-pasted { display:inline-flex; align-items:center; gap:8px; max-width:100%; margin-top:18px; padding:9px 12px; border:1px solid var(--st-line); border-radius:var(--st-r); background:var(--st-panel); font-size:14px; color:var(--st-ink) }
+.st-pasted svg { flex:none; color:var(--st-accent) }
+.st-pasted-text { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+
+.ob-guide { flex:none; margin:12px 14px 4px; padding:14px 14px 12px; border:1px solid #e3deee; border-radius:12px; background:#faf9fd }
+.ob-guide-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px }
+.ob-guide h2 { font-size:15px; font-weight:650; letter-spacing:-.01em }
+.ob-guide-count { margin-top:2px; font-size:12px; color:var(--st-muted) }
+.ob-hide { border:0; background:none; padding:2px 4px; font:inherit; font-size:12px; color:var(--st-muted); cursor:pointer; border-radius:6px }
+.ob-hide:hover { color:var(--st-ink); background:var(--st-hover) }
+.ob-hide:focus-visible { outline:none; box-shadow:var(--st-ring) }
+.ob-bar { height:4px; margin:10px 0 12px; border-radius:4px; background:#e9e5f2; overflow:hidden }
+.ob-bar span { display:block; height:100%; background:var(--st-accent); transition:width .3s ease }
+.ob-steps { display:grid; gap:10px; margin:0; padding:0; list-style:none }
+.ob-steps li { display:flex; gap:10px; align-items:flex-start }
+.ob-dot { flex:none; display:inline-grid; place-items:center; width:20px; height:20px; margin-top:1px; border-radius:50%; border:1px solid var(--st-line); background:white; font-size:11px; font-weight:600; color:var(--st-muted) }
+.ob-steps li.is-current .ob-dot { border-color:var(--st-accent); color:var(--st-accent) }
+.ob-steps li.is-done .ob-dot { background:var(--st-ok); border-color:var(--st-ok); color:white }
+.ob-step-title { font-size:14px; font-weight:550; color:var(--st-ink) }
+.ob-steps li.is-done .ob-step-title { color:var(--st-muted); text-decoration:line-through; text-decoration-color:#b8b3c4 }
+.ob-step-hint { margin-top:2px; font-size:13px; line-height:1.4; color:var(--st-muted) }
+.ob-publish { margin-top:8px }
+@media (max-width:900px) { .ob-guide { margin:10px 12px 2px; padding:12px } }
+
+.ob-backdrop { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:20px; background:rgba(28,22,46,.45); animation:ob-fade .2s ease }
+.ob-live { position:relative; width:min(520px,100%); max-height:calc(100vh - 40px); overflow:auto; padding:32px 28px 22px; border-radius:16px; background:var(--st-panel); box-shadow:0 24px 60px rgba(28,22,46,.28); text-align:center; animation:ob-pop .25s ease }
+.ob-close { position:absolute; top:12px; right:12px }
+.ob-live-badge { display:inline-grid; place-items:center; width:56px; height:56px; border-radius:50%; background:#e7f5ec; color:var(--st-ok) }
+.ob-live h2 { margin-top:14px; font-size:26px; letter-spacing:-.03em }
+.ob-live-lead { margin-top:6px; color:var(--st-muted); font-size:15px }
+.ob-live-url { display:inline-flex; align-items:center; gap:8px; max-width:100%; margin-top:16px; padding:10px 14px; border:1px solid var(--st-line); border-radius:var(--st-r); background:#faf9fd; font-weight:600 }
+.ob-live-url a { color:var(--st-ink); overflow-wrap:anywhere }
+.ob-live-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:14px }
+.ob-next-title { margin:26px 0 10px; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--st-muted); text-align:left }
+.ob-next { display:grid; gap:10px; margin:0; padding:0; list-style:none; text-align:left }
+.ob-next li { display:flex; gap:12px; padding:12px; border:1px solid var(--st-line); border-radius:10px }
+.ob-next-icon { flex:none; display:inline-grid; place-items:center; width:32px; height:32px; border-radius:8px; background:var(--st-hover); color:var(--st-accent) }
+.ob-next-head { font-weight:600; font-size:14px; color:var(--st-ink) }
+.ob-next p:not(.ob-next-head) { margin-top:2px; font-size:13px; line-height:1.45; color:var(--st-muted) }
+.ob-next-link { display:inline-flex; align-items:center; gap:4px; margin-top:6px; font-size:13px; font-weight:600; color:var(--st-accent) }
+.ob-done { margin-top:16px }
+@keyframes ob-fade { from { opacity:0 } }
+@keyframes ob-pop { from { opacity:0; transform:translateY(8px) scale(.98) } }
+@media (prefers-reduced-motion:reduce) { .ob-backdrop,.ob-live { animation:none } .ob-bar span { transition:none } }
+
+/* Brand: logo to the landing page, tag to the dashboard. */
+.st-brand-home { display:inline-flex; align-items:center; gap:inherit; color:inherit; text-decoration:none; border-radius:6px }
+a.st-brand-tag { text-decoration:none }
+a.st-brand-tag:hover { background:#e4dff6 }
+.st-brand-home:focus-visible,a.st-brand-tag:focus-visible { outline:none; box-shadow:var(--st-ring) }
+
+/* Email sign-in */
+.st-or { display:flex; align-items:center; gap:12px; margin:2px 0; font-size:13px; color:var(--st-muted) }
+.st-or::before,.st-or::after { content:""; flex:1; height:1px; background:var(--st-line) }
+.st-email { display:grid; gap:12px }
+.st-email .st-btn { justify-content:center; height:44px }
+.st-sent { text-align:center; justify-items:center }
+.st-sent-icon { display:inline-grid; place-items:center; width:52px; height:52px; border-radius:50%; background:var(--st-accent-soft); color:var(--st-accent) }
+.st-sent-text { font-size:15px; line-height:1.5; color:var(--st-ink-2); overflow-wrap:anywhere }
+.st-sent-actions { display:grid; gap:8px; justify-items:center; width:100% }
+.st-sent-actions .st-btn { width:100%; justify-content:center }

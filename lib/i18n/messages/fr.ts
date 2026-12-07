@@ -149,8 +149,33 @@ export const fr: Messages = {
     legalAnd: "et la",
     legalPrivacy: "Politique de confidentialité",
     legalAfter: ".",
+    continueTitle: "Plus qu’une étape avant votre site",
+    continueLead: "Connectez-vous pour continuer. Nous gardons la fiche que vous avez collée et créons votre site juste après.",
+    pastedLabel: "Votre fiche",
+    journeyLabel: "Étapes vers votre site",
+    journey: ["Coller votre fiche", "Se connecter", "Vérifier et publier"],
+    or: "ou",
+    emailLabel: "Adresse e-mail",
+    emailPlaceholder: "vous@votreentreprise.fr",
+    emailButton: "Recevoir un lien de connexion",
+    emailSending: "Envoi…",
+    sentTitle: "Consultez vos e-mails",
+    sentText: "Nous avons envoyé un lien de connexion à {email}. Ouvrez-le pour continuer à créer votre site.",
+    sentHint: "Le lien est valable 15 minutes. Si vous ne trouvez pas l’e-mail, regardez dans vos spams.",
+    useAnother: "Utiliser une autre adresse",
+    resend: "Renvoyer le lien",
+    resent: "Renvoyé",
+    emailFailed: "Nous n’avons pas pu envoyer l’e-mail. Vérifiez l’adresse et réessayez.",
+    linkExpired: "Ce lien de connexion a expiré ou a déjà été utilisé. Saisissez votre e-mail pour en recevoir un nouveau.",
   },
 
+  signInEmail: {
+    subject: "Votre lien de connexion StacksGPT",
+    heading: "Connexion à StacksGPT",
+    intro: "Cliquez sur le bouton pour vous connecter et créer votre site. Le lien est valable 15 minutes et une seule fois.",
+    button: "Se connecter",
+    ignore: "Si vous n’avez pas demandé cet e-mail, vous pouvez l’ignorer. Personne ne peut se connecter sans ce lien.",
+  },
   newSite: {
     metaTitle: "Créer un site",
     progress: "Progression",
@@ -197,6 +222,7 @@ export const fr: Messages = {
     chooseType: "Veuillez choisir le type de votre activité.",
     noListing: "Pas encore de fiche Google ?",
     back: "Retour à vos sites",
+    searchAgain: "Non, chercher à nouveau",
   },
 
   categoryGroups: {
@@ -243,5 +269,6 @@ export const fr: Messages = {
     tooShort: "Veuillez saisir un peu plus du nom de votre entreprise.",
     unreadable:
       "Nous n’avons pas pu lire ce lien. Saisissez plutôt le nom et la ville de votre entreprise, par exemple « Smile Park Dental, Paris ».",
+    notBusiness: "C’est une adresse, pas la fiche d’une entreprise. Cherchez votre entreprise par son nom, ou ouvrez sa fiche dans Google Maps et partagez ce lien.",
   },
 };

@@ -149,8 +149,33 @@ export const de: Messages = {
     legalAnd: "und der",
     legalPrivacy: "Datenschutzerklärung",
     legalAfter: " zu.",
+    continueTitle: "Nur noch ein Schritt zu Ihrer Website",
+    continueLead: "Melden Sie sich an, um fortzufahren. Wir merken uns den eingefügten Eintrag und erstellen gleich danach Ihre Website.",
+    pastedLabel: "Ihr Eintrag",
+    journeyLabel: "Schritte zu Ihrer Website",
+    journey: ["Eintrag einfügen", "Anmelden", "Prüfen und veröffentlichen"],
+    or: "oder",
+    emailLabel: "E-Mail-Adresse",
+    emailPlaceholder: "sie@ihrunternehmen.de",
+    emailButton: "Anmeldelink per E-Mail senden",
+    emailSending: "Wird gesendet…",
+    sentTitle: "Sehen Sie in Ihr Postfach",
+    sentText: "Wir haben einen Anmeldelink an {email} gesendet. Öffnen Sie ihn, um mit Ihrer Website weiterzumachen.",
+    sentHint: "Der Link ist 15 Minuten gültig. Wenn Sie die E-Mail nicht finden, sehen Sie im Spam-Ordner nach.",
+    useAnother: "Andere E-Mail-Adresse verwenden",
+    resend: "Link erneut senden",
+    resent: "Erneut gesendet",
+    emailFailed: "Die E-Mail konnte nicht gesendet werden. Bitte prüfen Sie die Adresse und versuchen Sie es erneut.",
+    linkExpired: "Dieser Anmeldelink ist abgelaufen oder wurde schon verwendet. Geben Sie Ihre E-Mail-Adresse ein, um einen neuen zu erhalten.",
   },
 
+  signInEmail: {
+    subject: "Ihr Anmeldelink für StacksGPT",
+    heading: "Bei StacksGPT anmelden",
+    intro: "Klicken Sie auf die Schaltfläche, um sich anzumelden und Ihre Website zu erstellen. Der Link ist 15 Minuten gültig und nur einmal nutzbar.",
+    button: "Anmelden",
+    ignore: "Wenn Sie diese E-Mail nicht angefordert haben, können Sie sie ignorieren. Ohne diesen Link kann sich niemand anmelden.",
+  },
   newSite: {
     metaTitle: "Website erstellen",
     progress: "Fortschritt",
@@ -197,6 +222,7 @@ export const de: Messages = {
     chooseType: "Bitte wählen Sie, um welche Art von Unternehmen es sich handelt.",
     noListing: "Noch kein Google-Eintrag?",
     back: "Zurück zu Ihren Websites",
+    searchAgain: "Nein, erneut suchen",
   },
 
   categoryGroups: {
@@ -243,5 +269,6 @@ export const de: Messages = {
     tooShort: "Bitte geben Sie etwas mehr von Ihrem Firmennamen ein.",
     unreadable:
       "Wir konnten diesen Link nicht lesen. Geben Sie stattdessen Firmenname und Ort ein, zum Beispiel „Smile Park Dental, Berlin“.",
+    notBusiness: "Das ist eine Adresse, kein Unternehmenseintrag. Suchen Sie Ihr Unternehmen nach Namen oder öffnen Sie seinen Eintrag in Google Maps und teilen Sie diesen Link.",
   },
 };

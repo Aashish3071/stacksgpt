@@ -12,7 +12,10 @@ owner can edit. One Next.js app serves two hosts:
 
 ## Builder
 
-1. The owner signs in (Google; email/password with `DEV_SIGN_IN=1` locally).
+1. The owner signs in with Google or with a one-time link sent to their email
+   (better-auth magic link, 15 minutes, sent through Resend: `RESEND_API_KEY`,
+   `EMAIL_FROM`; locally the link is printed in the server log). Email/password
+   is only for local testing (`DEV_SIGN_IN=1`).
 2. They paste a Google Maps link or type their business name and city
    (`lib/places/resolve.ts`), pick their listing and confirm the category.
 3. A first draft is written from the listing (`lib/sites/copy.ts`, falling
@@ -22,7 +25,12 @@ owner can edit. One Next.js app serves two hosts:
    asking the AI in plain words (`ChatPanel`, `lib/sites/chat.ts`) or by hand
    (`ManualPanel`, autosaved). Every AI change is checked by
    `lib/sites/rules.ts`, saved, and can be undone.
-5. Publishing (`PublishPanel`) copies the saved draft to the live site at the
+5. Until the first publish, a three-step checklist (check, edit, publish) sits
+   above the editing panel; after it, a "you're live" screen lists next steps
+   (`components/studio/Onboarding.tsx`). A sign-in started from the landing
+   page's paste box shows where the owner is in these steps. Plain street
+   addresses are refused as listings (`lib/places/kind.ts`).
+6. Publishing (`PublishPanel`) copies the saved draft to the live site at the
    address the owner chooses. Later edits stay in the draft until the owner
    presses Update; the site can also be taken offline.
 
