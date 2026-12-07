@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { DeleteAccountForm, PasswordForm, RenameForm } from "@/components/studio/AccountForms";
+import { DeleteAccountForm, RenameForm, SignInMethods } from "@/components/studio/AccountForms";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
-import { listSites } from "@/lib/sites/store";
-import { hasPassword } from "@/lib/account";
+import { signInMethods } from "@/lib/account";
 import { emailSignInEnabled } from "@/lib/env";
+import { listSites } from "@/lib/sites/store";
 import type { Metadata } from "next";
 import { getBuilder } from "@/lib/i18n/builder/server";
 
@@ -17,9 +17,10 @@ export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
   const user = await requireUser("/studio/account");
-  const [sites, passwordSet] = await Promise.all([listSites(user.id), hasPassword(user.id)]);
+  const [sites, methods] = await Promise.all([listSites(user.id), signInMethods(user.id)]);
   const liveCount = sites.filter((s) => s.published).length;
   const t = (await getBuilder()).b.account;
+  const display = user.name || user.email.split("@")[0];
 
   return (
     <>
@@ -28,36 +29,30 @@ export default async function AccountPage() {
         <h1>{t.title}</h1>
 
         <section className="st-card st-acct-card">
-          <h2>{t.profile}</h2>
-          <RenameForm name={user.name} />
-          <div className="st-field">
-            <span>{t.email}</span>
-            <p className="st-acct-value">{user.email}</p>
-            <span className="st-hint">{t.emailHint}</span>
+          <div className="st-acct-head">
+            <span className="st-acct-avatar" aria-hidden>
+              {display.charAt(0).toUpperCase()}
+            </span>
+            <div>
+              <p className="st-acct-name">{display}</p>
+              <p className="st-acct-email">{user.email}</p>
+            </div>
           </div>
+          <RenameForm name={user.name} />
         </section>
-
-        {emailSignInEnabled && (
-          <section className="st-card st-acct-card">
-            <h2>{t.passwordTitle}</h2>
-            <PasswordForm hasPassword={passwordSet} />
-          </section>
-        )}
 
         <section className="st-card st-acct-card">
-          <h2>{t.dataTitle}</h2>
-          <p>
-            {t.dataTextBefore} <a href="/privacy">{t.dataPrivacy}</a> {t.dataTextAfter}
-          </p>
-          <a className="st-btn st-btn-ghost" href="/api/account/export" download>
-            <Icon name="download" size={16} />
-            {t.download}
-          </a>
+          <h2>{t.signInTitle}</h2>
+          <SignInMethods google={methods.google} email={emailSignInEnabled} password={methods.password} />
         </section>
 
-        <section className="st-card st-acct-card st-acct-danger">
-          <h2>{t.deleteTitle}</h2>
+        <section className="st-acct-foot">
           <DeleteAccountForm liveCount={liveCount} siteCount={sites.length} />
+          {/* Owners in Europe have the right to a copy of their data (GDPR art. 20). */}
+          <a className="st-acct-data" href="/api/account/export" download>
+            <Icon name="download" size={15} />
+            {t.dataLink}
+          </a>
         </section>
 
         <p className="st-back">

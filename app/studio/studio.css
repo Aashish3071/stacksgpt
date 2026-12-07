@@ -2618,3 +2618,30 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-acct-password > p:first-child { color:var(--st-muted) }
 .st-acct-password .st-btn { justify-self:start }
 
+
+/* Account settings */
+.st-acct { max-width:640px }
+.st-acct-head { display:flex; align-items:center; gap:16px; padding-bottom:16px; border-bottom:1px solid var(--st-line) }
+.st-acct-avatar { flex:none; display:grid; place-items:center; width:52px; height:52px; border-radius:50%; background:var(--st-accent-soft); color:var(--st-accent); font-size:22px; font-weight:650 }
+.st-acct-name { font-size:18px; font-weight:650; color:var(--st-ink) }
+.st-acct-email { margin-top:2px; font-size:14px; color:var(--st-muted); overflow-wrap:anywhere }
+.st-acct-card h2 { font-size:16px }
+.st-methods { display:grid; margin:0; padding:0; list-style:none; border:1px solid var(--st-line); border-radius:10px }
+.st-methods li { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:14px 16px }
+.st-methods li + li { border-top:1px solid var(--st-line) }
+.st-method-icon { flex:none; display:grid; place-items:center; width:36px; height:36px; border-radius:9px; background:var(--st-hover); color:var(--st-ink-2) }
+.st-method-name { flex:1 1 200px; display:grid; gap:2px; font-size:15px; font-weight:550; color:var(--st-ink) }
+.st-method-name small { font-size:13px; font-weight:400; color:var(--st-muted); line-height:1.4 }
+.st-method-end { display:flex; align-items:center; gap:10px; margin-left:auto }
+.st-method-password .st-acct-password { flex-basis:100%; max-width:none; padding:4px 0 2px 48px }
+.st-acct-actions { display:flex; align-items:center; gap:14px }
+.st-acct-foot { display:grid; gap:14px; margin-top:28px; padding-top:20px; border-top:1px solid var(--st-line) }
+.st-acct-danger-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px }
+.st-acct-danger-title { font-weight:600; color:var(--st-ink) }
+.st-btn-danger-ghost { color:var(--st-danger) !important; border-color:#f0c9c9 !important }
+.st-btn-danger-ghost:hover { background:#fdf2f2 !important }
+.st-acct-foot .st-acct-delete { padding:18px; border:1px solid #f3c7c7; border-radius:10px; background:#fffafa }
+.st-acct ~ * .st-back, .st-acct .st-back { margin-top:28px }
+.st-acct-data { display:inline-flex; align-items:center; gap:6px; justify-self:start; font-size:13px; color:var(--st-muted) }
+.st-acct-data:hover { color:var(--st-ink) }
+@media (max-width:600px) { .st-method-password .st-acct-password { padding-left:0 } .st-method-end { margin-left:48px } }

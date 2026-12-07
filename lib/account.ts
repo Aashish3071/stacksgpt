@@ -76,3 +76,15 @@ export async function hasPassword(userId: string): Promise<boolean> {
     .limit(1);
   return rows.length > 0;
 }
+
+/** The ways an owner can sign in, for Account settings. */
+export async function signInMethods(userId: string): Promise<{ google: boolean; password: boolean }> {
+  const rows = await getDb()
+    .select({ provider: schema.account.providerId, password: schema.account.password })
+    .from(schema.account)
+    .where(eq(schema.account.userId, userId));
+  return {
+    google: rows.some((r) => r.provider === "google"),
+    password: rows.some((r) => r.provider === "credential" && Boolean(r.password)),
+  };
+}
