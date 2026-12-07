@@ -5,7 +5,7 @@ import type { CurrentUser } from "@/lib/auth";
 import { getMessages } from "@/lib/i18n/server";
 import { landingPath } from "@/lib/i18n/locales";
 import { siteUrl } from "@/app/site";
-import { SignOutButton } from "./SignOutButton";
+import { UserMenu } from "./UserMenu";
 
 export async function StudioHeader({ user }: { user?: CurrentUser | null }) {
   const { locale, t } = await getMessages();
@@ -24,17 +24,7 @@ export async function StudioHeader({ user }: { user?: CurrentUser | null }) {
         </div>
         <div className="st-header-end">
           <LanguageMenu locale={locale} landing={false} />
-          {user && (
-            <div className="st-user">
-              <Link href="/studio/account" className="st-user-link" title={t.studio.accountSettings}>
-                <span className="st-user-name">{user.name || user.email}</span>
-                <span className="st-avatar" aria-hidden>
-                  {(user.name || user.email).charAt(0).toUpperCase()}
-                </span>
-              </Link>
-              <SignOutButton label={t.studio.signOut} />
-            </div>
-          )}
+          {user && <UserMenu name={user.name} email={user.email} t={t.studio} />}
         </div>
       </div>
     </header>

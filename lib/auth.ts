@@ -6,7 +6,7 @@ import { magicLink } from "better-auth/plugins";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb, schema } from "@/lib/db";
-import { sendSignInEmail } from "@/lib/email";
+import { sendResetEmail, sendSignInEmail, sendVerifyEmail } from "@/lib/email";
 import { devSignInEnabled, emailSignInEnabled, env, googleSignInEnabled } from "@/lib/env";
 import { getLocale } from "@/lib/i18n/server";
 
@@ -50,7 +50,25 @@ function createAuth() {
           },
         }
       : {},
-    emailAndPassword: { enabled: devSignInEnabled, autoSignIn: true },
+    // Email and password: sign-up sends a confirmation link first, so every
+    // account has a real address; confirming signs the owner in.
+    emailAndPassword: {
+      enabled: devSignInEnabled || emailSignInEnabled,
+      requireEmailVerification: !devSignInEnabled,
+      autoSignIn: true,
+      minPasswordLength: 8,
+      maxPasswordLength: 128,
+      resetPasswordTokenExpiresIn: 60 * 60,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, url }) => sendResetEmail(user.email, url, await getLocale().catch(() => "en" as const)),
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      sendOnSignIn: true,
+      autoSignInAfterVerification: true,
+      expiresIn: 60 * 60,
+      sendVerificationEmail: async ({ user, url }) => sendVerifyEmail(user.email, url, await getLocale().catch(() => "en" as const)),
+    },
     plugins: [
       ...(emailSignInEnabled
         ? [

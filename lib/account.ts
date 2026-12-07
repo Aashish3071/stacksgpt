@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { removeDomain } from "@/lib/domains/vercel";
 import { domainsOf } from "@/lib/sites/store";
@@ -65,4 +65,26 @@ export async function deleteAccount(userId: string): Promise<void> {
   // Release owners' own domains so they can be used elsewhere.
   for (const domain of await domainsOf(userId)) await removeDomain(domain).catch(() => {});
   await getDb().delete(schema.user).where(eq(schema.user.id, userId));
+}
+
+/** Whether the owner has set a password (an email-and-password account). */
+export async function hasPassword(userId: string): Promise<boolean> {
+  const rows = await getDb()
+    .select({ id: schema.account.id })
+    .from(schema.account)
+    .where(and(eq(schema.account.userId, userId), eq(schema.account.providerId, "credential"), isNotNull(schema.account.password)))
+    .limit(1);
+  return rows.length > 0;
+}
+
+/** The ways an owner can sign in, for Account settings. */
+export async function signInMethods(userId: string): Promise<{ google: boolean; password: boolean }> {
+  const rows = await getDb()
+    .select({ provider: schema.account.providerId, password: schema.account.password })
+    .from(schema.account)
+    .where(eq(schema.account.userId, userId));
+  return {
+    google: rows.some((r) => r.provider === "google"),
+    password: rows.some((r) => r.provider === "credential" && Boolean(r.password)),
+  };
 }
