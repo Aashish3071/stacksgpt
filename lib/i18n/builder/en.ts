@@ -1,4 +1,4 @@
-import type { PaletteId, PrimaryAction, SectionId } from "@/lib/sites/content";
+import type { LayoutId, PaletteId, PrimaryAction, SectionId } from "@/lib/sites/content";
 
 /**
  * English text of the builder after sign-up: dashboard, editor, publishing,
@@ -154,6 +154,16 @@ export const builderEn = {
     headingStyle: "Heading style",
     modern: "Modern",
     classic: "Classic",
+    brandColour: "Your colour",
+    grotesk: "Bold",
+    friendly: "Friendly",
+    layout: "Page layout",
+    layouts: {
+      split: "Side by side",
+      banner: "Full photo",
+      centered: "Centred",
+      editorial: "Magazine",
+    } satisfies Record<LayoutId, string> as Record<LayoutId, string>,
     topOfPage: "Top of the page",
     headline: "Headline",
     subheadline: "Text under the headline",

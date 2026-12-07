@@ -46,6 +46,26 @@ export const PALETTES: Record<PaletteId, Palette> = {
   charcoal: { label: "Charcoal", primary: "#26241f", primaryInk: "#ffffff", bg: "#f7f6f3", surface: "#ffffff", soft: "#e9e6df", ink: "#1b1a17", muted: "#5f5b52" },
 };
 
+/** Heading typefaces. "modern" and "classic" are the originals; older sites use only those. */
+export const FONT_IDS = ["modern", "classic", "grotesk", "friendly"] as const;
+export type FontId = (typeof FONT_IDS)[number];
+
+/** How the top of the page is laid out. Older sites have none and use "split". */
+export const LAYOUT_IDS = ["split", "banner", "centered", "editorial"] as const;
+export type LayoutId = (typeof LAYOUT_IDS)[number];
+
+/** Corner style of buttons, cards and photos. */
+export const SHAPE_IDS = ["soft", "round", "square"] as const;
+export type ShapeId = (typeof SHAPE_IDS)[number];
+
+/** How the services list is set out. */
+export const SERVICE_STYLES = ["lines", "cards", "numbered"] as const;
+export type ServiceStyle = (typeof SERVICE_STYLES)[number];
+
+/** Sections whose order on the page can change. Hours and map always follow them. */
+export const ORDERABLE_SECTIONS = ["about", "services", "reviews", "gallery", "faq"] as const;
+export type OrderableSection = (typeof ORDERABLE_SECTIONS)[number];
+
 export const ACTIONS = ["call", "whatsapp", "directions", "enquiry"] as const;
 export type PrimaryAction = (typeof ACTIONS)[number];
 
@@ -58,7 +78,16 @@ export const SiteContentSchema = z.object({
   version: z.literal(1),
   theme: z.object({
     palette: z.enum(PALETTE_IDS),
-    font: z.enum(["modern", "classic"]),
+    font: z.enum(FONT_IDS),
+    /** A brand colour (#rrggbb). When set it replaces the palette's colours. */
+    accent: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/)
+      .optional(),
+    layout: z.enum(LAYOUT_IDS).optional(),
+    shape: z.enum(SHAPE_IDS).optional(),
+    services: z.enum(SERVICE_STYLES).optional(),
+    order: z.array(z.enum(ORDERABLE_SECTIONS)).max(ORDERABLE_SECTIONS.length).optional(),
   }),
   hero: z.object({
     headline: text(90).min(1),

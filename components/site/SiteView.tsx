@@ -1,10 +1,11 @@
 /* eslint-disable @next/next/no-img-element -- photos come from our own proxy at many sizes */
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "@/lib/sites/categories";
-import { PALETTES, type CategoryId, type SiteContent } from "@/lib/sites/content";
+import type { CategoryId, OrderableSection, SiteContent } from "@/lib/sites/content";
+import { DEFAULT_ORDER, resolvePalette } from "@/lib/sites/design";
 import { CLOSED_WORDS, fill, LANGUAGES, SITE_TEXT, siteLanguage } from "@/lib/sites/languages";
 
 /**
@@ -37,7 +38,11 @@ function whatsappNumber(raw: string, listingPhone?: string): string | undefined 
 
 function directionsUrl(place: Place): string {
   if (place.demo) return "https://www.google.com/maps";
-  const params = new URLSearchParams({ api: "1", query: place.name, query_place_id: place.id });
+  const params = new URLSearchParams({
+    api: "1",
+    query: place.name,
+    query_place_id: place.id,
+  });
   return `https://www.google.com/maps/search/?${params}`;
 }
 
@@ -70,7 +75,13 @@ function Stars({ value, size = 15, label }: { value: number; size?: number; labe
   );
 }
 
-type ActionLink = { key: string; label: string; href: string; icon: ReactNode; external?: boolean };
+type ActionLink = {
+  key: string;
+  label: string;
+  href: string;
+  icon: ReactNode;
+  external?: boolean;
+};
 
 function ActionA({ a, className }: { a: ActionLink; className: string }) {
   return (
@@ -82,7 +93,12 @@ function ActionA({ a, className }: { a: ActionLink; className: string }) {
 }
 
 export function SiteView({ place, content, category, slug }: Props) {
-  const palette = PALETTES[content.theme.palette];
+  const palette = resolvePalette(content.theme);
+  const theme = content.theme;
+  // Older sites have no layout or order: they keep exactly the look they had.
+  const layout = theme.layout === "banner" && !place.photos[0] ? "centered" : (theme.layout ?? "split");
+  const order: OrderableSection[] = theme.order ?? DEFAULT_ORDER;
+  const legacyOrder = !theme.order;
   const cat = CATEGORIES[category];
   const lang = siteLanguage(content);
   const t = SITE_TEXT[lang];
@@ -90,9 +106,13 @@ export function SiteView({ place, content, category, slug }: Props) {
   const whatsapp = content.contact.whatsapp;
   const email = content.contact.email;
   const localDate = new Date(Date.now() + (place.utcOffsetMinutes ?? 0) * 60000);
-  const todayName = place.timeZone || place.utcOffsetMinutes != null
-    ? localDate.toLocaleDateString(lang, { weekday: "long", timeZone: place.timeZone ?? "UTC" })
-    : null;
+  const todayName =
+    place.timeZone || place.utcOffsetMinutes != null
+      ? localDate.toLocaleDateString(lang, {
+          weekday: "long",
+          timeZone: place.timeZone ?? "UTC",
+        })
+      : null;
   const today = todayHours(place, todayName);
   const waNumber = whatsappNumber(whatsapp, place.internationalPhone);
   const show = content.sections;
@@ -100,13 +120,37 @@ export function SiteView({ place, content, category, slug }: Props) {
   const kind = place.primaryTypeLabel ?? cat.label;
 
   const call: ActionLink | null = phone
-    ? { key: "call", label: t.call, href: `tel:${digits(phone)}`, icon: <Icon name="call" /> }
+    ? {
+        key: "call",
+        label: t.call,
+        href: `tel:${digits(phone)}`,
+        icon: <Icon name="call" />,
+      }
     : null;
   const wa: ActionLink | null = waNumber
-    ? { key: "wa", label: "WhatsApp", href: `https://wa.me/${waNumber}`, icon: <WhatsAppIcon />, external: true }
+    ? {
+        key: "wa",
+        label: "WhatsApp",
+        href: `https://wa.me/${waNumber}`,
+        icon: <WhatsAppIcon />,
+        external: true,
+      }
     : null;
-  const dir: ActionLink = { key: "dir", label: t.directions, href: directionsUrl(place), icon: <Icon name="pin" />, external: true };
-  const mail: ActionLink | null = email ? { key: "mail", label: t.enquiry, href: `mailto:${email}`, icon: <Icon name="mail" /> } : null;
+  const dir: ActionLink = {
+    key: "dir",
+    label: t.directions,
+    href: directionsUrl(place),
+    icon: <Icon name="pin" />,
+    external: true,
+  };
+  const mail: ActionLink | null = email
+    ? {
+        key: "mail",
+        label: t.enquiry,
+        href: `mailto:${email}`,
+        icon: <Icon name="mail" />,
+      }
+    : null;
 
   const primary =
     (content.hero.primaryAction === "call" && call) ||
@@ -137,8 +181,225 @@ export function SiteView({ place, content, category, slug }: Props) {
 
   const openLine = today === null ? null : CLOSED_WORDS.test(today) ? t.closedToday : fill(t.openToday, { hours: today });
 
+  const sections: Record<OrderableSection, ReactNode> = {
+    about: (
+      <>
+        {show.about && (content.about.body || content.about.heading) && (
+          <section className={`sg-section sg-wrap sg-about ${photos[1] ? "" : "is-text"}`} id="about">
+            {photos[1] && (
+              <figure className="sg-about-media">
+                <img src={photos[1].url} alt="" loading="lazy" />
+              </figure>
+            )}
+            <div className="sg-about-copy">
+              <h2>{content.about.heading}</h2>
+              <p className="sg-body">{content.about.body}</p>
+            </div>
+          </section>
+        )}
+      </>
+    ),
+    services: (
+      <>
+        {show.services && content.services.items.length > 0 && (
+          <section className="sg-section sg-band" id="services">
+            <div className="sg-wrap">
+              <div className="sg-head">
+                <h2>{content.services.heading}</h2>
+                {call && (
+                  <p className="sg-head-aside">
+                    {t.notSureBefore}
+                    <a href={call.href}>{t.callUs}</a>
+                    {t.notSureAfter}
+                  </p>
+                )}
+              </div>
+              <ul className="sg-services">
+                {content.services.items.map((s, i) => (
+                  <li key={`${s.name}-${i}`}>
+                    <h3>{s.name}</h3>
+                    {s.description && <p>{s.description}</p>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+      </>
+    ),
+    reviews: (
+      <>
+        {show.reviews && place.reviews.length > 0 && (
+          <section className="sg-section sg-wrap" id="reviews">
+            <div className="sg-head">
+              <h2>{t.whatPeopleSay}</h2>
+              {place.rating ? (
+                <div className="sg-score">
+                  <p className="sg-score-num">{place.rating.toFixed(1)}</p>
+                  <div>
+                    <Stars value={place.rating} size={16} label={t.stars} />
+                    <p>{place.ratingCount ? fill(t.reviewsOnGoogle, { count: place.ratingCount }) : t.onGoogle}</p>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+            <div className="sg-reviews">
+              {place.reviews.slice(0, 3).map((r, i) => (
+                <figure key={i} className="sg-review">
+                  <Stars value={r.rating} size={14} label={t.stars} />
+                  <blockquote>{r.text.length > 320 ? `${r.text.slice(0, 317)}…` : r.text}</blockquote>
+                  <figcaption>
+                    <span className="sg-review-avatar" aria-hidden>
+                      {r.author.trim().charAt(0).toUpperCase()}
+                    </span>
+                    <span>
+                      <b>
+                        {r.authorUri ? (
+                          <a href={r.authorUri} target="_blank" rel="noopener noreferrer">
+                            {r.author}
+                          </a>
+                        ) : (
+                          r.author
+                        )}
+                      </b>
+                      {r.relativeTime && <span className="sg-review-time">{r.relativeTime}</span>}
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+            <p className="sg-attrib">{t.reviewsFromGoogle}</p>
+          </section>
+        )}
+      </>
+    ),
+    gallery: (
+      <>
+        {show.gallery && photos.length > 2 && (
+          <section className="sg-section sg-wrap" id="photos">
+            <h2>{t.photos}</h2>
+            <div className={`sg-gallery is-${Math.min(photos.length - 2, 5)}`}>
+              {photos.slice(2, 7).map((p, i) => (
+                <figure key={i}>
+                  <img src={p.url} alt="" loading="lazy" />
+                  {p.attribution && (
+                    <figcaption>
+                      {p.attribution.uri ? (
+                        <a href={p.attribution.uri} target="_blank" rel="noopener noreferrer">
+                          {p.attribution.name}
+                        </a>
+                      ) : (
+                        p.attribution.name
+                      )}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+      </>
+    ),
+    faq: (
+      <>
+        {show.faq && content.faq.length > 0 && (
+          <section className="sg-section sg-wrap sg-faq-wrap" id="faq">
+            <div className="sg-faq-intro">
+              <h2>{t.questions}</h2>
+              <p className="sg-body">{t.questionsIntro}</p>
+              {primary && <ActionA a={primary} className="sg-btn sg-btn-line" />}
+            </div>
+            <div className="sg-faq">
+              {content.faq.map((f, i) => (
+                <details key={i}>
+                  <summary>
+                    {f.q}
+                    <Icon name="plus" size={20} />
+                  </summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+      </>
+    ),
+  };
+  const visitSection = (
+    <>
+      {((show.hours && place.hours) || show.location) && (
+        <section className="sg-section sg-wrap" id="visit">
+          <div className="sg-visit">
+            {show.hours && place.hours && (
+              <div className="sg-visit-col" id="hours">
+                <h2>{t.openingHours}</h2>
+                <table className="sg-hours">
+                  <tbody>
+                    {place.hours.lines.map((line) => {
+                      const [day, time] = splitHours(line);
+                      const isToday = sameDay(day, todayName);
+                      return (
+                        <tr key={day} className={isToday ? "is-today" : undefined}>
+                          <th scope="row">
+                            {day}
+                            {isToday && <span className="sg-today-tag">{t.today}</span>}
+                          </th>
+                          <td>{time}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {show.location && (
+              <div className="sg-visit-col" id="location">
+                <h2>{t.visitUs}</h2>
+                <ul className="sg-contact">
+                  <li>
+                    <Icon name="pin" />
+                    <span>{place.address}</span>
+                  </li>
+                  {phone && (
+                    <li>
+                      <Icon name="call" />
+                      <a href={`tel:${digits(phone)}`}>{phone}</a>
+                    </li>
+                  )}
+                  {whatsapp && wa && (
+                    <li>
+                      <WhatsAppIcon />
+                      <a href={wa.href} target="_blank" rel="noopener noreferrer">
+                        {whatsapp}
+                      </a>
+                    </li>
+                  )}
+                  {email && (
+                    <li>
+                      <Icon name="mail" />
+                      <a href={`mailto:${email}`}>{email}</a>
+                    </li>
+                  )}
+                </ul>
+                <ActionA a={dir} className="sg-btn sg-btn-line" />
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+    </>
+  );
+  // Older sites: questions came after the hours and map.
+  const before = legacyOrder ? order.filter((id) => id !== "faq") : order;
+  const after: OrderableSection[] = legacyOrder ? ["faq"] : [];
+
   return (
-    <div className={`sg sg-font-${content.theme.font}`} style={style} lang={lang} dir={LANGUAGES[lang].dir}>
+    <div
+      className={`sg sg-font-${theme.font} sg-layout-${layout} sg-shape-${theme.shape ?? "soft"} sg-svc-${theme.services ?? "lines"}`}
+      style={style}
+      lang={lang}
+      dir={LANGUAGES[lang].dir}
+    >
       <header className="sg-top">
         <div className="sg-wrap sg-top-in">
           <a href="#top" className="sg-brand">
@@ -158,9 +419,7 @@ export function SiteView({ place, content, category, slug }: Props) {
       <main id="top">
         <section className={`sg-hero sg-wrap ${photos[0] ? "" : "is-text"}`}>
           <div className="sg-hero-copy">
-            <p className="sg-kind">
-              {place.area ? fill(t.kindIn, { kind, area: place.area }) : kind}
-            </p>
+            <p className="sg-kind">{place.area ? fill(t.kindIn, { kind, area: place.area }) : kind}</p>
             <h1>{content.hero.headline}</h1>
             {content.hero.subheadline && <p className="sg-lead">{content.hero.subheadline}</p>}
             <div className="sg-ctas">
@@ -221,193 +480,13 @@ export function SiteView({ place, content, category, slug }: Props) {
           </div>
         </section>
 
-        {show.about && (content.about.body || content.about.heading) && (
-          <section className={`sg-section sg-wrap sg-about ${photos[1] ? "" : "is-text"}`} id="about">
-            {photos[1] && (
-              <figure className="sg-about-media">
-                <img src={photos[1].url} alt="" loading="lazy" />
-              </figure>
-            )}
-            <div className="sg-about-copy">
-              <h2>{content.about.heading}</h2>
-              <p className="sg-body">{content.about.body}</p>
-            </div>
-          </section>
-        )}
-
-        {show.services && content.services.items.length > 0 && (
-          <section className="sg-section sg-band" id="services">
-            <div className="sg-wrap">
-              <div className="sg-head">
-                <h2>{content.services.heading}</h2>
-                {call && (
-                  <p className="sg-head-aside">
-                    {t.notSureBefore}
-                    <a href={call.href}>{t.callUs}</a>
-                    {t.notSureAfter}
-                  </p>
-                )}
-              </div>
-              <ul className="sg-services">
-                {content.services.items.map((s, i) => (
-                  <li key={`${s.name}-${i}`}>
-                    <h3>{s.name}</h3>
-                    {s.description && <p>{s.description}</p>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
-
-        {show.reviews && place.reviews.length > 0 && (
-          <section className="sg-section sg-wrap" id="reviews">
-            <div className="sg-head">
-              <h2>{t.whatPeopleSay}</h2>
-              {place.rating ? (
-                <div className="sg-score">
-                  <p className="sg-score-num">{place.rating.toFixed(1)}</p>
-                  <div>
-                    <Stars value={place.rating} size={16} label={t.stars} />
-                    <p>{place.ratingCount ? fill(t.reviewsOnGoogle, { count: place.ratingCount }) : t.onGoogle}</p>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-            <div className="sg-reviews">
-              {place.reviews.slice(0, 3).map((r, i) => (
-                <figure key={i} className="sg-review">
-                  <Stars value={r.rating} size={14} label={t.stars} />
-                  <blockquote>{r.text.length > 320 ? `${r.text.slice(0, 317)}…` : r.text}</blockquote>
-                  <figcaption>
-                    <span className="sg-review-avatar" aria-hidden>
-                      {r.author.trim().charAt(0).toUpperCase()}
-                    </span>
-                    <span>
-                      <b>
-                        {r.authorUri ? (
-                          <a href={r.authorUri} target="_blank" rel="noopener noreferrer">
-                            {r.author}
-                          </a>
-                        ) : (
-                          r.author
-                        )}
-                      </b>
-                      {r.relativeTime && <span className="sg-review-time">{r.relativeTime}</span>}
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-            <p className="sg-attrib">{t.reviewsFromGoogle}</p>
-          </section>
-        )}
-
-        {show.gallery && photos.length > 2 && (
-          <section className="sg-section sg-wrap" id="photos">
-            <h2>{t.photos}</h2>
-            <div className={`sg-gallery is-${Math.min(photos.length - 2, 5)}`}>
-              {photos.slice(2, 7).map((p, i) => (
-                <figure key={i}>
-                  <img src={p.url} alt="" loading="lazy" />
-                  {p.attribution && (
-                    <figcaption>
-                      {p.attribution.uri ? (
-                        <a href={p.attribution.uri} target="_blank" rel="noopener noreferrer">
-                          {p.attribution.name}
-                        </a>
-                      ) : (
-                        p.attribution.name
-                      )}
-                    </figcaption>
-                  )}
-                </figure>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {((show.hours && place.hours) || show.location) && (
-          <section className="sg-section sg-wrap" id="visit">
-            <div className="sg-visit">
-              {show.hours && place.hours && (
-                <div className="sg-visit-col" id="hours">
-                  <h2>{t.openingHours}</h2>
-                  <table className="sg-hours">
-                    <tbody>
-                      {place.hours.lines.map((line) => {
-                        const [day, time] = splitHours(line);
-                        const isToday = sameDay(day, todayName);
-                        return (
-                          <tr key={day} className={isToday ? "is-today" : undefined}>
-                            <th scope="row">
-                              {day}
-                              {isToday && <span className="sg-today-tag">{t.today}</span>}
-                            </th>
-                            <td>{time}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              {show.location && (
-                <div className="sg-visit-col" id="location">
-                  <h2>{t.visitUs}</h2>
-                  <ul className="sg-contact">
-                    <li>
-                      <Icon name="pin" />
-                      <span>{place.address}</span>
-                    </li>
-                    {phone && (
-                      <li>
-                        <Icon name="call" />
-                        <a href={`tel:${digits(phone)}`}>{phone}</a>
-                      </li>
-                    )}
-                    {whatsapp && wa && (
-                      <li>
-                        <WhatsAppIcon />
-                        <a href={wa.href} target="_blank" rel="noopener noreferrer">
-                          {whatsapp}
-                        </a>
-                      </li>
-                    )}
-                    {email && (
-                      <li>
-                        <Icon name="mail" />
-                        <a href={`mailto:${email}`}>{email}</a>
-                      </li>
-                    )}
-                  </ul>
-                  <ActionA a={dir} className="sg-btn sg-btn-line" />
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-        {show.faq && content.faq.length > 0 && (
-          <section className="sg-section sg-wrap sg-faq-wrap" id="faq">
-            <div className="sg-faq-intro">
-              <h2>{t.questions}</h2>
-              <p className="sg-body">{t.questionsIntro}</p>
-              {primary && <ActionA a={primary} className="sg-btn sg-btn-line" />}
-            </div>
-            <div className="sg-faq">
-              {content.faq.map((f, i) => (
-                <details key={i}>
-                  <summary>
-                    {f.q}
-                    <Icon name="plus" size={20} />
-                  </summary>
-                  <p>{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-        )}
+        {before.map((id) => (
+          <Fragment key={id}>{sections[id]}</Fragment>
+        ))}
+        {visitSection}
+        {after.map((id) => (
+          <Fragment key={id}>{sections[id]}</Fragment>
+        ))}
 
         <section className="sg-cta">
           <div className="sg-wrap sg-cta-in">

@@ -25,6 +25,15 @@
   --sg-heading: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
 }
 
+.sg-font-grotesk {
+  --sg-heading: "Schibsted Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+}
+
+.sg-font-friendly {
+  --sg-heading: "Atkinson Hyperlegible Next Variable", "Inter Variable", system-ui, sans-serif;
+  --sg-text: "Atkinson Hyperlegible Next Variable", "Inter Variable", system-ui, sans-serif;
+}
+
 .sg *,
 .sg *::before,
 .sg *::after {
@@ -940,6 +949,222 @@
   }
   .sg-reviews {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- design variants ----------
+   Chosen per site (theme.layout, theme.shape, theme.services) so sites for
+   similar businesses do not look alike. "split", "soft" and "lines" are the
+   original look and need no rules of their own. */
+
+.sg-font-grotesk h1,
+.sg-font-grotesk h2,
+.sg-font-grotesk h3 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.sg-font-friendly h1,
+.sg-font-friendly h2,
+.sg-font-friendly h3 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* Shapes */
+.sg-shape-round .sg-btn,
+.sg-shape-round .sg-bar-btn {
+  border-radius: 999px;
+}
+.sg-shape-round .sg-hero-media,
+.sg-shape-round .sg-about-media,
+.sg-shape-round .sg-visit {
+  border-radius: 32px;
+}
+.sg-shape-round .sg-review,
+.sg-shape-round .sg-gallery figure {
+  border-radius: 24px;
+}
+.sg-shape-square .sg-btn,
+.sg-shape-square .sg-bar-btn,
+.sg-shape-square .sg-hero-media,
+.sg-shape-square .sg-about-media,
+.sg-shape-square .sg-visit,
+.sg-shape-square .sg-review,
+.sg-shape-square .sg-gallery figure {
+  border-radius: 2px;
+}
+.sg-shape-square .sg-open {
+  border-radius: 2px;
+}
+
+/* Services: cards */
+.sg-svc-cards .sg-services {
+  gap: 16px;
+}
+.sg-svc-cards .sg-services li {
+  padding: 26px;
+  background: var(--sg-surface);
+  border: 1px solid var(--sg-line);
+  border-radius: 16px;
+}
+.sg-shape-round.sg-svc-cards .sg-services li {
+  border-radius: 24px;
+}
+.sg-shape-square.sg-svc-cards .sg-services li {
+  border-radius: 2px;
+}
+
+/* Services: numbered */
+.sg-svc-numbered .sg-services {
+  counter-reset: sg-svc;
+}
+.sg-svc-numbered .sg-services li {
+  counter-increment: sg-svc;
+  border-top-width: 2px;
+  border-top-color: var(--sg-ink);
+}
+.sg-svc-numbered .sg-services li::before {
+  content: counter(sg-svc, decimal-leading-zero);
+  font-family: var(--sg-heading);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sg-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layout: centered. Text centred over a wide photo. */
+.sg-layout-centered .sg-hero {
+  text-align: center;
+  justify-items: center;
+}
+.sg-layout-centered .sg-hero h1,
+.sg-layout-centered .sg-lead {
+  margin-inline: auto;
+}
+.sg-layout-centered .sg-hero .sg-ctas,
+.sg-layout-centered .sg-rating {
+  justify-content: center;
+}
+.sg-layout-centered .sg-hero-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+/* Layout: banner. The first photo fills the top, text sits on it. */
+.sg-layout-banner .sg-hero {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  isolation: isolate;
+  min-height: 560px;
+  align-items: end;
+}
+.sg-layout-banner .sg-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.sg-layout-banner .sg-hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--sg-ink) 88%, transparent) 0%, color-mix(in srgb, var(--sg-ink) 45%, transparent) 55%, transparent 100%);
+}
+.sg-layout-banner .sg-open {
+  top: 16px;
+  bottom: auto;
+}
+.sg-layout-banner .sg-hero-copy {
+  width: min(1160px, 100% - 40px);
+  margin-inline: auto;
+  padding-block: 120px 56px;
+}
+.sg-layout-banner .sg-hero h1,
+.sg-layout-banner .sg-rating b {
+  color: #fff;
+}
+.sg-layout-banner .sg-kind {
+  color: #fff;
+  opacity: 0.9;
+}
+.sg-layout-banner .sg-lead,
+.sg-layout-banner .sg-rating {
+  color: rgba(255, 255, 255, 0.86);
+}
+.sg-layout-banner .sg-hero .sg-btn-line {
+  color: #fff;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.sg-layout-banner .sg-hero .sg-btn-line:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Layout: editorial. Large type, a rule, a tall narrow photo. */
+.sg-layout-editorial .sg-hero {
+  border-bottom: 1px solid var(--sg-line-strong);
+}
+.sg-layout-editorial .sg-kind {
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--sg-ink);
+  color: var(--sg-ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sg-layout-editorial .sg-hero h1 {
+  max-width: 14ch;
+}
+
+@container sg (min-width: 760px) {
+  .sg-layout-centered .sg-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+  .sg-layout-centered .sg-hero h1 {
+    font-size: 56px;
+    max-width: 20ch;
+  }
+  .sg-layout-banner .sg-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 640px;
+  }
+  .sg-layout-banner .sg-hero-copy {
+    padding-block: 160px 80px;
+  }
+  .sg-layout-banner .sg-hero h1 {
+    font-size: 58px;
+    max-width: 16ch;
+  }
+  .sg-layout-editorial .sg-hero {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .sg-layout-editorial .sg-hero h1 {
+    font-size: 64px;
+    line-height: 1;
+  }
+  .sg-layout-editorial .sg-hero-media {
+    aspect-ratio: 3 / 4;
+  }
+  .sg-svc-numbered .sg-services {
+    column-gap: 40px;
+  }
+}
+
+@container sg (min-width: 1040px) {
+  .sg-layout-editorial .sg-hero h1 {
+    font-size: 76px;
+  }
+  .sg-layout-banner .sg-hero h1 {
+    font-size: 66px;
   }
 }
 

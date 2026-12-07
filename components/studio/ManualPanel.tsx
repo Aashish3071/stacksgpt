@@ -9,6 +9,8 @@ import {
   ACTION_LABELS,
   ACTIONS,
   CATEGORY_IDS,
+  FONT_IDS,
+  LAYOUT_IDS,
   PALETTE_IDS,
   PALETTES,
   SECTION_IDS,
@@ -16,6 +18,7 @@ import {
   type CategoryId,
   type SiteContent,
 } from "@/lib/sites/content";
+import { paletteFromAccent } from "@/lib/sites/design";
 import { isLanguage, LANGUAGE_IDS, LANGUAGES, siteLanguage } from "@/lib/sites/languages";
 import { useI18n } from "./I18n";
 
@@ -96,13 +99,26 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
         <div className="ed-field">
           <span className="ed-label">{t.colours}</span>
           <div className="ed-swatches">
+            {content.theme.accent && (
+              <button type="button" className="ed-swatch is-on" aria-pressed title={t.brandColour}>
+                <span style={{ background: paletteFromAccent(content.theme.accent).primary }} />
+                <span style={{ background: paletteFromAccent(content.theme.accent).soft }} />
+                <em>{t.brandColour}</em>
+              </button>
+            )}
             {PALETTE_IDS.map((id) => (
               <button
                 key={id}
                 type="button"
-                className={`ed-swatch ${content.theme.palette === id ? "is-on" : ""}`}
-                onClick={() => update((d) => void (d.theme.palette = id))}
-                aria-pressed={content.theme.palette === id}
+                className={`ed-swatch ${!content.theme.accent && content.theme.palette === id ? "is-on" : ""}`}
+                onClick={() =>
+                  update((d) => {
+                    d.theme.palette = id;
+                    // A palette replaces the site's own brand colour.
+                    delete d.theme.accent;
+                  })
+                }
+                aria-pressed={!content.theme.accent && content.theme.palette === id}
                 title={t.palettes[id]}
               >
                 <span style={{ background: PALETTES[id].primary }} />
@@ -115,14 +131,29 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
         <div className="ed-field">
           <span className="ed-label">{t.headingStyle}</span>
           <div className="ed-segment">
-            {(["modern", "classic"] as const).map((f) => (
+            {FONT_IDS.map((f) => (
               <button
                 key={f}
                 type="button"
                 className={content.theme.font === f ? "is-on" : ""}
                 onClick={() => update((d) => void (d.theme.font = f))}
               >
-                <span className={`ed-font-${f}`}>{f === "modern" ? t.modern : t.classic}</span>
+                <span className={`ed-font-${f}`}>{t[f]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="ed-field">
+          <span className="ed-label">{t.layout}</span>
+          <div className="ed-segment">
+            {LAYOUT_IDS.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={(content.theme.layout ?? "split") === id ? "is-on" : ""}
+                onClick={() => update((d) => void (d.theme.layout = id))}
+              >
+                {t.layouts[id]}
               </button>
             ))}
           </div>
