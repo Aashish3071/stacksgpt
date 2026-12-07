@@ -90,12 +90,13 @@ const PART_LABELS: [keyof SiteContent, string][] = [
   ["services", "Services"],
   ["faq", "Questions"],
   ["sections", "Sections shown"],
+  ["order", "Sections shown"],
   ["contact", "Contact details"],
 ];
 
 /** Plain labels for the parts of the site that differ. */
 export function changedParts(before: SiteContent, after: SiteContent): string[] {
-  const parts = PART_LABELS.filter(([k]) => JSON.stringify(before[k]) !== JSON.stringify(after[k])).map(([, label]) => label);
+  const parts = [...new Set(PART_LABELS.filter(([k]) => JSON.stringify(before[k]) !== JSON.stringify(after[k])).map(([, label]) => label))];
   if (siteLanguage(before) !== siteLanguage(after)) parts.push("Language");
   return parts;
 }

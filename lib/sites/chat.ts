@@ -2,7 +2,7 @@ import "server-only";
 import { completeJson, extractJson, type ChatMessage } from "@/lib/ai/freemodel";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "./categories";
-import { ACTIONS, FONT_IDS, LAYOUT_IDS, PALETTE_IDS, PALETTES, SECTION_IDS, SiteContentSchema, type CategoryId, type SiteContent } from "./content";
+import { ACTIONS, FONT_IDS, LAYOUT_IDS, ORDER_IDS, PALETTE_IDS, PALETTES, SECTION_IDS, SiteContentSchema, type CategoryId, type SiteContent } from "./content";
 import { factsFor } from "./copy";
 import { FONT_NOTES, LAYOUT_NOTES } from "./design";
 import { LANGUAGE_IDS, LANGUAGES, siteLanguage } from "./languages";
@@ -25,6 +25,8 @@ You receive facts from the business's Google listing, the website as JSON, and t
 What can be changed in the website object:
 - theme.palette: one of ${PALETTE_IDS.map((id) => `"${id}" (${PALETTES[id].label})`).join(", ")}.
 - theme.font: ${FONT_IDS.map((f) => `"${f}" (${FONT_NOTES[f]})`).join(", ")}.
+- theme.accent: the brand colour as a hex code like "#7a4b2a" (overrides theme.palette). Remove it to go back to the palette.
+- order: the order of the middle sections, an array using ${ORDER_IDS.map((o) => `"${o}"`).join(", ")}.
 - theme.layout: ${LAYOUT_IDS.map((l) => `"${l}" (${LAYOUT_NOTES[l]})`).join(", ")}. "cover" needs at least one Google photo.
 - hero.headline (up to 90 characters, aim for 8 words or fewer), hero.subheadline (up to 240 characters).
 - hero.primaryAction: one of ${ACTIONS.map((a) => `"${a}"`).join(", ")}. "whatsapp" needs contact.whatsapp; "enquiry" needs contact.email.
@@ -45,6 +47,39 @@ Writing rules:
 - Never put a phone number or email on the site unless the owner gave it to you.`;
 
 export type ChatTurn = { role: "user" | "assistant"; text: string };
+
+/**
+ * Where a comment was left: the owner clicked a part of the preview. Paths
+ * match the data-edit marks in SiteView ("hero.headline", "services.items.2").
+ */
+export function describeTarget(target: string): string {
+  const [area, sub, index] = target.split(".");
+  const names: Record<string, string> = {
+    header: "the top bar (business name and menu)",
+    hero: "the opening section at the top of the page",
+    about: "the about section",
+    services: "the services section",
+    reviews: "the reviews section (the reviews themselves come from Google)",
+    gallery: "the photo gallery (the photos come from Google)",
+    visit: "the opening hours and address section",
+    faq: "the questions section",
+    cta: "the closing call to action near the bottom",
+    footer: "the footer",
+  };
+  let where = names[area] ?? "this part of the page";
+  if (area === "hero" && sub === "headline") where = "the main headline (hero.headline)";
+  else if (area === "hero" && sub === "subheadline") where = "the text under the headline (hero.subheadline)";
+  else if (area === "hero" && sub === "buttons") where = "the buttons at the top (hero.primaryAction)";
+  else if (area === "about" && sub) where = `the about section's ${sub} (about.${sub})`;
+  else if (area === "services" && sub === "heading") where = "the services heading (services.heading)";
+  else if (area === "services" && sub === "items" && index) where = `service number ${Number(index) + 1} (services.items[${index}])`;
+  else if (area === "faq" && sub) where = `question number ${Number(sub) + 1} (faq[${sub}])`;
+  return where;
+}
+
+export function isTarget(value: unknown): value is string {
+  return typeof value === "string" && /^[a-z]+(\.[a-z]+)?(\.\d{1,2})?$|^(faq)\.\d{1,2}$/.test(value);
+}
 
 export type ChatOutcome =
   | { ok: true; reply: string; content: SiteContent | null; changed: string[] }
@@ -78,8 +113,13 @@ export async function chatEdit(input: {
   content: SiteContent;
   history: ChatTurn[];
   message: string;
+  /** Set when the owner clicked a part of the preview and left a comment on it. */
+  target?: string;
 }): Promise<ChatOutcome> {
-  const { place, category, content, history, message } = input;
+  const { place, category, content, history, message, target } = input;
+  const focus = target
+    ? `\n\nI clicked on ${describeTarget(target)} and left this comment about it. Change that part; change other parts only if my comment asks for it or the page would not make sense otherwise.`
+    : "";
 
   const messages: ChatMessage[] = [
     { role: "system", content: SYSTEM },
@@ -91,7 +131,7 @@ export async function chatEdit(input: {
     ...history.map<ChatMessage>((t) => ({ role: t.role, content: t.text })),
     {
       role: "user",
-      content: `The website now:\n${JSON.stringify(content)}\n\nMy request: ${message}`,
+      content: `The website now:\n${JSON.stringify(content)}\n\nMy request: ${message}${focus}`,
     },
   ];
 

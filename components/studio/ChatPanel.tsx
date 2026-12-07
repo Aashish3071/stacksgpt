@@ -21,7 +21,11 @@ type Props = {
   beforeSend: () => Promise<boolean>;
   onContent: (content: SiteContent) => void;
   onWorking: (working: boolean) => void;
+  /** A comment left on a part of the preview, sent as soon as it arrives. */
+  queued?: QueuedComment | null;
 };
+
+export type QueuedComment = { id: number; text: string; target: string; label: string };
 
 const MAX = 1000;
 
@@ -33,7 +37,7 @@ function Avatar() {
   );
 }
 
-export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onWorking }: Props) {
+export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onWorking, queued }: Props) {
   const [messages, setMessages] = useState<MessageRecord[]>(initialMessages);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<string | null>(null);
@@ -86,6 +90,16 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     if (!ok) setDraft(message);
     inputRef.current?.focus();
   }
+
+  // A comment from the preview: shown in the conversation with the part it is about.
+  const lastQueued = useRef<number | null>(null);
+  useEffect(() => {
+    if (!queued || queued.id === lastQueued.current) return;
+    lastQueued.current = queued.id;
+    const shown = `${queued.label}: ${queued.text}`.slice(0, MAX);
+    void run(shown, () => chatAction(siteId, shown, queued.target));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when a new comment arrives
+  }, [queued]);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();

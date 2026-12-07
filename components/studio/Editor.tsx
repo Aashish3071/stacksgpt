@@ -8,16 +8,19 @@ import { Icon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
 import type { CategoryId, SiteContent } from "@/lib/sites/content";
 import type { MessageRecord } from "@/lib/sites/store";
-import { ChatPanel } from "./ChatPanel";
+import { ChatPanel, type QueuedComment } from "./ChatPanel";
+import { CommentLayer } from "./CommentLayer";
 import { useI18n } from "./I18n";
-import { ManualPanel } from "./ManualPanel";
 import { GettingStarted, LiveCelebration, useGuideProgress } from "./Onboarding";
 import { PublishPanel } from "./PublishPanel";
+import { SettingsPanel } from "./SettingsPanel";
 
 /**
- * The editor: chat with the AI or edit by hand on the left, the live
- * preview on the right, publishing in the top bar. Hand edits autosave;
- * AI changes are saved by the server before they reach the preview.
+ * The editor: the AI builds and changes the site. The owner chats on the
+ * left, or clicks any part of the live preview on the right and leaves a
+ * comment on it. Publishing is in the top bar. The few settings (type of
+ * business, language, delete) autosave; AI changes are saved by the server
+ * before they reach the preview.
  */
 
 type SaveState = { kind: "saved"; at?: string } | { kind: "dirty" } | { kind: "saving" } | { kind: "error"; message: string };
@@ -47,7 +50,8 @@ export function Editor(props: Props) {
   const [content, setContent] = useState<SiteContent>(props.initialContent);
   const [category, setCategory] = useState<CategoryId>(props.initialCategory);
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
-  const [tab, setTab] = useState<"chat" | "manual">(aiEnabled ? "chat" : "manual");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [queued, setQueued] = useState<QueuedComment | null>(null);
   const [save, setSave] = useState<SaveState>({ kind: "saved" });
   const [live, setLive] = useState<PublishState | null>(props.initialLive);
   const [view, setView] = useState<"edit" | "preview">("edit");
@@ -245,31 +249,33 @@ export function Editor(props: Props) {
           {firstRun && !live && !guide.hidden && (
             <GettingStarted progress={guide} onHide={() => markGuide({ hidden: true })} onPublish={() => setPublishOpen(true)} />
           )}
-          <div className="ed-tabs" role="tablist" aria-label={t.howToEdit}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "chat"}
-              className={tab === "chat" ? "is-on" : ""}
-              onClick={() => setTab("chat")}
-            >
+          <div className="ed-panel-bar">
+            <p className="ed-panel-title">
               <Icon name="chat" size={16} />
               {t.chat}
-            </button>
+            </p>
             <button
               type="button"
-              role="tab"
-              aria-selected={tab === "manual"}
-              className={tab === "manual" ? "is-on" : ""}
-              onClick={() => setTab("manual")}
+              className={`st-icon-btn ${settingsOpen ? "is-on" : ""}`}
+              onClick={() => setSettingsOpen((o) => !o)}
+              aria-expanded={settingsOpen}
+              aria-label={all.comment.settings}
+              title={all.comment.settings}
             >
               <Icon name="sliders" size={16} />
-              {t.manual}
             </button>
           </div>
-
-          {/* Kept mounted so the conversation survives switching tabs. */}
-          <div className="ed-tab-chat" hidden={tab !== "chat"}>
+          {settingsOpen && (
+            <SettingsPanel
+              siteId={siteId}
+              content={content}
+              category={category}
+              update={update}
+              changeCategory={changeCategory}
+              onClose={() => setSettingsOpen(false)}
+            />
+          )}
+          <div className="ed-tab-chat">
             <ChatPanel
               siteId={siteId}
               enabled={aiEnabled}
@@ -277,20 +283,9 @@ export function Editor(props: Props) {
               beforeSend={saveNow}
               onContent={applyAiContent}
               onWorking={setAiWorking}
+              queued={queued}
             />
           </div>
-          {tab === "manual" && (
-            <div className="ed-tab-manual">
-              <ManualPanel
-                siteId={siteId}
-                place={place}
-                content={content}
-                category={category}
-                update={update}
-                changeCategory={changeCategory}
-              />
-            </div>
-          )}
         </aside>
 
         <section className={`ed-preview ${aiWorking ? "is-working" : ""}`} aria-label={t.websitePreview} aria-busy={aiWorking}>
@@ -315,7 +310,15 @@ export function Editor(props: Props) {
                 {address}
               </span>
             </div>
-            <SiteView place={place} content={content} category={category} />
+            <SiteView place={place} content={content} category={category} editable={aiEnabled} />
+            {aiEnabled && (
+              <CommentLayer
+                disabled={aiWorking}
+                onSend={(target, label, text) => {
+                  setQueued((q) => ({ id: (q?.id ?? 0) + 1, target, label, text }));
+                }}
+              />
+            )}
           </div>
         </section>
       </div>

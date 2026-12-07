@@ -4,8 +4,9 @@ import { completeJson, extractJson } from "@/lib/ai/freemodel";
 import { aiCopyEnabled } from "@/lib/env";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES, templateContent } from "./categories";
+import { isHex } from "./color";
 import { chooseDesign, describeShortlist, shortlist } from "./design";
-import type { CategoryId, SiteContent } from "./content";
+import { ORDER_IDS, type CategoryId, type OrderId, type SiteContent } from "./content";
 import { LANGUAGES, type LanguageId } from "./languages";
 
 /**
@@ -26,11 +27,11 @@ const DraftSchema = z.object({
   services: z.array(z.object({ name: z.string(), description: z.string() })),
   faq: z.array(z.object({ q: z.string(), a: z.string() })),
   /** The model's pick from the design shortlist; checked in design.ts. */
-  design: z.object({ layout: z.unknown(), palette: z.unknown(), font: z.unknown() }).partial().optional(),
+  design: z.object({ layout: z.unknown(), palette: z.unknown(), font: z.unknown(), accent: z.unknown(), order: z.unknown() }).partial().optional(),
 });
 type Draft = z.infer<typeof DraftSchema>;
 
-const SYSTEM_BASE = `You write the website of one real, small local business: a clinic, practice, studio, shop, trade or restaurant. The site has to read as if the owner sat down and wrote it with a friend who writes well. It must not read like a template or like AI wrote it. Visitors are local people, often reading on a phone; many are older.
+const SYSTEM_BASE = `You are the designer and writer who builds the website of one real, small local business: a clinic, practice, studio, shop, trade or restaurant. You decide how the site looks and what it says. It has to read as if the owner sat down and wrote it with a friend who writes well, and look as if a good designer made it for this business alone. It must not read like a template or like AI wrote it. Visitors are local people, often reading on a phone; many are older.
 
 HOW TO MAKE IT SOUND LIKE THIS BUSINESS AND NO OTHER
 - Start from the facts you are given: the name, the kind of business, the area, Google's description, the opening hours and what clients mention in reviews. Every section should contain at least one detail that would be untrue or odd on a competitor's site.
@@ -52,11 +53,16 @@ FACTS. THE ABSOLUTE RULES
 - No superlatives or comparisons such as "best", "top", "leading", "number one", "world-class", "state-of-the-art" or "cutting-edge". No promises of results ("painless", "guaranteed", "cure").
 - Do not describe photos; you have not seen them.
 
-DESIGN
-You also pick the look of the site from a shortlist made for this business. Choose what suits its character as the facts and reviews show it (for example a family practice with relaxed reviews suits a friendly look; a quiet law office suits a sober one). Use only values from the shortlist.
+DESIGN. YOU DECIDE THE LOOK
+- layout: pick one from the shortlist given below. It sets the composition of the page.
+- font: pick one from the shortlist. It sets the headline typeface.
+- accent: the brand colour, as a hex code such as "#7a4b2a". Derive it from the business's character, trade and setting, not from habit: a bakery might be a warm crust brown, a children's dentist a friendly coral, a law firm a deep ink green. Avoid the generic web blue and teal unless the business clearly calls for them. Pick a colour dark enough for white text on top.
+- palette: also pick the nearest preset from the shortlist, used where a custom colour is not possible.
+- order: the order of the middle sections, using each of "about", "services", "reviews", "gallery", "visit", "faq" at most once. Lead with what a first-time visitor to this kind of business needs most (for a restaurant or salon, often reviews and photos early; for a clinic or lawyer, services and how to visit).
+Match all of it to what the facts and reviews say about the place (a relaxed family practice suits a friendly look; a quiet law office a sober one).
 
 Reply with one JSON object only, no other text, in exactly this shape:
-{"headline": string, "subheadline": string, "aboutHeading": string, "aboutBody": string, "servicesHeading": string, "services": [{"name": string, "description": string}], "faq": [{"q": string, "a": string}], "design": {"layout": string, "palette": string, "font": string}}
+{"headline": string, "subheadline": string, "aboutHeading": string, "aboutBody": string, "servicesHeading": string, "services": [{"name": string, "description": string}], "faq": [{"q": string, "a": string}], "design": {"layout": string, "font": string, "accent": string, "palette": string, "order": [string]}}
 
 Lengths: headline up to 8 words; subheadline one or two sentences; about body 2 to 4 sentences; 3 to 6 services, each with a one-sentence description; 3 or 4 FAQ entries with short, honest answers.`;
 
@@ -234,6 +240,9 @@ export async function draftContent(place: Place, category: CategoryId, language:
   }
   const merged = mergeDraft(base, draft);
   merged.theme = chooseDesign(options, draft.design);
+  if (isHex(draft.design?.accent)) merged.theme.accent = (draft.design.accent as string).trim().toLowerCase();
+  const order = readOrder(draft.design?.order);
+  if (order) merged.order = order;
   return merged;
 }
 
@@ -263,4 +272,12 @@ export function draftProblems(draft: Draft): string[] {
   draft.services.forEach((x, i) => (bad(x.name) || bad(x.description)) && out.push(`services[${i}]`));
   draft.faq.forEach((x, i) => (bad(x.q) || bad(x.a)) && out.push(`faq[${i}]`));
   return out;
+}
+
+/** The model's section order, if it is a usable one: known ids, no repeats. */
+export function readOrder(value: unknown): OrderId[] | null {
+  if (!Array.isArray(value)) return null;
+  const ids = value.filter((v): v is OrderId => (ORDER_IDS as readonly string[]).includes(v as string));
+  const unique = [...new Set(ids)];
+  return unique.length >= 3 ? unique : null;
 }

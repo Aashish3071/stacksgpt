@@ -62,3 +62,31 @@ describe("soundsGeneric", () => {
     expect(soundsGeneric("Zahnarztpraxis in Schwabing, auch für Kinder")).toBe(false);
   });
 });
+
+import { contrast, paletteFromAccent } from "@/lib/sites/color";
+import { readOrder } from "@/lib/sites/copy";
+import { describeTarget, isTarget } from "@/lib/sites/chat";
+
+describe("AI-picked brand colour", () => {
+  it("always gives readable white text on the main colour", () => {
+    for (const hex of ["#ffd166", "#a0e7e5", "#7a4b2a", "#000000", "#ffffff", "#e63946"]) {
+      expect(contrast(paletteFromAccent(hex).primary, "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe("AI-picked section order", () => {
+  it("keeps known sections once each", () => {
+    expect(readOrder(["reviews", "gallery", "reviews", "about", "nope"])).toEqual(["reviews", "gallery", "about"]);
+    expect(readOrder("about")).toBeNull();
+    expect(readOrder(["about"])).toBeNull();
+  });
+});
+
+describe("comment targets", () => {
+  it("accepts the parts the preview marks and describes them", () => {
+    for (const t of ["hero", "hero.headline", "services.items.2", "faq.0", "about.body"]) expect(isTarget(t)).toBe(true);
+    for (const t of ["", "hero.headline; drop", "x".repeat(3) + ".1.2.3", 5]) expect(isTarget(t)).toBe(false);
+    expect(describeTarget("services.items.2")).toContain("service number 3");
+  });
+});

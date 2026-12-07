@@ -1,10 +1,11 @@
 /* eslint-disable @next/next/no-img-element -- photos come from our own proxy at many sizes */
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "@/lib/sites/categories";
-import { PALETTES, type CategoryId, type SiteContent } from "@/lib/sites/content";
+import { paletteFromAccent } from "@/lib/sites/color";
+import { DEFAULT_ORDER, PALETTES, type CategoryId, type OrderId, type SiteContent } from "@/lib/sites/content";
 import { CLOSED_WORDS, fill, LANGUAGES, SITE_TEXT, siteLanguage } from "@/lib/sites/languages";
 
 /**
@@ -20,6 +21,8 @@ type Props = {
   category: CategoryId;
   /** Set on the published site, where visitors get a "Report this website" link. */
   slug?: string;
+  /** In the editor: marks each part of the page so the owner can click it and comment. */
+  editable?: boolean;
 };
 
 const MAIN_SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://stacksgpt.com").replace(/\/+$/, "");
@@ -81,8 +84,9 @@ function ActionA({ a, className }: { a: ActionLink; className: string }) {
   );
 }
 
-export function SiteView({ place, content, category, slug }: Props) {
-  const palette = PALETTES[content.theme.palette];
+export function SiteView({ place, content, category, slug, editable }: Props) {
+  const ed = (id: string) => (editable ? { "data-edit": id } : {});
+  const palette = content.theme.accent ? paletteFromAccent(content.theme.accent) : PALETTES[content.theme.palette];
   const cat = CATEGORIES[category];
   const lang = siteLanguage(content);
   const t = SITE_TEXT[lang];
@@ -202,9 +206,13 @@ export function SiteView({ place, content, category, slug }: Props) {
   const heroCopy = (
     <div className="sg-hero-copy">
       <p className="sg-kicker">{kindLine}</p>
-      <h1>{content.hero.headline}</h1>
-      {content.hero.subheadline && <p className="sg-lead">{content.hero.subheadline}</p>}
-      {ctas}
+      <h1 {...ed("hero.headline")}>{content.hero.headline}</h1>
+      {content.hero.subheadline && (
+        <p className="sg-lead" {...ed("hero.subheadline")}>
+          {content.hero.subheadline}
+        </p>
+      )}
+      <div {...ed("hero.buttons")}>{ctas}</div>
       {layout !== "cards" && ratingLine}
     </div>
   );
@@ -212,7 +220,7 @@ export function SiteView({ place, content, category, slug }: Props) {
   let hero: ReactNode;
   if (layout === "cover") {
     hero = (
-      <section className="sg-hero">
+      <section className="sg-hero" {...ed("hero")}>
         <figure className="sg-hero-media">
           <img src={photos[0].url} alt="" />
         </figure>
@@ -225,7 +233,7 @@ export function SiteView({ place, content, category, slug }: Props) {
     );
   } else if (layout === "editorial") {
     hero = (
-      <section className="sg-hero">
+      <section className="sg-hero" {...ed("hero")}>
         <div className="sg-wrap">{heroCopy}</div>
         {photos[0] && (
           <figure className="sg-wrap sg-hero-media">
@@ -238,7 +246,7 @@ export function SiteView({ place, content, category, slug }: Props) {
     );
   } else if (layout === "cards") {
     hero = (
-      <section className="sg-hero sg-wrap">
+      <section className="sg-hero sg-wrap" {...ed("hero")}>
         <div className="sg-bento">
           <div className="sg-tile sg-tile-main">{heroCopy}</div>
           {photos[0] ? (
@@ -265,7 +273,7 @@ export function SiteView({ place, content, category, slug }: Props) {
   } else {
     hero = (
       <>
-        <section className={`sg-hero sg-wrap ${photos[0] ? "" : "is-text"}`}>
+        <section className={`sg-hero sg-wrap ${photos[0] ? "" : "is-text"}`} {...ed("hero")}>
           {heroCopy}
           {photos[0] && (
             <figure className="sg-hero-media">
@@ -279,37 +287,15 @@ export function SiteView({ place, content, category, slug }: Props) {
     );
   }
 
-  return (
-    <div className={`sg sg-font-${content.theme.font} sg-layout-${layout}`} style={style} lang={lang} dir={LANGUAGES[lang].dir}>
-      <header className="sg-top">
-        <div className="sg-wrap sg-top-in">
-          <a href="#top" className="sg-brand">
-            <span className="sg-mark" aria-hidden>
-              {initials}
-            </span>
-            <span className="sg-brand-name">{place.name}</span>
-          </a>
-          <nav className="sg-nav" aria-label={t.navLabel}>
-            {nav.map(([label, href]) => (
-              <a key={href} href={href}>
-                {label}
-              </a>
-            ))}
-          </nav>
-          {primary && <ActionA a={primary} className="sg-btn sg-btn-sm" />}
-        </div>
-      </header>
-
-      <main id="top">
-        {hero}
-
-        {hasAbout && (
-          <section className={`sg-section sg-about ${photos[1] ? "" : "is-text"}`} id="about">
+  const aboutSection: ReactNode = hasAbout && (
+          <section className={`sg-section sg-about ${photos[1] ? "" : "is-text"}`} id="about" {...ed("about")}>
             <div className="sg-wrap sg-about-in">
               <div className="sg-about-copy">
                 <p className="sg-eyebrow">{t.about}</p>
-                <h2>{content.about.heading}</h2>
-                <p className="sg-body">{content.about.body}</p>
+                <h2 {...ed("about.heading")}>{content.about.heading}</h2>
+                <p className="sg-body" {...ed("about.body")}>
+                  {content.about.body}
+                </p>
               </div>
               {photos[1] && (
                 <figure className="sg-about-media">
@@ -318,15 +304,14 @@ export function SiteView({ place, content, category, slug }: Props) {
               )}
             </div>
           </section>
-        )}
-
-        {hasServices && (
-          <section className="sg-section sg-band" id="services">
+        );
+  const servicesSection: ReactNode = hasServices && (
+          <section className="sg-section sg-band" id="services" {...ed("services")}>
             <div className="sg-wrap">
               <div className="sg-head">
                 <div>
                   <p className="sg-eyebrow">{t.services}</p>
-                  <h2>{content.services.heading}</h2>
+                  <h2 {...ed("services.heading")}>{content.services.heading}</h2>
                 </div>
                 {call && (
                   <p className="sg-head-aside">
@@ -338,7 +323,7 @@ export function SiteView({ place, content, category, slug }: Props) {
               </div>
               <ol className={`sg-services is-${Math.min(content.services.items.length, 6)}`}>
                 {content.services.items.map((s, i) => (
-                  <li key={`${s.name}-${i}`}>
+                  <li key={`${s.name}-${i}`} {...ed(`services.items.${i}`)}>
                     <span className="sg-num" aria-hidden>
                       {String(i + 1).padStart(2, "0")}
                     </span>
@@ -349,10 +334,9 @@ export function SiteView({ place, content, category, slug }: Props) {
               </ol>
             </div>
           </section>
-        )}
-
-        {hasReviews && (
-          <section className="sg-section" id="reviews">
+        );
+  const reviewsSection: ReactNode = hasReviews && (
+          <section className="sg-section" id="reviews" {...ed("reviews")}>
             <div className="sg-wrap">
               <div className="sg-head">
                 <div>
@@ -397,10 +381,9 @@ export function SiteView({ place, content, category, slug }: Props) {
               <p className="sg-attrib">{t.reviewsFromGoogle}</p>
             </div>
           </section>
-        )}
-
-        {show.gallery && gallery.length > 0 && photos.length > 2 && (
-          <section className="sg-section sg-gallery-wrap" id="photos">
+        );
+  const gallerySection: ReactNode = show.gallery && gallery.length > 0 && photos.length > 2 && (
+          <section className="sg-section sg-gallery-wrap" id="photos" {...ed("gallery")}>
             <div className="sg-wrap">
               <div className="sg-head">
                 <div>
@@ -428,10 +411,9 @@ export function SiteView({ place, content, category, slug }: Props) {
               </div>
             </div>
           </section>
-        )}
-
-        {((show.hours && place.hours) || show.location) && (
-          <section className="sg-section sg-visit-wrap" id="visit">
+        );
+  const visitSection: ReactNode = ((show.hours && place.hours) || show.location) && (
+          <section className="sg-section sg-visit-wrap" id="visit" {...ed("visit")}>
             <div className="sg-wrap">
               <div className="sg-head">
                 <div>
@@ -497,10 +479,9 @@ export function SiteView({ place, content, category, slug }: Props) {
               </div>
             </div>
           </section>
-        )}
-
-        {show.faq && content.faq.length > 0 && (
-          <section className="sg-section sg-faq-section" id="faq">
+        );
+  const faqSection: ReactNode = show.faq && content.faq.length > 0 && (
+          <section className="sg-section sg-faq-section" id="faq" {...ed("faq")}>
             <div className="sg-wrap sg-faq-wrap">
               <div className="sg-faq-intro">
                 <h2>{t.questions}</h2>
@@ -509,7 +490,7 @@ export function SiteView({ place, content, category, slug }: Props) {
               </div>
               <div className="sg-faq">
                 {content.faq.map((f, i) => (
-                  <details key={i}>
+                  <details key={i} {...ed(`faq.${i}`)}>
                     <summary>
                       {f.q}
                       <Icon name="plus" size={20} />
@@ -520,9 +501,46 @@ export function SiteView({ place, content, category, slug }: Props) {
               </div>
             </div>
           </section>
-        )}
+        );
+  const sectionsById: Record<OrderId, ReactNode> = {
+    about: aboutSection,
+    services: servicesSection,
+    reviews: reviewsSection,
+    gallery: gallerySection,
+    visit: visitSection,
+    faq: faqSection,
+  };
+  const order = [...new Set([...(content.order ?? []), ...DEFAULT_ORDER])];
 
-        <section className="sg-cta">
+  return (
+    <div className={`sg sg-font-${content.theme.font} sg-layout-${layout}`} style={style} lang={lang} dir={LANGUAGES[lang].dir}>
+      <header className="sg-top" {...ed("header")}>
+        <div className="sg-wrap sg-top-in">
+          <a href="#top" className="sg-brand">
+            <span className="sg-mark" aria-hidden>
+              {initials}
+            </span>
+            <span className="sg-brand-name">{place.name}</span>
+          </a>
+          <nav className="sg-nav" aria-label={t.navLabel}>
+            {nav.map(([label, href]) => (
+              <a key={href} href={href}>
+                {label}
+              </a>
+            ))}
+          </nav>
+          {primary && <ActionA a={primary} className="sg-btn sg-btn-sm" />}
+        </div>
+      </header>
+
+      <main id="top">
+        {hero}
+
+        {order.map((id) => (
+          <Fragment key={id}>{sectionsById[id]}</Fragment>
+        ))}
+
+        <section className="sg-cta" {...ed("cta")}>
           <div className="sg-wrap sg-cta-in">
             <div>
               <h2>{fill(t.visitName, { name: place.name })}</h2>
@@ -536,7 +554,7 @@ export function SiteView({ place, content, category, slug }: Props) {
         </section>
       </main>
 
-      <footer className="sg-foot">
+      <footer className="sg-foot" {...ed("footer")}>
         <div className="sg-wrap">
           <div className="sg-foot-grid">
             <div>

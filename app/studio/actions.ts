@@ -16,7 +16,7 @@ import { removeDomain } from "@/lib/domains/vercel";
 import { isLanguage, siteLanguage } from "@/lib/sites/languages";
 import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
-import { chatEdit } from "@/lib/sites/chat";
+import { chatEdit, isTarget } from "@/lib/sites/chat";
 import { changedParts } from "@/lib/sites/rules";
 import {
   addMessages,
@@ -251,17 +251,17 @@ export type ChatActionResult =
   | { ok: true; messages: MessageRecord[]; content: SiteContent | null }
   | { ok: false; message: string };
 
-export async function chatAction(siteId: string, message: string): Promise<ChatActionResult> {
+export async function chatAction(siteId: string, message: string, target?: string): Promise<ChatActionResult> {
   const user = await requireUser();
   const text = typeof message === "string" ? message.trim() : "";
   if (!text) return { ok: false, message: "Type what you would like to change." };
   if (text.length > MAX_MESSAGE) return { ok: false, message: `Please keep it under ${MAX_MESSAGE} characters.` };
-  if (!aiCopyEnabled) return { ok: false, message: "AI editing is not set up yet. You can still edit by hand." };
+  if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
 
   const site = await getOwnedSite(user.id, siteId);
   if (!site) return { ok: false, message: "This website could not be found." };
   if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
-    return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow, or edit by hand." };
+    return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
   }
 
   let place;
@@ -274,7 +274,14 @@ export async function chatAction(siteId: string, message: string): Promise<ChatA
   if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
 
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
-  const outcome = await chatEdit({ place, category: site.category, content: site.content, history, message: text });
+  const outcome = await chatEdit({
+    place,
+    category: site.category,
+    content: site.content,
+    history,
+    message: text,
+    target: isTarget(target) ? target : undefined,
+  });
 
   if (outcome.ok && outcome.content) {
     await updateSiteContent(user.id, site.id, outcome.content);
