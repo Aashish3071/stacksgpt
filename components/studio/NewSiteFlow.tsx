@@ -6,9 +6,15 @@ import { useEffect, useRef, useState, useTransition, type FormEvent } from "reac
 import { choosePlaceAction, createSiteAction, lookupAction, type FoundPlace, type LookupResult } from "@/app/studio/actions";
 import { Icon } from "@/components/ui/Icon";
 import type { PlaceCandidate } from "@/lib/places/types";
-import { CATEGORIES, groupedCategories } from "@/lib/sites/categories";
+import { groupedCategories } from "@/lib/sites/categories";
 import { CATEGORY_IDS, type CategoryId } from "@/lib/sites/content";
 import { isLanguage, LANGUAGE_IDS, LANGUAGES, type LanguageId } from "@/lib/sites/languages";
+import type { UiLocale } from "@/lib/i18n/locales";
+import { en, type Messages } from "@/lib/i18n/messages/en";
+
+function fill(text: string, values: Record<string, string | number>): string {
+  return text.replace(/\{(\w+)\}/g, (hole, key: string) => (key in values ? String(values[key]) : hole));
+}
 
 type Step =
   | { name: "input" }
@@ -16,16 +22,32 @@ type Step =
   | { name: "confirm"; place: FoundPlace }
   | { name: "building"; place: FoundPlace; category: CategoryId };
 
-export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initialQuery?: string }) {
+export function NewSiteFlow({
+  demo,
+  initialQuery = "",
+  locale = "en",
+  t = en.newSite,
+  categories = en.categories,
+  groups = en.categoryGroups,
+}: {
+  demo: boolean;
+  initialQuery?: string;
+  /** The language the owner is using StacksGPT in; their new website starts in it. */
+  locale?: UiLocale;
+  t?: Messages["newSite"];
+  categories?: Messages["categories"];
+  groups?: Messages["categoryGroups"];
+}) {
   const [step, setStep] = useState<Step>({ name: "input" });
   const [error, setError] = useState<string | null>(null);
   const [category, setCategory] = useState<CategoryId | null>(null);
-  const [language, setLanguage] = useState<LanguageId>("en");
-  // Start with the owner's browser language when the site supports it.
+  const [language, setLanguage] = useState<LanguageId>(locale);
+  // Start with the language they are using StacksGPT in, or else their browser's.
   useEffect(() => {
+    if (locale !== "en") return;
     const guess = navigator.language?.slice(0, 2).toLowerCase();
     if (isLanguage(guess)) setLanguage(guess);
-  }, []);
+  }, [locale]);
   const [pending, startTransition] = useTransition();
   const [showHelp, setShowHelp] = useState(false);
 
@@ -64,7 +86,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
 
   function onCreate(place: FoundPlace) {
     if (!category) {
-      setError("Please choose what kind of business this is.");
+      setError(t.chooseType);
       return;
     }
     setError(null);
@@ -81,26 +103,26 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
 
   return (
     <div className="st-flow">
-      <ol className="st-progress" aria-label="Progress">
-        <li className={step.name === "input" || step.name === "choose" ? "is-current" : "is-done"}>Find your listing</li>
-        <li className={step.name === "confirm" ? "is-current" : step.name === "building" ? "is-done" : ""}>Confirm details</li>
-        <li className={step.name === "building" ? "is-current" : ""}>Build</li>
+      <ol className="st-progress" aria-label={t.progress}>
+        <li className={step.name === "input" || step.name === "choose" ? "is-current" : "is-done"}>{t.stepFind}</li>
+        <li className={step.name === "confirm" ? "is-current" : step.name === "building" ? "is-done" : ""}>{t.stepConfirm}</li>
+        <li className={step.name === "building" ? "is-current" : ""}>{t.stepBuild}</li>
       </ol>
 
       {demo && (
         <p className="st-demo">
           <Icon name="info" size={16} />
-          <span>Demo mode: no Google Maps key is set, so searches show sample businesses.</span>
+          <span>{t.demo}</span>
         </p>
       )}
 
       {(step.name === "input" || step.name === "choose") && (
         <section className="st-card st-flow-card">
-          <h1>Find your business on Google</h1>
-          <p className="st-lead">Paste the link to your Google Maps listing, or type your business name and area.</p>
+          <h1>{t.findTitle}</h1>
+          <p className="st-lead">{t.findLead}</p>
           <form onSubmit={onLookup} className="st-lookup">
             <label className="st-visually-hidden" htmlFor="link">
-              Google Maps link or business name
+              {t.inputLabel}
             </label>
             <input
               id="link"
@@ -110,33 +132,35 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
               autoFocus
               defaultValue={initialQuery}
               autoComplete="off"
-              placeholder="maps.app.goo.gl/… or business name and city"
+              placeholder={t.inputPlaceholder}
             />
             <button className="st-btn" disabled={pending}>
-              {pending ? "Looking…" : "Find my business"}
+              {pending ? t.looking : t.find}
             </button>
           </form>
 
           <button type="button" className="st-link-btn st-help-toggle" onClick={() => setShowHelp((v) => !v)} aria-expanded={showHelp}>
-            How do I find my Google Maps link?
+            {t.helpToggle}
           </button>
           {showHelp && (
             <ol className="st-help">
-              <li>Open the Google Maps app, or google.com/maps on a computer.</li>
-              <li>Search for your business and open its listing.</li>
+              <li>{t.help1}</li>
+              <li>{t.help2}</li>
               <li>
-                Tap <b>Share</b>, then <b>Copy link</b>.
+                {t.help3Before} <b>{t.help3Share}</b>
+                {t.help3Middle} <b>{t.help3Copy}</b>
+                {t.help3After}
               </li>
-              <li>Come back here and paste it in the box above.</li>
+              <li>{t.help4}</li>
               <li>
-                Not on Google Maps yet? <a href="/no-listing">Here is how to add your business</a>.
+                {t.help5} <a href="/no-listing">{t.help5Link}</a>.
               </li>
             </ol>
           )}
 
           {step.name === "choose" && (
             <div className="st-candidates">
-              <p className="st-sub">Which one is yours?</p>
+              <p className="st-sub">{t.whichOne}</p>
               <ul>
                 {step.candidates.map((c) => (
                   <li key={c.id}>
@@ -151,7 +175,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
                   </li>
                 ))}
               </ul>
-              <p className="st-attrib">Results from Google Maps</p>
+              <p className="st-attrib">{t.resultsFrom}</p>
             </div>
           )}
         </section>
@@ -159,7 +183,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
 
       {step.name === "confirm" && (
         <section className="st-card st-flow-card">
-          <h1>Is this your business?</h1>
+          <h1>{t.confirmTitle}</h1>
           <div className="st-place">
             <div className="st-place-photo">{step.place.photoUrl ? <img src={step.place.photoUrl} alt="" /> : null}</div>
             <div>
@@ -168,10 +192,10 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
               <p className="st-place-meta">{step.place.address}</p>
               {step.place.rating ? (
                 <p className="st-place-meta">
-                  {step.place.rating.toFixed(1)} stars from {step.place.ratingCount} Google reviews
+                  {fill(t.rating, { rating: step.place.rating.toFixed(1), count: step.place.ratingCount ?? 0 })}
                 </p>
               ) : null}
-              <p className="st-attrib">From Google Maps</p>
+              <p className="st-attrib">{t.fromGoogle}</p>
             </div>
           </div>
           <button type="button" className="st-link-btn" onClick={() => setStep({ name: "input" })}>
@@ -180,7 +204,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
 
           <div className="ed-field st-cat-field">
             <label className="ed-label" htmlFor="business-type">
-              What kind of business is it?
+              {t.typeLabel}
             </label>
             <select
               id="business-type"
@@ -188,13 +212,13 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
               onChange={(e) => setCategory(CATEGORY_IDS.includes(e.target.value as CategoryId) ? (e.target.value as CategoryId) : null)}
             >
               <option value="" disabled>
-                Choose a type of business
+                {t.typeChoose}
               </option>
               {groupedCategories().map(({ group, items }) => (
-                <optgroup key={group} label={group}>
+                <optgroup key={group} label={groups[group]}>
                   {items.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.label}
+                      {categories[c.id].label}
                     </option>
                   ))}
                 </optgroup>
@@ -202,15 +226,15 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
             </select>
             {category && (
               <p className="st-cat-note">
-                {step.place.suggestedCategory === category && <span className="st-badge">Suggested from your listing</span>}
-                {CATEGORIES[category].hint}
+                {step.place.suggestedCategory === category && <span className="st-badge">{t.suggested}</span>}
+                {categories[category].hint}
               </p>
             )}
           </div>
 
           <div className="ed-field st-cat-field">
             <label className="ed-label" htmlFor="site-language">
-              Website language
+              {t.languageLabel}
             </label>
             <select id="site-language" value={language} onChange={(e) => isLanguage(e.target.value) && setLanguage(e.target.value)}>
               {LANGUAGE_IDS.map((id) => (
@@ -220,15 +244,15 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
                 </option>
               ))}
             </select>
-            <p className="st-cat-note">The words on your website, its buttons and your Google details will be in this language.</p>
+            <p className="st-cat-note">{t.languageNote}</p>
           </div>
 
           <div className="st-flow-actions">
             <button type="button" className="st-btn st-btn-lg" onClick={() => onCreate(step.place)} disabled={pending}>
-              Create my website
+              {t.create}
               <Icon name="arrowRight" size={16} />
             </button>
-            <p className="st-hint">You can review your website before you publish.</p>
+            <p className="st-hint">{t.reviewHint}</p>
           </div>
         </section>
       )}
@@ -236,19 +260,13 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
       {step.name === "building" && (
         <section className="st-card st-flow-card st-building" aria-live="polite">
           <span className="st-spinner" aria-hidden />
-          <h1>Building your website</h1>
-          <p className="st-lead">
-            Building a website for {step.place.name} from your Google listing.
-          </p>
+          <h1>{t.buildingTitle}</h1>
+          <p className="st-lead">{fill(t.buildingLead, { name: step.place.name })}</p>
           <ul className="st-build-list">
-            {[
-              "Name, address, hours and photos from Google",
-              "A design suited to your kind of business",
-              "Website copy you can edit",
-            ].map((t) => (
-              <li key={t}>
+            {t.buildingSteps.map((line) => (
+              <li key={line}>
                 <Icon name="check" size={16} />
-                {t}
+                {line}
               </li>
             ))}
           </ul>
@@ -261,7 +279,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
           {step.name === "input" && (
             <>
               {" "}
-              <a href="/no-listing">No Google listing yet?</a>
+              <a href="/no-listing">{t.noListing}</a>
             </>
           )}
         </p>
@@ -270,7 +288,7 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
       <p className="st-back">
         <Link href="/studio">
           <Icon name="arrowLeft" size={16} />
-          Back to your websites
+          {t.back}
         </Link>
       </p>
     </div>

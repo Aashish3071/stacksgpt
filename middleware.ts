@@ -1,6 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isOwnHost } from "@/lib/domains/names";
 import { SITES_DOMAIN, slugFromHost } from "@/lib/sites/address";
+import {
+  cookieDomain,
+  detectLocale,
+  isBot,
+  isUiLocale,
+  landingPath,
+  LOCALE_COOKIE,
+  LOCALE_HEADER,
+  LOCALE_PARAM,
+  localeFromLandingPath,
+} from "@/lib/i18n/locales";
 
 /**
  * One deployment serves both hosts:
@@ -70,16 +81,52 @@ export function middleware(request: NextRequest) {
       : NextResponse.next();
   }
 
-  if (isAppHost(host)) {
+  const onApp = isAppHost(host);
+
+  // The language of our own pages (landing, sign-in, new website).
+  const saved = request.cookies.get(LOCALE_COOKIE)?.value;
+  const picked = request.nextUrl.searchParams.get(LOCALE_PARAM);
+  if (isUiLocale(picked)) {
+    // A language menu link: remember the choice and drop ?hl from the address.
+    const url = request.nextUrl.clone();
+    url.searchParams.delete(LOCALE_PARAM);
+    if (!onApp && (pathname === "/" || localeFromLandingPath(pathname))) url.pathname = landingPath(picked);
+    return remember(NextResponse.redirect(url, 307), picked, host);
+  }
+
+  const pathLocale = onApp ? null : localeFromLandingPath(pathname);
+  const locale =
+    pathLocale ??
+    detectLocale({
+      cookie: saved,
+      acceptLanguage: request.headers.get("accept-language"),
+      country: request.headers.get("x-vercel-ip-country"),
+    });
+
+  // First visit to the English landing page from a German, French or Spanish
+  // speaker or region: show them their own. Search engines are never redirected.
+  if (!onApp && pathname === "/" && locale !== "en" && request.method === "GET" && !isBot(request.headers.get("user-agent"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = landingPath(locale);
+    const response = NextResponse.redirect(url, 307);
+    response.headers.set("Cache-Control", "private, no-store");
+    return saved ? response : remember(response, locale, host);
+  }
+
+  const headers = new Headers(request.headers);
+  headers.set(LOCALE_HEADER, locale);
+  const pass = (response: NextResponse) => (pathLocale && !saved ? remember(response, pathLocale, host) : response);
+
+  if (onApp) {
     // Shared pages, linked from the builder and from published sites.
-    if (SHARED_PAGES.test(pathname)) return NextResponse.next();
+    if (SHARED_PAGES.test(pathname)) return NextResponse.next({ request: { headers } });
     if (pathname === "/studio" || pathname.startsWith("/studio/")) {
       const clean = pathname.slice("/studio".length) || "/";
       return NextResponse.redirect(new URL(`${clean}${search}`, request.url), 308);
     }
     const url = request.nextUrl.clone();
     url.pathname = `/studio${pathname === "/" ? "" : pathname}`;
-    return NextResponse.rewrite(url);
+    return NextResponse.rewrite(url, { request: { headers } });
   }
 
   const onMarketingProd = APP_HOST && (host === "stacksgpt.com" || host === "www.stacksgpt.com");
@@ -88,7 +135,18 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(`${APP_URL!.replace(/\/+$/, "")}${clean}${search}`, 308);
   }
 
-  return NextResponse.next();
+  return pass(NextResponse.next({ request: { headers } }));
+}
+
+/** Remember a visitor's language for a year, on both stacksgpt.com and app.stacksgpt.com. */
+function remember(response: NextResponse, locale: string, host: string): NextResponse {
+  response.cookies.set(LOCALE_COOKIE, locale, {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+    domain: cookieDomain(host),
+  });
+  return response;
 }
 
 export const config = {

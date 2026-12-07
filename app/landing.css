@@ -82,3 +82,27 @@
 .builder-landing .doc-error { color: #b42318; font-size: 15px; margin: 0 }
 .builder-landing .doc-ok { background: #ecfdf3; color: #05603a; border-radius: 10px; padding: 14px 16px }
 .builder-landing .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden }
+
+/* Language menu (header) and language links (footer) */
+.builder-landing .lang-menu { position: relative }
+.builder-landing .lang-menu summary {
+  display: inline-flex; align-items: center; gap: 5px; padding: 8px 10px; border-radius: 8px;
+  color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; list-style: none;
+}
+.builder-landing .lang-menu summary::-webkit-details-marker { display: none }
+.builder-landing .lang-menu summary:hover,
+.builder-landing .lang-menu[open] summary { background: var(--blue-soft) }
+.builder-landing .lang-menu ul {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 160px; margin: 0; padding: 6px;
+  list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+}
+.builder-landing .lang-menu a { display: block; padding: 8px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 15px }
+.builder-landing .lang-menu a:hover { background: var(--blue-soft) }
+.builder-landing .lang-menu a[aria-current] { font-weight: 700; color: var(--blue) }
+.builder-landing .foot-langs { display: flex; flex-wrap: wrap; gap: 6px 14px }
+.builder-landing .foot-langs a { color: inherit; text-decoration: none }
+.builder-landing .foot-langs a:hover { text-decoration: underline }
+.builder-landing .foot-langs a[aria-current] { font-weight: 700 }
+@media (max-width: 560px) {
+  .builder-landing .lang-menu summary { padding-inline: 6px }
+}

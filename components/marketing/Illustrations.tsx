@@ -4,6 +4,10 @@
  * The businesses shown are fictional examples.
  */
 
+import { fill, type Messages } from "@/lib/i18n/messages";
+
+type Art = Messages["art"];
+
 export function LogoMark({ size = 30 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
@@ -112,7 +116,7 @@ export function Pin({ size = 18, color = "#ea4335" }: { size?: number; color?: s
 
 /* ---------- hero: paste bar ---------- */
 
-export function PasteBar() {
+export function PasteBar({ t }: { t: Art }) {
   return (
     <div className="paste" aria-hidden>
       <span className="paste-icon">
@@ -122,17 +126,17 @@ export function PasteBar() {
         <span className="paste-typed">maps.app.goo.gl/SmileParkDental</span>
         <span className="caret" />
       </span>
-      <span className="paste-btn">Create my website</span>
+      <span className="paste-btn">{t.typing}</span>
     </div>
   );
 }
 
 /* ---------- hero: listing card ---------- */
 
-export function ListingCard() {
+export function ListingCard({ t }: { t: Art }) {
   return (
     <div className="listing" aria-hidden>
-      <div className="listing-tag">Your Google listing</div>
+      <div className="listing-tag">{t.listingTag}</div>
       <div className="listing-map">
         <svg viewBox="0 0 300 96" preserveAspectRatio="xMidYMid slice">
           <rect width="300" height="96" fill="#e8f0e6" />
@@ -151,9 +155,9 @@ export function ListingCard() {
         <p className="l-rating">
           <b>4.9</b> <Stars /> <span className="l-muted">(186)</span>
         </p>
-        <p className="l-muted">Dentist · Riverside</p>
+        <p className="l-muted">{t.kindAndArea}</p>
         <p>
-          <span className="l-open">Open</span> <span className="l-muted">· Closes 9 pm</span>
+          <span className="l-open">{t.open}</span> <span className="l-muted">· {t.closes}</span>
         </p>
         <div className="l-photos">
           <Thumb kind="chair" />
@@ -162,9 +166,9 @@ export function ListingCard() {
           <Thumb kind="team" />
         </div>
         <div className="l-actions">
-          <span>Call</span>
-          <span>Directions</span>
-          <span>Share</span>
+          <span>{t.call}</span>
+          <span>{t.directions}</span>
+          <span>{t.share}</span>
         </div>
       </div>
     </div>
@@ -173,13 +177,11 @@ export function ListingCard() {
 
 /* ---------- hero: the flow lane ---------- */
 
-const CHIPS = ["Name", "Reviews", "Hours", "Photos", "Phone", "Address"];
-
-export function FlowLane() {
+export function FlowLane({ t }: { t: Art }) {
   return (
     <div className="lane" aria-hidden>
       <div className="lane-track" />
-      {CHIPS.map((c, i) => (
+      {t.chips.map((c, i) => (
         <span key={c} className="chip" style={{ animationDelay: `-${i}s` }}>
           {c}
         </span>
@@ -190,7 +192,7 @@ export function FlowLane() {
 
 /* ---------- hero: the website ---------- */
 
-export function WebsiteMock() {
+export function WebsiteMock({ t }: { t: Art }) {
   return (
     <div className="browser" aria-hidden>
       <div className="browser-bar">
@@ -207,16 +209,16 @@ export function WebsiteMock() {
             <span className="site-logo">S</span>Smile Park Dental
           </span>
           <span className="site-call">
-            <PhoneGlyph /> Call now
+            <PhoneGlyph /> {t.callNow}
           </span>
         </div>
         <div className="site-hero">
           <div>
-            <p className="site-kicker">Dental clinic · Riverside</p>
-            <p className="site-title">Gentle dental care for the whole family</p>
+            <p className="site-kicker">{t.siteKicker}</p>
+            <p className="site-title">{t.siteTitle}</p>
             <div className="site-ctas">
-              <span className="btn-solid">Book a visit</span>
-              <span className="btn-line">Get directions</span>
+              <span className="btn-solid">{t.book}</span>
+              <span className="btn-line">{t.getDirections}</span>
             </div>
           </div>
           <div className="site-photo">
@@ -226,22 +228,22 @@ export function WebsiteMock() {
         <div className="site-review">
           <Stars size={13} />
           <span>
-            <b>4.9</b> from 186 Google reviews
+            <b>4.9</b> {fill(t.reviews, { rating: "", count: 186 }).trim()}
           </span>
-          <span className="quote">&ldquo;Painless and very patient with my kids.&rdquo;</span>
+          <span className="quote">&ldquo;{t.quote}&rdquo;</span>
         </div>
         <div className="site-info">
           <div>
-            <p className="lbl">Hours</p>
-            <p>Mon to Sat, 10 am to 9 pm</p>
+            <p className="lbl">{t.hours}</p>
+            <p>{t.hoursValue}</p>
           </div>
           <div>
-            <p className="lbl">Phone</p>
-            <p>Tap to call</p>
+            <p className="lbl">{t.phone}</p>
+            <p>{t.tapToCall}</p>
           </div>
           <div>
-            <p className="lbl">Address</p>
-            <p>Lokhandwala Road</p>
+            <p className="lbl">{t.address}</p>
+            <p>{t.street}</p>
           </div>
         </div>
       </div>
@@ -381,7 +383,9 @@ function Pair({ from, to }: { from: React.ReactNode; to: React.ReactNode }) {
   );
 }
 
-export const Vignettes = {
+/** The six "from your listing → on your website" pairs, in the order of the landing page. */
+export function vignettes(t: Art) {
+  return {
   reviews: (
     <Pair
       from={
@@ -392,7 +396,7 @@ export const Vignettes = {
       to={
         <div className="mv-quote">
           <Stars size={10} />
-          <p>&ldquo;Very gentle with my kids.&rdquo;</p>
+          <p>&ldquo;{t.shortQuote}&rdquo;</p>
           <span className="mv-muted">Priya S.</span>
         </div>
       }
@@ -402,18 +406,18 @@ export const Vignettes = {
     <Pair
       from={
         <span className="mv-line">
-          <span className="mv-open">Open</span> <span className="mv-muted">· Closes 9 pm</span>
+          <span className="mv-open">{t.open}</span> <span className="mv-muted">· {t.closes}</span>
         </span>
       }
       to={
         <div className="mv-hours">
           <p>
-            <span>Mon to Sat</span>
-            <span>10 to 9</span>
+            <span>{t.weekdays}</span>
+            <span>{t.weekdayHours}</span>
           </p>
           <p>
-            <span>Sunday</span>
-            <span className="mv-muted">Closed</span>
+            <span>{t.sunday}</span>
+            <span className="mv-muted">{t.closed}</span>
           </p>
         </div>
       }
@@ -439,10 +443,10 @@ export const Vignettes = {
   ),
   phone: (
     <Pair
-      from={<span className="mv-pill">Call</span>}
+      from={<span className="mv-pill">{t.call}</span>}
       to={
         <span className="mv-callbtn">
-          <PhoneGlyph size={13} /> Call the clinic
+          <PhoneGlyph size={13} /> {t.callClinic}
         </span>
       }
     />
@@ -451,7 +455,7 @@ export const Vignettes = {
     <Pair
       from={
         <span className="mv-line">
-          <Pin size={13} /> Riverside
+          <Pin size={13} /> {t.area}
         </span>
       }
       to={
@@ -464,21 +468,22 @@ export const Vignettes = {
           <span className="mv-mappin">
             <Pin size={18} />
           </span>
-          <span className="mv-dir">Get directions</span>
+          <span className="mv-dir">{t.getDirections}</span>
         </div>
       }
     />
   ),
   services: (
     <Pair
-      from={<span className="mv-line mv-muted">Cleaning, braces, implants</span>}
+      from={<span className="mv-line mv-muted">{t.servicesLine}</span>}
       to={
         <div className="mv-chips">
-          <span>Cleaning</span>
-          <span>Braces</span>
-          <span>Implants</span>
+          {t.services.map((s) => (
+            <span key={s}>{s}</span>
+          ))}
         </div>
       }
     />
   ),
-};
+  };
+}

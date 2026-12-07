@@ -2,41 +2,92 @@ import "@fontsource-variable/inter/index.css";
 import "@/app/landing.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { landingPath, LOCALE_NAMES, LOCALE_PARAM, UI_LOCALES, type UiLocale } from "@/lib/i18n/locales";
+import { MESSAGES } from "@/lib/i18n/messages";
 import { LogoMark } from "./Illustrations";
 
 /** Header and footer shared by the marketing pages. */
 
-export function MarketingHeader() {
+export function MarketingHeader({ locale = "en" }: { locale?: UiLocale }) {
+  const t = MESSAGES[locale].common;
   return (
     <header className="nav wrap">
-      <Link href="/" className="brand" aria-label="StacksGPT home">
+      <Link href={landingPath(locale)} className="brand" aria-label={t.home}>
         <LogoMark />
         <span>StacksGPT</span>
       </Link>
-      <nav className="nav-actions" aria-label="Account">
+      <nav className="nav-actions" aria-label={t.signIn}>
+        <LanguageMenu locale={locale} />
         <Link href="/studio" className="nav-link">
-          Sign in
+          {t.signIn}
         </Link>
         <Link href="/studio/new" className="nav-cta">
-          Get started
+          {t.getStarted}
         </Link>
       </nav>
     </header>
   );
 }
 
-export function MarketingFooter() {
+/**
+ * Links to every language. On the landing page each points at that
+ * language's own address; elsewhere the page stays and only the language
+ * changes. Either way the choice is remembered (see middleware.ts).
+ */
+export function LanguageMenu({ locale, landing = true }: { locale: UiLocale; landing?: boolean }) {
+  return (
+    <details className="lang-menu">
+      <summary aria-label={MESSAGES[locale].common.language}>
+        <GlobeIcon />
+        <span>{locale.toUpperCase()}</span>
+      </summary>
+      <ul>
+        {UI_LOCALES.map((l) => (
+          <li key={l}>
+            <a
+              href={`${landing ? landingPath(l) : ""}?${LOCALE_PARAM}=${l}`}
+              hrefLang={l}
+              lang={l}
+              aria-current={l === locale ? "true" : undefined}
+            >
+              {LOCALE_NAMES[l]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+function GlobeIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+    </svg>
+  );
+}
+
+export function MarketingFooter({ locale = "en" }: { locale?: UiLocale }) {
+  const t = MESSAGES[locale].common;
   return (
     <footer className="foot wrap">
       <span className="brand small">
         <LogoMark size={22} />
         <span>StacksGPT</span>
       </span>
-      <nav className="foot-links" aria-label="Legal">
-        <Link href="/no-listing">No Google listing?</Link>
-        <Link href="/privacy">Privacy</Link>
-        <Link href="/terms">Terms</Link>
-        <Link href="/report">Report a website</Link>
+      <nav className="foot-links" aria-label={t.footerNav}>
+        <Link href="/no-listing">{t.noListing}</Link>
+        <Link href="/privacy">{t.privacy}</Link>
+        <Link href="/terms">{t.terms}</Link>
+        <Link href="/report">{t.report}</Link>
+      </nav>
+      <nav className="foot-langs" aria-label={t.language}>
+        {UI_LOCALES.map((l) => (
+          <a key={l} href={`${landingPath(l)}?${LOCALE_PARAM}=${l}`} hrefLang={l} lang={l} aria-current={l === locale ? "true" : undefined}>
+            {LOCALE_NAMES[l]}
+          </a>
+        ))}
       </nav>
       <span>© {new Date().getFullYear()} StacksGPT.</span>
     </footer>
@@ -44,16 +95,26 @@ export function MarketingFooter() {
 }
 
 /** A plain reading page: legal text, help articles, forms. */
-export function DocPage({ title, updated, children }: { title: string; updated?: string; children: ReactNode }) {
+export function DocPage({
+  title,
+  updated,
+  locale = "en",
+  children,
+}: {
+  title: string;
+  updated?: string;
+  locale?: UiLocale;
+  children: ReactNode;
+}) {
   return (
     <div className="builder-landing">
-      <MarketingHeader />
-      <main className="wrap doc">
+      <MarketingHeader locale={locale} />
+      <main className="wrap doc" lang={locale}>
         <h1>{title}</h1>
         {updated && <p className="doc-updated">Last updated {updated}</p>}
         {children}
       </main>
-      <MarketingFooter />
+      <MarketingFooter locale={locale} />
     </div>
   );
 }

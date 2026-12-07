@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
+import { en, type Messages } from "@/lib/i18n/messages/en";
 
 function GoogleG() {
   return (
@@ -15,7 +16,17 @@ function GoogleG() {
   );
 }
 
-export function SignInPanel({ google, dev, next = "/studio" }: { google: boolean; dev: boolean; next?: string }) {
+export function SignInPanel({
+  google,
+  dev,
+  next = "/studio",
+  t = en.signIn,
+}: {
+  google: boolean;
+  dev: boolean;
+  next?: string;
+  t?: Messages["signIn"];
+}) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -25,7 +36,7 @@ export function SignInPanel({ google, dev, next = "/studio" }: { google: boolean
     setError(null);
     const { error } = await authClient.signIn.social({ provider: "google", callbackURL: next });
     if (error) {
-      setError("Google sign-in did not work. Please try again.");
+      setError(t.googleFailed);
       setBusy(false);
     }
   }
@@ -51,11 +62,11 @@ export function SignInPanel({ google, dev, next = "/studio" }: { google: boolean
 
   return (
     <div className="st-card st-signin-card">
-      <h2>Sign in</h2>
+      <h2>{t.cardTitle}</h2>
       {google ? (
         <button type="button" className="st-google" onClick={withGoogle} disabled={busy}>
           <GoogleG />
-          Continue with Google
+          {t.google}
         </button>
       ) : (
         <p className="st-note">
@@ -88,7 +99,8 @@ export function SignInPanel({ google, dev, next = "/studio" }: { google: boolean
       )}
 
       <p className="st-hint st-legal">
-        By continuing, you agree to the <a href="/terms">Terms of Service</a> and the <a href="/privacy">Privacy Policy</a>.
+        {t.legalBefore} <a href="/terms">{t.legalTerms}</a> {t.legalAnd} <a href="/privacy">{t.legalPrivacy}</a>
+        {t.legalAfter}
       </p>
     </div>
   );

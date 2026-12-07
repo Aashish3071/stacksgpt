@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { authClient } from "@/lib/auth-client";
 
-export function SignOutButton() {
+export function SignOutButton({ label = "Sign out" }: { label?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
@@ -13,8 +13,8 @@ export function SignOutButton() {
       type="button"
       className="st-icon-btn"
       disabled={busy}
-      title="Sign out"
-      aria-label="Sign out"
+      title={label}
+      aria-label={label}
       onClick={async () => {
         setBusy(true);
         await authClient.signOut();

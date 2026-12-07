@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { localizeError } from "@/lib/i18n/messages";
+import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, placesDemoMode } from "@/lib/env";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
 import { resolveInput } from "@/lib/places/resolve";
@@ -67,8 +69,18 @@ async function describe(placeId: string): Promise<FoundPlace | null> {
   };
 }
 
+/** A failed step's message in the owner's language. */
+async function localized<T extends { ok: boolean }>(result: T): Promise<T> {
+  if (result.ok || !("message" in result) || typeof result.message !== "string") return result;
+  return { ...result, message: localizeError(result.message, await getLocale()) };
+}
+
 /** Step 1: a pasted link or a typed name becomes one place or a short list. */
 export async function lookupAction(input: string): Promise<LookupResult> {
+  return localized(await lookup(input));
+}
+
+async function lookup(input: string): Promise<LookupResult> {
   await requireUser();
   if (typeof input !== "string") return { ok: false, message: "Please paste a link." };
 
@@ -103,6 +115,10 @@ export async function lookupAction(input: string): Promise<LookupResult> {
 
 /** Step 1b: the owner picked one business from the list. */
 export async function choosePlaceAction(placeId: string): Promise<LookupResult> {
+  return localized(await choosePlace(placeId));
+}
+
+async function choosePlace(placeId: string): Promise<LookupResult> {
   await requireUser();
   if (typeof placeId !== "string" || placeId.length > 300) return { ok: false, message: "Please choose again." };
   try {
@@ -116,6 +132,10 @@ export async function choosePlaceAction(placeId: string): Promise<LookupResult> 
 
 /** Step 2: build the first draft and open the editor. */
 export async function createSiteAction(placeId: string, category: string, language: string = "en"): Promise<{ ok: false; message: string }> {
+  return localized(await createSite(placeId, category, language));
+}
+
+async function createSite(placeId: string, category: string, language: string): Promise<{ ok: false; message: string }> {
   const user = await requireUser();
   if (!CATEGORY_IDS.includes(category as CategoryId)) return { ok: false, message: "Please choose a type of business." };
   if (!isLanguage(language)) return { ok: false, message: "Please choose a language." };

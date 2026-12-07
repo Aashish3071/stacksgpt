@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/schibsted-grotesk/index.css";
 import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
 import "./globals.css";
+import { headers } from "next/headers";
+import { LOCALE_HEADER, isUiLocale } from "@/lib/i18n/locales";
 import { SEO_DESCRIPTION, SEO_TITLE, SITE_NAME, siteUrl } from "./site";
 
 export const metadata: Metadata = {
@@ -34,9 +36,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Middleware sets the language of our own pages; published sites set their own on their content.
+  const locale = (await headers()).get(LOCALE_HEADER);
   return (
-    <html lang="en">
+    <html lang={isUiLocale(locale) ? locale : "en"}>
       <body>{children}</body>
     </html>
   );

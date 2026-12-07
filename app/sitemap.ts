@@ -1,9 +1,17 @@
 import type { MetadataRoute } from "next";
+import { landingPath, UI_LOCALES } from "@/lib/i18n/locales";
+import { landingAlternates } from "@/lib/i18n/seo";
 import { siteUrl } from "./site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const languages = Object.fromEntries(Object.entries(landingAlternates()).map(([l, path]) => [l, siteUrl(path)]));
   return [
-    { url: siteUrl("/"), changeFrequency: "weekly", priority: 1 },
+    ...UI_LOCALES.map((l) => ({
+      url: siteUrl(landingPath(l)),
+      changeFrequency: "weekly" as const,
+      priority: 1,
+      alternates: { languages },
+    })),
     { url: siteUrl("/no-listing"), changeFrequency: "monthly", priority: 0.6 },
     { url: siteUrl("/privacy"), changeFrequency: "yearly", priority: 0.2 },
     { url: siteUrl("/terms"), changeFrequency: "yearly", priority: 0.2 },

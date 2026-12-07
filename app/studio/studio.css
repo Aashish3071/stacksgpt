@@ -2508,3 +2508,22 @@
 .pub-domain:hover {
   background: #f7f6fb;
 }
+
+/* ---------- language menu (header) ---------- */
+
+.st-header-end { display: flex; align-items: center; gap: 10px }
+.st .lang-menu { position: relative }
+.st .lang-menu summary {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border-radius: var(--st-r);
+  font-size: 13px; font-weight: 600; color: var(--st-ink-2); cursor: pointer; list-style: none;
+}
+.st .lang-menu summary::-webkit-details-marker { display: none }
+.st .lang-menu summary:hover,
+.st .lang-menu[open] summary { background: var(--st-hover) }
+.st .lang-menu ul {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 150px; margin: 0; padding: 6px;
+  list-style: none; background: var(--st-panel); border: 1px solid var(--st-line); border-radius: 10px; box-shadow: var(--st-shadow-pop);
+}
+.st .lang-menu a { display: block; padding: 7px 10px; border-radius: 6px; font-size: 14px; color: var(--st-ink); text-decoration: none }
+.st .lang-menu a:hover { background: var(--st-hover) }
+.st .lang-menu a[aria-current] { font-weight: 700; color: var(--st-accent) }
