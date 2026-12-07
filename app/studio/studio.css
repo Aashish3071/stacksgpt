@@ -2753,3 +2753,17 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .ed-frame [data-edit] {
   cursor: pointer;
 }
+
+/* Getting-started card: collapsible, compact when closed so chat leads. */
+.ob-guide-toggle { flex:1; display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; padding:0; text-align:start; color:inherit; background:none; border:0; cursor:pointer }
+.ob-guide-title { display:block; font-size:15px; font-weight:650; letter-spacing:-.01em }
+.ob-guide-toggle .ob-guide-count { display:block }
+.ob-guide-chevron { flex:none; color:var(--st-muted); transition:transform .2s ease }
+.ob-guide.is-open .ob-guide-chevron { transform:rotate(180deg) }
+.ob-guide.is-closed { padding:10px 12px 10px }
+.ob-guide.is-closed .ob-bar { margin-bottom:0 }
+
+/* Chat is the main editing tool: give its bar the accent. */
+.ed-panel-bar { background:#f6f3ff; border-bottom:2px solid var(--st-accent) }
+.ed-panel-title { color:var(--st-accent); font-size:15px }
+.ob-steps[hidden] { display:none }

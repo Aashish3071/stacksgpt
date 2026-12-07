@@ -59,14 +59,21 @@ export function GettingStarted({
   ];
   const done = steps.filter((s) => s.done).length;
   const current = steps.findIndex((s) => !s.done);
+  // Collapsed by default so the chat stays the main thing in the panel.
+  const [open, setOpen] = useState(false);
 
   return (
-    <section className="ob-guide" aria-labelledby="ob-guide-title">
+    <section className={`ob-guide ${open ? "is-open" : "is-closed"}`} aria-labelledby="ob-guide-title">
       <div className="ob-guide-head">
-        <div>
-          <h2 id="ob-guide-title">{t.guideTitle}</h2>
-          <p className="ob-guide-count">{t.guideProgress.replace("{done}", String(done))}</p>
-        </div>
+        <button type="button" className="ob-guide-toggle" aria-expanded={open} aria-controls="ob-guide-steps" onClick={() => setOpen((o) => !o)}>
+          <span>
+            <span id="ob-guide-title" className="ob-guide-title">
+              {t.guideTitle}
+            </span>
+            <span className="ob-guide-count">{t.guideProgress.replace("{done}", String(done))}</span>
+          </span>
+          <Icon name="chevronDown" size={16} className="ob-guide-chevron" />
+        </button>
         <button type="button" className="ob-hide" onClick={onHide}>
           {t.hide}
         </button>
@@ -74,7 +81,7 @@ export function GettingStarted({
       <div className="ob-bar" aria-hidden>
         <span style={{ width: `${(done / 3) * 100}%` }} />
       </div>
-      <ol className="ob-steps">
+      <ol className="ob-steps" id="ob-guide-steps" hidden={!open}>
         {steps.map((step, i) => (
           <li key={step.title} className={step.done ? "is-done" : i === current ? "is-current" : ""}>
             <span className="ob-dot" aria-hidden>
