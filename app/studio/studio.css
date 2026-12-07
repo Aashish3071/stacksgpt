@@ -1100,12 +1100,12 @@
 }
 
 .ed-font-modern {
-  font-family: "Inter Variable", system-ui, sans-serif;
+  font-family: "Manrope Variable", "Inter Variable", system-ui, sans-serif;
   font-weight: 600;
 }
 
 .ed-font-classic {
-  font-family: "Source Serif 4 Variable", Georgia, serif;
+  font-family: "Fraunces Variable", "Source Serif 4 Variable", Georgia, serif;
   font-weight: 600;
 }
 
@@ -2535,7 +2535,7 @@
 .st .lang-menu a[aria-current] { font-weight: 700; color: var(--st-accent) }
 
 .ed-font-grotesk {
-  font-family: "Schibsted Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+  font-family: "Bricolage Grotesque Variable", "Schibsted Grotesk Variable", system-ui, sans-serif;
   font-weight: 700;
 }
 
@@ -2609,6 +2609,164 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-sent-text { font-size:15px; line-height:1.5; color:var(--st-ink-2); overflow-wrap:anywhere }
 .st-sent-actions { display:grid; gap:8px; justify-items:center; width:100% }
 .st-sent-actions .st-btn { width:100%; justify-content:center }
+
+/* ---------- AI editor: chat panel bar, settings, click-to-comment ---------- */
+
+.ed-panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--st-line);
+}
+
+.ed-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ed-panel-bar .st-icon-btn.is-on {
+  color: var(--st-accent);
+  background: var(--st-hover);
+}
+
+.ed-settings {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--st-line);
+  background: var(--st-hover);
+}
+
+.ed-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ed-settings-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ed-frame {
+  position: relative;
+}
+
+.cmt-hint {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 4px 10px;
+  font: 500 12px/1.3 "Inter Variable", system-ui, sans-serif;
+  color: #fff;
+  background: #292438;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.cmt-box {
+  position: absolute;
+  z-index: 25;
+  pointer-events: none;
+  border-radius: 4px;
+}
+
+.cmt-box.is-hover {
+  outline: 2px dashed #7c5cff;
+  outline-offset: -2px;
+  background: rgba(124, 92, 255, 0.05);
+}
+
+.cmt-box.is-picked {
+  outline: 2px solid #7c5cff;
+  outline-offset: -2px;
+  background: rgba(124, 92, 255, 0.08);
+}
+
+.cmt-tag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 2px 8px;
+  font: 600 11px/1.5 "Inter Variable", system-ui, sans-serif;
+  color: #fff;
+  background: #7c5cff;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.cmt-pop {
+  position: absolute;
+  z-index: 40;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  font-family: "Inter Variable", system-ui, sans-serif;
+  color: #18181b;
+  background: #fff;
+  border: 1px solid #e4e4e7;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px -12px rgba(24, 24, 27, 0.35);
+}
+
+.cmt-pop-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #7c5cff;
+}
+
+.cmt-pop textarea {
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  font: 400 14px/1.45 "Inter Variable", system-ui, sans-serif;
+  resize: vertical;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+}
+
+.cmt-pop textarea:focus {
+  outline: 2px solid #7c5cff;
+  outline-offset: -1px;
+}
+
+.cmt-pop-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ed-frame [data-edit] {
+  cursor: pointer;
+}
+
+/* Getting-started card: collapsible, compact when closed so chat leads. */
+.ob-guide-toggle { flex:1; display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; padding:0; text-align:start; color:inherit; background:none; border:0; cursor:pointer }
+.ob-guide-title { display:block; font-size:15px; font-weight:650; letter-spacing:-.01em }
+.ob-guide-toggle .ob-guide-count { display:block }
+.ob-guide-chevron { flex:none; color:var(--st-muted); transition:transform .2s ease }
+.ob-guide.is-open .ob-guide-chevron { transform:rotate(180deg) }
+.ob-guide.is-closed { padding:10px 12px 10px }
+.ob-guide.is-closed .ob-bar { margin-bottom:0 }
+
+/* Chat is the main editing tool: give its bar the accent. */
+.ed-panel-bar { background:#f6f3ff; border-bottom:2px solid var(--st-accent) }
+.ed-panel-title { color:var(--st-accent); font-size:15px }
+.ob-steps[hidden] { display:none }
 /* Password sign-in */
 .st-email-alt { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 14px; font-size:13px }
 .st-email-alt .st-link-btn { font-size:13px }

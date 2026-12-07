@@ -70,6 +70,11 @@ export type PrimaryAction = (typeof ACTIONS)[number];
 export const SECTION_IDS = ["about", "services", "reviews", "gallery", "hours", "location", "faq"] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
+/** Sections whose order the AI can change. Header, hero, closing call and footer stay fixed. */
+export const ORDER_IDS = ["about", "services", "reviews", "gallery", "visit", "faq"] as const;
+export type OrderId = (typeof ORDER_IDS)[number];
+export const DEFAULT_ORDER: OrderId[] = [...ORDER_IDS];
+
 const text = (max: number) => z.string().trim().max(max);
 
 export const SiteContentSchema = z.object({
@@ -79,6 +84,8 @@ export const SiteContentSchema = z.object({
     font: z.enum(FONT_IDS),
     /** Missing on older sites, which use "split". */
     layout: z.enum(LAYOUT_IDS).optional(),
+    /** A brand colour the AI picked ("#1f6f5c"); overrides the palette when set. */
+    accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   }),
   hero: z.object({
     headline: text(90).min(1),
@@ -91,6 +98,8 @@ export const SiteContentSchema = z.object({
     items: z.array(z.object({ name: text(60).min(1), description: text(240) })).max(12),
   }),
   faq: z.array(z.object({ q: text(160).min(1), a: text(600) })).max(8),
+  /** The order of the page's middle sections, as the AI arranged them. Missing means the default. */
+  order: z.array(z.enum(ORDER_IDS)).max(ORDER_IDS.length).optional(),
   sections: z.object(Object.fromEntries(SECTION_IDS.map((id) => [id, z.boolean()])) as Record<SectionId, z.ZodBoolean>),
   contact: z.object({
     /** Owner-entered numbers and email. Empty means "use the Google listing". */
