@@ -24,7 +24,7 @@ export const env = {
   freemodelModel: read("FREEMODEL_MODEL") ?? "gpt-6-luna",
   // Sign-in emails are sent through Resend (resend.com).
   resendApiKey: read("RESEND_API_KEY"),
-  emailFrom: read("EMAIL_FROM") ?? "StacksGPT <hello@stacksgpt.com>",
+  emailFrom: read("EMAIL_FROM") ?? "StacksGPT <support@stacksgpt.com>",
   isProduction: process.env.NODE_ENV === "production",
 };
 

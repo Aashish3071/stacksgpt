@@ -16,4 +16,4 @@ export function siteUrl(path = "") {
  * Where people can write to us (privacy requests, questions about reports).
  * Set NEXT_PUBLIC_CONTACT_EMAIL to an inbox someone reads.
  */
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@stacksgpt.com";
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "support@stacksgpt.com";
