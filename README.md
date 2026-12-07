@@ -30,6 +30,14 @@ Only the Google place ID is stored. Name, address, hours, rating, reviews and
 photos are fetched live from the Places API, as Google's terms require, and
 photos go through a signed proxy (`app/api/places/photo`).
 
+Owners can choose one of 13 languages for their site (`lib/sites/languages.ts`);
+the AI writes in it and the site's own labels are translated. Published sites
+get schema.org data, their own `robots.txt`, `sitemap.xml` and a share image
+(`app/s/[slug]`), and count visits and contact taps without cookies
+(`lib/sites/stats.ts`), shown on the dashboard. Owners can download or delete
+all their data in Account settings (`app/studio/account`). Visitors can report
+a site at `/report`; reports are in the `site_report` table.
+
 Not built yet: custom domains, and verifying that the person signing in owns
 the listing. Until verification exists, anyone signed in can publish a site
 for any listing.
@@ -49,6 +57,17 @@ and handles a few chat requests; set `FREEMODEL_API_KEY` only in production,
 so the key is used only by real owners. Without either, drafts use template
 text and chat editing is off. After changing
 `lib/db/schema.ts`, run `npm run db:generate` and commit the new migration.
+
+## Monitoring
+
+- **Errors:** set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` to a Sentry (or
+  GlitchTip) project's DSN. Server errors are sent from `instrumentation.ts`,
+  browser errors from `instrumentation-client.ts` and `app/error.tsx`. Only the
+  error and the page path are sent. Without a DSN nothing is sent.
+- **Uptime:** point a monitor (UptimeRobot, Better Stack, Vercel checks…) at
+  `https://app.stacksgpt.com/api/health`. It returns 200 when the app and its
+  database answer and 503 when the database does not. It never calls Google
+  or the AI provider.
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
