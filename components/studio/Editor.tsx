@@ -11,6 +11,7 @@ import type { MessageRecord } from "@/lib/sites/store";
 import { ChatPanel } from "./ChatPanel";
 import { useI18n } from "./I18n";
 import { ManualPanel } from "./ManualPanel";
+import { GettingStarted, LiveCelebration, useGuideProgress } from "./Onboarding";
 import { PublishPanel } from "./PublishPanel";
 
 /**
@@ -55,6 +56,18 @@ export function Editor(props: Props) {
   const [flash, setFlash] = useState(0);
   const { t: all, msg } = useI18n();
   const t = all.editor;
+  // First-run help: a checklist until the first publish, then a "you're live" screen.
+  const [guide, markGuide] = useGuideProgress(siteId);
+  const [firstRun] = useState(props.initialLive === null);
+  const [celebrate, setCelebrate] = useState(false);
+  useEffect(() => {
+    if (device === "phone" || view === "preview") markGuide({ checked: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- markGuide is stable in effect
+  }, [device, view]);
+  useEffect(() => {
+    if (save.kind === "dirty" || flash > 0) markGuide({ edited: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- markGuide is stable in effect
+  }, [save.kind, flash]);
 
   const version = useRef(0);
   const savedVersion = useRef(0);
@@ -117,6 +130,18 @@ export function Editor(props: Props) {
   }, []);
 
   const closePublish = useCallback(() => setPublishOpen(false), []);
+  const closeCelebration = useCallback(() => setCelebrate(false), []);
+
+  const onPublished = useCallback(
+    (state: PublishState) => {
+      if (firstRun && !live) {
+        setPublishOpen(false);
+        setCelebrate(true);
+      }
+      setLive(state);
+    },
+    [firstRun, live],
+  );
 
   const hasChanges = live !== null && (stable(content) !== stable(live.content) || category !== live.category);
 
@@ -179,6 +204,7 @@ export function Editor(props: Props) {
             href={`/studio/sites/${siteId}/preview`}
             className="st-btn st-btn-ghost st-btn-sm ed-preview-link"
             target="_blank"
+            onClick={() => markGuide({ checked: true })}
           >
             <Icon name="eye" size={16} />
             {t.preview}
@@ -201,7 +227,7 @@ export function Editor(props: Props) {
                 live={live}
                 hasChanges={hasChanges}
                 beforePublish={saveNow}
-                onPublished={setLive}
+                onPublished={onPublished}
                 onUnpublished={() => setLive(null)}
                 onClose={closePublish}
               />
@@ -216,6 +242,9 @@ export function Editor(props: Props) {
       </div>
       <div className="ed-main">
         <aside className="ed-panel" aria-label={t.editPanel}>
+          {firstRun && !live && !guide.hidden && (
+            <GettingStarted progress={guide} onHide={() => markGuide({ hidden: true })} onPublish={() => setPublishOpen(true)} />
+          )}
           <div className="ed-tabs" role="tablist" aria-label={t.howToEdit}>
             <button
               type="button"
@@ -290,6 +319,7 @@ export function Editor(props: Props) {
           </div>
         </section>
       </div>
+      {celebrate && live && <LiveCelebration siteId={siteId} name={place.name} url={live.url} onClose={closeCelebration} />}
     </div>
   );
 }

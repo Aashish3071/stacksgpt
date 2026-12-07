@@ -149,6 +149,11 @@ export const de: Messages = {
     legalAnd: "und der",
     legalPrivacy: "Datenschutzerklärung",
     legalAfter: " zu.",
+    continueTitle: "Nur noch ein Schritt zu Ihrer Website",
+    continueLead: "Melden Sie sich mit Google an, um fortzufahren. Wir merken uns den eingefügten Eintrag und erstellen gleich danach Ihre Website.",
+    pastedLabel: "Ihr Eintrag",
+    journeyLabel: "Schritte zu Ihrer Website",
+    journey: ["Eintrag einfügen", "Anmelden", "Prüfen und veröffentlichen"],
   },
 
   newSite: {
@@ -197,6 +202,7 @@ export const de: Messages = {
     chooseType: "Bitte wählen Sie, um welche Art von Unternehmen es sich handelt.",
     noListing: "Noch kein Google-Eintrag?",
     back: "Zurück zu Ihren Websites",
+    searchAgain: "Nein, erneut suchen",
   },
 
   categoryGroups: {
@@ -243,5 +249,6 @@ export const de: Messages = {
     tooShort: "Bitte geben Sie etwas mehr von Ihrem Firmennamen ein.",
     unreadable:
       "Wir konnten diesen Link nicht lesen. Geben Sie stattdessen Firmenname und Ort ein, zum Beispiel „Smile Park Dental, Berlin“.",
+    notBusiness: "Das ist eine Adresse, kein Unternehmenseintrag. Suchen Sie Ihr Unternehmen nach Namen oder öffnen Sie seinen Eintrag in Google Maps und teilen Sie diesen Link.",
   },
 };

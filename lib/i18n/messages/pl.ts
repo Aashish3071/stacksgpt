@@ -145,6 +145,11 @@ export const pl: Messages = {
     legalAnd: "i",
     legalPrivacy: "Politykę prywatności",
     legalAfter: ".",
+    continueTitle: "Jeszcze jeden krok do Twojej strony",
+    continueLead: "Zaloguj się przez Google, aby kontynuować. Zapamiętamy wklejoną wizytówkę i od razu potem zbudujemy Twoją stronę.",
+    pastedLabel: "Twoja wizytówka",
+    journeyLabel: "Kroki do Twojej strony",
+    journey: ["Wklej wizytówkę", "Zaloguj się", "Sprawdź i opublikuj"],
   },
 
   newSite: {
@@ -189,6 +194,7 @@ export const pl: Messages = {
     chooseType: "Wybierz, jaki to rodzaj firmy.",
     noListing: "Nie masz jeszcze wizytówki Google?",
     back: "Wróć do swoich stron",
+    searchAgain: "Nie, szukaj ponownie",
   },
 
   categoryGroups: {
@@ -233,5 +239,6 @@ export const pl: Messages = {
     notGoogle: "Ten link nie pochodzi z Map Google. Otwórz firmę w Mapach Google, dotknij „Udostępnij” i skopiuj link.",
     tooShort: "Wpisz trochę więcej z nazwy firmy.",
     unreadable: "Nie udało się odczytać tego linku. Wpisz zamiast tego nazwę firmy i miasto, na przykład „Smile Park Dental, Warszawa”.",
+    notBusiness: "To jest adres, a nie wizytówka firmy. Wyszukaj firmę po nazwie albo otwórz jej wizytówkę w Mapach Google i udostępnij ten link.",
   },
 };

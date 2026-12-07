@@ -149,6 +149,11 @@ export const es: Messages = {
     legalAnd: "y la",
     legalPrivacy: "Política de privacidad",
     legalAfter: ".",
+    continueTitle: "Solo un paso para tener su sitio web",
+    continueLead: "Inicie sesión con Google para continuar. Guardamos la ficha que ha pegado y creamos su sitio web justo después.",
+    pastedLabel: "Su ficha",
+    journeyLabel: "Pasos hacia su sitio web",
+    journey: ["Pegar su ficha", "Iniciar sesión", "Revisar y publicar"],
   },
 
   newSite: {
@@ -197,6 +202,7 @@ export const es: Messages = {
     chooseType: "Elija qué tipo de negocio es.",
     noListing: "¿Todavía no tiene ficha en Google?",
     back: "Volver a sus sitios web",
+    searchAgain: "No, buscar de nuevo",
   },
 
   categoryGroups: {
@@ -243,5 +249,6 @@ export const es: Messages = {
     tooShort: "Escriba un poco más del nombre de su negocio.",
     unreadable:
       "No hemos podido leer ese enlace. Pruebe a escribir el nombre y la ciudad de su negocio, por ejemplo «Smile Park Dental, Madrid».",
+    notBusiness: "Eso es una dirección, no la ficha de un negocio. Busque su negocio por su nombre, o abra su ficha en Google Maps y comparta ese enlace.",
   },
 };

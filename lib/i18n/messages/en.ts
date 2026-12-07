@@ -149,6 +149,11 @@ export const en = {
     legalAnd: "and the",
     legalPrivacy: "Privacy Policy",
     legalAfter: ".",
+    continueTitle: "One step to your website",
+    continueLead: "Sign in with Google to continue. We keep the listing you pasted and build your website straight after.",
+    pastedLabel: "Your listing",
+    journeyLabel: "Steps to your website",
+    journey: ["Paste your listing", "Sign in", "Check and publish"],
   },
 
   newSite: {
@@ -193,6 +198,7 @@ export const en = {
     chooseType: "Please choose what kind of business this is.",
     noListing: "No Google listing yet?",
     back: "Back to your websites",
+    searchAgain: "No, search again",
   },
 
   categoryGroups: {
@@ -239,6 +245,7 @@ export const en = {
     tooShort: "Please type a little more of your business name.",
     unreadable:
       "We could not read that link. Try typing your business name and city instead, for example \"Smile Park Dental, London\".",
+    notBusiness: "That is a street address, not a business listing. Search for your business by name, or open its listing on Google Maps and share that link.",
   },
 };
 

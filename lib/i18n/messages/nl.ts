@@ -142,6 +142,11 @@ export const nl: Messages = {
     legalAnd: "en het",
     legalPrivacy: "Privacybeleid",
     legalAfter: ".",
+    continueTitle: "Nog één stap naar uw website",
+    continueLead: "Log in met Google om verder te gaan. We onthouden de vermelding die u hebt geplakt en maken direct daarna uw website.",
+    pastedLabel: "Uw vermelding",
+    journeyLabel: "Stappen naar uw website",
+    journey: ["Vermelding plakken", "Inloggen", "Controleren en publiceren"],
   },
 
   newSite: {
@@ -186,6 +191,7 @@ export const nl: Messages = {
     chooseType: "Kies wat voor bedrijf dit is.",
     noListing: "Nog geen Google-vermelding?",
     back: "Terug naar uw websites",
+    searchAgain: "Nee, opnieuw zoeken",
   },
 
   categoryGroups: {
@@ -230,5 +236,6 @@ export const nl: Messages = {
     notGoogle: "Deze link komt niet van Google Maps. Open uw bedrijf in Google Maps, tik op Delen en kopieer de link.",
     tooShort: "Typ iets meer van uw bedrijfsnaam.",
     unreadable: "We konden deze link niet lezen. Typ in plaats daarvan uw bedrijfsnaam en plaats, bijvoorbeeld “Smile Park Dental, Utrecht”.",
+    notBusiness: "Dat is een adres, geen bedrijfsvermelding. Zoek uw bedrijf op naam, of open de vermelding in Google Maps en deel die link.",
   },
 };

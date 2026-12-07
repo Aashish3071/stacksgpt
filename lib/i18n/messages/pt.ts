@@ -145,6 +145,11 @@ export const pt: Messages = {
     legalAnd: "e a",
     legalPrivacy: "Política de Privacidade",
     legalAfter: ".",
+    continueTitle: "Falta só um passo para o seu site",
+    continueLead: "Entre com o Google para continuar. Guardamos a ficha que colou e criamos o seu site logo a seguir.",
+    pastedLabel: "A sua ficha",
+    journeyLabel: "Passos até ao seu site",
+    journey: ["Colar a ficha", "Entrar", "Rever e publicar"],
   },
 
   newSite: {
@@ -189,6 +194,7 @@ export const pt: Messages = {
     chooseType: "Escolha que tipo de empresa é.",
     noListing: "Ainda não tem ficha no Google?",
     back: "Voltar aos seus sites",
+    searchAgain: "Não, pesquisar de novo",
   },
 
   categoryGroups: {
@@ -233,5 +239,6 @@ export const pt: Messages = {
     notGoogle: "Esse link não é do Google Maps. Abra a sua empresa no Google Maps, toque em «Partilhar» e copie o link.",
     tooShort: "Escreva um pouco mais do nome da sua empresa.",
     unreadable: "Não conseguimos ler esse link. Experimente escrever o nome e a cidade da empresa, por exemplo «Smile Park Dental, Lisboa».",
+    notBusiness: "Isso é uma morada, não a ficha de uma empresa. Pesquise a sua empresa pelo nome, ou abra a ficha no Google Maps e partilhe esse link.",
   },
 };

@@ -149,6 +149,11 @@ export const fr: Messages = {
     legalAnd: "et la",
     legalPrivacy: "Politique de confidentialité",
     legalAfter: ".",
+    continueTitle: "Plus qu’une étape avant votre site",
+    continueLead: "Connectez-vous avec Google pour continuer. Nous gardons la fiche que vous avez collée et créons votre site juste après.",
+    pastedLabel: "Votre fiche",
+    journeyLabel: "Étapes vers votre site",
+    journey: ["Coller votre fiche", "Se connecter", "Vérifier et publier"],
   },
 
   newSite: {
@@ -197,6 +202,7 @@ export const fr: Messages = {
     chooseType: "Veuillez choisir le type de votre activité.",
     noListing: "Pas encore de fiche Google ?",
     back: "Retour à vos sites",
+    searchAgain: "Non, chercher à nouveau",
   },
 
   categoryGroups: {
@@ -243,5 +249,6 @@ export const fr: Messages = {
     tooShort: "Veuillez saisir un peu plus du nom de votre entreprise.",
     unreadable:
       "Nous n’avons pas pu lire ce lien. Saisissez plutôt le nom et la ville de votre entreprise, par exemple « Smile Park Dental, Paris ».",
+    notBusiness: "C’est une adresse, pas la fiche d’une entreprise. Cherchez votre entreprise par son nom, ou ouvrez sa fiche dans Google Maps et partagez ce lien.",
   },
 };
