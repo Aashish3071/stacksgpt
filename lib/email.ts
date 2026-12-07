@@ -7,9 +7,25 @@ function escape(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+type EmailKind = "signInEmail" | "resetEmail" | "verifyEmail";
+
 /** The sign-in email, as HTML and plain text. Exported for tests. */
 export function signInEmail(url: string, locale: UiLocale) {
-  const t = MESSAGES[locale].signInEmail;
+  return buildEmail("signInEmail", url, locale);
+}
+
+/** The email with a link to choose a new password. */
+export function resetEmail(url: string, locale: UiLocale) {
+  return buildEmail("resetEmail", url, locale);
+}
+
+/** The email that confirms a new account's address. */
+export function verifyEmail(url: string, locale: UiLocale) {
+  return buildEmail("verifyEmail", url, locale);
+}
+
+function buildEmail(kind: EmailKind, url: string, locale: UiLocale) {
+  const t = MESSAGES[locale][kind];
   const html = `<!doctype html><html lang="${locale}"><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border:1px solid #dedbe7;border-radius:12px" cellspacing="0" cellpadding="0"><tr><td style="padding:32px 28px">
@@ -25,10 +41,23 @@ export function signInEmail(url: string, locale: UiLocale) {
 
 /** Sends the one-time sign-in link. Without a Resend key (development only) the link is logged. */
 export async function sendSignInEmail(to: string, url: string, locale: UiLocale): Promise<void> {
-  const { subject, html, text } = signInEmail(url, locale);
+  await send(to, url, signInEmail(url, locale), "sign-in link");
+}
+
+/** Sends the link to choose a new password. */
+export async function sendResetEmail(to: string, url: string, locale: UiLocale): Promise<void> {
+  await send(to, url, resetEmail(url, locale), "password link");
+}
+
+/** Sends the link that confirms a new account's email address. */
+export async function sendVerifyEmail(to: string, url: string, locale: UiLocale): Promise<void> {
+  await send(to, url, verifyEmail(url, locale), "confirm link");
+}
+
+async function send(to: string, url: string, { subject, html, text }: { subject: string; html: string; text: string }, label: string) {
   if (!env.resendApiKey) {
     if (env.isProduction) throw new Error("RESEND_API_KEY is not set.");
-    console.info(`[sign-in link for ${to}] ${url}`);
+    console.info(`[${label} for ${to}] ${url}`);
     return;
   }
   const res = await fetch("https://api.resend.com/emails", {

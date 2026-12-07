@@ -65,12 +65,25 @@ export function NewSiteFlow({
     }
   }
 
-  // Arriving from the dashboard's box with a link already pasted: look it up.
+  // Arriving with a link already pasted (landing page or dashboard): look it
+  // up, and when it is one clear business, start building straight away. The
+  // type of business and the language can be changed in the editor.
   const started = useRef(false);
   useEffect(() => {
     if (started.current || !initialQuery.trim()) return;
     started.current = true;
-    startTransition(async () => handle(await lookupAction(initialQuery)));
+    startTransition(async () => {
+      const result = await lookupAction(initialQuery);
+      if (result.ok && "place" in result && result.place.suggestedCategory) {
+        const guess = navigator.language?.slice(0, 2).toLowerCase();
+        const lang: LanguageId = locale !== "en" ? locale : isLanguage(guess) ? guess : "en";
+        setCategory(result.place.suggestedCategory);
+        setLanguage(lang);
+        build(result.place, result.place.suggestedCategory, lang);
+        return;
+      }
+      handle(result);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on arrival
   }, []);
 
@@ -84,21 +97,25 @@ export function NewSiteFlow({
     startTransition(async () => handle(await choosePlaceAction(id)));
   }
 
-  function onCreate(place: FoundPlace) {
-    if (!category) {
-      setError(t.chooseType);
-      return;
-    }
+  function build(place: FoundPlace, chosen: CategoryId, lang: LanguageId) {
     setError(null);
-    setStep({ name: "building", place, category });
+    setStep({ name: "building", place, category: chosen });
     startTransition(async () => {
       // Redirects to the editor on success.
-      const result = await createSiteAction(place.id, category, language);
+      const result = await createSiteAction(place.id, chosen, lang);
       if (result && !result.ok) {
         setError(result.message);
         setStep({ name: "confirm", place });
       }
     });
+  }
+
+  function onCreate(place: FoundPlace) {
+    if (!category) {
+      setError(t.chooseType);
+      return;
+    }
+    build(place, category, language);
   }
 
   return (
@@ -116,7 +133,15 @@ export function NewSiteFlow({
         </p>
       )}
 
-      {(step.name === "input" || step.name === "choose") && (
+      {step.name === "input" && pending && initialQuery && (
+        <section className="st-card st-flow-card st-building" aria-live="polite">
+          <span className="st-spinner" aria-hidden />
+          <h1>{t.finding}</h1>
+          <p className="st-lead">{initialQuery.length > 80 ? `${initialQuery.slice(0, 77)}…` : initialQuery}</p>
+        </section>
+      )}
+
+      {((step.name === "input" && !(pending && initialQuery)) || step.name === "choose") && (
         <section className="st-card st-flow-card">
           <h1>{t.findTitle}</h1>
           <p className="st-lead">{t.findLead}</p>

@@ -3,7 +3,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { deleteAccount, renameUser } from "@/lib/account";
+import { APIError } from "better-auth/api";
+import { deleteAccount, hasPassword, renameUser } from "@/lib/account";
 import { getAuth, requireUser } from "@/lib/auth";
 
 export type AccountState = { ok: boolean; message: string } | null;
@@ -30,4 +31,30 @@ export async function deleteAccountAction(_prev: AccountState, form: FormData): 
   await getAuth().api.signOut({ headers: await headers() });
   await deleteAccount(user.id);
   redirect("/studio/sign-in?deleted=1");
+}
+
+/** Sets a first password, or changes it when the current one is given. */
+export async function passwordAction(_prev: AccountState, form: FormData): Promise<AccountState> {
+  const user = await requireUser();
+  const next = String(form.get("newPassword") ?? "");
+  const current = String(form.get("currentPassword") ?? "");
+  if (next.length < 8) return { ok: false, message: "Please use at least 8 characters." };
+  if (next.length > 128) return { ok: false, message: "Please use at most 128 characters." };
+  const auth = getAuth();
+  const h = await headers();
+  try {
+    if (await hasPassword(user.id)) {
+      // Keeps this session and signs out everywhere else.
+      await auth.api.changePassword({ body: { currentPassword: current, newPassword: next, revokeOtherSessions: true }, headers: h });
+    } else {
+      await auth.api.setPassword({ body: { newPassword: next }, headers: h });
+    }
+  } catch (error) {
+    if (error instanceof APIError && /password/i.test(String(error.body?.code ?? error.message))) {
+      return { ok: false, message: "Your current password is not right." };
+    }
+    throw error;
+  }
+  revalidatePath("/studio/account");
+  return { ok: true, message: "Your password is saved." };
 }

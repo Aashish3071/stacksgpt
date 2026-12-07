@@ -1,12 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { authClient } from "@/lib/auth-client";
 import { en, type Messages } from "@/lib/i18n/messages/en";
 
-function GoogleG() {
+export function GoogleG() {
   return (
     <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden>
       <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
@@ -17,57 +17,49 @@ function GoogleG() {
   );
 }
 
+type Mode = "signup" | "login" | "link";
+type Sent = { kind: "link" | "reset" | "verify"; to: string };
+
+/**
+ * Sign up and log in: Google, or email and password. Signing up sends a
+ * confirmation link first; logging in can also use a one-time email link.
+ */
 export function SignInPanel({
   google,
   email: emailEnabled = false,
   dev,
   next = "/studio",
   linkError = false,
+  resetDone = false,
+  initialMode = "login",
   t = en.signIn,
 }: {
   google: boolean;
-  /** Offer sign-in by an emailed one-time link. */
+  /** Offer email and password, and the emailed one-time link. */
   email?: boolean;
   dev: boolean;
   next?: string;
   /** The owner came back from an expired or used email link. */
   linkError?: boolean;
+  /** The owner has just chosen a password. */
+  resetDone?: boolean;
+  initialMode?: "signup" | "login";
   t?: Messages["signIn"];
 }) {
   const router = useRouter();
+  const [mode, setMode] = useState<Mode>(resetDone ? "login" : initialMode);
   const [error, setError] = useState<string | null>(linkError ? t.linkExpired : null);
   const [busy, setBusy] = useState(false);
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sent, setSent] = useState<Sent | null>(null);
   const [resent, setResent] = useState(false);
+  const [address, setAddress] = useState("");
+  const [password, setPassword] = useState("");
+  const [reveal, setReveal] = useState(false);
+  const emailRef = useRef<HTMLInputElement>(null);
 
-  async function sendLink(address: string): Promise<boolean> {
-    setBusy(true);
+  function switchTo(m: Mode) {
+    setMode(m);
     setError(null);
-    const { error } = await authClient.signIn.magicLink({
-      email: address,
-      callbackURL: next,
-      newUserCallbackURL: next,
-      errorCallbackURL: `/studio/sign-in?link=expired&next=${encodeURIComponent(next)}`,
-    });
-    setBusy(false);
-    if (error) {
-      setError(t.emailFailed);
-      return false;
-    }
-    return true;
-  }
-
-  async function withEmail(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const address = String(new FormData(e.currentTarget).get("email") ?? "").trim();
-    if (!address) return;
-    if (await sendLink(address)) setSentTo(address);
-  }
-
-  async function resend() {
-    if (!sentTo) return;
-    setResent(false);
-    if (await sendLink(sentTo)) setResent(true);
   }
 
   async function withGoogle() {
@@ -80,18 +72,94 @@ export function SignInPanel({
     }
   }
 
+  async function signUp(target: string) {
+    const { error } = await authClient.signUp.email({ email: target, password, name: "", callbackURL: next });
+    if (!error) return setSent({ kind: "verify", to: target });
+    if (error.code === "USER_ALREADY_EXISTS" || error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
+      setMode("login");
+      return setError(t.exists);
+    }
+    if (error.code === "PASSWORD_TOO_SHORT") return setError(t.tooShort);
+    setError(t.emailFailed);
+  }
+
+  async function logIn(target: string) {
+    const { error } = await authClient.signIn.email({ email: target, password, callbackURL: next });
+    if (!error) {
+      router.push(next);
+      router.refresh();
+      return;
+    }
+    if (error.code === "EMAIL_NOT_VERIFIED") return setError(t.notVerified);
+    setError(t.passwordWrong);
+  }
+
+  async function sendLink(target: string): Promise<boolean> {
+    const { error } = await authClient.signIn.magicLink({
+      email: target,
+      callbackURL: next,
+      newUserCallbackURL: next,
+      errorCallbackURL: `/studio/sign-in?link=expired&next=${encodeURIComponent(next)}`,
+    });
+    if (error) setError(t.emailFailed);
+    return !error;
+  }
+
+  async function requestReset(target: string): Promise<boolean> {
+    const { error } = await authClient.requestPasswordReset({ email: target, redirectTo: "/studio/reset-password" });
+    if (error) setError(t.emailFailed);
+    return !error;
+  }
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const target = address.trim();
+    if (!target) return;
+    if (mode !== "link" && password.length < 8 && mode === "signup") return setError(t.tooShort);
+    setBusy(true);
+    setError(null);
+    try {
+      if (mode === "signup") await signUp(target);
+      else if (mode === "login") await logIn(target);
+      else if (await sendLink(target)) setSent({ kind: "link", to: target });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function forgot() {
+    if (!emailRef.current?.reportValidity()) return;
+    const target = address.trim();
+    setBusy(true);
+    setError(null);
+    if (await requestReset(target)) setSent({ kind: "reset", to: target });
+    setBusy(false);
+  }
+
+  async function resend() {
+    if (!sent) return;
+    setResent(false);
+    setBusy(true);
+    let ok = false;
+    if (sent.kind === "link") ok = await sendLink(sent.to);
+    else if (sent.kind === "reset") ok = await requestReset(sent.to);
+    else ok = !(await authClient.sendVerificationEmail({ email: sent.to, callbackURL: next })).error;
+    setBusy(false);
+    setResent(ok);
+  }
+
   async function withDev(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const email = String(form.get("email") ?? "").trim();
-    const name = String(form.get("name") ?? "").trim() || email.split("@")[0];
-    const password = "dev-password-1234";
+    const devEmail = String(form.get("email") ?? "").trim();
+    const name = String(form.get("name") ?? "").trim() || devEmail.split("@")[0];
+    const devPassword = "dev-password-1234";
     setBusy(true);
     setError(null);
-    const signIn = await authClient.signIn.email({ email, password });
-    const error = signIn.error ? (await authClient.signUp.email({ email, password, name })).error : null;
-    if (error) {
-      setError(error.message ?? "Could not sign in.");
+    const signIn = await authClient.signIn.email({ email: devEmail, password: devPassword });
+    const err = signIn.error ? (await authClient.signUp.email({ email: devEmail, password: devPassword, name })).error : null;
+    if (err) {
+      setError(err.message ?? "Could not sign in.");
       setBusy(false);
       return;
     }
@@ -99,19 +167,21 @@ export function SignInPanel({
     router.refresh();
   }
 
-  if (sentTo) {
+  if (sent) {
+    const text = sent.kind === "verify" ? t.verifyText : sent.kind === "reset" ? t.resetSentText : t.sentText;
+    const [before, after] = text.split("{email}");
     return (
-      <div className="st-card st-signin-card st-sent" role="status">
+      <div className="st-auth-card st-sent" role="status">
         <span className="st-sent-icon" aria-hidden>
-          <Icon name="mail" size={22} />
+          <Icon name="mail" size={24} />
         </span>
-        <h2>{t.sentTitle}</h2>
+        <h2>{sent.kind === "verify" ? t.verifyTitle : t.sentTitle}</h2>
         <p className="st-sent-text">
-          {t.sentText.split("{email}")[0]}
-          <b>{sentTo}</b>
-          {t.sentText.split("{email}")[1]}
+          {before}
+          <b>{sent.to}</b>
+          {after}
         </p>
-        <p className="st-hint">{t.sentHint}</p>
+        <p className="st-hint">{t.spamHint}</p>
         <div className="st-sent-actions">
           <button type="button" className="st-btn st-btn-ghost" onClick={() => void resend()} disabled={busy}>
             {busy ? t.emailSending : resent ? t.resent : t.resend}
@@ -120,7 +190,7 @@ export function SignInPanel({
             type="button"
             className="st-link-btn"
             onClick={() => {
-              setSentTo(null);
+              setSent(null);
               setResent(false);
               setError(null);
             }}
@@ -137,18 +207,39 @@ export function SignInPanel({
     );
   }
 
+  const isSignUp = mode === "signup";
   return (
-    <div className="st-card st-signin-card">
-      <h2>{t.cardTitle}</h2>
+    <div className="st-auth-card">
+      {emailEnabled && (
+        <div className="st-auth-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={isSignUp} onClick={() => switchTo("signup")}>
+            {t.tabSignUp}
+          </button>
+          <button type="button" role="tab" aria-selected={!isSignUp} onClick={() => switchTo("login")}>
+            {t.tabLogIn}
+          </button>
+        </div>
+      )}
+
+      <div className="st-auth-head">
+        <h2>{isSignUp ? t.signUpTitle : t.logInTitle}</h2>
+        <p>{isSignUp ? t.signUpLead : t.logInLead}</p>
+      </div>
+
+      {resetDone && (
+        <p className="st-success" role="status">
+          <Icon name="check" size={15} />
+          {t.resetDone}
+        </p>
+      )}
+
       {google ? (
         <button type="button" className="st-google" onClick={withGoogle} disabled={busy}>
           <GoogleG />
           {t.google}
         </button>
       ) : (
-        <p className="st-note">
-          Google sign-in is not set up on this server yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable it.
-        </p>
+        !emailEnabled && <p className="st-note">Google sign-in is not set up on this server yet.</p>
       )}
 
       {emailEnabled && (
@@ -158,17 +249,84 @@ export function SignInPanel({
               <span>{t.or}</span>
             </p>
           )}
-          <form className="st-email" onSubmit={withEmail}>
+          <form className="st-email" onSubmit={submit}>
             <label className="st-field">
               <span>{t.emailLabel}</span>
-              <input name="email" type="email" required autoComplete="email" inputMode="email" placeholder={t.emailPlaceholder} />
+              <input
+                ref={emailRef}
+                name="email"
+                type="email"
+                required
+                autoComplete={isSignUp ? "email" : "username"}
+                inputMode="email"
+                placeholder={t.emailPlaceholder}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
             </label>
-            <button className="st-btn" disabled={busy}>
-              <Icon name="mail" size={16} />
-              {busy ? t.emailSending : t.emailButton}
+            {mode !== "link" && (
+              <label className="st-field">
+                <span className="st-label-row">
+                  {t.passwordLabel}
+                  {mode === "login" && (
+                    <button type="button" className="st-link-btn" onClick={() => void forgot()} disabled={busy}>
+                      {t.forgotShort}
+                    </button>
+                  )}
+                </span>
+                <span className="st-password">
+                  <input
+                    name="password"
+                    type={reveal ? "text" : "password"}
+                    required
+                    minLength={isSignUp ? 8 : undefined}
+                    maxLength={128}
+                    autoComplete={isSignUp ? "new-password" : "current-password"}
+                    placeholder={isSignUp ? t.passwordPlaceholder : undefined}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button type="button" className="st-reveal" onClick={() => setReveal((r) => !r)} aria-pressed={reveal}>
+                    {reveal ? t.hide : t.show}
+                  </button>
+                </span>
+              </label>
+            )}
+            <button className="st-btn st-btn-lg st-auth-submit" disabled={busy}>
+              {mode === "signup"
+                ? busy
+                  ? t.creating
+                  : t.createAccount
+                : mode === "login"
+                  ? busy
+                    ? t.signingIn
+                    : t.logIn
+                  : busy
+                    ? t.emailSending
+                    : t.emailButton}
             </button>
+            {mode !== "signup" && (
+              <button type="button" className="st-link-btn st-auth-alt" onClick={() => switchTo(mode === "link" ? "login" : "link")}>
+                {mode === "link" ? t.usePassword : t.useLink}
+              </button>
+            )}
           </form>
         </>
+      )}
+
+      {error && (
+        <p className="st-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      {emailEnabled && (
+        <p className="st-auth-switch">
+          {isSignUp ? t.haveAccount : t.noAccount}{" "}
+          <button type="button" className="st-link-btn" onClick={() => switchTo(isSignUp ? "login" : "signup")}>
+            {isSignUp ? t.tabLogIn : t.tabSignUp}
+          </button>
+        </p>
       )}
 
       {dev && (
@@ -176,23 +334,16 @@ export function SignInPanel({
           <p className="st-dev-title">Local development sign-in</p>
           <label className="st-field">
             <span>Email</span>
-            <input name="email" type="email" required defaultValue="owner@example.com" autoComplete="email" />
+            <input name="email" type="email" required defaultValue="owner@example.com" autoComplete="off" />
           </label>
           <label className="st-field">
             <span>Name</span>
-            <input name="name" type="text" defaultValue="Test Owner" autoComplete="name" />
+            <input name="name" type="text" defaultValue="Test Owner" autoComplete="off" />
           </label>
           <button className="st-btn st-btn-dark" disabled={busy}>
             Sign in for testing
           </button>
-          <p className="st-hint">Shown only when DEV_SIGN_IN=1, never in production.</p>
         </form>
-      )}
-
-      {error && (
-        <p className="st-error" role="alert">
-          {error}
-        </p>
       )}
 
       <p className="st-hint st-legal">
