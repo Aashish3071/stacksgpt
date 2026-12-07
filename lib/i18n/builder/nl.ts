@@ -162,6 +162,15 @@ export const builderNl: Builder = {
     newLine: "Shift + Enter voor een nieuwe regel",
     send: "Versturen",
     off: "Bewerken met AI staat nog niet aan. Probeer het later opnieuw.",
+    attach: "Foto’s of bestanden toevoegen",
+    attachHint: "Foto’s, pdf-, Word- of tekstbestanden, elk tot 10 MB",
+    uploading: "Bezig met uploaden…",
+    remove: "{name} verwijderen",
+    tooLarge: "{name} is groter dan 10 MB.",
+    wrongType: "{name} kan niet worden toegevoegd. Gebruik een foto of een pdf-, Word- of tekstbestand.",
+    tooMany: "U kunt maximaal 6 bestanden tegelijk toevoegen.",
+    uploadFailed: "{name} kon niet worden geüpload. Probeer het opnieuw.",
+    dropHere: "Zet bestanden hier neer om ze toe te voegen",
   },
   parts: {
     "Colours and style": "kleuren en stijl",
@@ -171,6 +180,7 @@ export const builderNl: Builder = {
     Questions: "vragen",
     "Sections shown": "getoonde onderdelen",
     "Contact details": "contactgegevens",
+    Photos: "foto’s",
     Language: "taal",
   },
   manual: {

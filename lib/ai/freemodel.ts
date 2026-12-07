@@ -10,11 +10,14 @@ import { fakeCompletion } from "./fake";
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
+type ContentPart = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
+type WireMessage = { role: ChatMessage["role"]; content: string | ContentPart[] };
+
 type ChatResponse = { choices?: { message?: { content?: string | null }; finish_reason?: string }[] };
 
 const TIMEOUT_MS = 60_000;
 
-async function post(messages: ChatMessage[], maxTokens: number, jsonMode: boolean, temperature: number): Promise<Response> {
+async function post(messages: WireMessage[], maxTokens: number, jsonMode: boolean, temperature: number): Promise<Response> {
   return fetch(`${env.freemodelBaseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -38,11 +41,37 @@ async function post(messages: ChatMessage[], maxTokens: number, jsonMode: boolea
  * truncation. First drafts use a higher temperature so sites do not read
  * alike; edits stay low so the model changes only what was asked.
  */
-export async function completeJson(messages: ChatMessage[], maxTokens = 4000, temperature = 0.4): Promise<string | null> {
+/** Puts photo links on the last message, in the OpenAI vision format. */
+function withImages(messages: ChatMessage[], images: string[]): WireMessage[] {
+  const last = messages[messages.length - 1];
+  return [
+    ...messages.slice(0, -1),
+    {
+      role: last.role,
+      content: [{ type: "text", text: last.content }, ...images.map<ContentPart>((url) => ({ type: "image_url", image_url: { url } }))],
+    },
+  ];
+}
+
+export async function completeJson(
+  messages: ChatMessage[],
+  maxTokens = 4000,
+  temperature = 0.4,
+  images: string[] = [],
+): Promise<string | null> {
   if (aiFake) return fakeCompletion(messages);
   if (!env.freemodelApiKey) return null;
   try {
-    let res = await post(messages, maxTokens, true, temperature);
+    let res: Response | null = null;
+    if (images.length > 0) {
+      // Not every model can see pictures; without vision, ask again with text only.
+      res = await post(withImages(messages, images), maxTokens, true, temperature);
+      if (!res.ok) {
+        console.error(`FreeModel rejected the photos (${res.status}); retrying without them`);
+        res = null;
+      }
+    }
+    res ??= await post(messages, maxTokens, true, temperature);
     // Some models reject JSON mode; the prompts already ask for JSON.
     if (res.status === 400) res = await post(messages, maxTokens, false, temperature);
     if (!res.ok) {

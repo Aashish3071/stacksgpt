@@ -164,6 +164,15 @@ export const builderPt: Builder = {
     newLine: "Shift + Enter para nova linha",
     send: "Enviar",
     off: "A edição com IA ainda não está ativa. Tente mais tarde.",
+    attach: "Anexar fotos ou ficheiros",
+    attachHint: "Fotos, ficheiros PDF, Word ou de texto, até 10 MB cada",
+    uploading: "A enviar…",
+    remove: "Remover {name}",
+    tooLarge: "{name} tem mais de 10 MB.",
+    wrongType: "Não é possível anexar {name}. Use uma foto ou um ficheiro PDF, Word ou de texto.",
+    tooMany: "Pode anexar até 6 ficheiros de cada vez.",
+    uploadFailed: "Não foi possível enviar {name}. Tente novamente.",
+    dropHere: "Largue os ficheiros aqui para os anexar",
   },
   parts: {
     "Colours and style": "cores e estilo",
@@ -173,6 +182,7 @@ export const builderPt: Builder = {
     Questions: "perguntas",
     "Sections shown": "secções visíveis",
     "Contact details": "contactos",
+    Photos: "fotos",
     Language: "idioma",
   },
   manual: {

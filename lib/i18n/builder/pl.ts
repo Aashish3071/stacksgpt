@@ -166,6 +166,15 @@ export const builderPl: Builder = {
     newLine: "Shift + Enter, aby dodać nowy wiersz",
     send: "Wyślij",
     off: "Edycja przez AI nie jest jeszcze włączona. Spróbuj później.",
+    attach: "Załącz zdjęcia lub pliki",
+    attachHint: "Zdjęcia, pliki PDF, Word lub tekstowe, do 10 MB każdy",
+    uploading: "Wysyłanie…",
+    remove: "Usuń {name}",
+    tooLarge: "{name} ma ponad 10 MB.",
+    wrongType: "Nie można załączyć {name}. Użyj zdjęcia albo pliku PDF, Word lub tekstowego.",
+    tooMany: "Możesz załączyć maksymalnie 6 plików naraz.",
+    uploadFailed: "Nie udało się wysłać {name}. Spróbuj ponownie.",
+    dropHere: "Upuść tutaj pliki, aby je załączyć",
   },
   parts: {
     "Colours and style": "kolory i styl",
@@ -175,6 +184,7 @@ export const builderPl: Builder = {
     Questions: "pytania",
     "Sections shown": "widoczne sekcje",
     "Contact details": "dane kontaktowe",
+    Photos: "zdjęcia",
     Language: "język",
   },
   manual: {

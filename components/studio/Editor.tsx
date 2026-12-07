@@ -31,6 +31,8 @@ type Props = {
   initialContent: SiteContent;
   place: Place;
   aiEnabled: boolean;
+  /** File storage is set up, so chat can take photos and documents. */
+  uploadsEnabled?: boolean;
   initialMessages: MessageRecord[];
   initialSlug: string | null;
   initialLive: PublishState | null;
@@ -284,6 +286,7 @@ export function Editor(props: Props) {
               onContent={applyAiContent}
               onWorking={setAiWorking}
               queued={queued}
+              uploads={props.uploadsEnabled}
             />
           </div>
         </aside>
