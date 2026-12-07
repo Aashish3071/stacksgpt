@@ -17,7 +17,21 @@ type Picked = { target: string; box: Box };
 type Props = {
   disabled: boolean;
   onSend: (target: string, label: string, text: string) => void;
+  /**
+   * The sandboxed frame of an AI-coded page. Its parts are marked with
+   * data-part; any element in it can be picked, and the comment goes to the
+   * AI with a short description of that element.
+   */
+  frame?: HTMLIFrameElement | null;
 };
+
+/** What the AI is told about an element picked in an AI-coded page. */
+function describe(el: Element): string {
+  const part = el.closest("[data-part]")?.getAttribute("data-part") ?? "page";
+  const cls = (el.getAttribute("class") ?? "").trim().split(/\s+/).slice(0, 3).join(".");
+  const text = (el.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 140);
+  return `the ${part} section, the <${el.tagName.toLowerCase()}${cls ? ` class="${cls.replace(/\./g, " ")}"` : ""}> element${text ? ` whose text begins "${text}"` : ""}`;
+}
 
 const MAX = 1000;
 
@@ -27,7 +41,7 @@ function boxOf(el: Element, frame: Element): Box {
   return { top: r.top - f.top, left: r.left - f.left, width: r.width, height: r.height };
 }
 
-export function CommentLayer({ disabled, onSend }: Props) {
+export function CommentLayer({ disabled, onSend, frame: codeFrame }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastHover = useRef<Element | null>(null);
@@ -39,6 +53,8 @@ export function CommentLayer({ disabled, onSend }: Props) {
   const t = all.comment;
 
   function label(target: string): string {
+    const coded = target.match(/^the (\w+) section/);
+    if (coded) return (t.areas as Record<string, string>)[coded[1]] ?? t.areas.page;
     const [area, sub, index] = target.split(".");
     const a = t.areas;
     if (area === "hero" && sub === "headline") return a.headline;
@@ -52,9 +68,77 @@ export function CommentLayer({ disabled, onSend }: Props) {
     return (a as Record<string, string>)[area] ?? area;
   }
 
+  // An AI-coded page: listen inside its frame, which shares our origin but runs no scripts.
   useEffect(() => {
     const frame = ref.current?.parentElement;
-    if (!frame) return;
+    if (!frame || !codeFrame) return;
+    let picked: Element | null = null;
+    let cleanup = () => {};
+    const attach = () => {
+      cleanup();
+      const doc = codeFrame.contentDocument;
+      const win = codeFrame.contentWindow;
+      if (!doc || !win) return;
+      const box = (el: Element): Box => {
+        const r = el.getBoundingClientRect();
+        const f = frame.getBoundingClientRect();
+        const i = codeFrame.getBoundingClientRect();
+        const top = Math.max(r.top, 0);
+        return { top: i.top - f.top + top, left: i.left - f.left + r.left, width: r.width, height: Math.min(r.bottom, i.height) - top };
+      };
+      // Elements from the frame are not instances of this window's Element.
+      const pickable = (target: EventTarget | null): Element | null => {
+        const el = target as Element | null;
+        if (!el || typeof el.closest !== "function" || el === doc.body || el === doc.documentElement) return null;
+        return el.closest("a,button,h1,h2,h3,h4,p,li,figure,img,blockquote,dl,span,[data-part]") ?? el;
+      };
+      const onMove = (e: MouseEvent) => {
+        const el = pickable(e.target);
+        if (el === lastHover.current) return;
+        lastHover.current = el;
+        setHover(el ? { target: describe(el), box: box(el) } : null);
+      };
+      const onLeave = () => {
+        lastHover.current = null;
+        setHover(null);
+      };
+      const onClick = (e: MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const el = pickable(e.target);
+        if (!el) return;
+        picked = el;
+        setFrameWidth(frame.clientWidth);
+        setPicked({ target: describe(el), box: box(el) });
+        setText("");
+      };
+      const onScroll = () => {
+        lastHover.current = null;
+        setHover(null);
+        if (picked) setPicked((p) => (p && picked ? { ...p, box: box(picked) } : p));
+      };
+      doc.addEventListener("mousemove", onMove);
+      doc.addEventListener("mouseleave", onLeave);
+      doc.addEventListener("click", onClick, true);
+      win.addEventListener("scroll", onScroll, { passive: true });
+      cleanup = () => {
+        doc.removeEventListener("mousemove", onMove);
+        doc.removeEventListener("mouseleave", onLeave);
+        doc.removeEventListener("click", onClick, true);
+        win.removeEventListener("scroll", onScroll);
+      };
+    };
+    attach();
+    codeFrame.addEventListener("load", attach);
+    return () => {
+      codeFrame.removeEventListener("load", attach);
+      cleanup();
+    };
+  }, [codeFrame]);
+
+  useEffect(() => {
+    const frame = ref.current?.parentElement;
+    if (!frame || codeFrame) return;
     const inLayer = (el: EventTarget | null) => el instanceof Node && Boolean(ref.current?.contains(el));
     const partAt = (el: EventTarget | null) => (el instanceof Element ? el.closest("[data-edit]") : null);
 
@@ -87,7 +171,7 @@ export function CommentLayer({ disabled, onSend }: Props) {
       frame.removeEventListener("mouseleave", onLeave);
       frame.removeEventListener("click", onClick, true);
     };
-  }, []);
+  }, [codeFrame]);
 
   useEffect(() => {
     if (picked) inputRef.current?.focus({ preventScroll: true });

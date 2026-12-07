@@ -2,7 +2,7 @@
 
 import { upload } from "@vercel/blob/client";
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
-import { chatAction, undoChatAction, type ChatActionResult } from "@/app/studio/actions";
+import { buildDesignAction, chatAction, undoChatAction, type ChatActionResult } from "@/app/studio/actions";
 import { LogoMark } from "@/components/marketing/Illustrations";
 import { Icon } from "@/components/ui/Icon";
 import type { SiteContent } from "@/lib/sites/content";
@@ -25,6 +25,7 @@ type Props = {
   onWorking: (working: boolean) => void;
   /** A comment left on a part of the preview, sent as soon as it arrives. */
   queued?: QueuedComment | null;
+  build?: BuildRequest | null;
   /** True when file storage is set up, so owners can attach photos and documents. */
   uploads?: boolean;
 };
@@ -32,6 +33,8 @@ type Props = {
 type Pending = { key: number; name: string; contentType: string; preview: string | null; url: string | null };
 
 export type QueuedComment = { id: number; text: string; target: string; label: string };
+/** A request for the AI to design and code the whole page. */
+export type BuildRequest = { id: number; request: string };
 
 const MAX = 1000;
 
@@ -43,11 +46,12 @@ function Avatar() {
   );
 }
 
-export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onWorking, queued, uploads = false }: Props) {
+export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onWorking, queued, build, uploads = false }: Props) {
   const [messages, setMessages] = useState<MessageRecord[]>(initialMessages);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [files, setFiles] = useState<Pending[]>([]);
@@ -140,8 +144,9 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
   // The newest AI change is the one that can be undone.
   const undoId = [...messages].reverse().find((m) => m.role === "assistant" && m.canUndo)?.id;
 
-  async function run(label: string | null, call: () => Promise<ChatActionResult>) {
+  async function run(label: string | null, call: () => Promise<ChatActionResult>, statusText?: string) {
     setError(null);
+    setStatus(statusText ?? null);
     setPending(label ?? "");
     onWorking(true);
     try {
@@ -162,6 +167,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       return false;
     } finally {
       setPending(null);
+      setStatus(null);
       onWorking(false);
     }
   }
@@ -193,6 +199,15 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     void run(shown, () => chatAction(siteId, shown, queued.target));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when a new comment arrives
   }, [queued]);
+
+  // The AI designs and codes the page: the first build, or a fresh redesign.
+  const lastBuild = useRef<number | null>(null);
+  useEffect(() => {
+    if (!build || build.id === lastBuild.current || !enabled) return;
+    lastBuild.current = build.id;
+    void run(build.request || null, () => buildDesignAction(siteId, build.request), t.designing);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when a new request arrives
+  }, [build]);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -275,7 +290,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
               <Avatar />
               <div className="chat-body" role="status">
                 <span className="chat-thinking">
-                  <span className="chat-shimmer">{pending ? t.working : t.undoing}</span>
+                  <span className="chat-shimmer">{status ?? (pending ? t.working : t.undoing)}</span>
                 </span>
               </div>
             </div>

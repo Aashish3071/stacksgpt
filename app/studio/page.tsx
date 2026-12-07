@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CodeFrame } from "@/components/site/CodeFrame";
 import { SiteView } from "@/components/site/SiteView";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { Icon } from "@/components/ui/Icon";
@@ -137,7 +138,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   {!place && <span className="st-thumb-missing">{t.previewUnavailable}</span>}
                   {place && (
                     <div className="st-site-thumb-in" inert>
-                      <SiteView place={place} content={s.content} category={s.category} />
+                      {s.content.code ? (
+                        <CodeFrame className="st-thumb-frame" place={place} content={s.content} title={name} />
+                      ) : (
+                        <SiteView place={place} content={s.content} category={s.category} />
+                      )}
                     </div>
                   )}
                 </div>

@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { saveSiteAction, type PublishState } from "@/app/studio/actions";
+import { CodeFrame } from "@/components/site/CodeFrame";
 import { SiteView } from "@/components/site/SiteView";
 import { Icon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
 import type { CategoryId, SiteContent } from "@/lib/sites/content";
 import type { MessageRecord } from "@/lib/sites/store";
-import { ChatPanel, type QueuedComment } from "./ChatPanel";
+import { ChatPanel, type BuildRequest, type QueuedComment } from "./ChatPanel";
 import { CommentLayer } from "./CommentLayer";
 import { useI18n } from "./I18n";
 import { GettingStarted, LiveCelebration, useGuideProgress } from "./Onboarding";
@@ -54,6 +55,18 @@ export function Editor(props: Props) {
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [queued, setQueued] = useState<QueuedComment | null>(null);
+  const [codeFrame, setCodeFrame] = useState<HTMLIFrameElement | null>(null);
+  // Asks the AI to design and code the page; sent through the chat so its reply shows there.
+  const [build, setBuild] = useState<BuildRequest | null>(null);
+  useEffect(() => {
+    // The first time a site without an AI-coded page is opened, the AI builds one.
+    if (!aiEnabled || props.initialContent.code) return;
+    const key = `sg_build_${siteId}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    setBuild({ id: 1, request: "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on open
+  }, []);
   const [save, setSave] = useState<SaveState>({ kind: "saved" });
   const [live, setLive] = useState<PublishState | null>(props.initialLive);
   const [view, setView] = useState<"edit" | "preview">("edit");
@@ -256,6 +269,18 @@ export function Editor(props: Props) {
               <Icon name="chat" size={16} />
               {t.chat}
             </p>
+            {aiEnabled && (
+              <button
+                type="button"
+                className="ed-redesign"
+                disabled={aiWorking}
+                onClick={() => setBuild((b) => ({ id: (b?.id ?? 0) + 1, request: "" }))}
+                title={all.chat.redesignHint}
+              >
+                <Icon name="sparkle" size={15} />
+                {content.code ? all.chat.redesign : all.chat.design}
+              </button>
+            )}
             <button
               type="button"
               className={`st-icon-btn ${settingsOpen ? "is-on" : ""}`}
@@ -286,6 +311,7 @@ export function Editor(props: Props) {
               onContent={applyAiContent}
               onWorking={setAiWorking}
               queued={queued}
+              build={build}
               uploads={props.uploadsEnabled}
             />
           </div>
@@ -313,9 +339,15 @@ export function Editor(props: Props) {
                 {address}
               </span>
             </div>
-            <SiteView place={place} content={content} category={category} editable={aiEnabled} />
+            {content.code ? (
+              <CodeFrame ref={setCodeFrame} className="ed-code" place={place} content={content} title={t.websitePreview} />
+            ) : (
+              <SiteView place={place} content={content} category={category} editable={aiEnabled} />
+            )}
             {aiEnabled && (
               <CommentLayer
+                key={content.code ? "code" : "blocks"}
+                frame={content.code ? codeFrame : undefined}
                 disabled={aiWorking}
                 onSend={(target, label, text) => {
                   setQueued((q) => ({ id: (q?.id ?? 0) + 1, target, label, text }));

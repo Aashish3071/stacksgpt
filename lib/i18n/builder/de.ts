@@ -126,6 +126,7 @@ export const builderDe: Builder = {
     settings: "Einstellungen",
     close: "Schließen",
     areas: {
+      page: "Seite",
       header: "Kopfzeile",
       hero: "Einstiegsbereich",
       headline: "Überschrift",
@@ -162,6 +163,10 @@ export const builderDe: Builder = {
     newLine: "Umschalt + Enter für eine neue Zeile",
     send: "Senden",
     off: "Die KI-Bearbeitung ist noch nicht eingeschaltet. Bitte versuchen Sie es später noch einmal.",
+    designing: "Ihre Website wird gestaltet und programmiert. Das dauert ein bis zwei Minuten…",
+    redesign: "Neu gestalten",
+    design: "Mit KI gestalten",
+    redesignHint: "Die KI gestaltet und programmiert Ihre ganze Seite neu",
     attach: "Fotos oder Dateien anhängen",
     attachHint: "Fotos, PDF-, Word- oder Textdateien, jeweils bis 10 MB",
     uploading: "Wird hochgeladen…",
@@ -181,6 +186,7 @@ export const builderDe: Builder = {
     "Sections shown": "Angezeigte Bereiche",
     "Contact details": "Kontaktdaten",
     Photos: "Fotos",
+    Design: "Design",
     Language: "Sprache",
   },
   manual: {

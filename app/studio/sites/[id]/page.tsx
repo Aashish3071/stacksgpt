@@ -14,6 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: b.editor.metaTitle };
 }
 export const dynamic = "force-dynamic";
+// The AI takes a minute or two to design and code a page.
+export const maxDuration = 300;
 
 export default async function EditSitePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

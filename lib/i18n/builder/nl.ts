@@ -126,6 +126,7 @@ export const builderNl: Builder = {
     settings: "Instellingen",
     close: "Sluiten",
     areas: {
+      page: "Pagina",
       header: "Bovenbalk",
       hero: "Openingsdeel",
       headline: "Kop",
@@ -162,6 +163,10 @@ export const builderNl: Builder = {
     newLine: "Shift + Enter voor een nieuwe regel",
     send: "Versturen",
     off: "Bewerken met AI staat nog niet aan. Probeer het later opnieuw.",
+    designing: "Uw website wordt ontworpen en gebouwd. Dit duurt een of twee minuten…",
+    redesign: "Opnieuw ontwerpen",
+    design: "Ontwerpen met AI",
+    redesignHint: "De AI ontwerpt en bouwt een nieuwe versie van uw hele pagina",
     attach: "Foto’s of bestanden toevoegen",
     attachHint: "Foto’s, pdf-, Word- of tekstbestanden, elk tot 10 MB",
     uploading: "Bezig met uploaden…",
@@ -181,6 +186,7 @@ export const builderNl: Builder = {
     "Sections shown": "getoonde onderdelen",
     "Contact details": "contactgegevens",
     Photos: "foto’s",
+    Design: "ontwerp",
     Language: "taal",
   },
   manual: {
