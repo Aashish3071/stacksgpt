@@ -17,6 +17,7 @@ import { isLanguage, siteLanguage } from "@/lib/sites/languages";
 import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit, isTarget } from "@/lib/sites/chat";
+import { buildPage, editPage } from "@/lib/sites/codegen";
 import { changedParts } from "@/lib/sites/rules";
 import { documentText, isImage, readAttachments } from "@/lib/uploads";
 import {
@@ -180,7 +181,12 @@ export async function saveSiteAction(id: string, content: unknown, category?: st
     return { ok: false, message: `Not saved: ${issue?.path.join(" › ") || "content"} – ${issue?.message ?? "invalid"}` };
   }
   const cat = category && CATEGORY_IDS.includes(category as CategoryId) ? (category as CategoryId) : undefined;
-  const saved = await updateSiteContent(user.id, id, parsed.data, cat);
+  // The AI-coded page and the owner's photos only change through the AI and
+  // uploads, where they are checked; the browser's copy of them is ignored.
+  const current = await getOwnedSite(user.id, String(id));
+  if (!current) return { ok: false, message: "This website could not be found." };
+  const next: SiteContent = { ...parsed.data, code: current.content.code, photos: current.content.photos };
+  const saved = await updateSiteContent(user.id, id, next, cat);
   if (!saved) return { ok: false, message: "This website could not be found." };
   return { ok: true, savedAt: new Date().toISOString() };
 }
@@ -295,6 +301,34 @@ export async function chatAction(siteId: string, message: string, target?: strin
   ).filter((d): d is { name: string; text: string } => d !== null);
 
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
+  if (withPhotos.code) {
+    const ownerTexts = [...history.filter((m) => m.role === "user").map((m) => m.text), text, ...documents.map((d) => d.text)];
+    const coded = await editPage({
+      place,
+      category: site.category,
+      content: withPhotos,
+      ownerTexts,
+      history,
+      message: text,
+      target: typeof target === "string" && target.trim() ? target.slice(0, 800) : undefined,
+      documents,
+      newPhotos: fresh,
+    });
+    const next = coded.ok ? { ...withPhotos, code: coded.code } : fresh.length ? withPhotos : null;
+    if (next) await updateSiteContent(user.id, site.id, next);
+    const names = attached.map((a) => a.name).join(", ");
+    const unread = attached.filter((a) => !isImage(a)).length - documents.length;
+    const messages = await addMessages(site.id, [
+      { role: "user", text: names ? `${text}\n\n📎 ${names}` : text },
+      {
+        role: "assistant",
+        text: coded.reply + (unread > 0 ? `\n\n${UNREADABLE}` : ""),
+        changed: next ? changedParts(site.content, next) : [],
+        contentBefore: next ? site.content : null,
+      },
+    ]);
+    return { ok: true, messages, content: next };
+  }
   const outcome = await chatEdit({
     place,
     category: site.category,
@@ -341,4 +375,43 @@ export async function undoChatAction(siteId: string, messageId: string): Promise
     },
   ]);
   return { ok: true, messages, content: snapshot };
+}
+
+/**
+ * The AI designs and codes the whole page (first build, or a fresh
+ * redesign). Takes a minute or two; the editor shows progress meanwhile.
+ */
+export async function buildDesignAction(siteId: string, request?: string): Promise<ChatActionResult> {
+  const user = await requireUser();
+  if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "This website could not be found." };
+  if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
+    return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
+  }
+  let place;
+  try {
+    place = await getPlace(site.placeId, siteLanguage(site.content));
+  } catch (error) {
+    if (error instanceof PlacesUnavailableError) return { ok: false, message: UNAVAILABLE };
+    throw error;
+  }
+  if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
+
+  const message = typeof request === "string" ? request.trim().slice(0, MAX_MESSAGE) : "";
+  const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
+  const ownerTexts = [...history.filter((m) => m.role === "user").map((m) => m.text), message];
+  const built = await buildPage({ place, category: site.category, content: site.content, ownerTexts, message });
+  const next = built.ok ? { ...site.content, code: built.code } : null;
+  if (next) await updateSiteContent(user.id, site.id, next);
+  const messages = await addMessages(site.id, [
+    ...(message ? [{ role: "user" as const, text: message }] : []),
+    {
+      role: "assistant",
+      text: built.reply,
+      changed: next ? changedParts(site.content, next) : [],
+      contentBefore: next ? site.content : null,
+    },
+  ]);
+  return { ok: true, messages, content: next };
 }

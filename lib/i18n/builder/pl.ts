@@ -130,6 +130,7 @@ export const builderPl: Builder = {
     settings: "Ustawienia",
     close: "Zamknij",
     areas: {
+      page: "Strona",
       header: "Górny pasek",
       hero: "Sekcja otwierająca",
       headline: "Nagłówek",
@@ -166,6 +167,10 @@ export const builderPl: Builder = {
     newLine: "Shift + Enter, aby dodać nowy wiersz",
     send: "Wyślij",
     off: "Edycja przez AI nie jest jeszcze włączona. Spróbuj później.",
+    designing: "Projektuję i koduję Twoją stronę. To potrwa minutę lub dwie…",
+    redesign: "Zaprojektuj od nowa",
+    design: "Zaprojektuj z AI",
+    redesignHint: "AI zaprojektuje i zakoduje nową wersję całej strony",
     attach: "Załącz zdjęcia lub pliki",
     attachHint: "Zdjęcia, pliki PDF, Word lub tekstowe, do 10 MB każdy",
     uploading: "Wysyłanie…",
@@ -185,6 +190,7 @@ export const builderPl: Builder = {
     "Sections shown": "widoczne sekcje",
     "Contact details": "dane kontaktowe",
     Photos: "zdjęcia",
+    Design: "wygląd",
     Language: "język",
   },
   manual: {

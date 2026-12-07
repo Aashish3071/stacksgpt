@@ -137,6 +137,7 @@ export const builderEn = {
     settings: "Settings",
     close: "Close",
     areas: {
+      page: "Page",
       header: "Top bar",
       hero: "Opening section",
       headline: "Headline",
@@ -173,6 +174,10 @@ export const builderEn = {
     newLine: "Shift + Enter for a new line",
     send: "Send",
     off: "AI editing is not switched on yet. Please try again later.",
+    designing: "Designing and coding your website. This takes a minute or two…",
+    redesign: "Redesign",
+    design: "Design with AI",
+    redesignHint: "The AI designs and codes a fresh version of your whole page",
     attach: "Attach photos or files",
     attachHint: "Photos, PDF, Word or text files, up to 10 MB each",
     uploading: "Uploading…",
@@ -194,6 +199,7 @@ export const builderEn = {
     "Sections shown": "sections shown",
     "Contact details": "contact details",
     Photos: "photos",
+    Design: "design",
     Language: "language",
   } as Record<string, string>,
 

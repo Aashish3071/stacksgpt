@@ -1,11 +1,11 @@
 /* eslint-disable @next/next/no-img-element -- photos come from our own proxy at many sizes */
 import { Fragment, type CSSProperties, type ReactNode } from "react";
-import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
 import type { Place, PlacePhoto } from "@/lib/places/types";
 import { CATEGORIES } from "@/lib/sites/categories";
 import { paletteFromAccent } from "@/lib/sites/color";
 import { DEFAULT_ORDER, PALETTES, type CategoryId, type OrderId, type SiteContent } from "@/lib/sites/content";
+import { digits, directionsUrl, sameDay, splitHours, todayHours, whatsappNumber } from "@/lib/sites/live";
 import { CLOSED_WORDS, fill, LANGUAGES, SITE_TEXT, siteLanguage } from "@/lib/sites/languages";
 
 /**
@@ -26,37 +26,6 @@ type Props = {
 };
 
 const MAIN_SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://stacksgpt.com").replace(/\/+$/, "");
-
-function digits(phone: string): string {
-  return phone.replace(/[^\d+]/g, "");
-}
-
-function whatsappNumber(raw: string, listingPhone?: string): string | undefined {
-  if (!raw.trim()) return undefined;
-  const country = listingPhone ? parsePhoneNumberFromString(listingPhone)?.country : undefined;
-  const number = parsePhoneNumberFromString(raw.replace(/^00/, "+"), country);
-  return number?.isPossible() ? number.number.slice(1) : undefined;
-}
-
-function directionsUrl(place: Place): string {
-  if (place.demo) return "https://www.google.com/maps";
-  const params = new URLSearchParams({ api: "1", query: place.name, query_place_id: place.id });
-  return `https://www.google.com/maps/search/?${params}`;
-}
-
-function splitHours(line: string): [string, string] {
-  const i = line.indexOf(":");
-  return i > 0 ? [line.slice(0, i), line.slice(i + 1).trim()] : [line, ""];
-}
-
-function sameDay(a: string, b: string | null): boolean {
-  return b !== null && a.trim().toLocaleLowerCase() === b.toLocaleLowerCase();
-}
-
-function todayHours(place: Place, today: string | null): string | null {
-  const line = today ? place.hours?.lines.find((l) => sameDay(splitHours(l)[0], today)) : undefined;
-  return line ? splitHours(line)[1] : null;
-}
 
 function Stars({ value, size = 15, label }: { value: number; size?: number; label: string }) {
   return (

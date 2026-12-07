@@ -1,0 +1,178 @@
+import type { Place, PlacePhoto } from "@/lib/places/types";
+import type { SiteContent } from "./content";
+import { LANGUAGES, SITE_TEXT, fill, siteLanguage } from "./languages";
+import { digits, directionsUrl, sameDay, splitHours, todayHours, whatsappNumber } from "./live";
+
+/**
+ * Renders a page the AI coded (content.code). The stored HTML is already
+ * sanitised (lib/sites/codegen.ts); here the live Google parts are filled
+ * in: {{tokens}} for text and links, and <sg-*> elements for photos, hours,
+ * reviews and the rating. Client-safe, so the editor's sandboxed preview
+ * and the published page render exactly the same thing.
+ */
+
+export type Code = NonNullable<SiteContent["code"]>;
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+const FONT_SPEC = /^[A-Za-z][A-Za-z0-9 ]{1,40}(:[a-z@,;.0-9]{1,60})?$/;
+
+/** A Google Fonts stylesheet for the fonts the AI chose, or null. */
+export function fontsHref(fonts: string[]): string | null {
+  const ok = fonts.filter((f) => FONT_SPEC.test(f)).slice(0, 4);
+  if (!ok.length) return null;
+  return `https://fonts.googleapis.com/css2?${ok.map((f) => `family=${f.replace(/ /g, "+")}`).join("&")}&display=swap`;
+}
+
+function attrs(raw: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const m of raw.matchAll(/([a-zA-Z][\w-]*)="([^"]*)"/g)) out[m[1].toLowerCase()] = m[2];
+  return out;
+}
+
+/** Base styles for the parts we generate; the AI's CSS comes after and can override them. */
+export const BASE_CSS = `
+*,*::before,*::after{box-sizing:border-box}
+img{max-width:100%;display:block}
+.sg-photo{object-fit:cover}
+.sg-photo-empty{background:linear-gradient(135deg,rgba(0,0,0,.06),rgba(0,0,0,.14))}
+.sg-hours{margin:0;display:grid;gap:.35em}
+.sg-hours-row{display:flex;justify-content:space-between;gap:1.5em}
+.sg-hours-row dt,.sg-hours-row dd{margin:0}
+.sg-hours-row.is-today{font-weight:600}
+.sg-reviews{display:grid;gap:1.5rem}
+.sg-review{margin:0}
+.sg-review blockquote{margin:.4em 0}
+.sg-review-stars{letter-spacing:.1em;color:#f5a623;margin:0}
+.sg-credits{margin:0;padding:12px 16px;font:12px/1.4 system-ui,sans-serif;opacity:.6;text-align:center}
+.sg-credits a{color:inherit}
+`;
+
+const MAIN_SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://stacksgpt.com").replace(/\/+$/, "");
+
+/** slug is set on the published site, where visitors get a "Report this website" link. */
+export function renderCustom(place: Place, content: SiteContent, slug?: string): { fonts: string | null; css: string; body: string } {
+  const code = content.code;
+  if (!code) return { fonts: null, css: "", body: "" };
+  const lang = siteLanguage(content);
+  const t = SITE_TEXT[lang];
+  const photos: PlacePhoto[] = [...(content.photos ?? []).map((p) => ({ url: p.url, alt: p.alt })), ...place.photos];
+  const used = new Set<number>();
+
+  const phone = content.contact.phone || place.phone || place.internationalPhone || "";
+  const wa = whatsappNumber(content.contact.whatsapp, place.internationalPhone);
+  const localDate = new Date(Date.now() + (place.utcOffsetMinutes ?? 0) * 60000);
+  const todayName =
+    place.timeZone || place.utcOffsetMinutes != null
+      ? localDate.toLocaleDateString(lang, { weekday: "long", timeZone: place.timeZone ?? "UTC" })
+      : null;
+  const today = todayHours(place, todayName);
+
+  const tokens: Record<string, string> = {
+    name: esc(place.name),
+    phone: esc(phone),
+    address: esc(place.address ?? ""),
+    area: esc(place.area ?? ""),
+    rating: place.rating != null ? place.rating.toFixed(1) : "",
+    review_count: place.ratingCount != null ? String(place.ratingCount) : "",
+    email: esc(content.contact.email),
+    today_hours: esc(today ?? ""),
+    call_href: phone ? esc(`tel:${digits(phone)}`) : "#",
+    directions_href: esc(directionsUrl(place)),
+    whatsapp_href: wa ? esc(`https://wa.me/${wa}`) : phone ? esc(`tel:${digits(phone)}`) : "#",
+    email_href: content.contact.email ? esc(`mailto:${content.contact.email}`) : "#",
+    year: String(new Date().getFullYear()),
+  };
+
+  const cls = (a: Record<string, string>, own: string) => esc([a.class, own].filter(Boolean).join(" "));
+
+  const parts: Record<string, (a: Record<string, string>) => string> = {
+    photo: (a) => {
+      const n = Math.max(0, Math.min(40, Number.parseInt(a.n ?? "0", 10) || 0));
+      const p = photos[n];
+      if (!p) return `<div class="${cls(a, "sg-photo sg-photo-empty")}" aria-hidden="true"></div>`;
+      if (n >= (content.photos ?? []).length) used.add(n);
+      const alt = p.alt ?? a.alt ?? "";
+      return `<img class="${cls(a, "sg-photo")}" src="${esc(p.url)}" alt="${esc(alt)}" loading="${n < 2 ? "eager" : "lazy"}">`;
+    },
+    hours: (a) => {
+      const lines = place.hours?.lines ?? [];
+      if (!lines.length) return "";
+      const rows = lines
+        .map((l) => {
+          const [day, hours] = splitHours(l);
+          return `<div class="sg-hours-row${sameDay(day, todayName) ? " is-today" : ""}"><dt>${esc(day)}</dt><dd>${esc(hours)}</dd></div>`;
+        })
+        .join("");
+      return `<dl class="${cls(a, "sg-hours")}">${rows}</dl>`;
+    },
+    open: (a) => {
+      if (!place.hours?.lines.length) return "";
+      const open = today !== null && !/closed|fermé|geschlossen|cerrado|chiuso|gesloten|fechado|zamknięte/i.test(today);
+      const label = open ? fill(t.openToday, { hours: today ?? "" }) : t.closedToday;
+      return `<span class="${cls(a, "sg-open")}" data-open="${open}">${esc(label)}</span>`;
+    },
+    rating: (a) => {
+      if (place.rating == null) return "";
+      return `<span class="${cls(a, "sg-rating")}">${place.rating.toFixed(1)} ★ <span class="sg-rating-count">${esc(fill(t.reviewsOnGoogle, { count: place.ratingCount ?? 0 }))}</span></span>`;
+    },
+    reviews: (a) => {
+      const limit = Math.max(1, Math.min(6, Number.parseInt(a.limit ?? "3", 10) || 3));
+      const list = place.reviews.filter((r) => r.text.trim()).slice(0, limit);
+      if (!list.length) return "";
+      const items = list
+        .map(
+          (r) =>
+            `<figure class="sg-review"><p class="sg-review-stars" aria-label="${r.rating} / 5">${"★".repeat(Math.round(r.rating))}</p><blockquote>${esc(r.text.slice(0, 420))}</blockquote><figcaption>${esc(r.author)}</figcaption></figure>`,
+        )
+        .join("");
+      return `<div class="${cls(a, "sg-reviews")}">${items}</div>`;
+    },
+  };
+
+  let body = code.html.replace(/<sg-(photo|hours|open|rating|reviews)\b([^>]*)>(?:\s*<\/sg-\1>)?/g, (_, kind: string, raw: string) =>
+    parts[kind](attrs(raw)),
+  );
+  body = body.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (m, key: string) => tokens[key] ?? "");
+
+  // Google requires photo credits next to its photos.
+  const credits = [...used]
+    .map((n) => photos[n].attribution)
+    .filter((a): a is NonNullable<PlacePhoto["attribution"]> => Boolean(a))
+    .map((a) => (a.uri ? `<a href="${esc(a.uri)}" rel="noopener noreferrer">${esc(a.name)}</a>` : esc(a.name)));
+  const notes = [
+    credits.length ? `${esc(t.photos)}: ${[...new Set(credits)].join(", ")}` : "",
+    esc(fill(t.detailsFrom, { source: "Google Maps" })),
+    `<a href="${MAIN_SITE}" rel="noopener">${esc(fill(t.madeWith, { brand: "StacksGPT" }))}</a>`,
+    slug ? `<a href="${MAIN_SITE}/report?site=${encodeURIComponent(slug)}" rel="noopener nofollow">${esc(t.report)}</a>` : "",
+  ].filter(Boolean);
+  body += `<p class="sg-credits">${notes.join(" · ")}</p>`;
+
+  return { fonts: fontsHref(code.fonts), css: BASE_CSS + code.css, body };
+}
+
+/**
+ * The page's CSS for a shadow root, where it is isolated from the rest of
+ * the document: rules for html, body and :root apply to the host instead.
+ */
+export function shadowCss(css: string): string {
+  return `:host{all:initial;display:block;min-height:100vh}${css.replace(/(^|[},;\s])(html|body|:root)(?=\s*[,{.:#[>~+\s])/g, "$1:host")}`;
+}
+
+/** The published page: its own shadow root, so neither its CSS nor ours leaks into the other. */
+export function shadowMarkup(place: Place, content: SiteContent, slug?: string): { fonts: string | null; html: string } {
+  const { fonts, css, body } = renderCustom(place, content, slug);
+  return { fonts, html: `<template shadowrootmode="open"><style>${shadowCss(css)}</style>${body}</template>` };
+}
+
+/** The whole page as a document, for the editor's sandboxed preview frame. */
+export function customDocument(place: Place, content: SiteContent): string {
+  const { fonts, css, body } = renderCustom(place, content);
+  const head = `${fonts ? `<link rel="stylesheet" href="${esc(fonts)}">` : ""}<style>${css}</style>`;
+  const lang = siteLanguage(content);
+  // No scripts can run: the frame has no allow-scripts, and the policy says so too.
+  const csp =
+    "default-src 'none'; img-src 'self' https: data: blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:";
+  return `<!doctype html><html lang="${lang}" dir="${LANGUAGES[lang].dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${csp}"><base target="_blank">${head}</head><body>${body}</body></html>`;
+}

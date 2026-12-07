@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CustomPage } from "@/components/site/CustomPage";
 import { SiteView } from "@/components/site/SiteView";
 import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
@@ -35,7 +36,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
           {t.backToEditor}
         </Link>
       </div>
-      <SiteView place={place} content={site.content} category={site.category} />
+      {site.content.code ? <CustomPage place={place} content={site.content} /> : <SiteView place={place} content={site.content} category={site.category} />}
     </>
   );
 }

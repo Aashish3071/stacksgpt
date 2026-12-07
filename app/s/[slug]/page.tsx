@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import "@/components/site/fonts";
 import "@/components/site/site.css";
 import { SiteStats } from "@/components/site/SiteStats";
+import { CustomPage } from "@/components/site/CustomPage";
 import { SiteView } from "@/components/site/SiteView";
 import { siteLanguage } from "@/lib/sites/languages";
 import { loadPublished, publicUrl } from "@/lib/sites/published";
@@ -70,7 +71,11 @@ export default async function PublishedSite({ params }: Params) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />
-      <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={data.site.slug} />
+      {data.site.published.content.code ? (
+        <CustomPage place={data.place} content={data.site.published.content} slug={data.site.slug} />
+      ) : (
+        <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={data.site.slug} />
+      )}
       <SiteStats slug={data.site.slug} />
     </>
   );

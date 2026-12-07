@@ -17,7 +17,7 @@ type ChatResponse = { choices?: { message?: { content?: string | null }; finish_
 
 const TIMEOUT_MS = 60_000;
 
-async function post(messages: WireMessage[], maxTokens: number, jsonMode: boolean, temperature: number): Promise<Response> {
+async function post(messages: WireMessage[], maxTokens: number, jsonMode: boolean, temperature: number, timeoutMs = TIMEOUT_MS): Promise<Response> {
   return fetch(`${env.freemodelBaseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -31,7 +31,7 @@ async function post(messages: WireMessage[], maxTokens: number, jsonMode: boolea
       messages,
       ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
     cache: "no-store",
   });
 }
@@ -74,6 +74,47 @@ export async function completeJson(
     res ??= await post(messages, maxTokens, true, temperature);
     // Some models reject JSON mode; the prompts already ask for JSON.
     if (res.status === 400) res = await post(messages, maxTokens, false, temperature);
+    if (!res.ok) {
+      console.error(`FreeModel request failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+      return null;
+    }
+    const data = (await res.json()) as ChatResponse;
+    const choice = data.choices?.[0];
+    if (choice?.finish_reason === "length") {
+      console.error("FreeModel reply was cut off at the token limit");
+      return null;
+    }
+    return choice?.message?.content ?? null;
+  } catch (error) {
+    console.error("FreeModel request failed:", error);
+    return null;
+  }
+}
+
+/**
+ * Asks for a long free-form reply (the AI-coded pages), without JSON mode.
+ * Pages take a while to write, so this waits longer. Null on failure or
+ * truncation.
+ */
+export async function completeText(
+  messages: ChatMessage[],
+  maxTokens = 16000,
+  temperature = 0.7,
+  images: string[] = [],
+): Promise<string | null> {
+  if (aiFake) return fakeCompletion(messages);
+  if (!env.freemodelApiKey) return null;
+  const timeout = 240_000;
+  try {
+    let res: Response | null = null;
+    if (images.length > 0) {
+      res = await post(withImages(messages, images), maxTokens, false, temperature, timeout);
+      if (!res.ok) {
+        console.error(`FreeModel rejected the photos (${res.status}); retrying without them`);
+        res = null;
+      }
+    }
+    res ??= await post(messages, maxTokens, false, temperature, timeout);
     if (!res.ok) {
       console.error(`FreeModel request failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
       return null;
