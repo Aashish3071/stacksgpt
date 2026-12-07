@@ -9,6 +9,7 @@ import { resolveInput } from "@/lib/places/resolve";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
 import { CATEGORY_IDS, SiteContentSchema, type CategoryId, type SiteContent } from "@/lib/sites/content";
+import { removeDomain } from "@/lib/domains/vercel";
 import { isLanguage, siteLanguage } from "@/lib/sites/languages";
 import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
@@ -18,6 +19,7 @@ import {
   addMessages,
   chatMessagesToday,
   deleteSite,
+  domainsOf,
   getMessageSnapshot,
   getOwnedSite,
   insertSite,
@@ -153,6 +155,8 @@ export async function saveSiteAction(id: string, content: unknown, category?: st
 
 export async function deleteSiteAction(id: string): Promise<void> {
   const user = await requireUser();
+  // Release the owner's own domain so it can be used elsewhere.
+  for (const domain of await domainsOf(user.id, id)) await removeDomain(domain).catch(() => {});
   await deleteSite(user.id, id);
   revalidatePath("/studio");
   redirect("/studio");
@@ -192,7 +196,7 @@ export async function publishAction(siteId: string, slug: string): Promise<Publi
     ok: true,
     state: {
       slug: clean,
-      url: siteAddress(clean),
+      url: site.customDomainVerified && site.customDomain ? `https://${site.customDomain}` : siteAddress(clean),
       publishedAt: site.published.at.toISOString(),
       content: site.published.content,
       category: site.published.category,

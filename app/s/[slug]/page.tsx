@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import "@fontsource-variable/inter/opsz.css";
 import "@fontsource-variable/source-serif-4/opsz.css";
 import "@/components/site/site.css";
 import { SiteStats } from "@/components/site/SiteStats";
 import { SiteView } from "@/components/site/SiteView";
-import { siteAddress } from "@/lib/sites/address";
 import { siteLanguage } from "@/lib/sites/languages";
-import { loadPublished } from "@/lib/sites/published";
+import { loadPublished, publicUrl } from "@/lib/sites/published";
 import { jsonForScript, localBusinessJsonLd } from "@/lib/sites/seo";
 
 /**
@@ -22,14 +21,14 @@ type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const data = await loadPublished(slug);
+  const data = await loadPublished(decodeURIComponent(slug));
   if (!data?.place) return { title: "Website", robots: { index: false } };
 
   const { place, site } = data;
   const content = site.published.content;
   const title = [place.name, place.area].filter(Boolean).join(", ").slice(0, 70);
   const description = (content.hero.subheadline || content.about.body || content.hero.headline).slice(0, 160);
-  const url = siteAddress(slug);
+  const url = publicUrl(site);
   const image = `${url}/og.png?v=${site.published.at.getTime()}`;
   return {
     title: { absolute: title },
@@ -54,8 +53,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function PublishedSite({ params }: Params) {
   const { slug } = await params;
-  const data = await loadPublished(slug);
+  const data = await loadPublished(decodeURIComponent(slug));
   if (!data) notFound();
+  // Once the owner's own domain works, the StacksGPT address forwards to it.
+  if (data.site.domain && !slug.includes(".")) permanentRedirect(publicUrl(data.site));
 
   if (!data.place) {
     return (
@@ -66,12 +67,12 @@ export default async function PublishedSite({ params }: Params) {
     );
   }
 
-  const jsonLd = localBusinessJsonLd(slug, { site: data.site, place: data.place });
+  const jsonLd = localBusinessJsonLd(publicUrl(data.site), { site: data.site, place: data.place });
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />
-      <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={slug} />
-      <SiteStats slug={slug} />
+      <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={data.site.slug} />
+      <SiteStats slug={data.site.slug} />
     </>
   );
 }

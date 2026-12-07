@@ -87,10 +87,13 @@ export const site = pgTable(
     publishedContent: jsonb("published_content"),
     publishedCategory: text("published_category"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
+    /** The owner's own domain, e.g. www.smilepark.co.uk. Served only once verified. */
+    customDomain: text("custom_domain"),
+    customDomainVerifiedAt: timestamp("custom_domain_verified_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("site_user_idx").on(t.userId), uniqueIndex("site_slug_idx").on(t.slug)],
+  (t) => [index("site_user_idx").on(t.userId), uniqueIndex("site_slug_idx").on(t.slug), uniqueIndex("site_domain_idx").on(t.customDomain)],
 );
 
 export type SiteRow = typeof site.$inferSelect;

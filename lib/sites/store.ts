@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, count, desc, eq, gt, isNotNull } from "drizzle-orm";
+import { and, count, desc, eq, gt, isNotNull, ne } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { SiteContentSchema, type CategoryId, type SiteContent } from "./content";
 
@@ -14,6 +14,8 @@ export type SiteRecord = {
   content: SiteContent;
   slug: string | null;
   published: Published | null;
+  customDomain: string | null;
+  customDomainVerified: boolean;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -35,6 +37,8 @@ function toRecord(row: typeof schema.site.$inferSelect): SiteRecord {
     content: SiteContentSchema.parse(row.content),
     slug: row.slug,
     published,
+    customDomain: row.customDomain,
+    customDomainVerified: Boolean(row.customDomainVerifiedAt),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -148,15 +152,62 @@ export async function slugTaken(slug: string, exceptSiteId?: string): Promise<bo
 }
 
 /** The live version of a site, for the public page. */
-export async function getPublishedSite(slug: string): Promise<{ placeId: string; published: Published } | null> {
+export type PublishedSite = { placeId: string; slug: string; published: Published; domain: string | null };
+
+/** A published site by its StacksGPT address, or by its verified own domain. */
+export async function getPublishedSite(key: { slug: string } | { domain: string }): Promise<PublishedSite | null> {
+  const where =
+    "slug" in key
+      ? eq(schema.site.slug, key.slug)
+      : and(eq(schema.site.customDomain, key.domain), isNotNull(schema.site.customDomainVerifiedAt));
   const [row] = await getDb()
     .select()
     .from(schema.site)
-    .where(and(eq(schema.site.slug, slug), isNotNull(schema.site.publishedContent)))
+    .where(and(where, isNotNull(schema.site.publishedContent)))
     .limit(1);
   if (!row) return null;
   const record = toRecord(row);
-  return record.published ? { placeId: record.placeId, published: record.published } : null;
+  if (!record.published || !record.slug) return null;
+  return {
+    placeId: record.placeId,
+    slug: record.slug,
+    published: record.published,
+    domain: record.customDomainVerified ? record.customDomain : null,
+  };
+}
+
+/* ---------- Owners' own domains ---------- */
+
+export async function domainTaken(domain: string, exceptSiteId: string): Promise<boolean> {
+  const [row] = await getDb()
+    .select({ id: schema.site.id })
+    .from(schema.site)
+    .where(and(eq(schema.site.customDomain, domain), ne(schema.site.id, exceptSiteId)))
+    .limit(1);
+  return Boolean(row);
+}
+
+export async function setCustomDomain(userId: string, siteId: string, domain: string | null): Promise<void> {
+  await getDb()
+    .update(schema.site)
+    .set({ customDomain: domain, customDomainVerifiedAt: null })
+    .where(and(eq(schema.site.id, siteId), eq(schema.site.userId, userId)));
+}
+
+export async function markDomainVerified(userId: string, siteId: string, verified: boolean): Promise<void> {
+  await getDb()
+    .update(schema.site)
+    .set({ customDomainVerifiedAt: verified ? new Date() : null })
+    .where(and(eq(schema.site.id, siteId), eq(schema.site.userId, userId)));
+}
+
+/** Domains of an owner's sites, so they can be released when the account goes. */
+export async function domainsOf(userId: string, siteId?: string): Promise<string[]> {
+  const rows = await getDb()
+    .select({ domain: schema.site.customDomain })
+    .from(schema.site)
+    .where(siteId ? and(eq(schema.site.userId, userId), eq(schema.site.id, siteId)) : eq(schema.site.userId, userId));
+  return rows.map((r) => r.domain).filter((d): d is string => Boolean(d));
 }
 
 /* ---------- Chat with the AI editor ---------- */

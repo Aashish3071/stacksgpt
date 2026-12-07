@@ -38,7 +38,15 @@ get schema.org data, their own `robots.txt`, `sitemap.xml` and a share image
 all their data in Account settings (`app/studio/account`). Visitors can report
 a site at `/report`; reports are in the `site_report` table.
 
-Not built yet: custom domains, and verifying that the person signing in owns
+Owners can connect their own domain from the publish panel
+(`app/studio/sites/[id]/domain`). The domain is added to the Vercel project
+through its API (`lib/domains/vercel.ts`, needs `VERCEL_API_TOKEN` and
+`VERCEL_PROJECT_ID`), the owner adds the DNS record shown, and Vercel issues
+the HTTPS certificate. `middleware.ts` sends any host that is not ours to
+`/s/{domain}`, which serves the site only once the domain is verified; the
+StacksGPT address then forwards to it.
+
+Not built yet: verifying that the person signing in owns
 the listing. Until verification exists, anyone signed in can publish a site
 for any listing.
 

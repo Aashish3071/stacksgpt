@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isOwnHost } from "@/lib/domains/names";
 import { SITES_DOMAIN, slugFromHost } from "@/lib/sites/address";
 
 /**
@@ -7,6 +8,7 @@ import { SITES_DOMAIN, slugFromHost } from "@/lib/sites/address";
  *   app.stacksgpt.com   the builder, whose pages live under /studio
  *
  *   {slug}.stacksgpt.com  a published customer website, served from /s/{slug}
+ *   www.ownerdomain.com   the same, on the owner's own domain, from /s/{domain}
  *
  * On the app host, /new is served from /studio/new, and /studio/new
  * redirects to /new so addresses stay clean. On the marketing host in
@@ -37,13 +39,22 @@ export function middleware(request: NextRequest) {
   // and sitemap.xml.
   const slug = slugFromHost(host);
   const onSite = Boolean(slug) && !isAppHost(host);
+  const hostname = host.toLowerCase().replace(/:\d+$/, "");
+  const isCustom = !slug && Boolean(hostname) && !isOwnHost(hostname) && !isAppHost(host);
   if (onSite && SITE_FILES.test(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = `/s/${slug}${pathname}`;
     return NextResponse.rewrite(url);
   }
 
-  if (PASSTHROUGH.test(pathname)) return NextResponse.next();
+  if (PASSTHROUGH.test(pathname) && !(isCustom && SITE_FILES.test(pathname))) return NextResponse.next();
+
+  // An owner's own domain (www.smilepark.co.uk): the page looks it up.
+  if (isCustom) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/s/${hostname}${pathname === "/" ? "" : pathname}`;
+    return NextResponse.rewrite(url);
+  }
 
   if (onSite) {
     const url = request.nextUrl.clone();

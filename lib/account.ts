@@ -1,6 +1,8 @@
 import "server-only";
 import { eq, inArray } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
+import { removeDomain } from "@/lib/domains/vercel";
+import { domainsOf } from "@/lib/sites/store";
 
 /**
  * Everything we hold about an owner, for "Download my data", and deleting
@@ -60,5 +62,7 @@ export async function renameUser(userId: string, name: string): Promise<void> {
  * history.
  */
 export async function deleteAccount(userId: string): Promise<void> {
+  // Release owners' own domains so they can be used elsewhere.
+  for (const domain of await domainsOf(userId)) await removeDomain(domain).catch(() => {});
   await getDb().delete(schema.user).where(eq(schema.user.id, userId));
 }

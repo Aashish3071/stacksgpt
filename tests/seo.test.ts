@@ -10,7 +10,7 @@ describe("published site SEO", () => {
   const site = { placeId: place.id, published: { content, category: "dentist" as const, at: new Date() } };
 
   it("describes the business with its schema.org type", () => {
-    const ld = localBusinessJsonLd("smile-park", { site, place });
+    const ld = localBusinessJsonLd("https://smile-park.example.com", { site, place });
     expect(ld["@type"]).toBe("Dentist");
     expect(ld.name).toBe(place.name);
     expect(ld.address).toBe(place.address);
@@ -18,8 +18,8 @@ describe("published site SEO", () => {
   });
 
   it("resolves photo paths against the site's origin", () => {
-    expect(absolute("smile-park", "/api/places/photo?x=1")).toMatch(/^https?:\/\/[^/]+\/api\/places\/photo\?x=1$/);
-    expect(absolute("smile-park", "https://example.com/a.jpg")).toBe("https://example.com/a.jpg");
+    expect(absolute("https://smile-park.example.com", "/api/places/photo?x=1")).toMatch(/^https?:\/\/[^/]+\/api\/places\/photo\?x=1$/);
+    expect(absolute("https://smile-park.example.com", "https://example.com/a.jpg")).toBe("https://example.com/a.jpg");
   });
 
   it("cannot break out of the script tag", () => {

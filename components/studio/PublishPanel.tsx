@@ -166,6 +166,12 @@ export function PublishPanel(props: Props) {
                 {error}
               </p>
             )}
+
+            <a className="pub-domain" href={`/studio/sites/${siteId}/domain`}>
+              <Icon name="globe" size={16} />
+              Use your own domain
+              <Icon name="chevronRight" size={14} />
+            </a>
           </div>
           <div className="pub-foot">
             <span>Published {new Intl.DateTimeFormat("en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(live.publishedAt))}</span>

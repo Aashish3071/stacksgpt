@@ -11,7 +11,7 @@ const LATIN = /^[\p{Script=Latin}\p{N}\p{P}\p{S}\s]+$/u;
 /** The preview image shown when a published site's link is shared. */
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const data = await loadPublished(slug);
+  const data = await loadPublished(decodeURIComponent(slug));
   if (!data?.place) return new Response("Not found", { status: 404 });
   const { place, site } = data;
 
