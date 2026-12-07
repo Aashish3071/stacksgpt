@@ -25,7 +25,7 @@ function pastedListing(next: string): string | null {
   return shown.length > 60 ? `${shown.slice(0, 57)}…` : shown;
 }
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; deleted?: string; link?: string; reset?: string }> }) {
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; deleted?: string; link?: string; reset?: string; mode?: string }> }) {
   const params = await searchParams;
   const next = safeNext(params.next);
   if (await getCurrentUser()) redirect(next);
@@ -40,47 +40,70 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           {t.signIn.deleted}
         </p>
       )}
-      <main className="st-wrap st-signin">
-        <div className="st-signin-copy">
-          {pasted && (
-            <ol className="st-journey" aria-label={t.signIn.journeyLabel}>
-              {t.signIn.journey.map((step, i) => (
-                <li key={step} className={i === 0 ? "is-done" : i === 1 ? "is-current" : ""} aria-current={i === 1 ? "step" : undefined}>
-                  <span className="st-journey-dot" aria-hidden>
-                    {i === 0 ? <Icon name="check" size={13} /> : i + 1}
-                  </span>
-                  {step}
+      <main className="st-auth">
+        <section className="st-auth-brand" aria-labelledby="st-auth-title">
+          <div className="st-auth-brand-in">
+            {pasted && (
+              <ol className="st-journey" aria-label={t.signIn.journeyLabel}>
+                {t.signIn.journey.map((step, i) => (
+                  <li key={step} className={i === 0 ? "is-done" : i === 1 ? "is-current" : ""} aria-current={i === 1 ? "step" : undefined}>
+                    <span className="st-journey-dot" aria-hidden>
+                      {i === 0 ? <Icon name="check" size={13} /> : i + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            )}
+            <h1 id="st-auth-title">{pasted ? t.signIn.continueTitle : t.signIn.title}</h1>
+            <p className="st-auth-lead">{pasted ? t.signIn.continueLead : t.signIn.lead}</p>
+            {pasted && (
+              <p className="st-pasted">
+                <Icon name="pin" size={16} />
+                <span className="st-visually-hidden">{t.signIn.pastedLabel}: </span>
+                <span className="st-pasted-text">{pasted}</span>
+              </p>
+            )}
+            <ul className="st-ticks">
+              {t.signIn.ticks.map((line) => (
+                <li key={line}>
+                  <Icon name="check" />
+                  {line}
                 </li>
               ))}
-            </ol>
-          )}
-          <h1>{pasted ? t.signIn.continueTitle : t.signIn.title}</h1>
-          <p className="st-lead">{pasted ? t.signIn.continueLead : t.signIn.lead}</p>
-          {pasted && (
-            <p className="st-pasted">
-              <Icon name="pin" size={16} />
-              <span className="st-visually-hidden">{t.signIn.pastedLabel}: </span>
-              <span className="st-pasted-text">{pasted}</span>
-            </p>
-          )}
-          <ul className="st-ticks">
-            {t.signIn.ticks.map((line) => (
-              <li key={line}>
-                <Icon name="check" />
-                {line}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <SignInPanel
-          google={googleSignInEnabled}
-          email={emailSignInEnabled}
-          dev={devSignInEnabled}
-          next={next}
-          linkError={params.link === "expired"}
-          resetDone={params.reset === "done"}
-          t={t.signIn}
-        />
+            </ul>
+            {/* A small drawing of a website taking shape. */}
+            <div className="st-auth-mock" aria-hidden>
+              <div className="st-auth-mock-bar">
+                <i />
+                <i />
+                <i />
+              </div>
+              <div className="st-auth-mock-hero">
+                <b />
+                <b />
+                <span />
+              </div>
+              <div className="st-auth-mock-row">
+                <em />
+                <em />
+                <em />
+              </div>
+            </div>
+          </div>
+        </section>
+        <section className="st-auth-side">
+          <SignInPanel
+            google={googleSignInEnabled}
+            email={emailSignInEnabled}
+            dev={devSignInEnabled}
+            next={next}
+            linkError={params.link === "expired"}
+            resetDone={params.reset === "done"}
+            initialMode={params.mode === "login" ? "login" : params.mode === "signup" || next.startsWith("/studio/new") ? "signup" : "login"}
+            t={t.signIn}
+          />
+        </section>
       </main>
     </>
   );

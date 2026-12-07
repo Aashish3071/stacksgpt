@@ -28,7 +28,8 @@ export default async function AccountPage() {
       <main className="st-wrap st-page st-acct">
         <h1>{t.title}</h1>
 
-        <section className="st-card st-acct-card">
+        <section className="st-card st-acct-card st-acct-profile">
+          <div className="st-acct-banner" aria-hidden />
           <div className="st-acct-head">
             <span className="st-acct-avatar" aria-hidden>
               {display.charAt(0).toUpperCase()}

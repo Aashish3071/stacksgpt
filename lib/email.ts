@@ -7,7 +7,7 @@ function escape(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-type EmailKind = "signInEmail" | "resetEmail";
+type EmailKind = "signInEmail" | "resetEmail" | "verifyEmail";
 
 /** The sign-in email, as HTML and plain text. Exported for tests. */
 export function signInEmail(url: string, locale: UiLocale) {
@@ -17,6 +17,11 @@ export function signInEmail(url: string, locale: UiLocale) {
 /** The email with a link to choose a new password. */
 export function resetEmail(url: string, locale: UiLocale) {
   return buildEmail("resetEmail", url, locale);
+}
+
+/** The email that confirms a new account's address. */
+export function verifyEmail(url: string, locale: UiLocale) {
+  return buildEmail("verifyEmail", url, locale);
 }
 
 function buildEmail(kind: EmailKind, url: string, locale: UiLocale) {
@@ -42,6 +47,11 @@ export async function sendSignInEmail(to: string, url: string, locale: UiLocale)
 /** Sends the link to choose a new password. */
 export async function sendResetEmail(to: string, url: string, locale: UiLocale): Promise<void> {
   await send(to, url, resetEmail(url, locale), "password link");
+}
+
+/** Sends the link that confirms a new account's email address. */
+export async function sendVerifyEmail(to: string, url: string, locale: UiLocale): Promise<void> {
+  await send(to, url, verifyEmail(url, locale), "confirm link");
 }
 
 async function send(to: string, url: string, { subject, html, text }: { subject: string; html: string; text: string }, label: string) {
