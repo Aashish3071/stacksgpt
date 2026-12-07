@@ -145,6 +145,11 @@ export const it: Messages = {
     legalAnd: "e la",
     legalPrivacy: "nostra informativa sulla privacy",
     legalAfter: ".",
+    continueTitle: "Manca un solo passo al Suo sito",
+    continueLead: "Acceda con Google per continuare. Conserviamo la scheda che ha incollato e creiamo subito dopo il Suo sito.",
+    pastedLabel: "La Sua scheda",
+    journeyLabel: "Passi verso il Suo sito",
+    journey: ["Incolli la scheda", "Acceda", "Controlli e pubblichi"],
   },
 
   newSite: {
@@ -189,6 +194,7 @@ export const it: Messages = {
     chooseType: "Scelga che tipo di attività è.",
     noListing: "Non ha ancora una scheda Google?",
     back: "Torna ai Suoi siti",
+    searchAgain: "No, cerca di nuovo",
   },
 
   categoryGroups: {
@@ -233,5 +239,6 @@ export const it: Messages = {
     notGoogle: "Questo link non è di Google Maps. Apra la Sua attività su Google Maps, tocchi «Condividi» e copi il link.",
     tooShort: "Scriva una parte più lunga del nome della Sua attività.",
     unreadable: "Non riusciamo a leggere questo link. Provi a scrivere nome e città dell’attività, ad esempio «Smile Park Dental, Milano».",
+    notBusiness: "Questo è un indirizzo, non la scheda di un’attività. Cerchi la Sua attività per nome, oppure apra la sua scheda su Google Maps e condivida quel link.",
   },
 };
