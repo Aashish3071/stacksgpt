@@ -58,7 +58,7 @@ export const builderEn = {
     save: "Save",
     saving: "Saving…",
     email: "Email",
-    emailHint: "This is the Google account you sign in with.",
+    emailHint: "This is the email address you sign in with.",
     dataTitle: "Your data",
     dataTextBefore: "Download a copy of everything we keep about you: your profile, your websites, their history and your chats with the AI editor. Read the",
     dataPrivacy: "Privacy Policy",
@@ -79,6 +79,14 @@ export const builderEn = {
     deleting: "Deleting…",
     deleteButton: "Delete my account",
     back: "Back to your websites",
+    passwordTitle: "Password",
+    passwordLeadNone: "Set a password to sign in with your email and password, without waiting for a link.",
+    passwordLeadSet: "You can sign in with your email address and this password.",
+    currentPassword: "Current password",
+    newPassword: "New password",
+    passwordHint: "At least 8 characters.",
+    setPassword: "Set password",
+    changePassword: "Change password",
   },
 
   editor: {
@@ -377,6 +385,10 @@ export const builderEn = {
     reportReason: "Please choose a reason.",
     reportDetails: "Please keep the details under 2,000 characters.",
     reportEmail: "Please check your email address.",
+    passwordSaved: "Your password is saved.",
+    passwordWrong: "Your current password is not right.",
+    passwordShort: "Please use at least 8 characters.",
+    passwordLong: "Please use at most 128 characters.",
   },
 };
 

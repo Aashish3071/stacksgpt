@@ -49,7 +49,7 @@ export const builderPl: Builder = {
     save: "Zapisz",
     saving: "Zapisuję…",
     email: "E-mail",
-    emailHint: "To konto Google, którym się logujesz.",
+    emailHint: "To adres e-mail, którym się logujesz.",
     dataTitle: "Twoje dane",
     dataTextBefore:
       "Pobierz kopię wszystkiego, co o Tobie przechowujemy: profil, strony, ich historię i rozmowy z edytorem AI. Przeczytaj",
@@ -75,6 +75,14 @@ export const builderPl: Builder = {
     deleting: "Usuwam…",
     deleteButton: "Usuń moje konto",
     back: "Wróć do swoich stron",
+    passwordTitle: "Hasło",
+    passwordLeadNone: "Ustaw hasło, aby logować się e-mailem i hasłem, bez czekania na link.",
+    passwordLeadSet: "Możesz logować się adresem e-mail i tym hasłem.",
+    currentPassword: "Obecne hasło",
+    newPassword: "Nowe hasło",
+    passwordHint: "Co najmniej 8 znaków.",
+    setPassword: "Ustaw hasło",
+    changePassword: "Zmień hasło",
   },
   editor: {
     metaTitle: "Edytuj stronę",
@@ -349,5 +357,9 @@ export const builderPl: Builder = {
     reportReason: "Wybierz powód.",
     reportDetails: "Szczegóły mogą mieć najwyżej 2000 znaków.",
     reportEmail: "Sprawdź adres e-mail.",
+    passwordSaved: "Hasło zostało zapisane.",
+    passwordWrong: "Obecne hasło jest nieprawidłowe.",
+    passwordShort: "Użyj co najmniej 8 znaków.",
+    passwordLong: "Użyj najwyżej 128 znaków.",
   },
 };

@@ -49,7 +49,7 @@ export const builderIt: Builder = {
     save: "Salva",
     saving: "Salvataggio…",
     email: "Email",
-    emailHint: "È l’account Google con cui accede.",
+    emailHint: "È l’indirizzo email con cui accede.",
     dataTitle: "I Suoi dati",
     dataTextBefore:
       "Scarichi una copia di tutto ciò che conserviamo su di Lei: profilo, siti, cronologia e conversazioni con l’editor IA. Legga la",
@@ -73,6 +73,14 @@ export const builderIt: Builder = {
     deleting: "Eliminazione…",
     deleteButton: "Elimina il mio account",
     back: "Torna ai Suoi siti",
+    passwordTitle: "Password",
+    passwordLeadNone: "Imposti una password per accedere con email e password, senza attendere un link.",
+    passwordLeadSet: "Può accedere con il Suo indirizzo email e questa password.",
+    currentPassword: "Password attuale",
+    newPassword: "Nuova password",
+    passwordHint: "Almeno 8 caratteri.",
+    setPassword: "Imposta password",
+    changePassword: "Cambia password",
   },
   editor: {
     metaTitle: "Modifica sito",
@@ -346,5 +354,9 @@ export const builderIt: Builder = {
     reportReason: "Scelga un motivo.",
     reportDetails: "I dettagli devono avere meno di 2.000 caratteri.",
     reportEmail: "Controlli il Suo indirizzo email.",
+    passwordSaved: "La Sua password è salvata.",
+    passwordWrong: "La password attuale non è corretta.",
+    passwordShort: "Usi almeno 8 caratteri.",
+    passwordLong: "Usi al massimo 128 caratteri.",
   },
 };

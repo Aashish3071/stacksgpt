@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { authClient } from "@/lib/auth-client";
 import { en, type Messages } from "@/lib/i18n/messages/en";
@@ -23,6 +23,7 @@ export function SignInPanel({
   dev,
   next = "/studio",
   linkError = false,
+  resetDone = false,
   t = en.signIn,
 }: {
   google: boolean;
@@ -32,13 +33,55 @@ export function SignInPanel({
   next?: string;
   /** The owner came back from an expired or used email link. */
   linkError?: boolean;
+  /** The owner has just chosen a password. */
+  resetDone?: boolean;
   t?: Messages["signIn"];
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(linkError ? t.linkExpired : null);
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sentKind, setSentKind] = useState<"link" | "reset">("link");
   const [resent, setResent] = useState(false);
+  const [mode, setMode] = useState<"link" | "password">(resetDone ? "password" : "link");
+  const [address, setAddress] = useState("");
+  const emailRef = useRef<HTMLInputElement>(null);
+
+  async function withPassword(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const password = String(new FormData(e.currentTarget).get("password") ?? "");
+    setBusy(true);
+    setError(null);
+    const { error } = await authClient.signIn.email({ email: address.trim(), password });
+    if (error) {
+      setError(t.passwordWrong);
+      setBusy(false);
+      return;
+    }
+    router.push(next);
+    router.refresh();
+  }
+
+  async function requestReset(target: string): Promise<boolean> {
+    setBusy(true);
+    setError(null);
+    const { error } = await authClient.requestPasswordReset({ email: target, redirectTo: "/studio/reset-password" });
+    setBusy(false);
+    if (error) {
+      setError(t.emailFailed);
+      return false;
+    }
+    return true;
+  }
+
+  async function forgot() {
+    if (!emailRef.current?.reportValidity()) return;
+    const target = address.trim();
+    if (await requestReset(target)) {
+      setSentKind("reset");
+      setSentTo(target);
+    }
+  }
 
   async function sendLink(address: string): Promise<boolean> {
     setBusy(true);
@@ -60,14 +103,18 @@ export function SignInPanel({
   async function withEmail(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const address = String(new FormData(e.currentTarget).get("email") ?? "").trim();
+    if (mode === "password") return;
     if (!address) return;
-    if (await sendLink(address)) setSentTo(address);
+    if (await sendLink(address)) {
+      setSentKind("link");
+      setSentTo(address);
+    }
   }
 
   async function resend() {
     if (!sentTo) return;
     setResent(false);
-    if (await sendLink(sentTo)) setResent(true);
+    if (await (sentKind === "reset" ? requestReset(sentTo) : sendLink(sentTo))) setResent(true);
   }
 
   async function withGoogle() {
@@ -107,11 +154,11 @@ export function SignInPanel({
         </span>
         <h2>{t.sentTitle}</h2>
         <p className="st-sent-text">
-          {t.sentText.split("{email}")[0]}
+          {(sentKind === "reset" ? t.resetSentText : t.sentText).split("{email}")[0]}
           <b>{sentTo}</b>
-          {t.sentText.split("{email}")[1]}
+          {(sentKind === "reset" ? t.resetSentText : t.sentText).split("{email}")[1]}
         </p>
-        <p className="st-hint">{t.sentHint}</p>
+        {sentKind === "link" && <p className="st-hint">{t.sentHint}</p>}
         <div className="st-sent-actions">
           <button type="button" className="st-btn st-btn-ghost" onClick={() => void resend()} disabled={busy}>
             {busy ? t.emailSending : resent ? t.resent : t.resend}
@@ -158,15 +205,60 @@ export function SignInPanel({
               <span>{t.or}</span>
             </p>
           )}
-          <form className="st-email" onSubmit={withEmail}>
+          {resetDone && (
+            <p className="st-success" role="status">
+              <Icon name="check" size={15} />
+              {t.resetDone}
+            </p>
+          )}
+          <form className="st-email" onSubmit={mode === "password" ? withPassword : withEmail}>
             <label className="st-field">
               <span>{t.emailLabel}</span>
-              <input name="email" type="email" required autoComplete="email" inputMode="email" placeholder={t.emailPlaceholder} />
+              <input
+                ref={emailRef}
+                name="email"
+                type="email"
+                required
+                autoComplete={mode === "password" ? "username" : "email"}
+                inputMode="email"
+                placeholder={t.emailPlaceholder}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
             </label>
+            {mode === "password" && (
+              <label className="st-field">
+                <span>{t.passwordLabel}</span>
+                <input name="password" type="password" required autoComplete="current-password" maxLength={128} autoFocus={!resetDone} />
+              </label>
+            )}
             <button className="st-btn" disabled={busy}>
-              <Icon name="mail" size={16} />
-              {busy ? t.emailSending : t.emailButton}
+              {mode === "password" ? (
+                busy ? t.signingIn : t.passwordButton
+              ) : (
+                <>
+                  <Icon name="mail" size={16} />
+                  {busy ? t.emailSending : t.emailButton}
+                </>
+              )}
             </button>
+            <div className="st-email-alt">
+              <button
+                type="button"
+                className="st-link-btn"
+                onClick={() => {
+                  setMode(mode === "password" ? "link" : "password");
+                  setError(null);
+                }}
+              >
+                {mode === "password" ? t.useLink : t.usePassword}
+              </button>
+              {mode === "password" && (
+                <button type="button" className="st-link-btn" onClick={() => void forgot()} disabled={busy}>
+                  {t.forgot}
+                </button>
+              )}
+            </div>
           </form>
         </>
       )}

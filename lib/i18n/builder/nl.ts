@@ -49,7 +49,7 @@ export const builderNl: Builder = {
     save: "Opslaan",
     saving: "Opslaan…",
     email: "E-mail",
-    emailHint: "Dit is het Google-account waarmee u inlogt.",
+    emailHint: "Dit is het e-mailadres waarmee u inlogt.",
     dataTitle: "Uw gegevens",
     dataTextBefore:
       "Download een kopie van alles wat we over u bewaren: uw profiel, uw websites, hun geschiedenis en uw gesprekken met de AI-editor. Lees het",
@@ -71,6 +71,14 @@ export const builderNl: Builder = {
     deleting: "Verwijderen…",
     deleteButton: "Mijn account verwijderen",
     back: "Terug naar uw websites",
+    passwordTitle: "Wachtwoord",
+    passwordLeadNone: "Stel een wachtwoord in om met uw e-mail en wachtwoord in te loggen, zonder op een link te wachten.",
+    passwordLeadSet: "U kunt inloggen met uw e-mailadres en dit wachtwoord.",
+    currentPassword: "Huidig wachtwoord",
+    newPassword: "Nieuw wachtwoord",
+    passwordHint: "Minstens 8 tekens.",
+    setPassword: "Wachtwoord instellen",
+    changePassword: "Wachtwoord wijzigen",
   },
   editor: {
     metaTitle: "Website bewerken",
@@ -343,5 +351,9 @@ export const builderNl: Builder = {
     reportReason: "Kies een reden.",
     reportDetails: "Houd de details onder de 2.000 tekens.",
     reportEmail: "Controleer uw e-mailadres.",
+    passwordSaved: "Uw wachtwoord is opgeslagen.",
+    passwordWrong: "Uw huidige wachtwoord klopt niet.",
+    passwordShort: "Gebruik minstens 8 tekens.",
+    passwordLong: "Gebruik hoogstens 128 tekens.",
   },
 };

@@ -2609,3 +2609,12 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-sent-text { font-size:15px; line-height:1.5; color:var(--st-ink-2); overflow-wrap:anywhere }
 .st-sent-actions { display:grid; gap:8px; justify-items:center; width:100% }
 .st-sent-actions .st-btn { width:100%; justify-content:center }
+
+/* Password sign-in */
+.st-email-alt { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 14px; font-size:13px }
+.st-email-alt .st-link-btn { font-size:13px }
+.st-success { display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:var(--st-r); background:#e7f5ec; color:var(--st-ok); font-size:14px }
+.st-reset { display:grid; gap:16px; max-width:460px; margin:0 auto }
+.st-acct-password { display:grid; gap:14px; max-width:420px }
+.st-acct-password > p:first-child { color:var(--st-muted) }
+.st-acct-password .st-btn { justify-self:start }

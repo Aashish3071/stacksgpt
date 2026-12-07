@@ -49,7 +49,7 @@ export const builderFr: Builder = {
     save: "Enregistrer",
     saving: "Enregistrement…",
     email: "E-mail",
-    emailHint: "C’est le compte Google avec lequel vous vous connectez.",
+    emailHint: "C’est l’adresse e-mail avec laquelle vous vous connectez.",
     dataTitle: "Vos données",
     dataTextBefore:
       "Téléchargez une copie de tout ce que nous conservons à votre sujet : votre profil, vos sites, leur historique et vos échanges avec l’éditeur IA. Consultez la",
@@ -73,6 +73,14 @@ export const builderFr: Builder = {
     deleting: "Suppression…",
     deleteButton: "Supprimer mon compte",
     back: "Retour à vos sites",
+    passwordTitle: "Mot de passe",
+    passwordLeadNone: "Définissez un mot de passe pour vous connecter avec votre e-mail et ce mot de passe, sans attendre de lien.",
+    passwordLeadSet: "Vous pouvez vous connecter avec votre adresse e-mail et ce mot de passe.",
+    currentPassword: "Mot de passe actuel",
+    newPassword: "Nouveau mot de passe",
+    passwordHint: "Au moins 8 caractères.",
+    setPassword: "Définir le mot de passe",
+    changePassword: "Changer le mot de passe",
   },
   editor: {
     metaTitle: "Modifier le site",
@@ -346,5 +354,9 @@ export const builderFr: Builder = {
     reportReason: "Veuillez choisir un motif.",
     reportDetails: "Veuillez limiter les détails à 2 000 caractères.",
     reportEmail: "Veuillez vérifier votre adresse e-mail.",
+    passwordSaved: "Votre mot de passe est enregistré.",
+    passwordWrong: "Votre mot de passe actuel n’est pas correct.",
+    passwordShort: "Utilisez au moins 8 caractères.",
+    passwordLong: "Utilisez au maximum 128 caractères.",
   },
 };

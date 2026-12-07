@@ -14,8 +14,11 @@ owner can edit. One Next.js app serves two hosts:
 
 1. The owner signs in with Google or with a one-time link sent to their email
    (better-auth magic link, 15 minutes, sent through Resend: `RESEND_API_KEY`,
-   `EMAIL_FROM`; locally the link is printed in the server log). Email/password
-   is only for local testing (`DEV_SIGN_IN=1`).
+   `EMAIL_FROM`; locally the link is printed in the server log). Returning owners
+   can also use a password: they set one in Account settings, or through
+   "Forgot your password?" on the sign-in page (a reset link by email). New
+   accounts cannot be created with a password, except for local testing
+   (`DEV_SIGN_IN=1`).
 2. They paste a Google Maps link or type their business name and city
    (`lib/places/resolve.ts`), pick their listing and confirm the category.
 3. A first draft is written from the listing (`lib/sites/copy.ts`, falling

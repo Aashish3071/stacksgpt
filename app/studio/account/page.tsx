@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { DeleteAccountForm, RenameForm } from "@/components/studio/AccountForms";
+import { DeleteAccountForm, PasswordForm, RenameForm } from "@/components/studio/AccountForms";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
 import { listSites } from "@/lib/sites/store";
+import { hasPassword } from "@/lib/account";
+import { emailSignInEnabled } from "@/lib/env";
 import type { Metadata } from "next";
 import { getBuilder } from "@/lib/i18n/builder/server";
 
@@ -15,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
   const user = await requireUser("/studio/account");
-  const sites = await listSites(user.id);
+  const [sites, passwordSet] = await Promise.all([listSites(user.id), hasPassword(user.id)]);
   const liveCount = sites.filter((s) => s.published).length;
   const t = (await getBuilder()).b.account;
 
@@ -34,6 +36,13 @@ export default async function AccountPage() {
             <span className="st-hint">{t.emailHint}</span>
           </div>
         </section>
+
+        {emailSignInEnabled && (
+          <section className="st-card st-acct-card">
+            <h2>{t.passwordTitle}</h2>
+            <PasswordForm hasPassword={passwordSet} />
+          </section>
+        )}
 
         <section className="st-card st-acct-card">
           <h2>{t.dataTitle}</h2>

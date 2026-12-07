@@ -49,7 +49,7 @@ export const builderDe: Builder = {
     save: "Speichern",
     saving: "Wird gespeichert…",
     email: "E-Mail",
-    emailHint: "Mit diesem Google-Konto melden Sie sich an.",
+    emailHint: "Mit dieser E-Mail-Adresse melden Sie sich an.",
     dataTitle: "Ihre Daten",
     dataTextBefore:
       "Laden Sie eine Kopie aller Daten herunter, die wir über Sie speichern: Ihr Profil, Ihre Websites, deren Verlauf und Ihre Chats mit dem KI-Editor. In der",
@@ -71,6 +71,14 @@ export const builderDe: Builder = {
     deleting: "Wird gelöscht…",
     deleteButton: "Mein Konto löschen",
     back: "Zurück zu Ihren Websites",
+    passwordTitle: "Passwort",
+    passwordLeadNone: "Legen Sie ein Passwort fest, um sich mit E-Mail und Passwort anzumelden, ohne auf einen Link zu warten.",
+    passwordLeadSet: "Sie können sich mit Ihrer E-Mail-Adresse und diesem Passwort anmelden.",
+    currentPassword: "Aktuelles Passwort",
+    newPassword: "Neues Passwort",
+    passwordHint: "Mindestens 8 Zeichen.",
+    setPassword: "Passwort festlegen",
+    changePassword: "Passwort ändern",
   },
   editor: {
     metaTitle: "Website bearbeiten",
@@ -343,5 +351,9 @@ export const builderDe: Builder = {
     reportReason: "Bitte wählen Sie einen Grund.",
     reportDetails: "Bitte halten Sie die Details unter 2.000 Zeichen.",
     reportEmail: "Bitte prüfen Sie Ihre E-Mail-Adresse.",
+    passwordSaved: "Ihr Passwort ist gespeichert.",
+    passwordWrong: "Ihr aktuelles Passwort ist nicht richtig.",
+    passwordShort: "Bitte verwenden Sie mindestens 8 Zeichen.",
+    passwordLong: "Bitte verwenden Sie höchstens 128 Zeichen.",
   },
 };

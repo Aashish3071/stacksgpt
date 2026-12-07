@@ -6,7 +6,7 @@ import { magicLink } from "better-auth/plugins";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb, schema } from "@/lib/db";
-import { sendSignInEmail } from "@/lib/email";
+import { sendResetEmail, sendSignInEmail } from "@/lib/email";
 import { devSignInEnabled, emailSignInEnabled, env, googleSignInEnabled } from "@/lib/env";
 import { getLocale } from "@/lib/i18n/server";
 
@@ -50,7 +50,19 @@ function createAuth() {
           },
         }
       : {},
-    emailAndPassword: { enabled: devSignInEnabled, autoSignIn: true },
+    // Passwords are for returning owners: an account starts with Google or an
+    // email link, and the owner may then set a password (Account settings, or
+    // "Forgot password" on the sign-in page). Only local testing signs up with one.
+    emailAndPassword: {
+      enabled: devSignInEnabled || emailSignInEnabled,
+      disableSignUp: !devSignInEnabled,
+      autoSignIn: true,
+      minPasswordLength: 8,
+      maxPasswordLength: 128,
+      resetPasswordTokenExpiresIn: 60 * 60,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, url }) => sendResetEmail(user.email, url, await getLocale().catch(() => "en" as const)),
+    },
     plugins: [
       ...(emailSignInEnabled
         ? [
