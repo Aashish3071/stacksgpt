@@ -4,11 +4,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { landingPath, LOCALE_NAMES, LOCALE_PARAM, UI_LOCALES, type UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES } from "@/lib/i18n/messages";
+import { PRICING } from "@/lib/i18n/pricing";
 import { LogoMark } from "./Illustrations";
 
 /** Header and footer shared by the marketing pages. */
 
-export function MarketingHeader({ locale = "en" }: { locale?: UiLocale }) {
+export function MarketingHeader({ locale = "en", landing = true }: { locale?: UiLocale; landing?: boolean }) {
   const t = MESSAGES[locale].common;
   return (
     <header className="nav wrap">
@@ -17,7 +18,8 @@ export function MarketingHeader({ locale = "en" }: { locale?: UiLocale }) {
         <span>StacksGPT</span>
       </Link>
       <nav className="nav-actions" aria-label={t.signIn}>
-        <LanguageMenu locale={locale} />
+        <Link href="/pricing" className="price-nav">{PRICING[locale].title}</Link>
+        <LanguageMenu locale={locale} landing={landing} />
         <Link href="/studio" className="nav-link">
           {t.signIn}
         </Link>
@@ -77,6 +79,7 @@ export function MarketingFooter({ locale = "en" }: { locale?: UiLocale }) {
         <span>StacksGPT</span>
       </span>
       <nav className="foot-links" aria-label={t.footerNav}>
+        <Link href="/pricing">{PRICING[locale].title}</Link>
         <Link href="/no-listing">{t.noListing}</Link>
         <Link href="/privacy">{t.privacy}</Link>
         <Link href="/terms">{t.terms}</Link>
