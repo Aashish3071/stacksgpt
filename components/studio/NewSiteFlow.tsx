@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition, type FormEvent } from "reac
 import { choosePlaceAction, createSiteAction, lookupAction, type FoundPlace, type LookupResult } from "@/app/studio/actions";
 import { Icon } from "@/components/ui/Icon";
 import type { PlaceCandidate } from "@/lib/places/types";
-import { CATEGORIES } from "@/lib/sites/categories";
+import { CATEGORIES, groupedCategories } from "@/lib/sites/categories";
 import { CATEGORY_IDS, type CategoryId } from "@/lib/sites/content";
 
 type Step =
@@ -14,12 +14,6 @@ type Step =
   | { name: "choose"; candidates: PlaceCandidate[] }
   | { name: "confirm"; place: FoundPlace }
   | { name: "building"; place: FoundPlace; category: CategoryId };
-
-const CATEGORY_HINTS: Record<CategoryId, string> = {
-  dentist: "Treatments, hours and a one-tap call button",
-  therapist: "A calm, private page with a confidential enquiry",
-  interior_designer: "Your work shown properly, with a consultation request",
-};
 
 export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initialQuery?: string }) {
   const [step, setStep] = useState<Step>({ name: "input" });
@@ -172,17 +166,35 @@ export function NewSiteFlow({ demo, initialQuery = "" }: { demo: boolean; initia
             No, search again
           </button>
 
-          <fieldset className="st-cats">
-            <legend>What kind of business is it?</legend>
-            {CATEGORY_IDS.map((id) => (
-              <label key={id} className={`st-cat ${category === id ? "is-on" : ""}`}>
-                <input type="radio" name="category" value={id} checked={category === id} onChange={() => setCategory(id)} />
-                <span className="st-cat-name">{CATEGORIES[id].label}</span>
-                <span className="st-cat-hint">{CATEGORY_HINTS[id]}</span>
-                {step.place.suggestedCategory === id && <span className="st-badge">Suggested</span>}
-              </label>
-            ))}
-          </fieldset>
+          <div className="ed-field st-cat-field">
+            <label className="ed-label" htmlFor="business-type">
+              What kind of business is it?
+            </label>
+            <select
+              id="business-type"
+              value={category ?? ""}
+              onChange={(e) => setCategory(CATEGORY_IDS.includes(e.target.value as CategoryId) ? (e.target.value as CategoryId) : null)}
+            >
+              <option value="" disabled>
+                Choose a type of business
+              </option>
+              {groupedCategories().map(({ group, items }) => (
+                <optgroup key={group} label={group}>
+                  {items.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            {category && (
+              <p className="st-cat-note">
+                {step.place.suggestedCategory === category && <span className="st-badge">Suggested from your listing</span>}
+                {CATEGORIES[category].hint}
+              </p>
+            )}
+          </div>
 
           <div className="st-flow-actions">
             <button type="button" className="st-btn st-btn-lg" onClick={() => onCreate(step.place)} disabled={pending}>

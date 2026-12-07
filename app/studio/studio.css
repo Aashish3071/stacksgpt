@@ -912,6 +912,25 @@
   background: var(--st-accent-soft);
 }
 
+.st-cat-field {
+  display: grid;
+  gap: 8px;
+}
+
+.st-cat-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--st-muted);
+}
+
+.st-cat-note .st-badge {
+  color: var(--st-accent);
+  background: var(--st-accent-soft);
+}
+
 .st-flow-actions {
   display: grid;
   gap: 10px;

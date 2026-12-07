@@ -2,7 +2,24 @@ import { z } from "zod";
 
 /** Shared by the server (validation) and the editor (types). No secrets here. */
 
-export const CATEGORY_IDS = ["dentist", "therapist", "interior_designer"] as const;
+export const CATEGORY_IDS = [
+  "dentist",
+  "doctor",
+  "physiotherapist",
+  "therapist",
+  "veterinarian",
+  "beauty",
+  "fitness",
+  "lawyer",
+  "accountant",
+  "interior_designer",
+  "real_estate",
+  "trades",
+  "restaurant",
+  "education",
+  "photographer",
+  "other",
+] as const;
 export type CategoryId = (typeof CATEGORY_IDS)[number];
 
 export const PALETTE_IDS = ["teal", "blue", "plum", "sage", "clay", "charcoal"] as const;

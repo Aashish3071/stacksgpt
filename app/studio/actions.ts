@@ -60,7 +60,7 @@ async function describe(placeId: string): Promise<FoundPlace | null> {
     rating: place.rating,
     ratingCount: place.ratingCount,
     photoUrl: place.photos[0]?.url,
-    suggestedCategory: suggestCategory(place.types, place.name),
+    suggestedCategory: suggestCategory(place.types, place.name, place.primaryType),
   };
 }
 

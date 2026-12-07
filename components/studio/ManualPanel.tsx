@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { deleteSiteAction } from "@/app/studio/actions";
 import { Icon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
-import { CATEGORIES } from "@/lib/sites/categories";
+import { groupedCategories } from "@/lib/sites/categories";
 import {
   ACTION_LABELS,
   ACTIONS,
@@ -59,10 +59,14 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
       <Group title="Look and feel" open>
         <Field label="Type of business">
           <select value={category} onChange={(e) => changeCategory(e.target.value as CategoryId)}>
-            {CATEGORY_IDS.map((id) => (
-              <option key={id} value={id}>
-                {CATEGORIES[id].label}
-              </option>
+            {groupedCategories().map(({ group, items }) => (
+              <optgroup key={group} label={group}>
+                {items.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </Field>
