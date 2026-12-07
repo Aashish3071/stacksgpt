@@ -2645,3 +2645,18 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-acct-data { display:inline-flex; align-items:center; gap:6px; justify-self:start; font-size:13px; color:var(--st-muted) }
 .st-acct-data:hover { color:var(--st-ink) }
 @media (max-width:600px) { .st-method-password .st-acct-password { padding-left:0 } .st-method-end { margin-left:48px } }
+
+/* Header account menu */
+.st-user-menu { position:relative }
+.st-user-btn { display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 8px 0 4px; border:1px solid transparent; border-radius:999px; background:none; font:inherit; font-size:14px; color:var(--st-ink); cursor:pointer }
+.st-user-btn:hover, .st-user-btn[aria-expanded=true] { background:var(--st-hover); border-color:var(--st-line) }
+.st-user-btn:focus-visible { outline:none; box-shadow:var(--st-ring) }
+.st-user-btn svg { color:var(--st-muted) }
+.st-menu { position:absolute; right:0; top:calc(100% + 6px); z-index:50; min-width:240px; padding:6px; border:1px solid var(--st-line); border-radius:12px; background:var(--st-panel); box-shadow:0 12px 32px rgba(28,22,46,.16) }
+.st-menu-head { padding:10px 10px 12px; margin-bottom:4px; border-bottom:1px solid var(--st-line) }
+.st-menu-name { font-weight:600; color:var(--st-ink) }
+.st-menu-email { font-size:13px; color:var(--st-muted); overflow-wrap:anywhere }
+.st-menu a, .st-menu button { display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px; border:0; border-radius:8px; background:none; font:inherit; font-size:14px; color:var(--st-ink); text-decoration:none; cursor:pointer; text-align:left }
+.st-menu a:hover, .st-menu button:hover, .st-menu a:focus-visible, .st-menu button:focus-visible { background:var(--st-hover); outline:none }
+.st-menu svg { color:var(--st-muted) }
+@media (max-width:600px) { .st-user-btn .st-user-name { display:none } }

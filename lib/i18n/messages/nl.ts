@@ -126,6 +126,9 @@ export const nl: Messages = {
     brandTag: "Websites",
     accountSettings: "Accountinstellingen",
     signOut: "Uitloggen",
+    yourWebsites: "Uw websites",
+    menu: "Accountmenu",
+    editProfile: "Profiel bewerken",
   },
 
   signIn: {

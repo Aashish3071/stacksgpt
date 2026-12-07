@@ -48,11 +48,6 @@ export default async function AccountPage() {
 
         <section className="st-acct-foot">
           <DeleteAccountForm liveCount={liveCount} siteCount={sites.length} />
-          {/* Owners in Europe have the right to a copy of their data (GDPR art. 20). */}
-          <a className="st-acct-data" href="/api/account/export" download>
-            <Icon name="download" size={15} />
-            {t.dataLink}
-          </a>
         </section>
 
         <p className="st-back">

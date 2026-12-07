@@ -133,6 +133,9 @@ export const en = {
     brandTag: "Websites",
     accountSettings: "Account settings",
     signOut: "Sign out",
+    yourWebsites: "Your websites",
+    menu: "Account menu",
+    editProfile: "Edit profile",
   },
 
   signIn: {

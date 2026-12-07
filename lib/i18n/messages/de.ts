@@ -129,6 +129,9 @@ export const de: Messages = {
     brandTag: "Websites",
     accountSettings: "Kontoeinstellungen",
     signOut: "Abmelden",
+    yourWebsites: "Ihre Websites",
+    menu: "Kontomenü",
+    editProfile: "Profil bearbeiten",
   },
 
   signIn: {

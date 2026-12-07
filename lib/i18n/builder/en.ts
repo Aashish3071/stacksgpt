@@ -93,7 +93,6 @@ export const builderEn = {
     cancel: "Cancel",
     nameLabel: "Name",
     edit: "Edit",
-    dataLink: "Download a copy of your data",
     dangerLead: "Permanently delete your account and websites.",
   },
 

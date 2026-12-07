@@ -84,7 +84,6 @@ export const builderDe: Builder = {
     cancel: "Abbrechen",
     nameLabel: "Name",
     edit: "Bearbeiten",
-    dataLink: "Kopie Ihrer Daten herunterladen",
     dangerLead: "Ihr Konto und Ihre Websites endgültig löschen.",
   },
   editor: {
