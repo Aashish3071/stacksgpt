@@ -1,5 +1,7 @@
 export type PlacePhoto = {
   url: string;
+  /** Set on photos the owner uploaded and described. */
+  alt?: string;
   width?: number;
   height?: number;
   /** Photographer credit that Google requires to be shown with the photo. */

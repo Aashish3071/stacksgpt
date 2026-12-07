@@ -25,8 +25,14 @@ export const env = {
   // Sign-in emails are sent through Resend (resend.com).
   resendApiKey: read("RESEND_API_KEY"),
   emailFrom: read("EMAIL_FROM") ?? "StacksGPT <support@stacksgpt.com>",
+  // Vercel Blob store for files owners attach in chat (photos, documents).
+  // Vercel sets this when a Blob store is connected to the project.
+  blobToken: read("BLOB_READ_WRITE_TOKEN"),
   isProduction: process.env.NODE_ENV === "production",
 };
+
+/** Attaching photos and documents in chat needs a Blob store. */
+export const uploadsEnabled = Boolean(read("BLOB_READ_WRITE_TOKEN"));
 
 /** Google sign-in is offered only when both OAuth values are present. */
 export const googleSignInEnabled = Boolean(env.googleClientId && env.googleClientSecret);

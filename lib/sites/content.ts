@@ -70,6 +70,8 @@ export type PrimaryAction = (typeof ACTIONS)[number];
 export const SECTION_IDS = ["about", "services", "reviews", "gallery", "hours", "location", "faq"] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
+export const MAX_OWNER_PHOTOS = 12;
+
 /** Sections whose order the AI can change. Header, hero, closing call and footer stay fixed. */
 export const ORDER_IDS = ["about", "services", "reviews", "gallery", "visit", "faq"] as const;
 export type OrderId = (typeof ORDER_IDS)[number];
@@ -98,6 +100,15 @@ export const SiteContentSchema = z.object({
     items: z.array(z.object({ name: text(60).min(1), description: text(240) })).max(12),
   }),
   faq: z.array(z.object({ q: text(160).min(1), a: text(600) })).max(8),
+  /**
+   * Photos the owner attached in chat (stored in our Blob store, not
+   * Google's). Shown before the Google listing photos; the first one leads
+   * the page.
+   */
+  photos: z
+    .array(z.object({ url: z.url().max(500), alt: text(140).optional() }))
+    .max(MAX_OWNER_PHOTOS)
+    .optional(),
   /** The order of the page's middle sections, as the AI arranged them. Missing means the default. */
   order: z.array(z.enum(ORDER_IDS)).max(ORDER_IDS.length).optional(),
   sections: z.object(Object.fromEntries(SECTION_IDS.map((id) => [id, z.boolean()])) as Record<SectionId, z.ZodBoolean>),

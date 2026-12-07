@@ -164,6 +164,15 @@ export const builderIt: Builder = {
     newLine: "Maiusc + Invio per andare a capo",
     send: "Invia",
     off: "La modifica con IA non è ancora attiva. Riprovi più tardi.",
+    attach: "Allega foto o file",
+    attachHint: "Foto, file PDF, Word o di testo, fino a 10 MB ciascuno",
+    uploading: "Caricamento…",
+    remove: "Rimuovi {name}",
+    tooLarge: "{name} supera i 10 MB.",
+    wrongType: "Non è possibile allegare {name}. Usi una foto o un file PDF, Word o di testo.",
+    tooMany: "Può allegare fino a 6 file alla volta.",
+    uploadFailed: "Impossibile caricare {name}. Riprovi.",
+    dropHere: "Rilasci qui i file per allegarli",
   },
   parts: {
     "Colours and style": "colori e stile",
@@ -173,6 +182,7 @@ export const builderIt: Builder = {
     Questions: "domande",
     "Sections shown": "sezioni visibili",
     "Contact details": "contatti",
+    Photos: "foto",
     Language: "lingua",
   },
   manual: {

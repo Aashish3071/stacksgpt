@@ -3,7 +3,7 @@ import { Editor } from "@/components/studio/Editor";
 import { requireUser } from "@/lib/auth";
 import { getPlace } from "@/lib/places/client";
 import { siteLanguage } from "@/lib/sites/languages";
-import { aiCopyEnabled } from "@/lib/env";
+import { aiCopyEnabled, uploadsEnabled } from "@/lib/env";
 import { siteAddress } from "@/lib/sites/address";
 import { getOwnedSite, listMessages } from "@/lib/sites/store";
 import type { Metadata } from "next";
@@ -53,6 +53,7 @@ export default async function EditSitePage({ params }: { params: Promise<{ id: s
       initialContent={site.content}
       place={place}
       aiEnabled={aiCopyEnabled}
+      uploadsEnabled={uploadsEnabled}
       initialMessages={messages}
       initialSlug={site.slug}
       initialLive={live}

@@ -3,7 +3,7 @@ import { completeJson, extractJson, type ChatMessage } from "@/lib/ai/freemodel"
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "./categories";
 import { ACTIONS, FONT_IDS, LAYOUT_IDS, ORDER_IDS, PALETTE_IDS, PALETTES, SECTION_IDS, SiteContentSchema, type CategoryId, type SiteContent } from "./content";
-import { factsFor } from "./copy";
+import { FACTS_NOTE, factsFor } from "./copy";
 import { FONT_NOTES, LAYOUT_NOTES } from "./design";
 import { LANGUAGE_IDS, LANGUAGES, siteLanguage } from "./languages";
 import { enforceRules, changedParts } from "./rules";
@@ -38,11 +38,11 @@ What can be changed in the website object:
 - language: the website's language code, one of ${LANGUAGE_IDS.map((l) => `"${l}" (${LANGUAGES[l].english})`).join(", ")}.
 Leave "version" and "source" as they are.
 
-Things that come from Google and cannot be changed here: business name, address, opening hours, photos, rating and reviews. If asked, explain that the owner should update their Google Business Profile and the website will follow.
+Things that come from Google and cannot be changed here: business name, address, opening hours, the Google photos, rating and reviews. If asked, explain that the owner should update their Google Business Profile and the website will follow. The owner can add their own photos by attaching them in this chat (the paperclip button, or paste or drag them in); those appear in "photos", first on the site. Owners can also attach documents such as a menu, price list or brochure.
 
 Writing rules:
 - Plain, warm language. Short sentences. Write like the owner, not like a brochure: concrete details about this business, no stock phrases such as "Welcome to", "nestled", "dedicated to", "passionate about", "your trusted partner", "elevate" or "journey", and no em dashes. Keep website text in the website's language (given below) unless the owner asks to change the language; then set "language" and rewrite the text in the new language. No marketing clichés, no exclamation marks, no emojis.
-- Use only facts from the Google listing or that the owner has told you in this conversation. Never invent prices, qualifications, years of experience, awards, team members, equipment or results. If the owner asks for something that needs a fact you do not have, ask them for it and set "site" to null.
+- Use only facts from the Google listing or that the owner has told you in this conversation. Never invent prices, qualifications, years of experience, awards, team members, equipment or results. If the owner asks you to build, redesign or improve the website, do it now with the facts you have and never ask first. Ask a question (and set "site" to null) only when one specific change cannot be made at all without a fact you do not have, such as a price the owner wants listed.
 - No superlatives such as "best", "top", "leading", "world-class", and no promises such as "painless" or "guaranteed", unless the owner gives you that exact wording.
 - Never put a phone number or email on the site unless the owner gave it to you.`;
 
@@ -60,7 +60,7 @@ export function describeTarget(target: string): string {
     about: "the about section",
     services: "the services section",
     reviews: "the reviews section (the reviews themselves come from Google)",
-    gallery: "the photo gallery (the photos come from Google)",
+    gallery: "the photo gallery (the owner's photos and the Google photos)",
     visit: "the opening hours and address section",
     faq: "the questions section",
     cta: "the closing call to action near the bottom",
@@ -115,27 +115,38 @@ export async function chatEdit(input: {
   message: string;
   /** Set when the owner clicked a part of the preview and left a comment on it. */
   target?: string;
+  /** Text read from documents the owner attached to this message. */
+  documents?: { name: string; text: string }[];
+  /** Photos the owner attached to this message; already added to content.photos. */
+  newPhotos?: string[];
 }): Promise<ChatOutcome> {
-  const { place, category, content, history, message, target } = input;
+  const { place, category, content, history, message, target, documents = [], newPhotos = [] } = input;
   const focus = target
     ? `\n\nI clicked on ${describeTarget(target)} and left this comment about it. Change that part; change other parts only if my comment asks for it or the page would not make sense otherwise.`
+    : "";
+
+  const docs = documents.length
+    ? `\n\nI attached ${documents.length === 1 ? "a document" : "documents"} about my business. Everything in ${documents.length === 1 ? "it" : "them"} comes from me, so you may use it on the website (services, prices, story, team, opening details). Use only what is relevant, written in the website's language.\n${documents.map((d) => `\n--- ${d.name} ---\n${d.text}`).join("\n")}`
+    : "";
+  const pics = newPhotos.length
+    ? `\n\nI uploaded ${newPhotos.length === 1 ? "a photo" : `${newPhotos.length} photos`} of my business. ${newPhotos.length === 1 ? "It is" : "They are"} now in "photos" in the website JSON and will be shown on the site (the first photo is the hero image). ${newPhotos.length === 1 ? "It is" : "They are"} attached so you can see ${newPhotos.length === 1 ? "it" : "them"}, if you can view images. Write a short alt text for each new photo, and you may reorder or remove items in "photos", but never add a URL that is not already there.`
     : "";
 
   const messages: ChatMessage[] = [
     { role: "system", content: SYSTEM },
     {
       role: "user",
-      content: `This is a ${CATEGORIES[category].noun}. The website is written in ${LANGUAGES[siteLanguage(content)].english}.\n\nFacts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}`,
+      content: `This is a ${CATEGORIES[category].noun}. The website is written in ${LANGUAGES[siteLanguage(content)].english}.\n\nFacts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}\n\n${FACTS_NOTE}`,
     },
     { role: "assistant", content: '{"reply": "Thank you. What would you like to change?", "site": null}' },
     ...history.map<ChatMessage>((t) => ({ role: t.role, content: t.text })),
     {
       role: "user",
-      content: `The website now:\n${JSON.stringify(content)}\n\nMy request: ${message}${focus}`,
+      content: `The website now:\n${JSON.stringify(content)}\n\nMy request: ${message}${focus}${docs}${pics}`,
     },
   ];
 
-  let text = await completeJson(messages, 6000);
+  let text = await completeJson(messages, 6000, undefined, newPhotos);
   let reply = text ? readReply(text) : null;
   let parsed = reply?.site ? validate(reply.site, content) : null;
 
@@ -154,8 +165,8 @@ export async function chatEdit(input: {
   if (!reply.site) return { ok: true, reply: reply.reply, content: null, changed: [] };
   if (!parsed?.success) return { ok: false, reply: FAILED };
 
-  const ownerTexts = [...history.filter((t) => t.role === "user").map((t) => t.text), message];
-  const checked = enforceRules(content, parsed.data, ownerTexts);
+  const ownerTexts = [...history.filter((t) => t.role === "user").map((t) => t.text), message, ...documents.map((d) => d.text)];
+  const checked = enforceRules(content, keepOwnPhotos(content, parsed.data), ownerTexts);
   const changed = changedParts(content, checked.content);
   const note = checked.blocked ? BLOCKED_NOTE : "";
 
@@ -163,4 +174,17 @@ export async function chatEdit(input: {
     return { ok: true, reply: checked.blocked ? FAILED + note : reply.reply, content: null, changed: [] };
   }
   return { ok: true, reply: reply.reply + note, content: checked.content, changed };
+}
+
+/**
+ * The AI may describe, reorder or remove the owner's photos, but only the
+ * photos the owner uploaded can be on the site. If the reply leaves the
+ * list out, the photos stay as they were.
+ */
+export function keepOwnPhotos(before: SiteContent, after: SiteContent): SiteContent {
+  if (!after.photos) return before.photos ? { ...after, photos: before.photos } : after;
+  const allowed = new Set((before.photos ?? []).map((p) => p.url));
+  const seen = new Set<string>();
+  const photos = after.photos.filter((p) => allowed.has(p.url) && !seen.has(p.url) && Boolean(seen.add(p.url)));
+  return { ...after, photos };
 }

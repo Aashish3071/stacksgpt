@@ -11,13 +11,14 @@ import { isAddressOnly } from "@/lib/places/kind";
 import { resolveInput } from "@/lib/places/resolve";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
-import { CATEGORY_IDS, SiteContentSchema, type CategoryId, type SiteContent } from "@/lib/sites/content";
+import { CATEGORY_IDS, MAX_OWNER_PHOTOS, SiteContentSchema, type CategoryId, type SiteContent } from "@/lib/sites/content";
 import { removeDomain } from "@/lib/domains/vercel";
 import { isLanguage, siteLanguage } from "@/lib/sites/languages";
 import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit, isTarget } from "@/lib/sites/chat";
 import { changedParts } from "@/lib/sites/rules";
+import { documentText, isImage, readAttachments } from "@/lib/uploads";
 import {
   addMessages,
   chatMessagesToday,
@@ -245,15 +246,19 @@ export async function unpublishAction(siteId: string): Promise<{ ok: true }> {
 /* ---------- Chat with the AI editor ---------- */
 
 const DAILY_CHAT_LIMIT = 150;
+const UNREADABLE = "I could not read one of the documents. Please try a PDF, Word or text file with selectable text.";
 const MAX_MESSAGE = 1000;
 
 export type ChatActionResult =
   | { ok: true; messages: MessageRecord[]; content: SiteContent | null }
   | { ok: false; message: string };
 
-export async function chatAction(siteId: string, message: string, target?: string): Promise<ChatActionResult> {
+export async function chatAction(siteId: string, message: string, target?: string, files?: unknown): Promise<ChatActionResult> {
   const user = await requireUser();
-  const text = typeof message === "string" ? message.trim() : "";
+  const attached = readAttachments(files, String(siteId));
+  const typed = typeof message === "string" ? message.trim() : "";
+  // A message with only files still asks the AI to use them.
+  const text = typed || (attached.length ? "Please use the files I attached." : "");
   if (!text) return { ok: false, message: "Type what you would like to change." };
   if (text.length > MAX_MESSAGE) return { ok: false, message: `Please keep it under ${MAX_MESSAGE} characters.` };
   if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
@@ -273,29 +278,49 @@ export async function chatAction(siteId: string, message: string, target?: strin
   }
   if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
 
+  // Photos go on the site straight away (newest first); documents are read for the AI.
+  const images = attached.filter(isImage).map((a) => a.url);
+  const known = new Set((site.content.photos ?? []).map((p) => p.url));
+  const fresh = images.filter((url) => !known.has(url));
+  const withPhotos: SiteContent = fresh.length
+    ? { ...site.content, photos: [...fresh.map((url) => ({ url })), ...(site.content.photos ?? [])].slice(0, MAX_OWNER_PHOTOS) }
+    : site.content;
+  const documents = (
+    await Promise.all(
+      attached.filter((a) => !isImage(a)).map(async (a) => {
+        const body = await documentText(a);
+        return body ? { name: a.name, text: body } : null;
+      }),
+    )
+  ).filter((d): d is { name: string; text: string } => d !== null);
+
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   const outcome = await chatEdit({
     place,
     category: site.category,
-    content: site.content,
+    content: withPhotos,
     history,
     message: text,
     target: isTarget(target) ? target : undefined,
+    documents,
+    newPhotos: fresh,
   });
 
-  if (outcome.ok && outcome.content) {
-    await updateSiteContent(user.id, site.id, outcome.content);
-  }
+  // Uploaded photos stay even when the AI changed nothing else.
+  const next = outcome.ok && outcome.content ? outcome.content : fresh.length ? withPhotos : null;
+  if (next) await updateSiteContent(user.id, site.id, next);
+  const names = attached.map((a) => a.name).join(", ");
+  const unread = attached.filter((a) => !isImage(a)).length - documents.length;
   const messages = await addMessages(site.id, [
-    { role: "user", text },
+    { role: "user", text: names ? `${text}\n\n📎 ${names}` : text },
     {
       role: "assistant",
-      text: outcome.reply,
-      changed: outcome.ok ? outcome.changed : [],
-      contentBefore: outcome.ok && outcome.content ? site.content : null,
+      text: outcome.reply + (unread > 0 ? `\n\n${UNREADABLE}` : ""),
+      changed: next ? changedParts(site.content, next) : [],
+      contentBefore: next ? site.content : null,
     },
   ]);
-  return { ok: true, messages, content: outcome.ok ? outcome.content : null };
+  return { ok: true, messages, content: next };
 }
 
 /** Puts the site back to how it was before an AI change. */

@@ -168,12 +168,30 @@ export function factsFor(place: Place, category: CategoryId) {
     kind_of_business: CATEGORIES[category].label,
     google_category: place.primaryTypeLabel ?? null,
     area: place.area ?? null,
+    address: place.address || null,
+    phone: place.phone ?? place.internationalPhone ?? null,
+    website: place.website ?? null,
     google_description: place.summary ?? null,
     opening_hours: place.hours?.lines ?? null,
-    has_phone: Boolean(place.phone || place.internationalPhone),
+    rating: place.rating != null ? `${place.rating} from ${place.ratingCount ?? 0} Google reviews` : null,
+    photos_on_google: place.photos.length,
     what_clients_mention: place.reviews.slice(0, 5).map((r) => r.text.slice(0, 400)),
+    // The page fills these in itself from Google, live, on every visit.
+    shown_on_the_site_automatically: [
+      place.phone || place.internationalPhone ? "phone number and call button" : null,
+      place.address ? "address and map" : null,
+      place.hours?.lines.length ? "opening hours and whether it is open now" : null,
+      place.rating != null ? "Google rating and reviews" : null,
+      place.photos.length ? `${place.photos.length} Google photos` : null,
+    ].filter(Boolean),
   };
 }
+
+/**
+ * Tells the model what it already has, so it builds instead of asking the
+ * owner for details that are on the Google listing.
+ */
+export const FACTS_NOTE = `The facts above are already known. Never ask the owner for anything listed there. Everything under "shown_on_the_site_automatically" is placed on the page by the website itself, kept up to date from Google, so do not repeat the phone number, address, hours or reviews in your text. A fact that is null is simply not on Google: build the best website you can without it, and at most mention once, briefly, what the owner could add.`
 
 /** Reads a draft out of a model reply; null if it is not the expected shape. */
 export function parseDraft(text: string): Draft | null {
@@ -207,7 +225,7 @@ export async function draftContent(place: Place, category: CategoryId, language:
         `Write the first draft of the website for this ${CATEGORIES[category].noun}.`,
         `Voice for this site: ${options.voice}`,
         `Design shortlist (pick one of each):\n${describeShortlist(options)}`,
-        `Facts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}`,
+        `Facts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}\n\n${FACTS_NOTE}`,
       ].join("\n\n"),
     },
   ];
