@@ -106,3 +106,52 @@
 @media (max-width: 560px) {
   .builder-landing .lang-menu summary { padding-inline: 6px }
 }
+
+/* ---------- Purple gradient theme (matches the sign-in page) ---------- */
+.builder-landing { background: linear-gradient(#2b1d6b,#2b1d6b) top/100% 80px no-repeat, var(--bg) }
+.builder-landing .hero {
+  background:
+    radial-gradient(rgba(255,255,255,.10) 1px, transparent 1px) center top/22px 22px,
+    radial-gradient(40% 60% at 8% 0%, rgba(255,140,186,.40), transparent 70%),
+    radial-gradient(45% 55% at 96% 85%, rgba(80,200,255,.32), transparent 70%),
+    linear-gradient(180deg,#2b1d6b 0%,#4c32b0 55%,#6a3fd0 100%) !important;
+  border-radius: 0 0 40px 40px;
+}
+.builder-landing .nav { border-bottom-color: rgba(255,255,255,.16) }
+.builder-landing .nav .brand, .builder-landing .nav-link, .builder-landing .nav .lang-menu summary { color: #fff }
+.builder-landing .nav-cta { background: #fff; color: #2b1d6b }
+.builder-landing .hero { border-bottom: 0 }
+.builder-landing .hero::after { display: none }
+.builder-landing .hero h1 { color: #fff }
+.builder-landing .hero h1 .blue { background: linear-gradient(90deg,#ffb3d1,#c9b8ff 60%,#8fd8ff); -webkit-background-clip: text; background-clip: text; color: transparent }
+.builder-landing .hero .lead { color: rgba(244,241,255,.85) }
+.builder-landing .hero .kicker { color: #8ef0b4 }
+.builder-landing .hero .kicker::before { background: #8ef0b4; border-color: #8ef0b4 }
+.builder-landing .paste { border-color: transparent; box-shadow: 0 20px 50px -18px rgba(10,4,40,.7); border-radius: 14px }
+.builder-landing .paste-btn, .builder-landing .doc-form button { background: linear-gradient(135deg,#5740b3,#7a4fe0); box-shadow: 0 8px 20px -8px rgba(87,64,179,.7) }
+.builder-landing .stage-note { color: #625d71 }
+.builder-landing .kicker { color: #6a3fd0 }
+.builder-landing .kicker::before { background: linear-gradient(90deg,#e2477f,#7a4fe0) }
+.builder-landing .cmp-new, .builder-landing .closing-card {
+  background:
+    radial-gradient(60% 80% at 10% 0%, rgba(255,140,186,.45), transparent 70%),
+    radial-gradient(55% 80% at 100% 100%, rgba(80,200,255,.35), transparent 70%),
+    linear-gradient(150deg,#2b1d6b,#4c32b0 50%,#6a3fd0) !important;
+  color: #f4f1ff;
+}
+.builder-landing .cmp-new .cmp-label { color: #8ef0b4 }
+.builder-landing .closing-btn { background: #fff; color: #2b1d6b }
+.builder-landing .closing-btn:hover { background: #f1ecff }
+.builder-landing .faq details[open] { border-color: #c9b8ff; box-shadow: 0 10px 30px -18px rgba(87,64,179,.5) }
+
+.builder-landing .stage-note { color: rgba(244,241,255,.75) }
+.builder-landing .site-tag, .builder-landing .listing-tag, .builder-landing .stage > div > [class$="-tag"] { color: #fff }
+.builder-landing .nav-link:hover, .builder-landing .nav .lang-menu summary:hover, .builder-landing .nav .lang-menu[open] summary { background: rgba(255,255,255,.14) }
+.builder-landing .nav-cta:hover { background: #f1ecff }
+.builder-landing:not(:has(.hero)) { background: linear-gradient(120deg,#2b1d6b,#4c32b0 60%,#6a3fd0) top/100% 80px no-repeat, var(--bg) }
+.builder-landing .nav-link, .builder-landing .nav-cta { white-space: nowrap }
+@media (max-width: 480px) {
+  .builder-landing .nav-actions { gap: 2px }
+  .builder-landing .nav-link, .builder-landing .nav-cta { padding: 0 10px; font-size: 15px }
+  .builder-landing .nav .lang-menu summary span { display: none }
+}
