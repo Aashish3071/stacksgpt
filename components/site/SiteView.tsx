@@ -98,6 +98,9 @@ export function SiteView({ place, content, category, slug }: Props) {
   const show = content.sections;
   const photos = place.photos;
   const kind = place.primaryTypeLabel ?? cat.label;
+  // A full-width photo hero needs a photo; without one, cover falls back to split.
+  const layout = content.theme.layout === "cover" && !photos[0] ? "split" : (content.theme.layout ?? "split");
+  const cover = layout === "cover";
 
   const call: ActionLink | null = phone
     ? { key: "call", label: t.call, href: `tel:${digits(phone)}`, icon: <Icon name="call" /> }
@@ -138,7 +141,7 @@ export function SiteView({ place, content, category, slug }: Props) {
   const openLine = today === null ? null : CLOSED_WORDS.test(today) ? t.closedToday : fill(t.openToday, { hours: today });
 
   return (
-    <div className={`sg sg-font-${content.theme.font}`} style={style} lang={lang} dir={LANGUAGES[lang].dir}>
+    <div className={`sg sg-font-${content.theme.font} sg-layout-${layout}`} style={style} lang={lang} dir={LANGUAGES[lang].dir}>
       <header className="sg-top">
         <div className="sg-wrap sg-top-in">
           <a href="#top" className="sg-brand">
@@ -156,8 +159,8 @@ export function SiteView({ place, content, category, slug }: Props) {
       </header>
 
       <main id="top">
-        <section className={`sg-hero sg-wrap ${photos[0] ? "" : "is-text"}`}>
-          <div className="sg-hero-copy">
+        <section className={cover ? "sg-hero sg-hero-cover" : `sg-hero sg-wrap ${photos[0] ? "" : "is-text"}`}>
+          <div className={cover ? "sg-hero-copy sg-wrap" : "sg-hero-copy"}>
             <p className="sg-kind">
               {place.area ? fill(t.kindIn, { kind, area: place.area }) : kind}
             </p>
@@ -178,7 +181,7 @@ export function SiteView({ place, content, category, slug }: Props) {
           </div>
           {photos[0] && (
             <figure className="sg-hero-media">
-              <img src={photos[0].url} alt={place.name} />
+              <img src={photos[0].url} alt={cover ? "" : place.name} />
               {openLine && show.hours && (
                 <figcaption className="sg-open">
                   <span className={`sg-open-dot ${CLOSED_WORDS.test(today ?? "") ? "is-closed" : ""}`} aria-hidden />

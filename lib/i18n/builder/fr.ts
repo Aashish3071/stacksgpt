@@ -143,6 +143,8 @@ export const builderFr: Builder = {
     headingStyle: "Style des titres",
     modern: "Moderne",
     classic: "Classique",
+    grotesk: "Affirmé",
+    layout: "Mise en page",
     topOfPage: "Haut de page",
     headline: "Titre",
     subheadline: "Texte sous le titre",
@@ -191,7 +193,8 @@ export const builderFr: Builder = {
       faq: "Questions",
     },
     actions: { call: "Bouton d’appel", whatsapp: "Bouton WhatsApp", directions: "Bouton itinéraire", enquiry: "Demande par e-mail" },
-    palettes: { teal: "Bleu canard apaisant", blue: "Bleu confiance", plum: "Prune douce", sage: "Vert sauge", clay: "Terre cuite", charcoal: "Anthracite" },
+    palettes: { teal: "Bleu canard apaisant", blue: "Bleu confiance", plum: "Prune douce", sage: "Vert sauge", clay: "Terre cuite", charcoal: "Anthracite", ink: "Bleu encre", olive: "Olive", rose: "Vieux rose", ochre: "Ocre" },
+    layouts: { split: "Côte à côte", cover: "Grande photo", editorial: "Centrée", cards: "Cartes" },
   },
   publish: {
     dialog: "Publier votre site",

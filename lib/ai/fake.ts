@@ -9,7 +9,7 @@ import type { ChatMessage } from "./freemodel";
  * chat editor can be exercised end to end. Never used in production.
  */
 
-const PALETTE_CYCLE = ["sage", "teal", "plum", "clay", "blue", "charcoal"];
+const PALETTE_CYCLE = ["sage", "teal", "plum", "clay", "blue", "charcoal", "ink", "olive", "rose", "ochre"];
 
 type Facts = { business_name?: string; kind_of_business?: string; area?: string | null };
 
@@ -36,7 +36,7 @@ function draftReply(messages: ChatMessage[]): string {
   const kind = (facts.kind_of_business ?? "practice").toLowerCase();
   const where = facts.area ? ` in ${facts.area}` : "";
   return JSON.stringify({
-    headline: `Welcome to ${name}`,
+    headline: `${name}, close to home`,
     subheadline: `${name} is a ${kind}${where}. Call us to ask a question or arrange a visit.`,
     aboutHeading: `About ${name}`,
     aboutBody: `${name} is a ${kind}${where}. You can find our opening hours, address and phone number on this page. Please call us if you have any questions.`,

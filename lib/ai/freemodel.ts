@@ -14,7 +14,7 @@ type ChatResponse = { choices?: { message?: { content?: string | null }; finish_
 
 const TIMEOUT_MS = 60_000;
 
-async function post(messages: ChatMessage[], maxTokens: number, jsonMode: boolean): Promise<Response> {
+async function post(messages: ChatMessage[], maxTokens: number, jsonMode: boolean, temperature: number): Promise<Response> {
   return fetch(`${env.freemodelBaseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -24,7 +24,7 @@ async function post(messages: ChatMessage[], maxTokens: number, jsonMode: boolea
     body: JSON.stringify({
       model: env.freemodelModel,
       max_tokens: maxTokens,
-      temperature: 0.4,
+      temperature,
       messages,
       ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     }),
@@ -33,14 +33,18 @@ async function post(messages: ChatMessage[], maxTokens: number, jsonMode: boolea
   });
 }
 
-/** Asks for a JSON reply. Returns the raw text, or null on failure or truncation. */
-export async function completeJson(messages: ChatMessage[], maxTokens = 4000): Promise<string | null> {
+/**
+ * Asks for a JSON reply. Returns the raw text, or null on failure or
+ * truncation. First drafts use a higher temperature so sites do not read
+ * alike; edits stay low so the model changes only what was asked.
+ */
+export async function completeJson(messages: ChatMessage[], maxTokens = 4000, temperature = 0.4): Promise<string | null> {
   if (aiFake) return fakeCompletion(messages);
   if (!env.freemodelApiKey) return null;
   try {
-    let res = await post(messages, maxTokens, true);
+    let res = await post(messages, maxTokens, true, temperature);
     // Some models reject JSON mode; the prompts already ask for JSON.
-    if (res.status === 400) res = await post(messages, maxTokens, false);
+    if (res.status === 400) res = await post(messages, maxTokens, false, temperature);
     if (!res.ok) {
       console.error(`FreeModel request failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
       return null;

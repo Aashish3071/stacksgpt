@@ -1086,6 +1086,12 @@
 
 .ed-segment {
   display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.ed-segment.is-grid {
+  grid-auto-flow: row;
   grid-template-columns: 1fr 1fr;
 }
 
@@ -2527,3 +2533,8 @@
 .st .lang-menu a { display: block; padding: 7px 10px; border-radius: 6px; font-size: 14px; color: var(--st-ink); text-decoration: none }
 .st .lang-menu a:hover { background: var(--st-hover) }
 .st .lang-menu a[aria-current] { font-weight: 700; color: var(--st-accent) }
+
+.ed-font-grotesk {
+  font-family: "Schibsted Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+  font-weight: 700;
+}
