@@ -100,7 +100,7 @@ export function SiteView({ place, content, category, slug }: Props) {
   const kind = place.primaryTypeLabel ?? cat.label;
   // A full-width photo hero needs a photo; without one, cover falls back to split.
   const layout = content.theme.layout === "cover" && !photos[0] ? "split" : (content.theme.layout ?? "split");
-  const cover = layout === "cover";
+
 
   const call: ActionLink | null = phone
     ? { key: "call", label: t.call, href: `tel:${digits(phone)}`, icon: <Icon name="call" /> }
@@ -122,6 +122,7 @@ export function SiteView({ place, content, category, slug }: Props) {
   const secondary = others[0];
   const barActions = [primary, ...others].filter(Boolean).slice(0, 2) as ActionLink[];
 
+
   const style = {
     "--sg-primary": palette.primary,
     "--sg-on-primary": palette.primaryInk,
@@ -131,21 +132,162 @@ export function SiteView({ place, content, category, slug }: Props) {
     "--sg-muted": palette.muted,
   } as CSSProperties;
 
+  const hasAbout = show.about && Boolean(content.about.body || content.about.heading);
+  const hasServices = show.services && content.services.items.length > 0;
+  const hasReviews = show.reviews && place.reviews.length > 0;
   const nav = [
-    show.about && (content.about.body || content.about.heading) && [t.about, "#about"],
-    show.services && content.services.items.length > 0 && [content.services.heading || t.services, "#services"],
-    show.reviews && place.reviews.length > 0 && [t.reviews, "#reviews"],
+    hasAbout && [t.about, "#about"],
+    hasServices && [t.services, "#services"],
+    hasReviews && [t.reviews, "#reviews"],
     [t.contact, "#visit"],
   ].filter(Boolean) as [string, string][];
 
-  const openLine = today === null ? null : CLOSED_WORDS.test(today) ? t.closedToday : fill(t.openToday, { hours: today });
+  const closed = today !== null && CLOSED_WORDS.test(today);
+  const openLine = today === null ? null : closed ? t.closedToday : fill(t.openToday, { hours: today });
+  const kindLine = place.area ? fill(t.kindIn, { kind, area: place.area }) : kind;
+  const initials = monogram(place.name);
+  const rating = place.rating && place.ratingCount ? place.rating : null;
+  const reviews = place.reviews.slice(0, 3);
+  const gallery = photos.slice(2, 7);
+
+  const openPill = openLine && show.hours && (
+    <p className="sg-open">
+      <span className={`sg-open-dot ${closed ? "is-closed" : ""}`} aria-hidden />
+      {openLine}
+    </p>
+  );
+
+  const ratingLine = rating ? (
+    <p className="sg-rating">
+      <Stars value={rating} label={t.stars} />
+      <span>
+        <b>{rating.toFixed(1)}</b> · {fill(t.reviewsOnGoogle, { count: place.ratingCount ?? 0 })}
+      </span>
+    </p>
+  ) : null;
+
+  const ctas = (
+    <div className="sg-ctas">
+      {primary && <ActionA a={primary} className="sg-btn" />}
+      {secondary && <ActionA a={secondary} className="sg-btn sg-btn-line" />}
+    </div>
+  );
+
+  const facts = (
+    <ul className="sg-facts" aria-label={t.factsLabel}>
+      {today !== null && (
+        <li>
+          <Icon name="clock" />
+          <span className="sg-fact-label">{t.today}</span>
+          <span className="sg-fact-value">{today}</span>
+        </li>
+      )}
+      {phone && (
+        <li>
+          <Icon name="call" />
+          <span className="sg-fact-label">{t.phone}</span>
+          <a className="sg-fact-value" href={`tel:${digits(phone)}`}>
+            {phone}
+          </a>
+        </li>
+      )}
+      <li>
+        <Icon name="pin" />
+        <span className="sg-fact-label">{t.address}</span>
+        <span className="sg-fact-value">{place.address}</span>
+      </li>
+    </ul>
+  );
+
+  const heroCopy = (
+    <div className="sg-hero-copy">
+      <p className="sg-kicker">{kindLine}</p>
+      <h1>{content.hero.headline}</h1>
+      {content.hero.subheadline && <p className="sg-lead">{content.hero.subheadline}</p>}
+      {ctas}
+      {layout !== "cards" && ratingLine}
+    </div>
+  );
+
+  let hero: ReactNode;
+  if (layout === "cover") {
+    hero = (
+      <section className="sg-hero">
+        <figure className="sg-hero-media">
+          <img src={photos[0].url} alt="" />
+        </figure>
+        <div className="sg-wrap sg-hero-inner">
+          {heroCopy}
+          {openPill}
+        </div>
+        <div className="sg-wrap sg-hero-facts">{facts}</div>
+      </section>
+    );
+  } else if (layout === "editorial") {
+    hero = (
+      <section className="sg-hero">
+        <div className="sg-wrap">{heroCopy}</div>
+        {photos[0] && (
+          <figure className="sg-wrap sg-hero-media">
+            <img src={photos[0].url} alt={place.name} />
+            {openPill}
+          </figure>
+        )}
+        <div className="sg-wrap">{facts}</div>
+      </section>
+    );
+  } else if (layout === "cards") {
+    hero = (
+      <section className="sg-hero sg-wrap">
+        <div className="sg-bento">
+          <div className="sg-tile sg-tile-main">{heroCopy}</div>
+          {photos[0] ? (
+            <figure className="sg-tile sg-tile-photo">
+              <img src={photos[0].url} alt={place.name} />
+              {openPill}
+            </figure>
+          ) : (
+            <div className="sg-tile sg-tile-mark" aria-hidden>
+              <span>{initials}</span>
+            </div>
+          )}
+          {rating && (
+            <div className="sg-tile sg-tile-stat">
+              <p className="sg-stat-num">{rating.toFixed(1)}</p>
+              <Stars value={rating} label={t.stars} />
+              <p className="sg-stat-label">{fill(t.reviewsOnGoogle, { count: place.ratingCount ?? 0 })}</p>
+            </div>
+          )}
+          <div className="sg-tile sg-tile-facts">{facts}</div>
+        </div>
+      </section>
+    );
+  } else {
+    hero = (
+      <>
+        <section className={`sg-hero sg-wrap ${photos[0] ? "" : "is-text"}`}>
+          {heroCopy}
+          {photos[0] && (
+            <figure className="sg-hero-media">
+              <img src={photos[0].url} alt={place.name} />
+              {openPill}
+            </figure>
+          )}
+        </section>
+        <div className="sg-wrap">{facts}</div>
+      </>
+    );
+  }
 
   return (
     <div className={`sg sg-font-${content.theme.font} sg-layout-${layout}`} style={style} lang={lang} dir={LANGUAGES[lang].dir}>
       <header className="sg-top">
         <div className="sg-wrap sg-top-in">
           <a href="#top" className="sg-brand">
-            {place.name}
+            <span className="sg-mark" aria-hidden>
+              {initials}
+            </span>
+            <span className="sg-brand-name">{place.name}</span>
           </a>
           <nav className="sg-nav" aria-label={t.navLabel}>
             {nav.map(([label, href]) => (
@@ -159,90 +301,33 @@ export function SiteView({ place, content, category, slug }: Props) {
       </header>
 
       <main id="top">
-        <section className={cover ? "sg-hero sg-hero-cover" : `sg-hero sg-wrap ${photos[0] ? "" : "is-text"}`}>
-          <div className={cover ? "sg-hero-copy sg-wrap" : "sg-hero-copy"}>
-            <p className="sg-kind">
-              {place.area ? fill(t.kindIn, { kind, area: place.area }) : kind}
-            </p>
-            <h1>{content.hero.headline}</h1>
-            {content.hero.subheadline && <p className="sg-lead">{content.hero.subheadline}</p>}
-            <div className="sg-ctas">
-              {primary && <ActionA a={primary} className="sg-btn" />}
-              {secondary && <ActionA a={secondary} className="sg-btn sg-btn-line" />}
-            </div>
-            {place.rating && place.ratingCount ? (
-              <p className="sg-rating">
-                <Stars value={place.rating} label={t.stars} />
-                <span>
-                  <b>{place.rating.toFixed(1)}</b> · {fill(t.reviewsOnGoogle, { count: place.ratingCount })}
-                </span>
-              </p>
-            ) : null}
-          </div>
-          {photos[0] && (
-            <figure className="sg-hero-media">
-              <img src={photos[0].url} alt={cover ? "" : place.name} />
-              {openLine && show.hours && (
-                <figcaption className="sg-open">
-                  <span className={`sg-open-dot ${CLOSED_WORDS.test(today ?? "") ? "is-closed" : ""}`} aria-hidden />
-                  {openLine}
-                </figcaption>
+        {hero}
+
+        {hasAbout && (
+          <section className={`sg-section sg-about ${photos[1] ? "" : "is-text"}`} id="about">
+            <div className="sg-wrap sg-about-in">
+              <div className="sg-about-copy">
+                <p className="sg-eyebrow">{t.about}</p>
+                <h2>{content.about.heading}</h2>
+                <p className="sg-body">{content.about.body}</p>
+              </div>
+              {photos[1] && (
+                <figure className="sg-about-media">
+                  <img src={photos[1].url} alt="" loading="lazy" />
+                </figure>
               )}
-            </figure>
-          )}
-        </section>
-
-        <section className="sg-facts" aria-label={t.factsLabel}>
-          <div className="sg-wrap sg-facts-in">
-            {today !== null && (
-              <div className="sg-fact">
-                <Icon name="clock" />
-                <div>
-                  <p className="sg-fact-label">{t.today}</p>
-                  <p className="sg-fact-value">{today}</p>
-                </div>
-              </div>
-            )}
-            {phone && (
-              <div className="sg-fact">
-                <Icon name="call" />
-                <div>
-                  <p className="sg-fact-label">{t.phone}</p>
-                  <p className="sg-fact-value">
-                    <a href={`tel:${digits(phone)}`}>{phone}</a>
-                  </p>
-                </div>
-              </div>
-            )}
-            <div className="sg-fact">
-              <Icon name="pin" />
-              <div>
-                <p className="sg-fact-label">{t.address}</p>
-                <p className="sg-fact-value">{place.address}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {show.about && (content.about.body || content.about.heading) && (
-          <section className={`sg-section sg-wrap sg-about ${photos[1] ? "" : "is-text"}`} id="about">
-            {photos[1] && (
-              <figure className="sg-about-media">
-                <img src={photos[1].url} alt="" loading="lazy" />
-              </figure>
-            )}
-            <div className="sg-about-copy">
-              <h2>{content.about.heading}</h2>
-              <p className="sg-body">{content.about.body}</p>
             </div>
           </section>
         )}
 
-        {show.services && content.services.items.length > 0 && (
+        {hasServices && (
           <section className="sg-section sg-band" id="services">
             <div className="sg-wrap">
               <div className="sg-head">
-                <h2>{content.services.heading}</h2>
+                <div>
+                  <p className="sg-eyebrow">{t.services}</p>
+                  <h2>{content.services.heading}</h2>
+                </div>
                 {call && (
                   <p className="sg-head-aside">
                     {t.notSureBefore}
@@ -251,163 +336,188 @@ export function SiteView({ place, content, category, slug }: Props) {
                   </p>
                 )}
               </div>
-              <ul className="sg-services">
+              <ol className={`sg-services is-${Math.min(content.services.items.length, 6)}`}>
                 {content.services.items.map((s, i) => (
                   <li key={`${s.name}-${i}`}>
+                    <span className="sg-num" aria-hidden>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
                     <h3>{s.name}</h3>
                     {s.description && <p>{s.description}</p>}
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
           </section>
         )}
 
-        {show.reviews && place.reviews.length > 0 && (
-          <section className="sg-section sg-wrap" id="reviews">
-            <div className="sg-head">
-              <h2>{t.whatPeopleSay}</h2>
-              {place.rating ? (
-                <div className="sg-score">
-                  <p className="sg-score-num">{place.rating.toFixed(1)}</p>
-                  <div>
-                    <Stars value={place.rating} size={16} label={t.stars} />
-                    <p>{place.ratingCount ? fill(t.reviewsOnGoogle, { count: place.ratingCount }) : t.onGoogle}</p>
-                  </div>
+        {hasReviews && (
+          <section className="sg-section" id="reviews">
+            <div className="sg-wrap">
+              <div className="sg-head">
+                <div>
+                  <p className="sg-eyebrow">{t.reviews}</p>
+                  <h2>{t.whatPeopleSay}</h2>
                 </div>
-              ) : null}
+                {place.rating ? (
+                  <div className="sg-score">
+                    <p className="sg-score-num">{place.rating.toFixed(1)}</p>
+                    <div>
+                      <Stars value={place.rating} size={16} label={t.stars} />
+                      <p>{place.ratingCount ? fill(t.reviewsOnGoogle, { count: place.ratingCount }) : t.onGoogle}</p>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+              <div className={`sg-reviews is-${reviews.length}`}>
+                {reviews.map((r, i) => (
+                  <figure key={i} className={`sg-review ${i === 0 ? "is-featured" : ""}`}>
+                    <Stars value={r.rating} size={14} label={t.stars} />
+                    <blockquote>{r.text.length > 320 ? `${r.text.slice(0, 317)}…` : r.text}</blockquote>
+                    <figcaption>
+                      <span className="sg-review-avatar" aria-hidden>
+                        {r.author.trim().charAt(0).toUpperCase()}
+                      </span>
+                      <span>
+                        <b>
+                          {r.authorUri ? (
+                            <a href={r.authorUri} target="_blank" rel="noopener noreferrer">
+                              {r.author}
+                            </a>
+                          ) : (
+                            r.author
+                          )}
+                        </b>
+                        {r.relativeTime && <span className="sg-review-time">{r.relativeTime}</span>}
+                      </span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+              <p className="sg-attrib">{t.reviewsFromGoogle}</p>
             </div>
-            <div className="sg-reviews">
-              {place.reviews.slice(0, 3).map((r, i) => (
-                <figure key={i} className="sg-review">
-                  <Stars value={r.rating} size={14} label={t.stars} />
-                  <blockquote>{r.text.length > 320 ? `${r.text.slice(0, 317)}…` : r.text}</blockquote>
-                  <figcaption>
-                    <span className="sg-review-avatar" aria-hidden>
-                      {r.author.trim().charAt(0).toUpperCase()}
-                    </span>
-                    <span>
-                      <b>
-                        {r.authorUri ? (
-                          <a href={r.authorUri} target="_blank" rel="noopener noreferrer">
-                            {r.author}
+          </section>
+        )}
+
+        {show.gallery && gallery.length > 0 && photos.length > 2 && (
+          <section className="sg-section sg-gallery-wrap" id="photos">
+            <div className="sg-wrap">
+              <div className="sg-head">
+                <div>
+                  <p className="sg-eyebrow">{t.photos}</p>
+                  <h2>{place.name}</h2>
+                </div>
+              </div>
+              <div className={`sg-gallery is-${gallery.length}`}>
+                {gallery.map((p, i) => (
+                  <figure key={i}>
+                    <img src={p.url} alt="" loading="lazy" />
+                    {p.attribution && (
+                      <figcaption>
+                        {p.attribution.uri ? (
+                          <a href={p.attribution.uri} target="_blank" rel="noopener noreferrer">
+                            {p.attribution.name}
                           </a>
                         ) : (
-                          r.author
+                          p.attribution.name
                         )}
-                      </b>
-                      {r.relativeTime && <span className="sg-review-time">{r.relativeTime}</span>}
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-            <p className="sg-attrib">{t.reviewsFromGoogle}</p>
-          </section>
-        )}
-
-        {show.gallery && photos.length > 2 && (
-          <section className="sg-section sg-wrap" id="photos">
-            <h2>{t.photos}</h2>
-            <div className={`sg-gallery is-${Math.min(photos.length - 2, 5)}`}>
-              {photos.slice(2, 7).map((p, i) => (
-                <figure key={i}>
-                  <img src={p.url} alt="" loading="lazy" />
-                  {p.attribution && (
-                    <figcaption>
-                      {p.attribution.uri ? (
-                        <a href={p.attribution.uri} target="_blank" rel="noopener noreferrer">
-                          {p.attribution.name}
-                        </a>
-                      ) : (
-                        p.attribution.name
-                      )}
-                    </figcaption>
-                  )}
-                </figure>
-              ))}
+                      </figcaption>
+                    )}
+                  </figure>
+                ))}
+              </div>
             </div>
           </section>
         )}
 
         {((show.hours && place.hours) || show.location) && (
-          <section className="sg-section sg-wrap" id="visit">
-            <div className="sg-visit">
-              {show.hours && place.hours && (
-                <div className="sg-visit-col" id="hours">
-                  <h2>{t.openingHours}</h2>
-                  <table className="sg-hours">
-                    <tbody>
-                      {place.hours.lines.map((line) => {
-                        const [day, time] = splitHours(line);
-                        const isToday = sameDay(day, todayName);
-                        return (
-                          <tr key={day} className={isToday ? "is-today" : undefined}>
-                            <th scope="row">
-                              {day}
-                              {isToday && <span className="sg-today-tag">{t.today}</span>}
-                            </th>
-                            <td>{time}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              {show.location && (
-                <div className="sg-visit-col" id="location">
+          <section className="sg-section sg-visit-wrap" id="visit">
+            <div className="sg-wrap">
+              <div className="sg-head">
+                <div>
+                  <p className="sg-eyebrow">{t.contact}</p>
                   <h2>{t.visitUs}</h2>
-                  <ul className="sg-contact">
-                    <li>
-                      <Icon name="pin" />
-                      <span>{place.address}</span>
-                    </li>
-                    {phone && (
-                      <li>
-                        <Icon name="call" />
-                        <a href={`tel:${digits(phone)}`}>{phone}</a>
-                      </li>
-                    )}
-                    {whatsapp && wa && (
-                      <li>
-                        <WhatsAppIcon />
-                        <a href={wa.href} target="_blank" rel="noopener noreferrer">
-                          {whatsapp}
-                        </a>
-                      </li>
-                    )}
-                    {email && (
-                      <li>
-                        <Icon name="mail" />
-                        <a href={`mailto:${email}`}>{email}</a>
-                      </li>
-                    )}
-                  </ul>
-                  <ActionA a={dir} className="sg-btn sg-btn-line" />
                 </div>
-              )}
+              </div>
+              <div className="sg-visit">
+                {show.hours && place.hours && (
+                  <div className="sg-visit-col" id="hours">
+                    <h3>{t.openingHours}</h3>
+                    <table className="sg-hours">
+                      <tbody>
+                        {place.hours.lines.map((line) => {
+                          const [day, time] = splitHours(line);
+                          const isToday = sameDay(day, todayName);
+                          return (
+                            <tr key={day} className={isToday ? "is-today" : undefined}>
+                              <th scope="row">
+                                {day}
+                                {isToday && <span className="sg-today-tag">{t.today}</span>}
+                              </th>
+                              <td>{time}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {show.location && (
+                  <div className="sg-visit-col" id="location">
+                    <h3>{t.address}</h3>
+                    <ul className="sg-contact">
+                      <li>
+                        <Icon name="pin" />
+                        <span>{place.address}</span>
+                      </li>
+                      {phone && (
+                        <li>
+                          <Icon name="call" />
+                          <a href={`tel:${digits(phone)}`}>{phone}</a>
+                        </li>
+                      )}
+                      {whatsapp && wa && (
+                        <li>
+                          <WhatsAppIcon />
+                          <a href={wa.href} target="_blank" rel="noopener noreferrer">
+                            {whatsapp}
+                          </a>
+                        </li>
+                      )}
+                      {email && (
+                        <li>
+                          <Icon name="mail" />
+                          <a href={`mailto:${email}`}>{email}</a>
+                        </li>
+                      )}
+                    </ul>
+                    <ActionA a={dir} className="sg-btn sg-btn-line" />
+                  </div>
+                )}
+              </div>
             </div>
           </section>
         )}
 
         {show.faq && content.faq.length > 0 && (
-          <section className="sg-section sg-wrap sg-faq-wrap" id="faq">
-            <div className="sg-faq-intro">
-              <h2>{t.questions}</h2>
-              <p className="sg-body">{t.questionsIntro}</p>
-              {primary && <ActionA a={primary} className="sg-btn sg-btn-line" />}
-            </div>
-            <div className="sg-faq">
-              {content.faq.map((f, i) => (
-                <details key={i}>
-                  <summary>
-                    {f.q}
-                    <Icon name="plus" size={20} />
-                  </summary>
-                  <p>{f.a}</p>
-                </details>
-              ))}
+          <section className="sg-section sg-faq-section" id="faq">
+            <div className="sg-wrap sg-faq-wrap">
+              <div className="sg-faq-intro">
+                <h2>{t.questions}</h2>
+                <p className="sg-body">{t.questionsIntro}</p>
+                {primary && <ActionA a={primary} className="sg-btn sg-btn-line" />}
+              </div>
+              <div className="sg-faq">
+                {content.faq.map((f, i) => (
+                  <details key={i}>
+                    <summary>
+                      {f.q}
+                      <Icon name="plus" size={20} />
+                    </summary>
+                    <p>{f.a}</p>
+                  </details>
+                ))}
+              </div>
             </div>
           </section>
         )}
@@ -486,4 +596,14 @@ export function SiteView({ place, content, category, slug }: Props) {
       )}
     </div>
   );
+}
+
+/** One or two letters for the header mark: "Smile Park Dental" → "SP". */
+function monogram(name: string): string {
+  const words = name
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+  const letters = words.slice(0, 2).map((w) => Array.from(w)[0]?.toUpperCase() ?? "");
+  return letters.join("") || "·";
 }

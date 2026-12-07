@@ -1100,12 +1100,12 @@
 }
 
 .ed-font-modern {
-  font-family: "Inter Variable", system-ui, sans-serif;
+  font-family: "Manrope Variable", "Inter Variable", system-ui, sans-serif;
   font-weight: 600;
 }
 
 .ed-font-classic {
-  font-family: "Source Serif 4 Variable", Georgia, serif;
+  font-family: "Fraunces Variable", "Source Serif 4 Variable", Georgia, serif;
   font-weight: 600;
 }
 
@@ -2535,7 +2535,7 @@
 .st .lang-menu a[aria-current] { font-weight: 700; color: var(--st-accent) }
 
 .ed-font-grotesk {
-  font-family: "Schibsted Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+  font-family: "Bricolage Grotesque Variable", "Schibsted Grotesk Variable", system-ui, sans-serif;
   font-weight: 700;
 }
 

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import "@fontsource-variable/inter/opsz.css";
-import "@fontsource-variable/source-serif-4/opsz.css";
+import "@/components/site/fonts";
 import "@/components/site/site.css";
 import { SiteStats } from "@/components/site/SiteStats";
 import { SiteView } from "@/components/site/SiteView";
