@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache } from "react";
 import "@fontsource-variable/inter/opsz.css";
 import "@fontsource-variable/source-serif-4/opsz.css";
 import "@/components/site/site.css";
 import { SiteView } from "@/components/site/SiteView";
-import { getPlace, PlacesUnavailableError } from "@/lib/places/client";
-import { siteAddress, slugProblem } from "@/lib/sites/address";
+import { siteAddress } from "@/lib/sites/address";
 import { siteLanguage } from "@/lib/sites/languages";
-import { getPublishedSite } from "@/lib/sites/store";
+import { loadPublished } from "@/lib/sites/published";
+import { jsonForScript, localBusinessJsonLd } from "@/lib/sites/seo";
 
 /**
  * A published customer website. Served at {slug}.stacksgpt.com (rewritten
@@ -20,28 +19,17 @@ export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ slug: string }> };
 
-const load = cache(async (slug: string) => {
-  if (slugProblem(slug)) return null;
-  const site = await getPublishedSite(slug);
-  if (!site) return null;
-  try {
-    const place = await getPlace(site.placeId, siteLanguage(site.published.content));
-    return place ? { site, place } : null;
-  } catch (error) {
-    if (error instanceof PlacesUnavailableError) return { site, place: null };
-    throw error;
-  }
-});
-
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const data = await load(slug);
+  const data = await loadPublished(slug);
   if (!data?.place) return { title: "Website", robots: { index: false } };
 
   const { place, site } = data;
+  const content = site.published.content;
   const title = [place.name, place.area].filter(Boolean).join(", ").slice(0, 70);
-  const description = (site.published.content.hero.subheadline || site.published.content.about.body).slice(0, 160);
+  const description = (content.hero.subheadline || content.about.body || content.hero.headline).slice(0, 160);
   const url = siteAddress(slug);
+  const image = `${url}/og.png?v=${site.published.at.getTime()}`;
   return {
     title: { absolute: title },
     description,
@@ -55,17 +43,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title,
       description,
       url,
-      locale: siteLanguage(site.published.content),
-      images: place.photos[0] ? [{ url: place.photos[0].url }] : [],
+      locale: siteLanguage(content),
+      images: [{ url: image, width: 1200, height: 630, alt: place.name }],
     },
-    twitter: { card: "summary", title, description },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
     icons: null,
   };
 }
 
 export default async function PublishedSite({ params }: Params) {
   const { slug } = await params;
-  const data = await load(slug);
+  const data = await loadPublished(slug);
   if (!data) notFound();
 
   if (!data.place) {
@@ -77,5 +65,11 @@ export default async function PublishedSite({ params }: Params) {
     );
   }
 
-  return <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={slug} />;
+  const jsonLd = localBusinessJsonLd(slug, { site: data.site, place: data.place });
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />
+      <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={slug} />
+    </>
+  );
 }

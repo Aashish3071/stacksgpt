@@ -24,27 +24,38 @@ function isAppHost(host: string): boolean {
 
 const SHARED_PAGES = /^\/(?:privacy|terms|report|no-listing)\/?$/;
 
+/** Files every published site serves for itself. */
+const SITE_FILES = /^\/(?:robots\.txt|sitemap\.xml|og\.png)$/;
+
 const PASSTHROUGH = /^\/(?:api|_next|demo|favicon\.ico|logo\.jpg|robots\.txt|sitemap\.xml)(?:\/|$)/;
 
 export function middleware(request: NextRequest) {
   const host = request.headers.get("host") ?? "";
   const { pathname, search } = request.nextUrl;
 
+  // A published site on its own address, including its own robots.txt
+  // and sitemap.xml.
+  const slug = slugFromHost(host);
+  const onSite = Boolean(slug) && !isAppHost(host);
+  if (onSite && SITE_FILES.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/s/${slug}${pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
   if (PASSTHROUGH.test(pathname)) return NextResponse.next();
 
-  // A published site on its own address.
-  const slug = slugFromHost(host);
-  if (slug && !isAppHost(host)) {
+  if (onSite) {
     const url = request.nextUrl.clone();
     url.pathname = `/s/${slug}${pathname === "/" ? "" : pathname}`;
     return NextResponse.rewrite(url);
   }
 
   // /s/{slug} on any other host: the real address once subdomains are set up.
-  const sitePath = pathname.match(/^\/s\/([a-z0-9-]+)\/?$/);
+  const sitePath = pathname.match(/^\/s\/([a-z0-9-]+)(\/[^/]*)?\/?$/);
   if (sitePath) {
     return SITES_DOMAIN
-      ? NextResponse.redirect(`https://${sitePath[1]}.${SITES_DOMAIN}/${search}`, 308)
+      ? NextResponse.redirect(`https://${sitePath[1]}.${SITES_DOMAIN}${sitePath[2] ?? "/"}${search}`, 308)
       : NextResponse.next();
   }
 
