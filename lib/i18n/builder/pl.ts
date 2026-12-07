@@ -145,6 +145,8 @@ export const builderPl: Builder = {
     headingStyle: "Styl nagłówków",
     modern: "Nowoczesny",
     classic: "Klasyczny",
+    grotesk: "Wyrazisty",
+    layout: "Układ strony",
     topOfPage: "Góra strony",
     headline: "Nagłówek",
     subheadline: "Tekst pod nagłówkiem",
@@ -193,7 +195,8 @@ export const builderPl: Builder = {
       faq: "Pytania",
     },
     actions: { call: "Przycisk połączenia", whatsapp: "Przycisk WhatsApp", directions: "Przycisk trasy", enquiry: "Zapytanie e-mailem" },
-    palettes: { teal: "Spokojny morski", blue: "Zaufany niebieski", plum: "Miękka śliwka", sage: "Szałwiowa zieleń", clay: "Ciepła glina", charcoal: "Grafit" },
+    palettes: { teal: "Spokojny morski", blue: "Zaufany niebieski", plum: "Miękka śliwka", sage: "Szałwiowa zieleń", clay: "Ciepła glina", charcoal: "Grafit", ink: "Atramentowy", olive: "Oliwkowy", rose: "Pudrowy róż", ochre: "Ochra" },
+    layouts: { split: "Obok siebie", cover: "Duże zdjęcie", editorial: "Wyśrodkowany", cards: "Karty" },
   },
   publish: {
     dialog: "Opublikuj swoją stronę",

@@ -4,12 +4,14 @@ import { completeJson, extractJson } from "@/lib/ai/freemodel";
 import { aiCopyEnabled } from "@/lib/env";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES, templateContent } from "./categories";
+import { chooseDesign, describeShortlist, shortlist } from "./design";
 import type { CategoryId, SiteContent } from "./content";
 import { LANGUAGES, type LanguageId } from "./languages";
 
 /**
- * First-draft website copy. A language model (FreeModel, OpenAI-compatible
- * chat API) writes it from the listing's facts; a category template is used
+ * First-draft website copy and look. A language model (FreeModel,
+ * OpenAI-compatible chat API) writes it from the listing's facts and picks
+ * the design from a per-business shortlist (design.ts); a category template is used
  * when no key is set, when the call fails or returns unusable JSON, or when a
  * field breaks the rules below. The owner can edit everything after.
  */
@@ -23,23 +25,64 @@ const DraftSchema = z.object({
   servicesHeading: z.string(),
   services: z.array(z.object({ name: z.string(), description: z.string() })),
   faq: z.array(z.object({ q: z.string(), a: z.string() })),
+  /** The model's pick from the design shortlist; checked in design.ts. */
+  design: z.object({ layout: z.unknown(), palette: z.unknown(), font: z.unknown() }).partial().optional(),
 });
 type Draft = z.infer<typeof DraftSchema>;
 
-const SYSTEM_BASE = `You write website copy for small local businesses worldwide: clinics, therapy practices and design studios. The owners are busy professionals and their visitors are often older adults reading on a phone.
+const SYSTEM_BASE = `You write the website of one real, small local business: a clinic, practice, studio, shop, trade or restaurant. The site has to read as if the owner sat down and wrote it with a friend who writes well. It must not read like a template or like AI wrote it. Visitors are local people, often reading on a phone; many are older.
 
-Write in plain, warm language. Short sentences. No jargon, no marketing clichés, no exclamation marks, no emojis.
+HOW TO MAKE IT SOUND LIKE THIS BUSINESS AND NO OTHER
+- Start from the facts you are given: the name, the kind of business, the area, Google's description, the opening hours and what clients mention in reviews. Every section should contain at least one detail that would be untrue or odd on a competitor's site.
+- Reviews show what people value here (a calm manner, explaining things clearly, short waits, being good with children or anxious people, a particular treatment or dish). Turn the themes that come up more than once into plain statements about the business. Do not quote reviews, name reviewers or mention ratings or stars.
+- Name services the way the owner and their customers name them, using what the listing and reviews say this place actually does. Prefer specific ("Fillings and check-ups for children") to generic ("Comprehensive dental solutions").
+- The headline says something concrete: what the place is and who or what it is for, or the thing customers keep coming back for. It is not a slogan and not "Welcome to [name]".
+- Section headings are short and specific to this business. Avoid stock headings such as "About us", "Our services", "Why choose us" and "Frequently asked questions"; write a heading a person would write, or a plain description of the section's content.
+- FAQ: questions real customers ask a business like this one before their first visit (parking, how to book, what to bring, children, accessibility, how long it takes). Answer from the facts; where you do not know, say how to find out (call, message or ask at the visit).
+- Vary sentence length. Use "we" and "you" naturally. One idea per sentence.
 
-Use only the facts you are given. Never invent qualifications, years of experience, awards, prices, team size, equipment, insurance, or claims about outcomes. If a fact is not given, leave it out rather than guess.
+WORDS AND HABITS THAT GIVE AWAY AI COPY. NEVER USE THEM
+- Openers and fillers: "Welcome to", "Look no further", "Whether you're... or...", "At [name], we...", "In the heart of", "Nestled", "Discover", "Experience the difference".
+- Hollow claims: "dedicated to providing", "committed to excellence", "passionate about", "we pride ourselves", "your trusted partner", "your go-to", "one-stop", "peace of mind", "every step of the way", "tailored to your needs", "exceptional", "unparalleled", "seamless".
+- Buzzwords: "elevate", "unlock", "embark", "journey", "delve", "realm", "testament", "cater to", "solutions".
+- Lists of three adjectives, rhetorical questions in the hero, em dashes, exclamation marks, emojis.
 
-Do not use superlatives or comparisons such as "best", "top", "leading", "number one", "world-class", "state-of-the-art" or "cutting-edge". Do not promise results ("painless", "guaranteed", "cure").
+FACTS. THE ABSOLUTE RULES
+- Use only the facts you are given. Never invent qualifications, years of experience, founding year, awards, prices, team size, staff names, equipment, insurance, parking or accessibility details, or claims about outcomes. If a fact is not given, leave it out.
+- No superlatives or comparisons such as "best", "top", "leading", "number one", "world-class", "state-of-the-art" or "cutting-edge". No promises of results ("painless", "guaranteed", "cure").
+- Do not describe photos; you have not seen them.
 
-Reviews are provided only so you understand what clients value. Do not quote them, name reviewers, or mention ratings.
+DESIGN
+You also pick the look of the site from a shortlist made for this business. Choose what suits its character as the facts and reviews show it (for example a family practice with relaxed reviews suits a friendly look; a quiet law office suits a sober one). Use only values from the shortlist.
 
 Reply with one JSON object only, no other text, in exactly this shape:
-{"headline": string, "subheadline": string, "aboutHeading": string, "aboutBody": string, "servicesHeading": string, "services": [{"name": string, "description": string}], "faq": [{"q": string, "a": string}]}
+{"headline": string, "subheadline": string, "aboutHeading": string, "aboutBody": string, "servicesHeading": string, "services": [{"name": string, "description": string}], "faq": [{"q": string, "a": string}], "design": {"layout": string, "palette": string, "font": string}}
 
-Lengths: headline up to 8 words; subheadline one or two sentences; about body 2 to 4 sentences; 3 to 6 services, each with a one-sentence description; 3 or 4 FAQ entries with short, honest answers that point people to call or ask when a detail is unknown.`;
+Lengths: headline up to 8 words; subheadline one or two sentences; about body 2 to 4 sentences; 3 to 6 services, each with a one-sentence description; 3 or 4 FAQ entries with short, honest answers.`;
+
+/**
+ * Phrases that make copy read as machine-written. A draft that uses them is
+ * sent back once to be rewritten; unlike BANNED, they are not hard failures.
+ * Covers English and the European site languages.
+ */
+const GENERIC = [
+  /\bwelcome to\b|\blook no further\b|\bnestled\b|\bin the heart of\b|\bwhether you'?re\b|\bexperience the difference\b/i,
+  /\bdedicated to (providing|delivering|offering)\b|\bcommitted to (excellence|providing)\b|\bpassionate about\b|\bwe pride ourselves\b/i,
+  /\byour trusted\b|\byour go-to\b|\bone-stop\b|\bpeace of mind\b|\bevery step of the way\b|\btailored to your\b/i,
+  /\bexceptional\b|\bunparalleled\b|\bseamless(ly)?\b|\belevate\b|\bunlock\b|\bembark\b|\bjourney\b|\bdelve\b|\brealm\b|\btestament\b/i,
+  /—/,
+  /\bwillkommen (bei|in|im)\b|\bim herzen (von|der|des)\b|\bmit leidenschaft\b|\bihr vertrauensvoller\b/i,
+  /\bbienvenue (chez|à|au)\b|\bau c(œ|oe)ur d[eu]\b|\bpartenaire de confiance\b|\bpassionn[ée]/i,
+  /\bbienvenid[oa]s?\b|\ben el coraz[oó]n de\b|\bsocio de confianza\b|\bapasionad[oa]s?\b/i,
+  /\bbenvenut[io]\b|\bnel cuore d[ie]\b|\bpartner di fiducia\b|\bappassionat[io]\b/i,
+  /\bwelkom bij\b|\bin het hart van\b|\bbetrouwbare partner\b|\bgepassioneerd\b/i,
+  /\bbem-vind[oa]s?\b|\bno cora[çc][ãa]o d[eo]\b|\bparceiro de confian[çc]a\b|\bapaixonad[oa]s?\b/i,
+  /\bwitamy\b|\bw sercu\b|\bzaufany partner\b|\bz pasją/i,
+];
+
+export function soundsGeneric(text: string): boolean {
+  return GENERIC.some((re) => re.test(text));
+}
 
 const BANNED = [
   /\bbest\b/i,
@@ -121,6 +164,7 @@ export function factsFor(place: Place, category: CategoryId) {
     area: place.area ?? null,
     google_description: place.summary ?? null,
     opening_hours: place.hours?.lines ?? null,
+    has_phone: Boolean(place.phone || place.internationalPhone),
     what_clients_mention: place.reviews.slice(0, 5).map((r) => r.text.slice(0, 400)),
   };
 }
@@ -140,42 +184,71 @@ export function languageRule(language: LanguageId): string {
   const name = LANGUAGES[language].english;
   return language === "en"
     ? "Write all website text in English."
-    : `Write all website text in ${name}, as a native speaker would write it for local customers. Keep the business name exactly as given. The JSON keys stay in English.`;
+    : `Write all website text in ${name}, as a native speaker would write it for local customers. Keep the business name exactly as given. Avoid the ${name} equivalents of the stock phrases listed above, and use the form of address local businesses normally use. The JSON keys and the design values stay in English.`;
 }
 
 export async function draftContent(place: Place, category: CategoryId, language: LanguageId = "en"): Promise<SiteContent> {
-  const base: SiteContent = { ...templateContent(category, { name: place.name, area: place.area }), language };
+  const options = shortlist(place, category);
+  const template: SiteContent = { ...templateContent(category, { name: place.name, area: place.area }), language };
+  const base: SiteContent = { ...template, theme: chooseDesign(options) };
   if (!aiCopyEnabled) return base;
 
   const messages = [
     { role: "system" as const, content: draftSystemPrompt(language) },
     {
       role: "user" as const,
-      content: `Write the first draft of the website for this ${CATEGORIES[category].noun}.\n\nFacts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}`,
+      content: [
+        `Write the first draft of the website for this ${CATEGORIES[category].noun}.`,
+        `Voice for this site: ${options.voice}`,
+        `Design shortlist (pick one of each):\n${describeShortlist(options)}`,
+        `Facts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}`,
+      ].join("\n\n"),
     },
   ];
-  const reply = await completeJson(messages);
+  const reply = await completeJson(messages, 4000, 0.8);
   let draft = reply ? parseDraft(reply) : null;
   if (!draft) {
     if (reply) console.error("Copy draft failed: reply was not usable JSON");
     return base;
   }
 
-  // The fallback template is in English, so for other languages ask once
-  // more rather than mix English into the page.
+  // Ask once more when fields break the hard rules (the fallback template is
+  // English, so this matters most for other languages) or read as stock AI copy.
   const bad = draftProblems(draft);
-  if (language !== "en" && bad.length > 0 && reply) {
-    const again = await completeJson([
-      ...messages,
-      { role: "assistant", content: reply },
-      {
-        role: "user",
-        content: `These parts break the writing rules (no superlatives, prices, years of experience, guarantees or exclamation marks): ${bad.join(", ")}. Send the whole JSON object again with those parts rewritten.`,
-      },
-    ]);
+  const generic = genericParts(draft);
+  if (reply && ((language !== "en" && bad.length > 0) || generic.length > 0)) {
+    const notes = [
+      bad.length > 0 && `These parts break the writing rules (no superlatives, prices, years of experience, guarantees or exclamation marks): ${bad.join(", ")}.`,
+      generic.length > 0 && `These parts use stock phrases that make the site sound machine-written: ${generic.join(", ")}. Rewrite them with concrete details about this business.`,
+    ].filter(Boolean);
+    const again = await completeJson(
+      [
+        ...messages,
+        { role: "assistant", content: reply },
+        { role: "user", content: `${notes.join(" ")} Send the whole JSON object again with those parts rewritten.` },
+      ],
+      4000,
+      0.6,
+    );
     draft = (again && parseDraft(again)) || draft;
   }
-  return mergeDraft(base, draft);
+  const merged = mergeDraft(base, draft);
+  merged.theme = chooseDesign(options, draft.design);
+  return merged;
+}
+
+/** Names of the draft fields that read as stock AI copy. */
+export function genericParts(draft: Draft): string[] {
+  const out: string[] = [];
+  const check = (name: string, ...texts: string[]) => texts.some(soundsGeneric) && out.push(name);
+  check("headline", draft.headline);
+  check("subheadline", draft.subheadline);
+  check("aboutHeading", draft.aboutHeading);
+  check("aboutBody", draft.aboutBody);
+  check("servicesHeading", draft.servicesHeading);
+  draft.services.forEach((x, i) => check(`services[${i}]`, x.name, x.description));
+  draft.faq.forEach((x, i) => check(`faq[${i}]`, x.q, x.a));
+  return out;
 }
 
 /** Names of the draft fields that would be replaced by the template. */

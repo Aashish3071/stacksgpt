@@ -141,6 +141,8 @@ export const builderNl: Builder = {
     headingStyle: "Stijl van de koppen",
     modern: "Modern",
     classic: "Klassiek",
+    grotesk: "Krachtig",
+    layout: "Indeling",
     topOfPage: "Bovenkant van de pagina",
     headline: "Kop",
     subheadline: "Tekst onder de kop",
@@ -189,7 +191,8 @@ export const builderNl: Builder = {
       faq: "Vragen",
     },
     actions: { call: "Belknop", whatsapp: "WhatsApp-knop", directions: "Routeknop", enquiry: "Aanvraag per e-mail" },
-    palettes: { teal: "Rustig petrol", blue: "Vertrouwd blauw", plum: "Zachte pruim", sage: "Saliegroen", clay: "Warme klei", charcoal: "Antraciet" },
+    palettes: { teal: "Rustig petrol", blue: "Vertrouwd blauw", plum: "Zachte pruim", sage: "Saliegroen", clay: "Warme klei", charcoal: "Antraciet", ink: "Inktblauw", olive: "Olijf", rose: "Oudroze", ochre: "Oker" },
+    layouts: { split: "Naast elkaar", cover: "Grote foto", editorial: "Gecentreerd", cards: "Kaarten" },
   },
   publish: {
     dialog: "Uw website publiceren",

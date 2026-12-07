@@ -2,8 +2,9 @@ import "server-only";
 import { completeJson, extractJson, type ChatMessage } from "@/lib/ai/freemodel";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "./categories";
-import { ACTIONS, PALETTE_IDS, PALETTES, SECTION_IDS, SiteContentSchema, type CategoryId, type SiteContent } from "./content";
+import { ACTIONS, FONT_IDS, LAYOUT_IDS, PALETTE_IDS, PALETTES, SECTION_IDS, SiteContentSchema, type CategoryId, type SiteContent } from "./content";
 import { factsFor } from "./copy";
+import { FONT_NOTES, LAYOUT_NOTES } from "./design";
 import { LANGUAGE_IDS, LANGUAGES, siteLanguage } from "./languages";
 import { enforceRules, changedParts } from "./rules";
 
@@ -23,7 +24,8 @@ You receive facts from the business's Google listing, the website as JSON, and t
 
 What can be changed in the website object:
 - theme.palette: one of ${PALETTE_IDS.map((id) => `"${id}" (${PALETTES[id].label})`).join(", ")}.
-- theme.font: "modern" (clean headings) or "classic" (serif headings).
+- theme.font: ${FONT_IDS.map((f) => `"${f}" (${FONT_NOTES[f]})`).join(", ")}.
+- theme.layout: ${LAYOUT_IDS.map((l) => `"${l}" (${LAYOUT_NOTES[l]})`).join(", ")}. "cover" needs at least one Google photo.
 - hero.headline (up to 90 characters, aim for 8 words or fewer), hero.subheadline (up to 240 characters).
 - hero.primaryAction: one of ${ACTIONS.map((a) => `"${a}"`).join(", ")}. "whatsapp" needs contact.whatsapp; "enquiry" needs contact.email.
 - about.heading (up to 80), about.body (up to 1200 characters).
@@ -37,7 +39,7 @@ Leave "version" and "source" as they are.
 Things that come from Google and cannot be changed here: business name, address, opening hours, photos, rating and reviews. If asked, explain that the owner should update their Google Business Profile and the website will follow.
 
 Writing rules:
-- Plain, warm language. Short sentences. Keep website text in the website's language (given below) unless the owner asks to change the language; then set "language" and rewrite the text in the new language. No marketing clichés, no exclamation marks, no emojis.
+- Plain, warm language. Short sentences. Write like the owner, not like a brochure: concrete details about this business, no stock phrases such as "Welcome to", "nestled", "dedicated to", "passionate about", "your trusted partner", "elevate" or "journey", and no em dashes. Keep website text in the website's language (given below) unless the owner asks to change the language; then set "language" and rewrite the text in the new language. No marketing clichés, no exclamation marks, no emojis.
 - Use only facts from the Google listing or that the owner has told you in this conversation. Never invent prices, qualifications, years of experience, awards, team members, equipment or results. If the owner asks for something that needs a fact you do not have, ask them for it and set "site" to null.
 - No superlatives such as "best", "top", "leading", "world-class", and no promises such as "painless" or "guaranteed", unless the owner gives you that exact wording.
 - Never put a phone number or email on the site unless the owner gave it to you.`;

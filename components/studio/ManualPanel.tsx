@@ -9,6 +9,8 @@ import {
   ACTION_LABELS,
   ACTIONS,
   CATEGORY_IDS,
+  FONT_IDS,
+  LAYOUT_IDS,
   PALETTE_IDS,
   PALETTES,
   SECTION_IDS,
@@ -115,14 +117,30 @@ export function ManualPanel({ siteId, place, content, category, update, changeCa
         <div className="ed-field">
           <span className="ed-label">{t.headingStyle}</span>
           <div className="ed-segment">
-            {(["modern", "classic"] as const).map((f) => (
+            {FONT_IDS.map((f) => (
               <button
                 key={f}
                 type="button"
                 className={content.theme.font === f ? "is-on" : ""}
                 onClick={() => update((d) => void (d.theme.font = f))}
               >
-                <span className={`ed-font-${f}`}>{f === "modern" ? t.modern : t.classic}</span>
+                <span className={`ed-font-${f}`}>{t[f]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="ed-field">
+          <span className="ed-label">{t.layout}</span>
+          <div className="ed-segment is-grid">
+            {LAYOUT_IDS.map((l) => (
+              <button
+                key={l}
+                type="button"
+                className={(content.theme.layout ?? "split") === l ? "is-on" : ""}
+                onClick={() => update((d) => void (d.theme.layout = l))}
+                aria-pressed={(content.theme.layout ?? "split") === l}
+              >
+                {t.layouts[l]}
               </button>
             ))}
           </div>

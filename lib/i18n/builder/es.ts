@@ -143,6 +143,8 @@ export const builderEs: Builder = {
     headingStyle: "Estilo de los títulos",
     modern: "Moderno",
     classic: "Clásico",
+    grotesk: "Marcado",
+    layout: "Diseño de la página",
     topOfPage: "Parte superior",
     headline: "Titular",
     subheadline: "Texto bajo el titular",
@@ -191,7 +193,8 @@ export const builderEs: Builder = {
       faq: "Preguntas",
     },
     actions: { call: "Botón de llamada", whatsapp: "Botón de WhatsApp", directions: "Botón de cómo llegar", enquiry: "Consulta por correo" },
-    palettes: { teal: "Verde azulado", blue: "Azul confianza", plum: "Ciruela suave", sage: "Verde salvia", clay: "Arcilla cálida", charcoal: "Carbón" },
+    palettes: { teal: "Verde azulado", blue: "Azul confianza", plum: "Ciruela suave", sage: "Verde salvia", clay: "Arcilla cálida", charcoal: "Carbón", ink: "Azul tinta", olive: "Oliva", rose: "Rosa empolvado", ochre: "Ocre" },
+    layouts: { split: "Lado a lado", cover: "Foto grande", editorial: "Centrado", cards: "Tarjetas" },
   },
   publish: {
     dialog: "Publicar su sitio web",

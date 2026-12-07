@@ -1,4 +1,4 @@
-import type { PaletteId, PrimaryAction, SectionId } from "@/lib/sites/content";
+import type { LayoutId, PaletteId, PrimaryAction, SectionId } from "@/lib/sites/content";
 
 /**
  * English text of the builder after sign-up: dashboard, editor, publishing,
@@ -154,6 +154,8 @@ export const builderEn = {
     headingStyle: "Heading style",
     modern: "Modern",
     classic: "Classic",
+    grotesk: "Bold",
+    layout: "Page layout",
     topOfPage: "Top of the page",
     headline: "Headline",
     subheadline: "Text under the headline",
@@ -214,7 +216,12 @@ export const builderEn = {
       sage: "Sage green",
       clay: "Warm clay",
       charcoal: "Charcoal",
+      ink: "Deep ink",
+      olive: "Olive",
+      rose: "Dusty rose",
+      ochre: "Ochre",
     } satisfies Record<PaletteId, string> as Record<PaletteId, string>,
+    layouts: { split: "Side by side", cover: "Big photo", editorial: "Centred", cards: "Cards" } satisfies Record<LayoutId, string> as Record<LayoutId, string>,
   },
 
   publish: {

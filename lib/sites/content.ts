@@ -23,7 +23,7 @@ export const CATEGORY_IDS = [
 ] as const;
 export type CategoryId = (typeof CATEGORY_IDS)[number];
 
-export const PALETTE_IDS = ["teal", "blue", "plum", "sage", "clay", "charcoal"] as const;
+export const PALETTE_IDS = ["teal", "blue", "plum", "sage", "clay", "charcoal", "ink", "olive", "rose", "ochre"] as const;
 export type PaletteId = (typeof PALETTE_IDS)[number];
 
 export type Palette = {
@@ -44,7 +44,25 @@ export const PALETTES: Record<PaletteId, Palette> = {
   sage: { label: "Sage green", primary: "#4f7a5f", primaryInk: "#ffffff", bg: "#f7f9f5", surface: "#ffffff", soft: "#e2ebe1", ink: "#1f2b22", muted: "#58665b" },
   clay: { label: "Warm clay", primary: "#b5562f", primaryInk: "#ffffff", bg: "#fbf7f2", surface: "#ffffff", soft: "#f3e4d7", ink: "#2a221d", muted: "#6b5d53" },
   charcoal: { label: "Charcoal", primary: "#26241f", primaryInk: "#ffffff", bg: "#f7f6f3", surface: "#ffffff", soft: "#e9e6df", ink: "#1b1a17", muted: "#5f5b52" },
+  ink: { label: "Deep ink", primary: "#1f3a5f", primaryInk: "#ffffff", bg: "#f5f7fa", surface: "#ffffff", soft: "#dfe6ef", ink: "#0f1b2b", muted: "#4b5868" },
+  olive: { label: "Olive", primary: "#56652a", primaryInk: "#ffffff", bg: "#f8f8f1", surface: "#ffffff", soft: "#e7e9d4", ink: "#22261a", muted: "#5c6150" },
+  rose: { label: "Dusty rose", primary: "#9e4357", primaryInk: "#ffffff", bg: "#fcf6f6", surface: "#ffffff", soft: "#f3e0e3", ink: "#2e1d21", muted: "#6b5559" },
+  ochre: { label: "Ochre", primary: "#8a5d0c", primaryInk: "#ffffff", bg: "#fcf9f1", surface: "#ffffff", soft: "#f3e8cf", ink: "#2a2216", muted: "#66594a" },
 };
+
+/**
+ * Page layouts. Each one arranges the same sections differently, so two
+ * businesses of the same kind do not get the same-looking page.
+ * split: text beside a photo. cover: a full-width photo behind the headline.
+ * editorial: a centred headline over a wide photo, ruled lists.
+ * cards: soft tinted page with rounded cards.
+ */
+export const LAYOUT_IDS = ["split", "cover", "editorial", "cards"] as const;
+export type LayoutId = (typeof LAYOUT_IDS)[number];
+
+/** Heading typefaces: modern (Inter), classic (Source Serif), grotesk (Schibsted Grotesk). */
+export const FONT_IDS = ["modern", "classic", "grotesk"] as const;
+export type FontId = (typeof FONT_IDS)[number];
 
 export const ACTIONS = ["call", "whatsapp", "directions", "enquiry"] as const;
 export type PrimaryAction = (typeof ACTIONS)[number];
@@ -58,7 +76,9 @@ export const SiteContentSchema = z.object({
   version: z.literal(1),
   theme: z.object({
     palette: z.enum(PALETTE_IDS),
-    font: z.enum(["modern", "classic"]),
+    font: z.enum(FONT_IDS),
+    /** Missing on older sites, which use "split". */
+    layout: z.enum(LAYOUT_IDS).optional(),
   }),
   hero: z.object({
     headline: text(90).min(1),

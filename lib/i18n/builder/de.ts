@@ -141,6 +141,8 @@ export const builderDe: Builder = {
     headingStyle: "Schrift der Überschriften",
     modern: "Modern",
     classic: "Klassisch",
+    grotesk: "Kräftig",
+    layout: "Seitenaufbau",
     topOfPage: "Seitenanfang",
     headline: "Überschrift",
     subheadline: "Text unter der Überschrift",
@@ -189,7 +191,8 @@ export const builderDe: Builder = {
       faq: "Fragen",
     },
     actions: { call: "Anruf-Schaltfläche", whatsapp: "WhatsApp-Schaltfläche", directions: "Routen-Schaltfläche", enquiry: "Anfrage per E-Mail" },
-    palettes: { teal: "Ruhiges Petrol", blue: "Vertrauensblau", plum: "Sanfte Pflaume", sage: "Salbeigrün", clay: "Warmer Ton", charcoal: "Anthrazit" },
+    palettes: { teal: "Ruhiges Petrol", blue: "Vertrauensblau", plum: "Sanfte Pflaume", sage: "Salbeigrün", clay: "Warmer Ton", charcoal: "Anthrazit", ink: "Tiefblau", olive: "Oliv", rose: "Altrosa", ochre: "Ocker" },
+    layouts: { split: "Nebeneinander", cover: "Großes Foto", editorial: "Zentriert", cards: "Karten" },
   },
   publish: {
     dialog: "Website veröffentlichen",

@@ -988,3 +988,250 @@
 .sg-foot-links a {
   color: inherit;
 }
+
+/* ---------- heading typefaces ---------- */
+
+.sg-font-grotesk {
+  --sg-heading: "Schibsted Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+}
+
+.sg-font-grotesk h1,
+.sg-font-grotesk h2,
+.sg-font-grotesk h3 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* ---------- layouts ----------
+   "split" is the base styling above. The others restyle the same markup so
+   that sites of the same kind of business do not look alike. */
+
+/* cover: a full-width photo behind the headline. */
+
+.sg-hero-cover {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 520px;
+  padding: 0;
+  isolation: isolate;
+}
+
+.sg-hero-cover .sg-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.sg-hero-cover .sg-hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 10, 10, 0.78) 0%, rgba(10, 10, 10, 0.45) 45%, rgba(10, 10, 10, 0.15) 100%);
+}
+
+.sg-hero-cover .sg-hero-copy {
+  padding-block: 120px 48px;
+  color: #fff;
+}
+
+.sg-hero-cover h1,
+.sg-hero-cover .sg-lead {
+  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.25);
+}
+
+.sg-hero-cover h1,
+.sg-hero-cover .sg-rating b {
+  color: #fff;
+}
+
+.sg-hero-cover .sg-kind,
+.sg-hero-cover .sg-lead,
+.sg-hero-cover .sg-rating {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.sg-hero-cover .sg-open {
+  z-index: 1;
+  top: 20px;
+  right: 20px;
+  bottom: auto;
+  left: auto;
+}
+
+.sg-layout-cover .sg-btn,
+.sg-layout-cover .sg-bar-btn {
+  border-radius: 4px;
+}
+
+.sg-layout-cover .sg-kind,
+.sg-layout-editorial .sg-kind {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sg-layout-cover .sg-about-media,
+.sg-layout-cover .sg-gallery figure,
+.sg-layout-cover .sg-visit,
+.sg-layout-cover .sg-review {
+  border-radius: 4px;
+}
+
+/* cover and editorial: numbered services. */
+
+.sg-layout-cover .sg-services,
+.sg-layout-editorial .sg-services {
+  counter-reset: sg-service;
+}
+
+.sg-layout-cover .sg-services li::before,
+.sg-layout-editorial .sg-services li::before {
+  counter-increment: sg-service;
+  content: counter(sg-service, decimal-leading-zero);
+  font-family: var(--sg-heading);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sg-primary);
+}
+
+/* editorial: centred headline over a wide photo, quiet ruled sections. */
+
+.sg-layout-editorial .sg-hero {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+}
+
+.sg-layout-editorial .sg-hero h1,
+.sg-layout-editorial .sg-lead {
+  margin-inline: auto;
+}
+
+.sg-layout-editorial .sg-hero h1 {
+  max-width: 20ch;
+}
+
+.sg-layout-editorial .sg-hero .sg-ctas,
+.sg-layout-editorial .sg-rating {
+  justify-content: center;
+}
+
+.sg-layout-editorial .sg-hero-media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 2px;
+}
+
+.sg-layout-editorial .sg-btn,
+.sg-layout-editorial .sg-bar-btn {
+  border-radius: 2px;
+}
+
+.sg-layout-editorial .sg-band {
+  background: var(--sg-surface);
+}
+
+.sg-layout-editorial .sg-about-media,
+.sg-layout-editorial .sg-gallery figure,
+.sg-layout-editorial .sg-visit,
+.sg-layout-editorial .sg-review {
+  border-radius: 2px;
+}
+
+.sg-layout-editorial .sg-review {
+  padding-block: 4px;
+  background: transparent;
+  border: 0;
+  border-inline-start: 2px solid var(--sg-primary);
+  border-radius: 0;
+}
+
+/* cards: tinted page, soft rounded cards, pill buttons. */
+
+.sg-layout-cards {
+  background: var(--sg-tint);
+}
+
+.sg-layout-cards .sg-top {
+  background: color-mix(in srgb, var(--sg-tint) 92%, transparent);
+}
+
+.sg-layout-cards .sg-btn,
+.sg-layout-cards .sg-bar-btn,
+.sg-layout-cards .sg-open {
+  border-radius: 999px;
+}
+
+.sg-layout-cards .sg-btn-line {
+  background: var(--sg-surface);
+}
+
+.sg-layout-cards .sg-hero-media,
+.sg-layout-cards .sg-about-media {
+  border-radius: 32px;
+}
+
+.sg-layout-cards .sg-facts {
+  border: 0;
+}
+
+.sg-layout-cards .sg-facts-in {
+  padding: 4px 24px;
+  background: var(--sg-surface);
+  border-radius: 24px;
+}
+
+.sg-layout-cards .sg-band {
+  background: transparent;
+  border: 0;
+}
+
+.sg-layout-cards .sg-services {
+  gap: 16px;
+}
+
+.sg-layout-cards .sg-services li {
+  padding: 28px;
+  background: var(--sg-surface);
+  border: 0;
+  border-radius: 24px;
+}
+
+.sg-layout-cards .sg-review,
+.sg-layout-cards .sg-visit {
+  background: var(--sg-surface);
+  border-radius: 24px;
+}
+
+.sg-layout-cards .sg-gallery figure {
+  border-radius: 20px;
+}
+
+@container sg (min-width: 760px) {
+  .sg-hero-cover {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-height: 640px;
+    padding-block: 0;
+  }
+  .sg-hero-cover .sg-hero-copy {
+    padding-block: 160px 72px;
+  }
+  .sg-hero-cover .sg-hero-media {
+    aspect-ratio: auto;
+  }
+  .sg-layout-editorial .sg-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+  .sg-layout-editorial .sg-hero-media {
+    aspect-ratio: 16 / 7;
+  }
+  .sg-layout-cards .sg-facts-in {
+    padding: 4px 32px;
+  }
+}
