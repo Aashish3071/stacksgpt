@@ -22,11 +22,20 @@ export const env = {
   // dashboard shows different values.
   freemodelBaseUrl: (read("FREEMODEL_BASE_URL") ?? "https://freemodel.in/v1").replace(/\/+$/, ""),
   freemodelModel: read("FREEMODEL_MODEL") ?? "gpt-6-luna",
+  // Sign-in emails are sent through Resend (resend.com).
+  resendApiKey: read("RESEND_API_KEY"),
+  emailFrom: read("EMAIL_FROM") ?? "StacksGPT <hello@stacksgpt.com>",
   isProduction: process.env.NODE_ENV === "production",
 };
 
 /** Google sign-in is offered only when both OAuth values are present. */
 export const googleSignInEnabled = Boolean(env.googleClientId && env.googleClientSecret);
+
+/**
+ * Sign-in by email link. Production needs RESEND_API_KEY; in development
+ * the link is printed in the server log when no key is set.
+ */
+export const emailSignInEnabled = Boolean(env.resendApiKey) || !env.isProduction;
 
 /** Email/password sign-in for local development only. Never on in production. */
 export const devSignInEnabled = !env.isProduction && read("DEV_SIGN_IN") === "1";

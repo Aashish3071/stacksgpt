@@ -4,7 +4,7 @@ import { StudioHeader } from "@/components/studio/StudioHeader";
 import { SignInPanel } from "@/components/studio/SignInPanel";
 import { Icon } from "@/components/ui/Icon";
 import { getCurrentUser, safeNext } from "@/lib/auth";
-import { devSignInEnabled, googleSignInEnabled } from "@/lib/env";
+import { devSignInEnabled, emailSignInEnabled, googleSignInEnabled } from "@/lib/env";
 import { getMessages } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ function pastedListing(next: string): string | null {
   return shown.length > 60 ? `${shown.slice(0, 57)}…` : shown;
 }
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; deleted?: string }> }) {
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; deleted?: string; link?: string }> }) {
   const params = await searchParams;
   const next = safeNext(params.next);
   if (await getCurrentUser()) redirect(next);
@@ -72,7 +72,14 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
             ))}
           </ul>
         </div>
-        <SignInPanel google={googleSignInEnabled} dev={devSignInEnabled} next={next} t={t.signIn} />
+        <SignInPanel
+          google={googleSignInEnabled}
+          email={emailSignInEnabled}
+          dev={devSignInEnabled}
+          next={next}
+          linkError={params.link === "expired"}
+          t={t.signIn}
+        />
       </main>
     </>
   );

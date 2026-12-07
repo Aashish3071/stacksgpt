@@ -2581,3 +2581,20 @@
 @keyframes ob-fade { from { opacity:0 } }
 @keyframes ob-pop { from { opacity:0; transform:translateY(8px) scale(.98) } }
 @media (prefers-reduced-motion:reduce) { .ob-backdrop,.ob-live { animation:none } .ob-bar span { transition:none } }
+
+/* Brand: logo to the landing page, tag to the dashboard. */
+.st-brand-home { display:inline-flex; align-items:center; gap:inherit; color:inherit; text-decoration:none; border-radius:6px }
+a.st-brand-tag { text-decoration:none }
+a.st-brand-tag:hover { background:#e4dff6 }
+.st-brand-home:focus-visible,a.st-brand-tag:focus-visible { outline:none; box-shadow:var(--st-ring) }
+
+/* Email sign-in */
+.st-or { display:flex; align-items:center; gap:12px; margin:2px 0; font-size:13px; color:var(--st-muted) }
+.st-or::before,.st-or::after { content:""; flex:1; height:1px; background:var(--st-line) }
+.st-email { display:grid; gap:12px }
+.st-email .st-btn { justify-content:center; height:44px }
+.st-sent { text-align:center; justify-items:center }
+.st-sent-icon { display:inline-grid; place-items:center; width:52px; height:52px; border-radius:50%; background:var(--st-accent-soft); color:var(--st-accent) }
+.st-sent-text { font-size:15px; line-height:1.5; color:var(--st-ink-2); overflow-wrap:anywhere }
+.st-sent-actions { display:grid; gap:8px; justify-items:center; width:100% }
+.st-sent-actions .st-btn { width:100%; justify-content:center }
