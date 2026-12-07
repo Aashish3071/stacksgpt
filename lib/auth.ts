@@ -2,10 +2,13 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { magicLink } from "better-auth/plugins";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb, schema } from "@/lib/db";
-import { devSignInEnabled, env, googleSignInEnabled } from "@/lib/env";
+import { sendSignInEmail } from "@/lib/email";
+import { devSignInEnabled, emailSignInEnabled, env, googleSignInEnabled } from "@/lib/env";
+import { getLocale } from "@/lib/i18n/server";
 
 /**
  * Locally, localhost serves the builder and 127.0.0.1 the homepage, so
@@ -48,7 +51,18 @@ function createAuth() {
         }
       : {},
     emailAndPassword: { enabled: devSignInEnabled, autoSignIn: true },
-    plugins: [nextCookies()],
+    plugins: [
+      ...(emailSignInEnabled
+        ? [
+            // A one-time link by email: signs in existing owners and creates new ones.
+            magicLink({
+              expiresIn: 60 * 15,
+              sendMagicLink: async ({ email, url }) => sendSignInEmail(email, url, await getLocale().catch(() => "en" as const)),
+            }),
+          ]
+        : []),
+      nextCookies(),
+    ],
   });
 }
 
