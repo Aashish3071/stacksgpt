@@ -8,6 +8,7 @@ import { siteLanguage } from "@/lib/sites/languages";
 import { siteAddressLabel } from "@/lib/sites/address";
 import { CATEGORIES } from "@/lib/sites/categories";
 import { listSites } from "@/lib/sites/store";
+import { EMPTY_TOTALS, totalsFor, type Totals } from "@/lib/sites/stats";
 
 export const metadata = { title: "Your websites" };
 export const dynamic = "force-dynamic";
@@ -19,6 +20,26 @@ function edited(date: Date): string {
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `Edited ${hours} hr ago`;
   return `Edited ${new Intl.DateTimeFormat("en", { day: "numeric", month: "short", timeZone: "UTC" }).format(date)}`;
+}
+
+function plural(n: number, one: string, many: string): string {
+  return `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
+}
+
+/** Last 30 days of visits and taps on a live site. */
+function StatLine({ totals }: { totals: Totals }) {
+  const parts = [
+    plural(totals.views, "visit", "visits"),
+    plural(totals.calls, "call tap", "call taps"),
+    plural(totals.directions, "directions tap", "directions taps"),
+  ];
+  if (totals.whatsapp) parts.push(plural(totals.whatsapp, "WhatsApp tap", "WhatsApp taps"));
+  if (totals.emails) parts.push(plural(totals.emails, "email tap", "email taps"));
+  return (
+    <p className="st-site-stats" title="Counted without cookies. Visits from search engines and link previews are left out.">
+      <span>Last 30 days</span> {parts.join(" · ")}
+    </p>
+  );
 }
 
 function PasteBox({ first = false }: { first?: boolean }) {
@@ -47,6 +68,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // Names and photos are read live from Google; they are not stored.
   const places = await Promise.all(sites.map((s) => getPlace(s.placeId, siteLanguage(s.content)).catch(() => null)));
   const liveCount = sites.filter((site) => site.published).length;
+  const stats = await totalsFor(sites.filter((site) => site.published).map((site) => site.id));
 
   if (sites.length === 0) {
     return (
@@ -139,6 +161,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                     <span>{edited(s.updatedAt)}</span>
                   </p>
                   {s.published && s.slug && <p className="st-site-address">{siteAddressLabel(s.slug)}</p>}
+                  {s.published && <StatLine totals={stats.get(s.id) ?? EMPTY_TOTALS} />}
                 </div>
               </li>
             );

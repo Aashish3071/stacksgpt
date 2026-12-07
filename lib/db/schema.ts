@@ -1,4 +1,4 @@
-import { boolean, index, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 /* ---------- Authentication (shape required by better-auth) ---------- */
 
@@ -133,4 +133,25 @@ export const siteReport = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("site_report_slug_idx").on(t.slug), index("site_report_ip_idx").on(t.ipHash, t.createdAt)],
+);
+
+/**
+ * Daily counts for a published site, shown to its owner. Only numbers: no
+ * cookies, IP addresses or anything else about the visitor is kept.
+ */
+export const siteStat = pgTable(
+  "site_stat",
+  {
+    siteId: text("site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "cascade" }),
+    /** UTC day. */
+    day: date("day").notNull(),
+    views: integer("views").notNull().default(0),
+    calls: integer("calls").notNull().default(0),
+    directions: integer("directions").notNull().default(0),
+    whatsapp: integer("whatsapp").notNull().default(0),
+    emails: integer("emails").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.day] })],
 );

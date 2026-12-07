@@ -2408,3 +2408,17 @@
   background: #ecfdf3;
   color: #05603a;
 }
+
+.st-site-stats {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--st-ink-2);
+}
+.st-site-stats span {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--st-muted);
+}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import "@fontsource-variable/inter/opsz.css";
 import "@fontsource-variable/source-serif-4/opsz.css";
 import "@/components/site/site.css";
+import { SiteStats } from "@/components/site/SiteStats";
 import { SiteView } from "@/components/site/SiteView";
 import { siteAddress } from "@/lib/sites/address";
 import { siteLanguage } from "@/lib/sites/languages";
@@ -70,6 +71,7 @@ export default async function PublishedSite({ params }: Params) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />
       <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={slug} />
+      <SiteStats slug={slug} />
     </>
   );
 }
