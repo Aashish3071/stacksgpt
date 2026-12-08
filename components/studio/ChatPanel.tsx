@@ -1,6 +1,6 @@
 "use client";
 
-import { upload } from "@vercel/blob/client";
+import { upload, uploadPresigned } from "@vercel/blob/client";
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
 import { buildDesignAction, buildSubpageAction, chatAction, prepareImagesAction, undoChatAction, type ChatActionResult } from "@/app/studio/actions";
 import { LogoMark } from "@/components/marketing/Illustrations";
@@ -29,6 +29,8 @@ type Props = {
   build?: BuildRequest | null;
   /** True when file storage is set up, so owners can attach photos and documents. */
   uploads?: boolean;
+  /** The Blob store signs in with OIDC, so uploads use presigned URLs. */
+  presigned?: boolean;
   /** The page shown in the preview: chat changes and comments apply to it. */
   page?: PageKey;
 };
@@ -52,7 +54,7 @@ function Avatar() {
   );
 }
 
-export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onWorking, queued, build, uploads = false, page = "home" }: Props) {
+export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onWorking, queued, build, uploads = false, presigned = false, page = "home" }: Props) {
   const [messages, setMessages] = useState<MessageRecord[]>(initialMessages);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<string | null>(null);
@@ -109,7 +111,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       const name = file.name || (preview ? "photo.png" : "file");
       setFiles((prev) => [...prev, { key, name, contentType, preview, url: null }]);
       const extension = name.match(/\.[a-z0-9]{1,10}$/i)?.[0] ?? "";
-      upload(`sites/${siteId}/${crypto.randomUUID()}-attachment${extension}`, file, {
+      (presigned ? uploadPresigned : upload)(`sites/${siteId}/${crypto.randomUUID()}-attachment${extension}`, file, {
         access: "public",
         handleUploadUrl: "/api/upload",
         clientPayload: JSON.stringify({ siteId }),
