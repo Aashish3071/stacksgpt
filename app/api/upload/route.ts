@@ -1,6 +1,6 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { getCurrentUser } from "@/lib/auth";
-import { uploadsEnabled } from "@/lib/env";
+import { env, uploadsEnabled } from "@/lib/env";
 import { getOwnedSite } from "@/lib/sites/store";
 import { reserveServiceCall } from "@/lib/usage";
 import { DOC_TYPES, IMAGE_TYPES, MAX_UPLOAD_BYTES } from "@/lib/upload-types";
@@ -18,6 +18,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const body = (await request.json()) as HandleUploadBody;
     const result = await handleUpload({
+      token: env.blobToken,
       body,
       request,
       onBeforeGenerateToken: async (pathname, clientPayload, multipart) => {

@@ -10,6 +10,21 @@ function read(name: string): string | undefined {
   return value ? value : undefined;
 }
 
+/**
+ * The Blob store's token. Vercel names it BLOB_READ_WRITE_TOKEN unless the
+ * store was connected with a custom prefix (e.g. MYSTORE_READ_WRITE_TOKEN),
+ * so any *_READ_WRITE_TOKEN holding a Blob token counts.
+ */
+function blobToken(): string | undefined {
+  const named = read("BLOB_READ_WRITE_TOKEN");
+  if (named) return named;
+  for (const key of Object.keys(process.env).sort()) {
+    const value = key.endsWith("READ_WRITE_TOKEN") ? read(key) : undefined;
+    if (value?.startsWith("vercel_blob_rw_")) return value;
+  }
+  return undefined;
+}
+
 export const env = {
   databaseUrl: read("DATABASE_URL"),
   authSecret: read("BETTER_AUTH_SECRET"),
@@ -29,14 +44,14 @@ export const env = {
   emailFrom: read("EMAIL_FROM") ?? "StacksGPT <support@stacksgpt.com>",
   // Vercel Blob store for files owners attach in chat (photos, documents).
   // Vercel sets this when a Blob store is connected to the project.
-  blobToken: read("BLOB_READ_WRITE_TOKEN"),
+  blobToken: blobToken(),
   isProduction: process.env.NODE_ENV === "production",
   // Accounts that may use the model lab (/studio/lab), comma-separated emails.
   labEmails: (read("LAB_EMAILS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean),
 };
 
 /** Attaching photos and documents in chat needs a Blob store. */
-export const uploadsEnabled = Boolean(read("BLOB_READ_WRITE_TOKEN"));
+export const uploadsEnabled = Boolean(blobToken());
 
 /** Google sign-in is offered only when both OAuth values are present. */
 export const googleSignInEnabled = Boolean(env.googleClientId && env.googleClientSecret);
@@ -75,4 +90,4 @@ export function requireEnv(value: string | undefined, name: string): string {
  * Blob store), since the image service's own links expire. FREEMODEL_IMAGES=off
  * switches them off.
  */
-export const aiImagesEnabled = aiFake || Boolean(read("FREEMODEL_API_KEY") && read("BLOB_READ_WRITE_TOKEN")) && read("FREEMODEL_IMAGES") !== "off";
+export const aiImagesEnabled = aiFake || Boolean(read("FREEMODEL_API_KEY") && blobToken()) && read("FREEMODEL_IMAGES") !== "off";
