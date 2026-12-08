@@ -138,6 +138,22 @@ export const SiteContentSchema = z.object({
   /** Whether the first draft came from the language model or from the category template. */
   source: z.enum(["ai", "template"]),
   /**
+   * What the owner told us before the first build (all optional), and the
+   * text of their current website. These are the owner's own facts, so
+   * prices, years and team names from here may appear on the site.
+   */
+  brief: z
+    .object({
+      services: text(1500),
+      years: text(120),
+      team: text(800),
+      different: text(800),
+      booking: text(300),
+      tone: text(160),
+      website: z.object({ url: z.string().max(500), title: text(200), text: z.string().max(8000) }).optional(),
+    })
+    .optional(),
+  /**
    * Set only on test sites made in the model lab (/studio/lab), which are
    * hidden from the dashboard. Which model built it, how long it took, and
    * the owner's blind score.

@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
 import type { CategoryId, SiteContent } from "@/lib/sites/content";
 import type { MessageRecord } from "@/lib/sites/store";
+import { BriefPanel } from "./BriefPanel";
 import { ChatPanel, type BuildRequest, type QueuedComment } from "./ChatPanel";
 import { CommentLayer } from "./CommentLayer";
 import { useI18n } from "./I18n";
@@ -58,13 +59,18 @@ export function Editor(props: Props) {
   const [codeFrame, setCodeFrame] = useState<HTMLIFrameElement | null>(null);
   // Asks the AI to design and code the page; sent through the chat so its reply shows there.
   const [build, setBuild] = useState<BuildRequest | null>(null);
+  // The business questions: "first" before the first build, "edit" when reopened.
+  const [brief, setBrief] = useState<"first" | "edit" | null>(null);
+  const startBuild = useCallback(() => setBuild((b) => ({ id: (b?.id ?? 0) + 1, request: "" })), []);
   useEffect(() => {
-    // The first time a site without an AI-coded page is opened, the AI builds one.
+    // The first time a site without an AI-coded page is opened, the owner is
+    // asked a few questions (unless already answered), then the AI builds it.
     if (!aiEnabled || props.initialContent.code) return;
     const key = `sg_build_${siteId}`;
     if (sessionStorage.getItem(key)) return;
+    if (!props.initialContent.brief) return setBrief("first");
     sessionStorage.setItem(key, "1");
-    setBuild({ id: 1, request: "" });
+    startBuild();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on open
   }, []);
   const [save, setSave] = useState<SaveState>({ kind: "saved" });
@@ -272,9 +278,21 @@ export function Editor(props: Props) {
             {aiEnabled && (
               <button
                 type="button"
+                className="st-icon-btn"
+                disabled={aiWorking}
+                onClick={() => setBrief("edit")}
+                aria-label={all.brief.open}
+                title={`${all.brief.open}: ${all.brief.openHint}`}
+              >
+                <Icon name="info" size={16} />
+              </button>
+            )}
+            {aiEnabled && (
+              <button
+                type="button"
                 className="ed-redesign"
                 disabled={aiWorking}
-                onClick={() => setBuild((b) => ({ id: (b?.id ?? 0) + 1, request: "" }))}
+                onClick={startBuild}
                 title={all.chat.redesignHint}
               >
                 <Icon name="sparkle" size={15} />
@@ -357,6 +375,21 @@ export function Editor(props: Props) {
           </div>
         </section>
       </div>
+      {brief && (
+        <BriefPanel
+          siteId={siteId}
+          brief={content.brief}
+          googleWebsite={place.website}
+          firstRun={brief === "first"}
+          onCancel={brief === "edit" ? () => setBrief(null) : undefined}
+          onDone={(next) => {
+            if (next) applyAiContent(next);
+            setBrief(null);
+            sessionStorage.setItem(`sg_build_${siteId}`, "1");
+            startBuild();
+          }}
+        />
+      )}
       {celebrate && live && <LiveCelebration siteId={siteId} name={place.name} url={live.url} onClose={closeCelebration} />}
     </div>
   );

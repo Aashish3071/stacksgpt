@@ -4,6 +4,7 @@ import { completeText, type ChatMessage } from "@/lib/ai/freemodel";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "./categories";
 import { MAX_CODE_CSS, MAX_CODE_HTML, type CategoryId, type SiteContent } from "./content";
+import { briefForPrompt, briefTexts } from "./brief";
 import { breaksRules, FACTS_NOTE, factsFor, languageRule, ownerSupplied } from "./copy";
 import { seedOf } from "./design";
 import { LANGUAGES, siteLanguage } from "./languages";
@@ -225,8 +226,11 @@ function factSheet(input: CodeInput): string {
     `Photos available: ${photoCount} (${owner} uploaded by the owner, shown first${owner ? `; their descriptions: ${JSON.stringify(content.photos?.map((p) => p.alt ?? ""))}` : ""}).`,
     `Contact options: ${JSON.stringify(contact)}`,
     `Copy written so far (facts in it came from the owner or the listing; reuse and improve it):\n${JSON.stringify(blocks, null, 2)}`,
+    briefForPrompt(content.brief),
     languageRule(language),
-  ].join("\n\n");
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 function extras(input: CodeInput): string {
@@ -300,7 +304,7 @@ export async function buildPage(input: CodeInput): Promise<CodeOutcome> {
     { role: "system", content: SYSTEM },
     { role: "user", content: `${factSheet(input)}\n\n${request}${extras(input)}` },
   ];
-  const result = await ask(messages, input.newPhotos ?? [], "", input.ownerTexts, input.model);
+  const result = await ask(messages, input.newPhotos ?? [], "", [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model);
   if (!result.ok) return { ok: false, reply: failed(result.reason) };
   return { ok: true, reply: result.parsed.reply || "Your website is ready.", code: result.parsed.code };
 }
@@ -322,7 +326,7 @@ export async function editPage(input: CodeInput): Promise<CodeOutcome> {
       content: `The current page.\n===FONTS===\n${current.fonts.join("\n")}\n===CSS===\n${current.css}\n===HTML===\n${current.html}\n===END===\n\nMy request: ${input.message ?? ""}${focus}${extras(input)}\n\nKeep everything I did not ask to change exactly as it is, and send the complete updated page in the OUTPUT FORMAT.`,
     },
   ];
-  const result = await ask(messages, input.newPhotos ?? [], current.html, input.ownerTexts, input.model);
+  const result = await ask(messages, input.newPhotos ?? [], current.html, [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model);
   if (!result.ok) return { ok: false, reply: `Sorry, I could not make that change: ${result.reason}. Please try again.` };
   return { ok: true, reply: result.parsed.reply || "Done.", code: result.parsed.code };
 }

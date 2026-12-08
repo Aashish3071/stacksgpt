@@ -18,6 +18,8 @@ import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit, isTarget } from "@/lib/sites/chat";
 import { buildPage, editPage } from "@/lib/sites/codegen";
+import { BRIEF_FIELDS } from "@/lib/sites/brief";
+import { readWebsite } from "@/lib/sites/website";
 import { changedParts } from "@/lib/sites/rules";
 import { documentText, isImage, readAttachments } from "@/lib/uploads";
 import {
@@ -414,4 +416,33 @@ export async function buildDesignAction(siteId: string, request?: string): Promi
     },
   ]);
   return { ok: true, messages, content: next };
+}
+
+/* ---------- Business brief ---------- */
+
+export type BriefResult = { ok: true; content: SiteContent; websiteRead: boolean } | { ok: false; message: string };
+
+/**
+ * Saves the owner's answers to the questions asked before the first build,
+ * and reads their current website (the address they give, or the one on
+ * Google) so the AI can use the facts on it. All answers are optional.
+ */
+export async function saveBriefAction(siteId: string, answers: Record<string, unknown>, websiteUrl?: string): Promise<BriefResult> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "This website could not be found." };
+  const fields = Object.fromEntries(BRIEF_FIELDS.map((f) => [f, typeof answers?.[f] === "string" ? answers[f] : ""]));
+  const parsed = SiteContentSchema.shape.brief.unwrap().omit({ website: true }).safeParse(fields);
+  if (!parsed.success) return { ok: false, message: "Some answers are too long. Please shorten them." };
+
+  let website = site.content.brief?.website;
+  const wanted = typeof websiteUrl === "string" ? websiteUrl.trim().slice(0, 500) : "";
+  const place = wanted ? null : await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
+  const address = wanted || place?.website || "";
+  if (address && address !== website?.url) website = (await readWebsite(address).catch(() => null)) ?? undefined;
+  if (!address) website = undefined;
+
+  const next: SiteContent = { ...site.content, brief: { ...parsed.data, ...(website ? { website } : {}) } };
+  await updateSiteContent(user.id, site.id, next);
+  return { ok: true, content: next, websiteRead: Boolean(website) };
 }
