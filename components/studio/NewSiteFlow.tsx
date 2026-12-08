@@ -178,7 +178,7 @@ export function NewSiteFlow({
               </li>
               <li>{t.help4}</li>
               <li>
-                {t.help5} <a href="/no-listing">{t.help5Link}</a>.
+                {t.help5} <Link href="/no-listing">{t.help5Link}</Link>.
               </li>
             </ol>
           )}
@@ -304,7 +304,7 @@ export function NewSiteFlow({
           {step.name === "input" && (
             <>
               {" "}
-              <a href="/no-listing">{t.noListing}</a>
+              <Link href="/no-listing">{t.noListing}</Link>
             </>
           )}
         </p>

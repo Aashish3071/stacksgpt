@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -347,7 +348,7 @@ export function SignInPanel({
       )}
 
       <p className="st-hint st-legal">
-        {t.legalBefore} <a href="/terms">{t.legalTerms}</a> {t.legalAnd} <a href="/privacy">{t.legalPrivacy}</a>
+        {t.legalBefore} <Link href="/terms">{t.legalTerms}</Link> {t.legalAnd} <Link href="/privacy">{t.legalPrivacy}</Link>
         {t.legalAfter}
       </p>
     </div>
