@@ -7,6 +7,7 @@ export const it: Messages = {
     signIn: "Accedi",
     getStarted: "Inizia",
     language: "Lingua",
+    resources: "Risorse",
     footerNav: "Altre pagine",
     noListing: "Nessuna scheda Google?",
     privacy: "Privacy",

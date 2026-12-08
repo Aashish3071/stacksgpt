@@ -12,12 +12,15 @@ import { LogoMark } from "./Illustrations";
 export function MarketingHeader({ locale = "en", pricing = false }: { locale?: UiLocale; pricing?: boolean }) {
   const t = MESSAGES[locale].common;
   return (
-    <header className="nav wrap">
+    <header className="nav wrap" lang={locale}>
       <Link href={landingPath(locale)} className="brand" aria-label={t.home}>
         <LogoMark />
         <span>StacksGPT</span>
       </Link>
       <nav className="nav-actions">
+        <Link href="/resources" className="nav-link">
+          {t.resources}
+        </Link>
         <Link href={pricing ? "/pricing" : `/pricing?${LOCALE_PARAM}=${locale}`} className="nav-link" aria-current={pricing ? "page" : undefined}>
           {PRICING[locale].title}
         </Link>
@@ -75,7 +78,7 @@ function GlobeIcon() {
 export function MarketingFooter({ locale = "en", pricing = false }: { locale?: UiLocale; pricing?: boolean }) {
   const t = MESSAGES[locale].common;
   return (
-    <footer className="foot wrap">
+    <footer className="foot wrap" lang={locale}>
       <span className="brand small">
         <LogoMark size={22} />
         <span>StacksGPT</span>
@@ -84,6 +87,7 @@ export function MarketingFooter({ locale = "en", pricing = false }: { locale?: U
         <Link href={pricing ? "/pricing" : `/pricing?${LOCALE_PARAM}=${locale}`} aria-current={pricing ? "page" : undefined}>
           {PRICING[locale].title}
         </Link>
+        <Link href="/resources">{t.resources}</Link>
         <Link href="/no-listing">{t.noListing}</Link>
         <Link href="/privacy">{t.privacy}</Link>
         <Link href="/terms">{t.terms}</Link>

@@ -7,6 +7,7 @@ export const pl: Messages = {
     signIn: "Zaloguj się",
     getStarted: "Zacznij",
     language: "Język",
+    resources: "Materiały",
     footerNav: "Więcej stron",
     noListing: "Brak wizytówki Google?",
     privacy: "Prywatność",

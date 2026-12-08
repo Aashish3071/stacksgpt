@@ -13,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages },
     })),
     { url: siteUrl("/pricing"), changeFrequency: "monthly", priority: 0.8 },
+    { url: siteUrl("/resources"), changeFrequency: "monthly", priority: 0.7 },
+    { url: siteUrl("/resources/quickstart"), changeFrequency: "monthly", priority: 0.8 },
     { url: siteUrl("/no-listing"), changeFrequency: "monthly", priority: 0.6 },
     { url: siteUrl("/privacy"), changeFrequency: "yearly", priority: 0.2 },
     { url: siteUrl("/terms"), changeFrequency: "yearly", priority: 0.2 },

@@ -7,6 +7,7 @@ export const nl: Messages = {
     signIn: "Inloggen",
     getStarted: "Beginnen",
     language: "Taal",
+    resources: "Hulpbronnen",
     footerNav: "Meer pagina’s",
     noListing: "Geen Google-vermelding?",
     privacy: "Privacy",

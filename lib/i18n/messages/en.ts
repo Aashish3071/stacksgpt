@@ -12,6 +12,7 @@ export const en = {
     signIn: "Sign in",
     getStarted: "Get started",
     language: "Language",
+    resources: "Resources",
     footerNav: "More",
     noListing: "No Google listing?",
     privacy: "Privacy",
