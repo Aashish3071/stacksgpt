@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { reserveServiceCall } from "@/lib/usage";
+
+vi.mock("@/lib/usage", () => ({ reserveServiceCall: vi.fn(async () => true) }));
 
 /** completeText against a fake FreeModel that streams its reply. */
 
@@ -35,6 +38,16 @@ afterEach(() => {
 const opts = () => ({ maxTokens: 1000, temperature: 0.5, deadline: Date.now() + 60_000 });
 
 describe("completeText", () => {
+  it("does not contact the provider when the shared quota is exhausted", async () => {
+    vi.mocked(reserveServiceCall).mockResolvedValueOnce(false);
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    const { completeText } = await load();
+    const result = await completeText([{ role: "user", content: "x" }], opts());
+    expect(result.ok).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("joins a streamed reply", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => sse(["===HTML===\n<main>", "Hi</main>"])));
     const { completeText } = await load();

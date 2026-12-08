@@ -17,7 +17,8 @@ export function isOwnUpload(url: unknown, siteId: string): url is string {
   if (typeof url !== "string" || url.length > 500) return false;
   try {
     const u = new URL(url);
-    return u.protocol === "https:" && u.hostname.endsWith(".public.blob.vercel-storage.com") && u.pathname.startsWith(`/sites/${siteId}/`);
+    return u.protocol === "https:" && !u.port && !u.username && !u.password &&
+      u.hostname.endsWith(".public.blob.vercel-storage.com") && u.pathname.startsWith(`/sites/${siteId}/`);
   } catch {
     return false;
   }
@@ -37,10 +38,22 @@ export const isImage = (a: Attachment) => IMAGE_TYPES.includes(a.contentType);
 /** The text of a document, shortened for the AI. Null if it cannot be read. */
 export async function documentText(a: Attachment): Promise<string | null> {
   try {
-    const res = await fetch(a.url, { signal: AbortSignal.timeout(20_000), cache: "no-store" });
-    if (!res.ok) return null;
-    const bytes = new Uint8Array(await res.arrayBuffer());
-    if (bytes.byteLength > MAX_UPLOAD_BYTES) return null;
+    const res = await fetch(a.url, { signal: AbortSignal.timeout(20_000), cache: "no-store", redirect: "error" });
+    if (!res.ok || !res.body) return null;
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let length = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > MAX_UPLOAD_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+    const bytes = Buffer.concat(chunks, length);
     let text = "";
     if (a.contentType === "application/pdf") {
       const { extractText, getDocumentProxy } = await import("unpdf");

@@ -1,5 +1,6 @@
 import "server-only";
 import { aiFake, env } from "@/lib/env";
+import { reserveServiceCall } from "@/lib/usage";
 import { fakeCompletion } from "./fake";
 
 /**
@@ -18,6 +19,7 @@ type ChatResponse = { choices?: { message?: { content?: string | null }; finish_
 const TIMEOUT_MS = 60_000;
 
 async function post(messages: WireMessage[], maxTokens: number, jsonMode: boolean, temperature: number, timeoutMs = TIMEOUT_MS): Promise<Response> {
+  if (!(await reserveServiceCall("ai"))) return new Response(null, { status: 429 });
   return fetch(`${env.freemodelBaseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -75,7 +77,7 @@ export async function completeJson(
     // Some models reject JSON mode; the prompts already ask for JSON.
     if (res.status === 400) res = await post(messages, maxTokens, false, temperature);
     if (!res.ok) {
-      console.error(`FreeModel request failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+      console.error(`FreeModel request failed (${res.status})`);
       return null;
     }
     const data = (await res.json()) as ChatResponse;
@@ -106,6 +108,7 @@ export async function completeText(
   if (aiFake) return { ok: true, text: await fakeCompletion(messages) };
   if (!env.freemodelApiKey) return { ok: false, reason: "no API key" };
   const attempt = async (wire: WireMessage[], maxTokens: number): Promise<TextResult & { status?: number }> => {
+    if (!(await reserveServiceCall("ai"))) return { ok: false, reason: "the AI is temporarily unavailable" };
     const left = options.deadline - Date.now();
     if (left < 15_000) return { ok: false, reason: "out of time" };
     const controller = new AbortController();
@@ -122,8 +125,11 @@ export async function completeText(
       });
       if (!res.ok || !res.body) {
         const detail = (await res.text()).slice(0, 300);
-        console.error(`FreeModel request failed (${res.status}): ${detail}`);
-        return { ok: false, reason: `the AI service answered ${res.status}: ${detail.slice(0, 140)}`, status: res.status };
+        console.error(`FreeModel request failed (${res.status})`);
+        const reason = res.status === 400 && /token/i.test(detail)
+          ? "the AI service rejected the requested token limit"
+          : `the AI service answered ${res.status}`;
+        return { ok: false, reason, status: res.status };
       }
       // Some providers ignore stream: true and send one JSON body.
       if (!(res.headers.get("content-type") ?? "").includes("event-stream")) {

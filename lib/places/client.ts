@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { env, placesDemoMode } from "@/lib/env";
+import { reserveServiceCall } from "@/lib/usage";
 import { demoPlace, demoSearch } from "./demo";
 import { photoProxyUrl } from "./photo-sign";
 import type { Place, PlaceCandidate } from "./types";
@@ -139,9 +140,11 @@ export const getPlace = cache(async (placeId: string, language: string = "en"): 
   if (placesDemoMode) return demoPlace(placeId);
   if (!/^[A-Za-z0-9_-]{10,300}$/.test(placeId)) return null;
   const lang = /^[a-z]{2}$/.test(language) ? language : "en";
+  if (!env.mapsApiKey || !(await reserveServiceCall("places_details"))) throw new PlacesUnavailableError("Places details unavailable.");
   const res = await fetch(`${API}/places/${encodeURIComponent(placeId)}?languageCode=${lang}`, {
     headers: headers(DETAIL_FIELDS),
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
   });
   if (res.status === 404 || res.status === 400) return null;
   if (!res.ok) throw new PlacesUnavailableError(`Places details failed with ${res.status}`);
@@ -150,6 +153,7 @@ export const getPlace = cache(async (placeId: string, language: string = "en"): 
 
 export async function searchPlaces(query: string, near?: { lat: number; lng: number }): Promise<PlaceCandidate[]> {
   if (placesDemoMode) return demoSearch(query);
+  if (!env.mapsApiKey || !(await reserveServiceCall("places_search"))) throw new PlacesUnavailableError("Places search unavailable.");
   const body: Record<string, unknown> = { textQuery: query, languageCode: "en", pageSize: 5 };
   if (near) body.locationBias = { circle: { center: { latitude: near.lat, longitude: near.lng }, radius: 2000 } };
   const res = await fetch(`${API}/places:searchText`, {
@@ -157,6 +161,7 @@ export async function searchPlaces(query: string, near?: { lat: number; lng: num
     headers: headers(SEARCH_FIELDS),
     body: JSON.stringify(body),
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new PlacesUnavailableError(`Places search failed with ${res.status}`);
   const data = (await res.json()) as { places?: RawPlace[] };
@@ -171,8 +176,10 @@ export async function searchPlaces(query: string, near?: { lat: number; lng: num
 /** Streams a photo from Google through our server. */
 export async function fetchPhoto(ref: string, width: number): Promise<Response> {
   if (!env.mapsApiKey) throw new PlacesUnavailableError("Google Maps is not configured.");
+  if (!(await reserveServiceCall("places_photo"))) throw new PlacesUnavailableError("Places photos unavailable.");
   const w = Math.min(Math.max(Math.round(width), 200), 1600);
   return fetch(`${API}/${ref}/media?maxWidthPx=${w}&key=${encodeURIComponent(env.mapsApiKey)}`, {
     cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
   });
 }

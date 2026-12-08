@@ -102,8 +102,8 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       if (preview) previews.current.add(preview);
       const name = file.name || (preview ? "photo.png" : "file");
       setFiles((prev) => [...prev, { key, name, contentType, preview, url: null }]);
-      const safe = name.replace(/[^\w.-]+/g, "-").replace(/^-+/, "").slice(-80) || "file";
-      upload(`sites/${siteId}/${safe}`, file, {
+      const extension = name.match(/\.[a-z0-9]{1,10}$/i)?.[0] ?? "";
+      upload(`sites/${siteId}/${crypto.randomUUID()}-attachment${extension}`, file, {
         access: "public",
         handleUploadUrl: "/api/upload",
         clientPayload: JSON.stringify({ siteId }),

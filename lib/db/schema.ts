@@ -158,3 +158,8 @@ export const siteStat = pgTable(
   },
   (t) => [primaryKey({ columns: [t.siteId, t.day] })],
 );
+export const serviceUsage = pgTable("service_usage", {
+  service: text("service").primaryKey(),
+  day: date("day").notNull(),
+  used: integer("used").notNull(),
+});
