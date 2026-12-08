@@ -74,6 +74,10 @@ export const MAX_OWNER_PHOTOS = 12;
 export const MAX_CODE_HTML = 150_000;
 export const MAX_CODE_CSS = 80_000;
 
+/** The pages of an AI-coded site besides the home page, in menu order. */
+export const PAGE_IDS = ["services", "about", "contact"] as const;
+export type PageId = (typeof PAGE_IDS)[number];
+
 /** Sections whose order the AI can change. Header, hero, closing call and footer stay fixed. */
 export const ORDER_IDS = ["about", "services", "reviews", "gallery", "visit", "faq"] as const;
 export type OrderId = (typeof ORDER_IDS)[number];
@@ -123,6 +127,16 @@ export const SiteContentSchema = z.object({
       html: z.string().max(MAX_CODE_HTML),
       css: z.string().max(MAX_CODE_CSS),
       fonts: z.array(z.string().max(80)).max(4),
+      /**
+       * The other pages (html is the home page). They share the CSS, and
+       * their header and footer are copies of the home page's.
+       */
+      /** 1: built from the section kit (lib/sites/kit), whose CSS is added when it is shown. */
+      kit: z.literal(1).optional(),
+      pages: z
+        .array(z.object({ id: z.enum(PAGE_IDS), html: z.string().max(MAX_CODE_HTML) }))
+        .max(PAGE_IDS.length)
+        .optional(),
     })
     .optional(),
   /** The order of the page's middle sections, as the AI arranged them. Missing means the default. */
@@ -154,6 +168,8 @@ export const SiteContentSchema = z.object({
       website: z.object({ url: z.string().max(500), title: text(200), text: z.string().max(8000) }).optional(),
     })
     .optional(),
+  /** Emails to the owner. Missing means on. */
+  alerts: z.object({ enquiryEmails: z.boolean() }).optional(),
   /**
    * Set only on test sites made in the model lab (/studio/lab), which are
    * hidden from the dashboard. Which model built it, how long it took, and

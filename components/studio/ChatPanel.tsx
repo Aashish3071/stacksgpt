@@ -2,10 +2,11 @@
 
 import { upload } from "@vercel/blob/client";
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
-import { buildDesignAction, chatAction, prepareImagesAction, undoChatAction, type ChatActionResult } from "@/app/studio/actions";
+import { buildDesignAction, buildSubpageAction, chatAction, prepareImagesAction, undoChatAction, type ChatActionResult } from "@/app/studio/actions";
 import { LogoMark } from "@/components/marketing/Illustrations";
 import { Icon } from "@/components/ui/Icon";
-import type { SiteContent } from "@/lib/sites/content";
+import { PAGE_IDS, type PageId, type SiteContent } from "@/lib/sites/content";
+import type { PageKey } from "@/lib/sites/pages";
 import type { MessageRecord } from "@/lib/sites/store";
 import { IMAGE_TYPES, MAX_FILES_PER_MESSAGE, MAX_UPLOAD_BYTES, uploadType, type Attachment } from "@/lib/upload-types";
 import { useI18n } from "./I18n";
@@ -28,13 +29,18 @@ type Props = {
   build?: BuildRequest | null;
   /** True when file storage is set up, so owners can attach photos and documents. */
   uploads?: boolean;
+  /** The page shown in the preview: chat changes and comments apply to it. */
+  page?: PageKey;
 };
 
 type Pending = { key: number; name: string; contentType: string; preview: string | null; url: string | null };
 
 export type QueuedComment = { id: number; text: string; target: string; label: string };
-/** A request for the AI to design and code the whole page. */
-export type BuildRequest = { id: number; request: string };
+/**
+ * A request for the AI to design and code the site: the home page, then
+ * each other page in turn. With page, only that one page is built.
+ */
+export type BuildRequest = { id: number; request: string; page?: PageId };
 
 const MAX = 1000;
 
@@ -46,7 +52,7 @@ function Avatar() {
   );
 }
 
-export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onWorking, queued, build, uploads = false }: Props) {
+export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onWorking, queued, build, uploads = false, page = "home" }: Props) {
   const [messages, setMessages] = useState<MessageRecord[]>(initialMessages);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<string | null>(null);
@@ -180,7 +186,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     const shown = [message, attached.length ? `📎 ${attached.map((a) => a.name).join(", ")}` : ""].filter(Boolean).join("\n\n");
     setDraft("");
     setFiles([]);
-    const ok = await run(shown, () => chatAction(siteId, message, undefined, attached));
+    const ok = await run(shown, () => chatAction(siteId, message, undefined, attached, page));
     if (ok) {
       sent.forEach((f) => f.preview && URL.revokeObjectURL(f.preview));
     } else {
@@ -196,7 +202,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     if (!queued || queued.id === lastQueued.current) return;
     lastQueued.current = queued.id;
     const shown = `${queued.label}: ${queued.text}`.slice(0, MAX);
-    void run(shown, () => chatAction(siteId, shown, queued.target));
+    void run(shown, () => chatAction(siteId, shown, queued.target, undefined, page));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when a new comment arrives
   }, [queued]);
 
@@ -205,15 +211,43 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
   useEffect(() => {
     if (!build || build.id === lastBuild.current || !enabled) return;
     lastBuild.current = build.id;
-    void run(
-      build.request || null,
-      async () => {
-        // Missing pictures are made first, in their own request.
-        await prepareImagesAction(siteId).catch(() => null);
-        return buildDesignAction(siteId, build.request);
-      },
-      t.designing,
-    );
+    void (async () => {
+      let content: SiteContent | null = null;
+      if (!build.page) {
+        const ok = await run(
+          build.request || null,
+          async () => {
+            // Missing pictures are made first, in their own request.
+            await prepareImagesAction(siteId).catch(() => null);
+            const result = await buildDesignAction(siteId, build.request);
+            if (result.ok) content = result.content;
+            return result;
+          },
+          t.designing,
+        );
+        if (!ok || !content) return;
+      }
+      // Then the other pages, one request each, so each has the full time.
+      const pages = build.page ? [build.page] : PAGE_IDS;
+      const offset = build.page ? 0 : 1;
+      for (const [i, p] of pages.entries()) {
+        let built = false;
+        const ok = await run(
+          null,
+          async () => {
+            const result = await buildSubpageAction(siteId, p);
+            // No content and no messages: the page was already there, so go on to the next.
+            built = result.ok && (result.content !== null || result.messages.length === 0);
+            return result;
+          },
+          t.designingPage
+            .replace("{page}", all.editor.pages[p])
+            .replace("{n}", String(i + 1 + offset))
+            .replace("{total}", String(pages.length + offset)),
+        );
+        if (!ok || !built) return;
+      }
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when a new request arrives
   }, [build]);
 

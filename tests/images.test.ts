@@ -27,10 +27,11 @@ describe("AI pictures", () => {
   });
 
   it("makes pictures only when the site needs them", () => {
-    expect(imagesToMake({} as SiteContent, 0)).toBe(3);
-    expect(imagesToMake({} as SiteContent, 2)).toBe(2);
+    expect(imagesToMake({} as SiteContent, 0)).toBe(5);
+    expect(imagesToMake({} as SiteContent, 2)).toBe(4);
     expect(imagesToMake({} as SiteContent, 8)).toBe(1); // always a hero
-    expect(imagesToMake({ photos: [{ url: "https://x/1" }, { url: "https://x/2" }, { url: "https://x/3" }] } as SiteContent, 0)).toBe(0);
+    expect(imagesToMake({ photos: [{ url: "https://x/1" }, { url: "https://x/2" }, { url: "https://x/3" }] } as SiteContent, 0)).toBe(3);
+    expect(imagesToMake({ photos: [{ url: "https://x/1" }, { url: "https://x/2" }, { url: "https://x/3" }, { url: "https://x/4" }] } as SiteContent, 0)).toBe(0);
     expect(imagesToMake({ photos: [{ url: "https://x/1", ai: true }] } as SiteContent, 0)).toBe(0);
   });
 

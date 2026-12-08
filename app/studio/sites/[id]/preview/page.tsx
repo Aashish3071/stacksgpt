@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
 import { getPlace } from "@/lib/places/client";
 import { siteLanguage } from "@/lib/sites/languages";
+import { isPageKey } from "@/lib/sites/pages";
 import { getOwnedSite } from "@/lib/sites/store";
 import type { Metadata } from "next";
 import { getBuilder } from "@/lib/i18n/builder/server";
@@ -16,8 +17,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = "force-dynamic";
 
-export default async function PreviewPage({ params }: { params: Promise<{ id: string }> }) {
+type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ page?: string }> };
+
+export default async function PreviewPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const wanted = (await searchParams)?.page;
+  const page = isPageKey(wanted) ? wanted : "home";
   const user = await requireUser();
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
@@ -36,7 +41,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
           {t.backToEditor}
         </Link>
       </div>
-      {site.content.code ? <CustomPage place={place} content={site.content} /> : <SiteView place={place} content={site.content} category={site.category} />}
+      {site.content.code ? <CustomPage place={place} content={site.content} page={page} link={(p) => (p === "home" ? "?" : `?page=${p}`)} /> : <SiteView place={place} content={site.content} category={site.category} />}
     </>
   );
 }
