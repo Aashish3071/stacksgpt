@@ -194,6 +194,8 @@ export type CodeInput = {
   target?: string;
   documents?: { name: string; text: string }[];
   newPhotos?: string[];
+  /** A FreeModel model id to use instead of the default (the model lab). */
+  model?: string;
 };
 
 export type CodeOutcome = { ok: true; reply: string; code: Code } | { ok: false; reply: string };
@@ -246,10 +248,11 @@ async function ask(
   images: string[],
   beforeHtml: string,
   ownerTexts: string[],
+  model?: string,
 ): Promise<{ ok: true; parsed: CodeReply } | { ok: false; reason: string }> {
   const started = Date.now();
   const deadline = started + BUDGET_MS;
-  const first = await completeText(messages, { maxTokens: MAX_TOKENS, temperature: 0.7, deadline, images });
+  const first = await completeText(messages, { maxTokens: MAX_TOKENS, temperature: 0.7, deadline, images, model });
   if (!first.ok) return first;
   let text = first.text;
   let parsed = parseCodeReply(text);
@@ -257,7 +260,7 @@ async function ask(
     console.error(`AI page reply was not in the expected format (${text.length} chars): ${text.slice(0, 200)}`);
     const again = await completeText(
       [...messages, { role: "assistant", content: text }, { role: "user", content: "That reply was not in the required format. Send it again in exactly the OUTPUT FORMAT, with the ===CSS=== and ===HTML=== parts complete." }],
-      { maxTokens: MAX_TOKENS, temperature: 0.5, deadline },
+      { maxTokens: MAX_TOKENS, temperature: 0.5, deadline, model },
     );
     if (!again.ok) return { ok: false, reason: `the AI's reply was not in the expected format, and then ${again.reason}` };
     text = again.text;
@@ -275,7 +278,7 @@ async function ask(
         { role: "assistant", content: text },
         { role: "user", content: `This text breaks the writing rules (invented facts, prices, years, superlatives or exclamation marks): ${JSON.stringify(bad.slice(0, 8))}. Rewrite only those parts and send the whole reply again in the same format.` },
       ],
-      { maxTokens: MAX_TOKENS, temperature: 0.5, deadline },
+      { maxTokens: MAX_TOKENS, temperature: 0.5, deadline, model },
     );
     const retry = again.ok ? parseCodeReply(again.text) : null;
     if (retry) parsed = retry;
@@ -297,7 +300,7 @@ export async function buildPage(input: CodeInput): Promise<CodeOutcome> {
     { role: "system", content: SYSTEM },
     { role: "user", content: `${factSheet(input)}\n\n${request}${extras(input)}` },
   ];
-  const result = await ask(messages, input.newPhotos ?? [], "", input.ownerTexts);
+  const result = await ask(messages, input.newPhotos ?? [], "", input.ownerTexts, input.model);
   if (!result.ok) return { ok: false, reply: failed(result.reason) };
   return { ok: true, reply: result.parsed.reply || "Your website is ready.", code: result.parsed.code };
 }
@@ -319,7 +322,7 @@ export async function editPage(input: CodeInput): Promise<CodeOutcome> {
       content: `The current page.\n===FONTS===\n${current.fonts.join("\n")}\n===CSS===\n${current.css}\n===HTML===\n${current.html}\n===END===\n\nMy request: ${input.message ?? ""}${focus}${extras(input)}\n\nKeep everything I did not ask to change exactly as it is, and send the complete updated page in the OUTPUT FORMAT.`,
     },
   ];
-  const result = await ask(messages, input.newPhotos ?? [], current.html, input.ownerTexts);
+  const result = await ask(messages, input.newPhotos ?? [], current.html, input.ownerTexts, input.model);
   if (!result.ok) return { ok: false, reply: `Sorry, I could not make that change: ${result.reason}. Please try again.` };
   return { ok: true, reply: result.parsed.reply || "Done.", code: result.parsed.code };
 }

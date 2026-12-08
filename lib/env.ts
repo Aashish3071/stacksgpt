@@ -29,6 +29,8 @@ export const env = {
   // Vercel sets this when a Blob store is connected to the project.
   blobToken: read("BLOB_READ_WRITE_TOKEN"),
   isProduction: process.env.NODE_ENV === "production",
+  // Accounts that may use the model lab (/studio/lab), comma-separated emails.
+  labEmails: (read("LAB_EMAILS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean),
 };
 
 /** Attaching photos and documents in chat needs a Blob store. */

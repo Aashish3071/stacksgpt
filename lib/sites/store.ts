@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, count, desc, eq, gt, isNotNull, ne } from "drizzle-orm";
+import { and, count, desc, eq, gt, isNotNull, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { SiteContentSchema, type CategoryId, type SiteContent } from "./content";
 
@@ -48,12 +48,26 @@ export function newSiteId(): string {
   return `site_${randomBytes(9).toString("base64url")}`;
 }
 
+/** Test sites from the model lab are kept out of the dashboard and the daily limit. */
+const notLab = sql`${schema.site.content}->'lab' is null`;
+const onlyLab = sql`${schema.site.content}->'lab' is not null`;
+
 export async function listSites(userId: string): Promise<SiteRecord[]> {
   const rows = await getDb()
     .select()
     .from(schema.site)
-    .where(eq(schema.site.userId, userId))
+    .where(and(eq(schema.site.userId, userId), notLab))
     .orderBy(desc(schema.site.updatedAt));
+  return rows.map(toRecord);
+}
+
+/** The model lab's test sites, oldest first. */
+export async function listLabSites(userId: string): Promise<SiteRecord[]> {
+  const rows = await getDb()
+    .select()
+    .from(schema.site)
+    .where(and(eq(schema.site.userId, userId), onlyLab))
+    .orderBy(schema.site.createdAt);
   return rows.map(toRecord);
 }
 
@@ -102,7 +116,7 @@ export async function sitesCreatedToday(userId: string): Promise<number> {
   const [row] = await getDb()
     .select({ n: count() })
     .from(schema.site)
-    .where(and(eq(schema.site.userId, userId), gt(schema.site.createdAt, since)));
+    .where(and(eq(schema.site.userId, userId), gt(schema.site.createdAt, since), notLab));
   return row?.n ?? 0;
 }
 
