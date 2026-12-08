@@ -5,6 +5,7 @@ import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "./categories";
 import { MAX_CODE_CSS, MAX_CODE_HTML, type CategoryId, type PageId, type SiteContent } from "./content";
 import { briefForPrompt, briefTexts } from "./brief";
+import { seedOf } from "./design";
 import { breaksRules, FACTS_NOTE, factsFor, languageRule, ownerSupplied } from "./copy";
 import { LANGUAGES, siteLanguage } from "./languages";
 import type { Code } from "./custom";
@@ -34,11 +35,12 @@ DESIGN STANDARD
 - Inline SVG is allowed for simple icons and decorative shapes. No icon fonts, no emoji as icons.
 
 NEVER LOOK AI-MADE (these are the tells people notice first; avoid every one)
+- The owner's own requests always win over this section and the design standard: if they ask for magenta, a gradient, a playful look or anything else, do it, and do it well.
 - No purple, violet or indigo gradients, no blue-to-pink or neon gradients, no gradient text, no glowing blobs, orbs or glassmorphism panels.
 - No sparkle, star-burst, rocket or lightning icons, no emoji, no icon above every heading, no rows of three identical icon cards.
 - No centred hero with a pill badge above the headline, no "Trusted by" or fake logo rows, no invented stats strips, no "Get started" or "Learn more" buttons. Buttons say what happens: Call, Book, Get directions, Send.
 - No over-rounded everything: choose small radii (2–8px) or none, used consistently, and few shadows. No Inter-only typography.
-- Colour comes from the business and its photos (stone, linen, sage, ink, terracotta, deep green, warm black), not from tech-brand palettes.
+- Colour comes from the business, its photos and the colour direction in the facts, not from tech-brand palettes. Sites must not all look alike: use the colour direction you are given, never default to green.
 - Prefer what real studios do: editorial grids, large real photography, generous margins, considered type scales, rules and numbers as structure, one strong idea per section.
 
 SITE PAGES
@@ -277,6 +279,26 @@ export function photoNote(content: SiteContent, googleCount: number): string {
   return `Photos available: ${total}.\n${lines.join("\n")}${ai}`;
 }
 
+/** A colour direction per site, so sites differ when the owner has not asked for colours. */
+const COLOUR_DIRECTIONS = [
+  "deep navy with a warm brass accent",
+  "rich plum with a soft blush accent",
+  "terracotta and warm sand with a charcoal ink",
+  "teal with a coral accent",
+  "charcoal and off-white with a saffron accent",
+  "forest green with a cream and gold accent",
+  "burgundy with a warm stone accent",
+  "cobalt blue with a crisp white and lemon accent",
+  "magenta with a deep aubergine ink",
+  "olive and linen with a rust accent",
+  "midnight black with an amber accent",
+  "dusty rose with a deep brown ink",
+];
+
+export function colourDirection(placeId: string): string {
+  return COLOUR_DIRECTIONS[seedOf(`${placeId}:colour`) % COLOUR_DIRECTIONS.length];
+}
+
 function factSheet(input: CodeInput): string {
   const { place, category, content } = input;
   const language = siteLanguage(content);
@@ -300,6 +322,7 @@ function factSheet(input: CodeInput): string {
     `Contact options: ${JSON.stringify(contact)}`,
     `Copy written so far (facts in it came from the owner or the listing; reuse and improve it):\n${JSON.stringify(blocks, null, 2)}`,
     briefForPrompt(content.brief),
+    `Colour direction for this site (unless I asked for other colours, or the business's own colours are clear from its photos or name): ${colourDirection(place.id)}.`,
     languageRule(language),
   ]
     .filter(Boolean)

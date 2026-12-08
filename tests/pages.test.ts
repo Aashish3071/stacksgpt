@@ -109,3 +109,12 @@ describe("section kit", () => {
     expect(KIT_GUIDE).toContain("k-i-NAME");
   });
 });
+
+describe("colour directions", () => {
+  it("differ between sites and stay the same for one site", async () => {
+    const { colourDirection } = await import("@/lib/sites/codegen");
+    const picks = new Set(Array.from({ length: 40 }, (_, i) => colourDirection(`place-${i}`)));
+    expect(picks.size).toBeGreaterThan(6);
+    expect(colourDirection("abc")).toBe(colourDirection("abc"));
+  });
+});
