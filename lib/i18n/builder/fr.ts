@@ -175,6 +175,7 @@ export const builderFr: Builder = {
     send: "Envoyer",
     off: "La modification par IA n’est pas encore activée. Réessayez plus tard.",
     designing: "Conception et codage de votre site en cours. Cela prend une à deux minutes…",
+    reconnecting: "Connexion perdue. Votre site est toujours en cours de création, reconnexion…",
     designingPage: "Création de votre page {page} ({n} sur {total})…",
     redesign: "Redessiner",
     design: "Concevoir avec l’IA",

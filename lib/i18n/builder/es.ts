@@ -175,6 +175,7 @@ export const builderEs: Builder = {
     send: "Enviar",
     off: "La edición con IA aún no está activada. Inténtelo más tarde.",
     designing: "Diseñando y programando su sitio web. Tarda uno o dos minutos…",
+    reconnecting: "Se perdió la conexión. Su sitio web se sigue creando, reconectando…",
     designingPage: "Diseñando su página {page} ({n} de {total})…",
     redesign: "Rediseñar",
     design: "Diseñar con IA",

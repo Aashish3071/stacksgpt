@@ -2,7 +2,7 @@
 
 import { upload, uploadPresigned } from "@vercel/blob/client";
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
-import { buildDesignAction, buildSubpageAction, chatAction, prepareImagesAction, undoChatAction, type ChatActionResult } from "@/app/studio/actions";
+import { buildDesignAction, buildSubpageAction, chatAction, prepareImagesAction, recoverAction, undoChatAction, type ChatActionResult } from "@/app/studio/actions";
 import { LogoMark } from "@/components/marketing/Illustrations";
 import { Icon } from "@/components/ui/Icon";
 import { PAGE_IDS, type PageId, type SiteContent } from "@/lib/sites/content";
@@ -152,11 +152,47 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
   // The newest AI change is the one that can be undone.
   const undoId = [...messages].reverse().find((m) => m.role === "assistant" && m.canUndo)?.id;
 
-  async function run(label: string | null, call: () => Promise<ChatActionResult>, statusText?: string) {
+  // Message ids the editor already shows, to spot a reply that arrived while the connection was down.
+  const knownIds = useRef<string[]>([]);
+  knownIds.current = messages.map((m) => m.id);
+
+  /**
+   * After the connection drops mid-request (a phone locks, Safari switches
+   * apps), the server usually finishes anyway. Look for its reply for a few
+   * minutes instead of reporting a failure.
+   */
+  async function recover(): Promise<ChatActionResult | null> {
+    const known = knownIds.current;
+    const until = Date.now() + 5 * 60_000;
+    setStatus(t.reconnecting);
+    while (Date.now() < until) {
+      await new Promise((resolve) => setTimeout(resolve, 8_000));
+      try {
+        const found = await recoverAction(siteId, known);
+        if (found) return found;
+      } catch {
+        // Still offline: try again.
+      }
+    }
+    return null;
+  }
+
+  async function run(
+    label: string | null,
+    call: () => Promise<ChatActionResult>,
+    statusText?: string,
+    after?: (result: Extract<ChatActionResult, { ok: true }>) => void,
+  ) {
     setError(null);
     setStatus(statusText ?? null);
     setPending(label ?? "");
     onWorking(true);
+    const done = (result: Extract<ChatActionResult, { ok: true }>) => {
+      setMessages((prev) => [...prev, ...result.messages.filter((m) => !prev.some((p) => p.id === m.id))]);
+      if (result.content) onContent(result.content);
+      after?.(result);
+      return true;
+    };
     try {
       if (!(await beforeSend())) {
         setError(t.saveFirstFailed);
@@ -167,12 +203,12 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
         setError(msg(result.message));
         return false;
       }
-      setMessages((prev) => [...prev, ...result.messages]);
-      if (result.content) onContent(result.content);
-      return true;
+      return done(result);
     } catch (error) {
-      // Usually the request was cut off (time limit) or the connection dropped.
+      // Usually the connection dropped, or the request was cut off at the time limit.
       console.error("Chat request failed:", error);
+      const found = await recover();
+      if (found && found.ok) return done(found);
       const detail = error instanceof Error && error.message ? ` (${error.message.slice(0, 120)})` : "";
       setError(`${t.failed}${detail}`);
       return false;
@@ -224,11 +260,12 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
           async () => {
             // Missing pictures are made first, in their own request.
             await prepareImagesAction(siteId).catch(() => null);
-            const result = await buildDesignAction(siteId, build.request);
-            if (result.ok) content = result.content;
-            return result;
+            return buildDesignAction(siteId, build.request);
           },
           t.designing,
+          (result) => {
+            content = result.content;
+          },
         );
         if (!ok || !content) return;
       }
@@ -239,16 +276,15 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
         let built = false;
         const ok = await run(
           null,
-          async () => {
-            const result = await buildSubpageAction(siteId, p);
-            // No content and no messages: the page was already there, so go on to the next.
-            built = result.ok && (result.content !== null || result.messages.length === 0);
-            return result;
-          },
+          () => buildSubpageAction(siteId, p),
           t.designingPage
             .replace("{page}", all.editor.pages[p])
             .replace("{n}", String(i + 1 + offset))
             .replace("{total}", String(pages.length + offset)),
+          (result) => {
+            // No content and no messages: the page was already there, so go on to the next.
+            built = result.content !== null || result.messages.length === 0;
+          },
         );
         if (!ok || !built) return;
       }

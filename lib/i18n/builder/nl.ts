@@ -173,6 +173,7 @@ export const builderNl: Builder = {
     send: "Versturen",
     off: "Bewerken met AI staat nog niet aan. Probeer het later opnieuw.",
     designing: "Uw website wordt ontworpen en gebouwd. Dit duurt een of twee minuten…",
+    reconnecting: "Verbinding verbroken. Uw website wordt nog gebouwd, opnieuw verbinden…",
     designingPage: "Uw pagina {page} wordt ontworpen ({n} van {total})…",
     redesign: "Opnieuw ontwerpen",
     design: "Ontwerpen met AI",

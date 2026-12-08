@@ -173,6 +173,7 @@ export const builderDe: Builder = {
     send: "Senden",
     off: "Die KI-Bearbeitung ist noch nicht eingeschaltet. Bitte versuchen Sie es später noch einmal.",
     designing: "Ihre Website wird gestaltet und programmiert. Das dauert ein bis zwei Minuten…",
+    reconnecting: "Verbindung unterbrochen. Ihre Website wird weiter erstellt, Verbindung wird wiederhergestellt…",
     designingPage: "Ihre Seite „{page}“ wird gestaltet ({n} von {total})…",
     redesign: "Neu gestalten",
     design: "Mit KI gestalten",
