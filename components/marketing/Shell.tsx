@@ -4,11 +4,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { landingPath, LOCALE_NAMES, LOCALE_PARAM, UI_LOCALES, type UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES } from "@/lib/i18n/messages";
+import { PRICING } from "@/lib/i18n/pricing";
 import { LogoMark } from "./Illustrations";
 
 /** Header and footer shared by the marketing pages. */
 
-export function MarketingHeader({ locale = "en" }: { locale?: UiLocale }) {
+export function MarketingHeader({ locale = "en", pricing = false }: { locale?: UiLocale; pricing?: boolean }) {
   const t = MESSAGES[locale].common;
   return (
     <header className="nav wrap">
@@ -16,8 +17,11 @@ export function MarketingHeader({ locale = "en" }: { locale?: UiLocale }) {
         <LogoMark />
         <span>StacksGPT</span>
       </Link>
-      <nav className="nav-actions" aria-label={t.signIn}>
-        <LanguageMenu locale={locale} />
+      <nav className="nav-actions">
+        <Link href={pricing ? "/pricing" : `/pricing?${LOCALE_PARAM}=${locale}`} className="nav-link" aria-current={pricing ? "page" : undefined}>
+          {PRICING[locale].title}
+        </Link>
+        <LanguageMenu locale={locale} landing={!pricing} />
         <Link href="/studio" className="nav-link">
           {t.signIn}
         </Link>
@@ -68,7 +72,7 @@ function GlobeIcon() {
   );
 }
 
-export function MarketingFooter({ locale = "en" }: { locale?: UiLocale }) {
+export function MarketingFooter({ locale = "en", pricing = false }: { locale?: UiLocale; pricing?: boolean }) {
   const t = MESSAGES[locale].common;
   return (
     <footer className="foot wrap">
@@ -77,6 +81,9 @@ export function MarketingFooter({ locale = "en" }: { locale?: UiLocale }) {
         <span>StacksGPT</span>
       </span>
       <nav className="foot-links" aria-label={t.footerNav}>
+        <Link href={pricing ? "/pricing" : `/pricing?${LOCALE_PARAM}=${locale}`} aria-current={pricing ? "page" : undefined}>
+          {PRICING[locale].title}
+        </Link>
         <Link href="/no-listing">{t.noListing}</Link>
         <Link href="/privacy">{t.privacy}</Link>
         <Link href="/terms">{t.terms}</Link>
@@ -84,7 +91,7 @@ export function MarketingFooter({ locale = "en" }: { locale?: UiLocale }) {
       </nav>
       <nav className="foot-langs" aria-label={t.language}>
         {UI_LOCALES.map((l) => (
-          <a key={l} href={`${landingPath(l)}?${LOCALE_PARAM}=${l}`} hrefLang={l} lang={l} aria-current={l === locale ? "true" : undefined}>
+          <a key={l} href={`${pricing ? "/pricing" : landingPath(l)}?${LOCALE_PARAM}=${l}`} hrefLang={l} lang={l} aria-current={l === locale ? "true" : undefined}>
             {LOCALE_NAMES[l]}
           </a>
         ))}

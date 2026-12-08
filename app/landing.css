@@ -108,7 +108,7 @@
 }
 
 /* ---------- Purple gradient theme (matches the sign-in page) ---------- */
-.builder-landing { background: linear-gradient(#2b1d6b,#2b1d6b) top/100% 80px no-repeat, var(--bg) }
+.builder-landing { background: linear-gradient(#2b1d6b,#2b1d6b) top/100% var(--marketing-nav-height, 80px) no-repeat, var(--bg) }
 .builder-landing .hero {
   background:
     radial-gradient(rgba(255,255,255,.10) 1px, transparent 1px) center top/22px 22px,
@@ -148,8 +148,9 @@
 .builder-landing .site-tag, .builder-landing .listing-tag, .builder-landing .stage > div > [class$="-tag"] { color: #fff }
 .builder-landing .nav-link:hover, .builder-landing .nav .lang-menu summary:hover, .builder-landing .nav .lang-menu[open] summary { background: rgba(255,255,255,.14) }
 .builder-landing .nav-cta:hover { background: #f1ecff }
-.builder-landing:not(:has(.hero)) { background: linear-gradient(120deg,#2b1d6b,#4c32b0 60%,#6a3fd0) top/100% 80px no-repeat, var(--bg) }
+.builder-landing:not(:has(.hero)) { background: linear-gradient(120deg,#2b1d6b,#4c32b0 60%,#6a3fd0) top/100% var(--marketing-nav-height, 80px) no-repeat, var(--bg) }
 .builder-landing .nav-link, .builder-landing .nav-cta { white-space: nowrap }
+.builder-landing .nav-link[aria-current="page"] { background: rgba(255,255,255,.14) }
 @media (max-width: 480px) {
   .builder-landing .nav-actions { gap: 2px }
   .builder-landing .nav-link, .builder-landing .nav-cta { padding: 0 10px; font-size: 15px }
@@ -165,6 +166,12 @@
   .builder-landing .nav .brand { font-size: 18px; gap: 6px }
   .builder-landing .nav .brand svg { width: 24px; height: 24px }
   .builder-landing .nav-link, .builder-landing .nav-cta { padding: 0 9px; font-size: 14px; height: 38px }
+}
+@media (max-width: 560px) {
+  .builder-landing { --marketing-nav-height: 104px }
+  .builder-landing .nav { flex-direction: column; justify-content: center; height: var(--marketing-nav-height) }
+  .builder-landing .nav-actions { max-width: 100% }
+  .builder-landing .nav-link, .builder-landing .nav-cta { padding-inline: 7px; font-size: 14px }
 }
 
 /* ---------- Hero motion: cursors editing a page ---------- */
