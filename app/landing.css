@@ -155,3 +155,100 @@
   .builder-landing .nav-link, .builder-landing .nav-cta { padding: 0 10px; font-size: 15px }
   .builder-landing .nav .lang-menu summary span { display: none }
 }
+.builder-landing .paste-input { text-overflow: ellipsis }
+.builder-landing .paste-input::placeholder { text-overflow: ellipsis }
+@media (max-width: 560px) {
+  .builder-landing .paste-input { font-size: 16px }
+}
+.builder-landing .map-card { min-width: 0; overflow: hidden }
+@media (max-width: 400px) {
+  .builder-landing .nav .brand { font-size: 18px; gap: 6px }
+  .builder-landing .nav .brand svg { width: 24px; height: 24px }
+  .builder-landing .nav-link, .builder-landing .nav-cta { padding: 0 9px; font-size: 14px; height: 38px }
+}
+
+/* ---------- Hero motion: cursors editing a page ---------- */
+.builder-landing .hero-head { position: relative; z-index: 1 }
+.hm { position: absolute; inset: 0 0 auto; height: 640px; pointer-events: none; z-index: 0; overflow: hidden }
+.hm-card {
+  position: absolute; display: grid; gap: 7px; padding: 12px; border-radius: 12px;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22);
+  box-shadow: 0 20px 40px -18px rgba(10,4,40,.6); backdrop-filter: blur(6px);
+  animation: hm-float 7s ease-in-out infinite;
+}
+@keyframes hm-float { 50% { translate: 0 -10px } }
+.hm-line { display: block; height: 7px; width: 100px; border-radius: 4px; background: rgba(255,255,255,.55) }
+.hm-line.is-head { height: 10px; width: 130px; background: #fff }
+.hm-line.is-short { width: 64px }
+
+/* Text being typed */
+.hm-type { left: 5%; top: 120px; width: 160px; rotate: -4deg }
+.hm-type .hm-line { transform-origin: left; animation: hm-typing 6s steps(14) infinite }
+.hm-type .hm-line:nth-child(2) { animation-delay: .5s }
+.hm-type .hm-line:nth-child(3) { animation-delay: 1s }
+.hm-caret { position: absolute; right: 14px; bottom: 12px; width: 2px; height: 14px; background: #8ef0b4; animation: hm-blink 1s steps(1) infinite }
+@keyframes hm-typing { 0% { transform: scaleX(0) } 35%, 90% { transform: scaleX(1) } 100% { transform: scaleX(1); opacity: .3 } }
+@keyframes hm-blink { 50% { opacity: 0 } }
+
+/* Colour being picked */
+.hm-palette { right: 6%; top: 110px; grid-auto-flow: column; gap: 8px; rotate: 5deg; animation-delay: -2s }
+.hm-palette span { width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.25) }
+.hm-palette span:nth-child(2) { animation: hm-pick 6s ease-in-out infinite }
+@keyframes hm-pick { 0%, 40% { box-shadow: 0 0 0 2px rgba(255,255,255,.25) } 48%, 90% { box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgba(255,255,255,.25) } }
+
+/* Sections being moved around */
+.hm-blocks { left: 9%; top: 380px; grid-template-columns: repeat(2, 34px); gap: 6px; animation-delay: -4s }
+.hm-blocks b { height: 26px; border-radius: 6px; background: rgba(255,255,255,.35) }
+.hm-blocks b:first-child { background: #ffb3d1; animation: hm-swap 6s ease-in-out infinite }
+@keyframes hm-swap { 0%, 30% { translate: 0 0 } 45%, 80% { translate: 40px 32px } 95%, 100% { translate: 0 0 } }
+
+/* Published */
+.hm-done { right: 9%; top: 400px; grid-auto-flow: column; align-items: center; gap: 8px; color: #8ef0b4; animation: hm-pop 6s ease-in-out infinite }
+@keyframes hm-pop { 0%, 60% { scale: .6; opacity: 0 } 68%, 92% { scale: 1; opacity: 1 } 100% { opacity: 0 } }
+
+/* Cursors */
+.hm-cursor { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 2px; animation: hm-move-a 12s ease-in-out infinite }
+.hm-cursor-a { color: #ff6fa5 }
+.hm-cursor-b { color: #6fd3ff; animation-name: hm-move-b; animation-duration: 11s }
+.hm-tag { margin-top: 16px; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; background: #ff4f8f; white-space: nowrap }
+.hm-ripple { position: absolute; left: 0; top: 0; width: 18px; height: 18px; margin: -6px; border-radius: 50%; border: 2px solid currentColor; opacity: 0; animation: hm-click 12s ease-out infinite }
+.hm-cursor-b .hm-ripple { animation-duration: 11s }
+/* Cursor A visits the typing card, then the blocks. */
+@keyframes hm-move-a {
+  0% { translate: 14vw 150px }
+  20% { translate: 12vw 190px }
+  45% { translate: 16vw 400px }
+  60% { translate: 19vw 430px }
+  80% { translate: 8vw 300px }
+  100% { translate: 14vw 150px }
+}
+/* Cursor B picks a colour, then checks the published badge. */
+@keyframes hm-move-b {
+  0% { translate: 80vw 250px }
+  25% { translate: 88vw 135px }
+  50% { translate: 86vw 140px }
+  75% { translate: 84vw 420px }
+  100% { translate: 80vw 250px }
+}
+@keyframes hm-click { 0%, 18% { opacity: 0; scale: .4 } 21% { opacity: .9; scale: 1 } 28%, 100% { opacity: 0; scale: 2 } }
+
+@media (max-width: 1100px) {
+  .hm-type, .hm-blocks { left: 2% }
+  .hm-palette, .hm-done { right: 2% }
+}
+@media (max-width: 900px) {
+  .hm-card { display: none }
+  .hm-cursor { scale: .85 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm { display: none }
+}
+@media (max-width: 900px) {
+  .hm-tag { display: none }
+  .hm-cursor { opacity: .8 }
+  .hm-cursor-a { animation-name: hm-move-a-sm }
+  .hm-cursor-b { animation-name: hm-move-b-sm }
+}
+/* On phones the cursors stay in the side margins, away from the text. */
+@keyframes hm-move-a-sm { 0%, 100% { translate: 1vw 120px } 50% { translate: 3vw 420px } }
+@keyframes hm-move-b-sm { 0%, 100% { translate: 92vw 380px } 50% { translate: 90vw 160px } }

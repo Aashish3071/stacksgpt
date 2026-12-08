@@ -42,6 +42,13 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       )}
       <main className="st-auth">
         <section className="st-auth-brand" aria-labelledby="st-auth-title">
+          <div className="st-auth-pins" aria-hidden>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span key={i}>
+                <Icon name="pin" size={22} />
+              </span>
+            ))}
+          </div>
           <div className="st-auth-brand-in">
             {pasted && (
               <ol className="st-journey" aria-label={t.signIn.journeyLabel}>
@@ -72,22 +79,46 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
                 </li>
               ))}
             </ul>
-            {/* A small drawing of a website taking shape. */}
-            <div className="st-auth-mock" aria-hidden>
-              <div className="st-auth-mock-bar">
-                <i />
-                <i />
-                <i />
+            {/* A Google listing turning into a website: its details fly across and the site builds itself. */}
+            <div className="st-scene" aria-hidden>
+              <div className="st-scene-listing">
+                <div className="st-scene-map">
+                  <span className="st-scene-pin">
+                    <Icon name="pin" size={18} />
+                  </span>
+                </div>
+                <i className="st-scene-line" />
+                <span className="st-scene-stars">★★★★★</span>
+                <i className="st-scene-line is-short" />
               </div>
-              <div className="st-auth-mock-hero">
-                <b />
-                <b />
-                <span />
+              <div className="st-scene-chips">
+                <span className="st-chip">★ 4.9</span>
+                <span className="st-chip">
+                  <Icon name="clock" size={13} />
+                </span>
+                <span className="st-chip">
+                  <Icon name="call" size={13} />
+                </span>
+                <span className="st-chip">
+                  <Icon name="pin" size={13} />
+                </span>
               </div>
-              <div className="st-auth-mock-row">
-                <em />
-                <em />
-                <em />
+              <div className="st-auth-mock">
+                <div className="st-auth-mock-bar">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <div className="st-auth-mock-hero">
+                  <b />
+                  <b />
+                  <span />
+                </div>
+                <div className="st-auth-mock-row">
+                  <em />
+                  <em />
+                  <em />
+                </div>
               </div>
             </div>
           </div>
