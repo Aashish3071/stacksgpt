@@ -1,0 +1,1813 @@
+import type { UiLocale } from "@/lib/i18n/locales";
+
+export type ArticleBlock =
+  | { type: "p"; text: string }
+  | { type: "ul"; items: string[] }
+  | { type: "ol"; items: { lead: string; text: string }[] }
+  | { type: "source"; before: string; links: { label: string; href: string }[]; between?: string; after?: string };
+
+export type ArticleSection = {
+  id: string;
+  heading: string;
+  blocks: ArticleBlock[];
+};
+
+export type LocalizedArticleContent = {
+  seoTitle: string;
+  title: string;
+  metaDescription: string;
+  deck: string;
+  readTime: string;
+  category: string;
+  art: {
+    leftLabel: string;
+    leftTitle: string;
+    leftSub: string;
+    rightLabel: string;
+    rightTitle: string;
+    rightSub: string;
+  };
+  shortAnswerLabel: string;
+  shortAnswer: string;
+  sections: ArticleSection[];
+  startLinkLabel: string;
+  topicsLabel: string;
+  topics: string;
+};
+
+export type BlogUiText = {
+  indexTitle: string;
+  indexDescription: string;
+  blogName: string;
+  kicker: string;
+  heroTitle: string;
+  heroLead: string;
+  ideasEyebrow: string;
+  latestHeading: string;
+  allResources: string;
+  readArticle: string;
+  bottomEyebrow: string;
+  bottomTitle: string;
+  bottomLink: string;
+  home: string;
+  resources: string;
+  blog: string;
+  bylinePrefix: string;
+  ctaEyebrow: string;
+  ctaTitle: string;
+  ctaBody: string;
+  ctaButton: string;
+  relatedQuickstart: string;
+  relatedResources: string;
+  relatedGbp: string;
+  ogTagline: string;
+};
+
+export const BLOG_UI: Record<UiLocale, BlogUiText> = {
+  en: {
+    indexTitle: "Small Business Website Blog | StacksGPT",
+    indexDescription: "Practical advice for small businesses building a useful online presence, from Google Business Profile basics to website planning and publishing.",
+    blogName: "The StacksGPT Blog",
+    kicker: "THE STACKSGPT BLOG",
+    heroTitle: "Clear advice for your business online.",
+    heroLead: "Practical answers to the questions that come up when you’re building a website for your business.",
+    ideasEyebrow: "IDEAS AND GUIDES",
+    latestHeading: "Latest articles",
+    allResources: "Explore all resources",
+    readArticle: "Read the article",
+    bottomEyebrow: "START WITH WHAT YOU HAVE",
+    bottomTitle: "From your Google listing to a website you can make your own.",
+    bottomLink: "Read the quickstart guide",
+    home: "Home",
+    resources: "Resources",
+    blog: "Blog",
+    bylinePrefix: "By StacksGPT Editorial",
+    ctaEyebrow: "A SIMPLE FIRST STEP",
+    ctaTitle: "See what your business could look like online.",
+    ctaBody: "Create a free homepage preview from your Google listing, then review it before deciding what to do next.",
+    ctaButton: "Build my free preview",
+    relatedQuickstart: "How to build your website from a Google listing",
+    relatedResources: "More StacksGPT resources",
+    relatedGbp: "Google Business Profile vs. Website: Do You Need Both?",
+    ogTagline: "Clear advice for building a small-business website.",
+  },
+  de: {
+    indexTitle: "Website-Ratgeber für lokale Unternehmen | StacksGPT",
+    indexDescription: "Praxisnahe Antworten für kleine Unternehmen rund um Google Unternehmensprofil, Startseite, Preise und eine klare Website.",
+    blogName: "Der StacksGPT-Blog",
+    kicker: "DER STACKSGPT-BLOG",
+    heroTitle: "Klare Antworten für Ihren Auftritt im Netz.",
+    heroLead: "Praktische Hilfestellung zu den Fragen, die beim Aufbau einer Website für Ihren Betrieb aufkommen.",
+    ideasEyebrow: "IDEEN UND RATGEBER",
+    latestHeading: "Aktuelle Artikel",
+    allResources: "Alle Ressourcen ansehen",
+    readArticle: "Artikel lesen",
+    bottomEyebrow: "MIT DEM STARTEN, WAS SCHON DA IST",
+    bottomTitle: "Von Ihrem Google-Eintrag zu einer Website, die zu Ihnen passt.",
+    bottomLink: "Kurzanleitung lesen",
+    home: "Startseite",
+    resources: "Ressourcen",
+    blog: "Blog",
+    bylinePrefix: "Von StacksGPT Redaktion",
+    ctaEyebrow: "EIN EINFACHER ERSTER SCHRITT",
+    ctaTitle: "Sehen Sie, wie Ihr Unternehmen online aussehen kann.",
+    ctaBody: "Erstellen Sie eine kostenlose Startseiten-Vorschau aus Ihrem Google-Eintrag und prüfen Sie sie in Ruhe, bevor Sie weitergehen.",
+    ctaButton: "Kostenlose Vorschau erstellen",
+    relatedQuickstart: "So erstellen Sie Ihre Website aus einem Google-Eintrag",
+    relatedResources: "Weitere StacksGPT-Ressourcen",
+    relatedGbp: "Google Unternehmensprofil vs. Website: Brauchen Sie beides?",
+    ogTagline: "Klare Tipps für die Website Ihres lokalen Betriebs.",
+  },
+  fr: {
+    indexTitle: "Blog sites web pour entreprises locales | StacksGPT",
+    indexDescription: "Conseils pratiques pour les petites entreprises qui créent leur présence en ligne, de la fiche Google à la page d’accueil.",
+    blogName: "Le blog StacksGPT",
+    kicker: "LE BLOG STACKSGPT",
+    heroTitle: "Des conseils clairs pour votre entreprise en ligne.",
+    heroLead: "Des réponses concrètes aux questions qui se posent au moment de créer le site de votre activité.",
+    ideasEyebrow: "IDÉES ET GUIDES",
+    latestHeading: "Derniers articles",
+    allResources: "Explorer toutes les ressources",
+    readArticle: "Lire l’article",
+    bottomEyebrow: "PARTIR DE CE QUE VOUS AVEZ DÉJÀ",
+    bottomTitle: "De votre fiche Google à un site web que vous pouvez personnaliser.",
+    bottomLink: "Lire le guide de démarrage",
+    home: "Accueil",
+    resources: "Ressources",
+    blog: "Blog",
+    bylinePrefix: "Par la rédaction StacksGPT",
+    ctaEyebrow: "UNE PREMIÈRE ÉTAPE SIMPLE",
+    ctaTitle: "Voyez à quoi votre entreprise pourrait ressembler en ligne.",
+    ctaBody: "Créez un aperçu gratuit de votre page d’accueil à partir de votre fiche Google, puis relisez-le avant de décider la suite.",
+    ctaButton: "Créer mon aperçu gratuit",
+    relatedQuickstart: "Comment créer votre site web depuis une fiche Google",
+    relatedResources: "Plus de ressources StacksGPT",
+    relatedGbp: "Fiche d’établissement Google ou site web : faut-il les deux ?",
+    ogTagline: "Des conseils clairs pour créer le site d’une petite entreprise.",
+  },
+  es: {
+    indexTitle: "Blog de webs para negocios locales | StacksGPT",
+    indexDescription: "Consejos prácticos para pequeños negocios que construyen su presencia en línea, desde la ficha de Google hasta la portada y los precios.",
+    blogName: "El blog de StacksGPT",
+    kicker: "EL BLOG DE STACKSGPT",
+    heroTitle: "Consejos claros para su negocio en línea.",
+    heroLead: "Respuestas prácticas a las dudas que surgen al crear una página web para su negocio.",
+    ideasEyebrow: "IDEAS Y GUÍAS",
+    latestHeading: "Últimos artículos",
+    allResources: "Ver todos los recursos",
+    readArticle: "Leer el artículo",
+    bottomEyebrow: "EMPIECE CON LO QUE YA TIENE",
+    bottomTitle: "De su ficha de Google a un sitio web que puede hacer suyo.",
+    bottomLink: "Leer la guía rápida",
+    home: "Inicio",
+    resources: "Recursos",
+    blog: "Blog",
+    bylinePrefix: "Por el equipo editorial de StacksGPT",
+    ctaEyebrow: "UN PRIMER PASO SENCILLO",
+    ctaTitle: "Vea cómo podría verse su negocio en línea.",
+    ctaBody: "Cree una vista previa gratuita de su portada a partir de su ficha de Google y revísela antes de decidir qué hacer después.",
+    ctaButton: "Crear mi vista previa gratis",
+    relatedQuickstart: "Cómo crear su sitio web desde una ficha de Google",
+    relatedResources: "Más recursos de StacksGPT",
+    relatedGbp: "Perfil de Empresa de Google o sitio web: ¿necesita ambos?",
+    ogTagline: "Consejos claros para crear la web de un negocio local.",
+  },
+  it: {
+    indexTitle: "Blog siti web per attività locali | StacksGPT",
+    indexDescription: "Consigli pratici per piccole imprese che costruiscono la propria presenza online, dalla scheda Google alla homepage e ai prezzi.",
+    blogName: "Il blog di StacksGPT",
+    kicker: "IL BLOG DI STACKSGPT",
+    heroTitle: "Consigli chiari per la Sua attività online.",
+    heroLead: "Risposte pratiche alle domande che nascono quando si crea un sito web per la propria impresa.",
+    ideasEyebrow: "IDEE E GUIDE",
+    latestHeading: "Ultimi articoli",
+    allResources: "Esplora tutte le risorse",
+    readArticle: "Leggi l’articolo",
+    bottomEyebrow: "PARTIRE DA CIÒ CHE HA GIÀ",
+    bottomTitle: "Dalla Sua scheda Google a un sito web che può personalizzare.",
+    bottomLink: "Leggi la guida rapida",
+    home: "Home",
+    resources: "Risorse",
+    blog: "Blog",
+    bylinePrefix: "A cura di StacksGPT",
+    ctaEyebrow: "UN PRIMO PASSO SEMPLICE",
+    ctaTitle: "Scopra come potrebbe apparire la Sua attività online.",
+    ctaBody: "Crei un’anteprima gratuita della homepage dalla Sua scheda Google, poi la riveda prima di decidere cosa fare.",
+    ctaButton: "Crea la mia anteprima gratuita",
+    relatedQuickstart: "Come creare il Suo sito web da una scheda Google",
+    relatedResources: "Altre risorse StacksGPT",
+    relatedGbp: "Profilo dell’attività su Google o sito web: servono entrambi?",
+    ogTagline: "Consigli chiari per creare il sito di una piccola impresa.",
+  },
+  nl: {
+    indexTitle: "Websiteblog voor lokale bedrijven | StacksGPT",
+    indexDescription: "Praktisch advies voor kleine bedrijven die aan een duidelijke online aanwezigheid bouwen, van Google Bedrijfsprofiel tot homepage en prijzen.",
+    blogName: "Het StacksGPT-blog",
+    kicker: "HET STACKSGPT-BLOG",
+    heroTitle: "Helder advies voor uw bedrijf online.",
+    heroLead: "Praktische antwoorden op vragen die opkomen wanneer u een website voor uw bedrijf maakt.",
+    ideasEyebrow: "IDEEËN EN GIDSEN",
+    latestHeading: "Nieuwste artikelen",
+    allResources: "Alle bronnen bekijken",
+    readArticle: "Artikel lezen",
+    bottomEyebrow: "BEGIN MET WAT U AL HEBT",
+    bottomTitle: "Van uw Google-vermelding naar een website die u eigen maakt.",
+    bottomLink: "Lees de snelstartgids",
+    home: "Home",
+    resources: "Bronnen",
+    blog: "Blog",
+    bylinePrefix: "Door StacksGPT Redactie",
+    ctaEyebrow: "EEN EENVOUDIGE EERSTE STAP",
+    ctaTitle: "Bekijk hoe uw bedrijf er online uit kan zien.",
+    ctaBody: "Maak een gratis homepage-voorbeeld van uw Google-vermelding en bekijk het rustig voordat u beslist wat u verder doet.",
+    ctaButton: "Gratis voorbeeld maken",
+    relatedQuickstart: "Zo maakt u uw website vanuit een Google-vermelding",
+    relatedResources: "Meer StacksGPT-bronnen",
+    relatedGbp: "Google Bedrijfsprofiel vs. website: hebt u beide nodig?",
+    ogTagline: "Helder advies voor het bouwen van een bedrijfswebsite.",
+  },
+  pt: {
+    indexTitle: "Blog de sites para negócios locais | StacksGPT",
+    indexDescription: "Conselhos práticos para pequenas empresas que querem uma presença online útil, da ficha do Google à página inicial e aos preços.",
+    blogName: "O Blog StacksGPT",
+    kicker: "O BLOG STACKSGPT",
+    heroTitle: "Conselhos claros para o seu negócio online.",
+    heroLead: "Respostas práticas às dúvidas que surgem quando cria um site para a sua empresa.",
+    ideasEyebrow: "IDEIAS E GUIAS",
+    latestHeading: "Artigos mais recentes",
+    allResources: "Explorar todos os recursos",
+    readArticle: "Ler o artigo",
+    bottomEyebrow: "COMECE COM O QUE JÁ TEM",
+    bottomTitle: "Da sua ficha do Google para um site que pode tornar seu.",
+    bottomLink: "Ler o guia rápido",
+    home: "Início",
+    resources: "Recursos",
+    blog: "Blog",
+    bylinePrefix: "Por StacksGPT Editorial",
+    ctaEyebrow: "UM PRIMEIRO PASSO SIMPLES",
+    ctaTitle: "Veja como a sua empresa pode aparecer online.",
+    ctaBody: "Crie uma pré-visualização gratuita da página inicial a partir da sua ficha Google e reveja-a antes de decidir o passo seguinte.",
+    ctaButton: "Criar pré-visualização gratuita",
+    relatedQuickstart: "Como criar o seu site a partir de uma ficha do Google",
+    relatedResources: "Mais recursos StacksGPT",
+    relatedGbp: "Perfil da Empresa no Google vs. site: precisa de ambos?",
+    ogTagline: "Conselhos claros para criar o site de uma pequena empresa.",
+  },
+  pl: {
+    indexTitle: "Blog o stronach dla małych firm | StacksGPT",
+    indexDescription: "Praktyczne porady dla małych firm budujących obecność w sieci: od wizytówki Google po stronę główną i pokazywanie cen.",
+    blogName: "Blog StacksGPT",
+    kicker: "BLOG STACKSGPT",
+    heroTitle: "Jasne wskazówki dla Twojej firmy w sieci.",
+    heroLead: "Praktyczne odpowiedzi na pytania, które pojawiają się przy tworzeniu strony internetowej firmy.",
+    ideasEyebrow: "POMYSŁY I PORADNIKI",
+    latestHeading: "Najnowsze artykuły",
+    allResources: "Zobacz wszystkie zasoby",
+    readArticle: "Przeczytaj artykuł",
+    bottomEyebrow: "ZACZNIJ OD TEGO, CO JUŻ MASZ",
+    bottomTitle: "Od wizytówki Google do strony, którą dopasujesz do siebie.",
+    bottomLink: "Przeczytaj szybki start",
+    home: "Strona główna",
+    resources: "Zasoby",
+    blog: "Blog",
+    bylinePrefix: "Redakcja StacksGPT",
+    ctaEyebrow: "PROSTY PIERWSZY KROK",
+    ctaTitle: "Zobacz, jak Twoja firma może wyglądać w sieci.",
+    ctaBody: "Stwórz darmowy podgląd strony głównej ze swojej wizytówki Google i sprawdź go przed podjęciem kolejnej decyzji.",
+    ctaButton: "Stwórz darmowy podgląd",
+    relatedQuickstart: "Jak stworzyć stronę z wizytówki Google",
+    relatedResources: "Więcej zasobów StacksGPT",
+    relatedGbp: "Profil Firmy w Google czy strona WWW: czy potrzebujesz obu?",
+    ogTagline: "Jasne porady przy tworzeniu strony dla małej firmy.",
+  },
+};
+
+export const LOCALIZED_ARTICLES = {
+  "what-to-put-on-a-small-business-homepage": {
+    en: {
+      seoTitle: "What to Put on a Small Business Homepage | StacksGPT",
+      title: "What Should a Small Business Website Include on Page One?",
+      metaDescription: "Learn what customers look for first on a small business homepage, what you can leave out, and how to launch a clear page without starting from scratch.",
+      deck: "Customers visiting a local business website rarely want to read ten pages. They want to know what you do, whether you serve their area, and how to reach you.",
+      readTime: "5 min read",
+      category: "Small business websites",
+      art: {
+        leftLabel: "WHAT VISITORS LOOK FOR",
+        leftTitle: "Clarity first",
+        leftSub: "Services · Area · Hours · Contact",
+        rightLabel: "WHAT YOU CAN SKIP",
+        rightTitle: "Extra clutter",
+        rightSub: "Long essays · News feeds · Pop-ups",
+      },
+      shortAnswerLabel: "Short answer:",
+      shortAnswer: "A small business homepage only needs five things: what you do, where you work, your main services, real proof you are active, and one clear way to contact or book you. You do not need a blog, an “Our Story” essay, or multiple pages to look credible. Starting with a focused page makes it easier for customers on a phone to decide and reach out.",
+      sections: [
+        {
+          id: "first-seconds",
+          heading: "What visitors check in the first few seconds",
+          blocks: [
+            { type: "p", text: "Most people who land on a local business website are already looking for a solution. They might have clicked from Google Maps, followed a link from a friend, or typed your business name after seeing your sign or van." },
+            { type: "p", text: "Before they scroll far, they are trying to answer three practical questions: Do you offer the specific service they need? Are you open and near enough to them? How do they call, visit, or send an enquiry? If the top of your page hides those answers behind vague slogans or oversized banners, visitors leave and check the next business." },
+          ],
+        },
+        {
+          id: "essentials",
+          heading: "What a local business homepage actually needs",
+          blocks: [
+            { type: "p", text: "You can cover everything a customer needs on a single, well-ordered page:" },
+            {
+              type: "ul",
+              items: [
+                "A plain-language headline: State what you do and the town or area you serve (for example, “Family dental care in Riverside” or “Residential plumbing across North Austin”).",
+                "Your core services in priority order: List the three to six things customers ask for most often, with a short sentence explaining each one.",
+                "Real photos and customer reviews: Show your actual space, team, or finished work alongside recent Google reviews so visitors can see you are active.",
+                "Hours, location, and service area: Display your opening hours and street address—or, if you travel to customers, the areas you cover without exposing a private home address.",
+                "One primary next step: Give visitors a tap-to-call button, directions, or a short enquiry form so they know how to reach you in one tap.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "leave-out",
+          heading: "What you can safely leave out at the start",
+          blocks: [
+            { type: "p", text: "Many small business websites stay unfinished for months because owners feel they have to write everything at once. In practice, leaving out extra sections makes your site easier to read and easier to keep up to date." },
+            { type: "p", text: "You can skip a company blog unless you plan to publish useful articles regularly. You can also skip long founder biographies, stock photos that do not show your real business, and pop-up newsletters that interrupt visitors on a small phone screen." },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "How to keep details accurate across your website and Google",
+          blocks: [
+            { type: "p", text: "Your website works best when it matches the facts customers already see on Google Search and Google Maps. Keeping your business name, phone number, opening hours, and services consistent avoids confusion when someone checks both places." },
+            {
+              type: "source",
+              before: "Google’s ",
+              links: [
+                { label: "SEO Starter Guide", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=en" },
+                { label: "LocalBusiness structured data", href: "https://developers.google.com/search/docs/appearance/structured-data/local-business?hl=en" },
+              ],
+              between: " emphasizes organizing pages around clear, helpful information for visitors rather than stuffing keywords, and adding ",
+              after: " helps search engines read your hours, address, and contact details reliably.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "A quick check before you publish",
+          blocks: [
+            { type: "p", text: "Before putting your homepage live, read it on your own phone as if you were a first-time customer:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Can you tell what the business does without scrolling?", text: "Check that your headline and subheading name your service and area plainly." },
+                { lead: "Is the most important service easy to spot?", text: "Put your main work near the top rather than burying it under a long introduction." },
+                { lead: "Are the hours and phone number current?", text: "Outdated hours are one of the fastest ways to lose a customer’s trust." },
+                { lead: "Is every claim something you can stand behind?", text: "Check service descriptions, qualifications, and contact details yourself—especially if you used an automated draft." },
+                { lead: "Does the main button work on a phone?", text: "Tap your call, directions, or enquiry button to make sure it opens cleanly." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Start with the details you already have",
+          blocks: [
+            { type: "p", text: "If you already have a Google Business Profile, you do not need to write your homepage from a blank document. Your hours, photos, reviews, and address are already there." },
+            { type: "p", text: "StacksGPT turns your Google Maps listing into a draft homepage, lets you adjust the wording in plain language, and lets you preview how it looks on phone and desktop before deciding whether to publish." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Topics:",
+      topics: "small-business website, homepage checklist, local business",
+    },
+    de: {
+      seoTitle: "Was auf eine Firmen-Startseite gehört | StacksGPT",
+      title: "Was gehört auf die Startseite einer kleinen Firmenwebsite?",
+      metaDescription: "Erfahren Sie, wonach Kunden auf einer Firmenwebsite zuerst suchen, was Sie weglassen können und wie Sie eine klare Startseite ohne Ballast bauen.",
+      deck: "Wer die Website eines lokalen Unternehmens besucht, möchte selten zehn Unterseiten lesen. Besucher wollen wissen, was Sie anbieten, ob Sie in ihrer Nähe arbeiten und wie man Sie erreicht.",
+      readTime: "5 Min. Lesezeit",
+      category: "Websites für lokale Unternehmen",
+      art: {
+        leftLabel: "WORAUF BESUCHER ACHTEN",
+        leftTitle: "Klarheit zuerst",
+        leftSub: "Leistungen · Ort · Zeiten · Kontakt",
+        rightLabel: "WAS WEG BLEIBEN KANN",
+        rightTitle: "Unnötiger Ballast",
+        rightSub: "Lange Texte · Newsfeeds · Pop-ups",
+      },
+      shortAnswerLabel: "Kurzantwort:",
+      shortAnswer: "Eine gute Startseite braucht nur fünf Dinge: was Sie tun, wo Sie tätig sind, Ihre wichtigsten Leistungen, echte Nachweise Ihrer Arbeit und eine klare Kontaktmöglichkeit. Sie brauchen weder ein Blog noch lange Firmentexte, um seriös zu wirken. Eine aufgeräumte Seite hilft Kunden auf dem Smartphone, sich schnell zu entscheiden.",
+      sections: [
+        {
+          id: "first-seconds",
+          heading: "Worauf Besucher in den ersten Sekunden achten",
+          blocks: [
+            { type: "p", text: "Die meisten Menschen, die Ihre Website öffnen, suchen bereits nach einer konkreten Lösung. Sie kommen über Google Maps, eine Empfehlung oder haben Ihren Firmennamen auf einem Fahrzeug oder Schild gesehen." },
+            { type: "p", text: "Bevor sie weiterscrollen, prüfen sie drei Fragen: Bieten Sie genau die gesuchte Leistung an? Sind Sie geöffnet und in Reichweite? Wie kann man Sie anrufen, besuchen oder anschreiben? Wenn der obere Bereich der Seite diese Fragen hinter allgemeinen Slogans versteckt, springen viele Besucher ab." },
+          ],
+        },
+        {
+          id: "essentials",
+          heading: "Was auf der Startseite wirklich stehen sollte",
+          blocks: [
+            { type: "p", text: "Auf einer einzigen, klar gegliederten Seite können Sie alles Wichtige unterbringen:" },
+            {
+              type: "ul",
+              items: [
+                "Eine klare Überschrift: Nennen Sie Ihre Tätigkeit und Ihren Ort oder Ihr Einsatzgebiet (zum Beispiel „Zahnarztpraxis in Altona“ oder „Sanitär und Heizung im Raum München“).",
+                "Ihre wichtigsten Leistungen in sinnvoller Reihenfolge: Führen Sie die drei bis sechs häufigsten Anfragen mit je ein bis zwei verständlichen Sätzen auf.",
+                "Echte Fotos und Kundenbewertungen: Zeigen Sie Ihre Räume, Ihr Team oder abgeschlossene Arbeiten zusammen mit aktuellen Google-Bewertungen.",
+                "Öffnungszeiten, Adresse und Einsatzgebiet: Zeigen Sie Ihre Geschäftsadresse – oder bei mobilen Betrieben die bedienten Orte, ohne Ihre Privatadresse preiszugeben.",
+                "Ein klarer nächster Schritt: Bieten Sie eine Taste zum Anrufen, für die Wegbeschreibung oder für eine kurze Anfrage an.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "leave-out",
+          heading: "Was Sie am Anfang ruhig weglassen können",
+          blocks: [
+            { type: "p", text: "Viele Unternehmenswebsites werden monatelang nicht fertig, weil Inhaber das Gefühl haben, alles sofort aufschreiben zu müssen. In der Praxis macht weniger Text Ihre Seite übersichtlicher und leichter aktuell zu halten." },
+            { type: "p", text: "Verzichten Sie am Anfang auf ein Firmenblog, wenn Sie nicht regelmäßig schreiben möchten. Auch lange Gründungsgeschichten, austauschbare Stockfotos und störende Newsletter-Pop-ups auf dem Handy brauchen Sie nicht." },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "So bleiben Website und Google-Eintrag stimmig",
+          blocks: [
+            { type: "p", text: "Ihre Website wirkt am besten, wenn sie zu den Angaben passt, die Kunden bereits bei Google und in Google Maps sehen. Einheitliche Angaben zu Firmenname, Telefonnummer, Öffnungszeiten und Leistungen vermeiden Missverständnisse." },
+            {
+              type: "source",
+              before: "Der ",
+              links: [
+                { label: "SEO-Startleitfaden von Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=de" },
+                { label: "strukturierten Daten für lokale Unternehmen (LocalBusiness)", href: "https://developers.google.com/search/docs/appearance/structured-data/local-business?hl=de" },
+              ],
+              between: " empfiehlt, Inhalte klar für Besucher zu strukturieren, statt Texte mit Suchbegriffen zu überladen. Mit ",
+              after: " können Suchmaschinen zudem Öffnungszeiten und Adresse zuverlässig auslesen.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Kurze Prüfung vor der Veröffentlichung",
+          blocks: [
+            { type: "p", text: "Lesen Sie Ihre Startseite vor dem Livegang einmal auf dem eigenen Smartphone, als würden Sie Ihren Betrieb zum ersten Mal suchen:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Erkennt man sofort, was Sie anbieten?", text: "Prüfen Sie, ob Überschrift und Unterzeile Leistung und Region klar nennen." },
+                { lead: "Steht die wichtigste Leistung weit oben?", text: "Verstecken Sie Ihr Kerngeschäft nicht unter langen Einleitungen." },
+                { lead: "Sind Öffnungszeiten und Telefonnummer aktuell?", text: "Veraltete Zeiten kosten schnell Vertrauen." },
+                { lead: "Stimmt jede Aussage auf der Seite?", text: "Kontrollieren Sie Leistungsbeschreibungen und Qualifikationen selbst – besonders bei automatisch erstellten Entwürfen." },
+                { lead: "Funktioniert die Haupttaste auf dem Handy?", text: "Tippen Sie auf Anrufen, Route oder Anfrage, um den Ablauf zu testen." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Mit den Angaben starten, die Sie schon haben",
+          blocks: [
+            { type: "p", text: "Wenn Sie bereits ein Google Unternehmensprofil nutzen, müssen Sie Ihre Startseite nicht auf einem leeren Blatt beginnen. Öffnungszeiten, Fotos, Bewertungen und Adresse liegen dort schon vor." },
+            { type: "p", text: "StacksGPT erstellt aus Ihrem Google-Maps-Eintrag einen Startseiten-Entwurf, lässt Sie Texte in eigenen Worten anpassen und zeigt das Ergebnis auf Handy und Computer, bevor Sie veröffentlichen." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Themen:",
+      topics: "Firmenwebsite, Startseite, lokales Unternehmen",
+    },
+    fr: {
+      seoTitle: "Que mettre sur une page d’accueil pro ? | StacksGPT",
+      title: "Que faut-il mettre sur la page d’accueil d’une petite entreprise ?",
+      metaDescription: "Découvrez ce que vos clients cherchent en premier sur la page d’accueil d’une entreprise locale, ce que vous pouvez omettre et quoi vérifier avant.",
+      deck: "Les personnes qui visitent le site d’une entreprise locale cherchent rarement à lire dix pages. Elles veulent savoir ce que vous faites, si vous intervenez près de chez elles et comment vous joindre.",
+      readTime: "5 min de lecture",
+      category: "Sites web pour entreprises locales",
+      art: {
+        leftLabel: "CE QUE CHERCHENT LES CLIENTS",
+        leftTitle: "La clarté d’abord",
+        leftSub: "Services · Zone · Horaires · Contact",
+        rightLabel: "CE QUE VOUS POUVEZ OMETTRE",
+        rightTitle: "Le superflu",
+        rightSub: "Longs récits · Actualités · Pop-ups",
+      },
+      shortAnswerLabel: "En bref :",
+      shortAnswer: "Une page d’accueil efficace n’a besoin que de cinq éléments : votre activité, votre zone, vos principaux services, des preuves concrètes de votre travail et un moyen simple de vous contacter. Inutile d’écrire un blog ou de longs récits pour inspirer confiance. Une page claire facilite la prise de contact sur téléphone.",
+      sections: [
+        {
+          id: "first-seconds",
+          heading: "Ce que les visiteurs vérifient dès les premières secondes",
+          blocks: [
+            { type: "p", text: "La plupart des personnes qui arrivent sur votre site ont déjà un besoin précis. Elles viennent de Google Maps, d’une recommandation, ou ont vu votre enseigne ou votre véhicule." },
+            { type: "p", text: "Avant même de faire défiler la page, elles cherchent trois réponses : proposez-vous le service qu’il leur faut ? Êtes-vous ouvert et proche ? Comment vous appeler, vous rendre visite ou envoyer une demande ? Si le haut de la page cache ces informations derrière des slogans vagues, le visiteur repart." },
+          ],
+        },
+        {
+          id: "essentials",
+          heading: "Ce dont votre page d’accueil a vraiment besoin",
+          blocks: [
+            { type: "p", text: "Une seule page bien structurée suffit pour couvrir l’essentiel :" },
+            {
+              type: "ul",
+              items: [
+                "Un titre simple et direct : Indiquez votre métier et votre ville ou secteur (par exemple « Cabinet dentaire à Lyon » ou « Plomberie et chauffage en Île-de-France »).",
+                "Vos services principaux par ordre d’importance : Présentez les trois à six demandes les plus fréquentes avec une courte explication pour chacune.",
+                "Des photos réelles et des avis clients : Montrez votre établissement, votre équipe ou vos réalisations avec de vrais avis Google.",
+                "Horaires, adresse et zone desservie : Affichez votre adresse — ou, si vous vous déplacez chez vos clients, les zones couvertes sans exposer votre adresse personnelle.",
+                "Une action claire : Proposez un bouton pour appeler, ouvrir l’itinéraire ou envoyer une demande en un clic.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "leave-out",
+          heading: "Ce que vous pouvez laisser de côté au départ",
+          blocks: [
+            { type: "p", text: "Beaucoup de sites restent à l’état de brouillon pendant des mois parce que les dirigeants pensent devoir tout rédiger d’un coup. En réalité, une page sobre est plus facile à lire et à maintenir à jour." },
+            { type: "p", text: "Vous pouvez vous passer d’un blog si vous n’avez pas le temps de publier régulièrement. Vous pouvez aussi éviter les longues biographies, les photos génériques de banques d’images et les fenêtres pop-up qui gênent la lecture sur mobile." },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Garder vos informations cohérentes avec Google",
+          blocks: [
+            { type: "p", text: "Votre site est plus utile lorsqu’il correspond exactement aux informations affichées sur Google et Google Maps. Un nom, un numéro de téléphone, des horaires et des services cohérents évitent toute hésitation." },
+            {
+              type: "source",
+              before: "Le ",
+              links: [
+                { label: "guide de démarrage SEO de Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=fr" },
+                { label: "données structurées LocalBusiness", href: "https://developers.google.com/search/docs/appearance/structured-data/local-business?hl=fr" },
+              ],
+              between: " conseille d’organiser le contenu pour les visiteurs plutôt que d’accumuler des mots-clés. L’ajout de ",
+              after: " aide également les moteurs de recherche à lire vos horaires et coordonnées.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Vérification rapide avant de publier",
+          blocks: [
+            { type: "p", text: "Avant de mettre votre page en ligne, relisez-la sur votre téléphone comme si vous découvriez l’entreprise pour la première fois :" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Comprend-on votre activité sans faire défiler ?", text: "Vérifiez que le titre nomme clairement votre métier et votre secteur." },
+                { lead: "Le service principal est-il visible tout de suite ?", text: "Placez votre offre essentielle en haut de page." },
+                { lead: "Vos horaires et votre téléphone sont-ils exacts ?", text: "Des horaires périmés font perdre confiance immédiatement." },
+                { lead: "Chaque information est-elle vérifiée ?", text: "Relisez vos textes et qualifications, surtout si vous partez d’un premier jet généré automatiquement." },
+                { lead: "Le bouton principal fonctionne-t-il sur mobile ?", text: "Testez l’appel, l’itinéraire ou le formulaire de demande." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Partir des informations que vous avez déjà",
+          blocks: [
+            { type: "p", text: "Si vous avez déjà une fiche d’établissement Google, vous n’avez pas besoin de partir d’une page blanche. Vos horaires, photos, avis et coordonnées y figurent déjà." },
+            { type: "p", text: "StacksGPT transforme votre fiche Google Maps en aperçu de site web, vous permet de demander des modifications dans vos propres mots et de vérifier le rendu sur mobile et ordinateur avant de publier." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Sujets :",
+      topics: "site web d’entreprise, page d’accueil, entreprise locale",
+    },
+    es: {
+      seoTitle: "Qué incluir en la portada de tu web | StacksGPT",
+      title: "¿Qué debe incluir la página de inicio de un negocio pequeño?",
+      metaDescription: "Descubra qué buscan primero los clientes en la página de inicio de un negocio local, qué puede omitir al empezar y cómo publicar una web clara.",
+      deck: "Quien visita la web de un negocio local rara vez quiere leer diez páginas. Busca saber qué hace, si atiende en su zona y cómo contactar.",
+      readTime: "5 min de lectura",
+      category: "Sitios web para negocios locales",
+      art: {
+        leftLabel: "QUÉ BUSCA EL VISITANTE",
+        leftTitle: "Claridad primero",
+        leftSub: "Servicios · Zona · Horario · Contacto",
+        rightLabel: "QUÉ PUEDE OMITIR",
+        rightTitle: "Relleno innecesario",
+        rightSub: "Textos largos · Noticias · Ventanas",
+      },
+      shortAnswerLabel: "En resumen:",
+      shortAnswer: "La portada de un negocio pequeño solo necesita cinco elementos: qué ofrece, dónde trabaja, sus servicios principales, pruebas reales de su actividad y una forma clara de contactar. No hace falta un blog ni textos largos para transmitir confianza. Una página directa facilita que el cliente llame o escriba desde el móvil.",
+      sections: [
+        {
+          id: "first-seconds",
+          heading: "Qué comprueba el visitante en los primeros segundos",
+          blocks: [
+            { type: "p", text: "La mayoría de quienes llegan a la web de un negocio local ya tienen una necesidad concreta. Pueden venir de Google Maps, de una recomendación o de haber visto su rótulo o furgoneta." },
+            { type: "p", text: "Antes de desplazarse hacia abajo, buscan respuesta a tres preguntas: ¿Ofrece el servicio que necesito? ¿Está abierto y cerca de mí? ¿Cómo puedo llamar, ir o pedir cita? Si la parte superior oculta esos datos tras frases genéricas, el visitante se marcha." },
+          ],
+        },
+        {
+          id: "essentials",
+          heading: "Lo que realmente necesita la página de inicio",
+          blocks: [
+            { type: "p", text: "Una sola página bien ordenada basta para cubrir lo importante:" },
+            {
+              type: "ul",
+              items: [
+                "Un titular claro: Indique qué hace y en qué ciudad o zona trabaja (por ejemplo, «Clínica dental familiar en Chamberí» o «Fontanería y reformas en Valencia»).",
+                "Sus servicios principales por orden de prioridad: Enumere los tres a seis servicios más solicitados con una frase breve para cada uno.",
+                "Fotos reales y reseñas de clientes: Muestre su local, equipo o trabajos terminados junto con reseñas reales de Google.",
+                "Horario, dirección o zona de servicio: Publique su dirección física o, si se desplaza a domicilio, las zonas que cubre sin mostrar su dirección particular.",
+                "Un siguiente paso claro: Incluya un botón para llamar, abrir indicaciones o enviar una consulta rápida.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "leave-out",
+          heading: "Qué puede dejar fuera al principio",
+          blocks: [
+            { type: "p", text: "Muchas webs de negocios tardan meses en publicarse porque sus dueños sienten que deben redactar todo desde cero. En la práctica, menos contenido hace que la página sea más fácil de leer y mantener." },
+            { type: "p", text: "Puede prescindir de un blog si no va a publicar artículos con regularidad. También puede evitar biografías extensas, fotos genéricas de archivo y ventanas emergentes que estorban en la pantalla del teléfono." },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Mantenga la coherencia entre su web y Google",
+          blocks: [
+            { type: "p", text: "Su sitio web funciona mejor cuando coincide con los datos que los clientes ya ven en la Búsqueda de Google y en Maps. Mantener el nombre, teléfono, horario y servicios alineados evita dudas." },
+            {
+              type: "source",
+              before: "La ",
+              links: [
+                { label: "guía de iniciación al SEO de Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=es" },
+                { label: "datos estructurados LocalBusiness", href: "https://developers.google.com/search/docs/appearance/structured-data/local-business?hl=es" },
+              ],
+              between: " recomienda estructurar la información con claridad para las personas en lugar de repetir palabras clave. Añadir ",
+              after: " también ayuda a los buscadores a leer su horario y ubicación con precisión.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Comprobación rápida antes de publicar",
+          blocks: [
+            { type: "p", text: "Antes de poner su portada en línea, revísela en su propio teléfono como si fuera un cliente nuevo:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "¿Se entiende a qué se dedica sin hacer scroll?", text: "Compruebe que el titular nombre su servicio y zona con claridad." },
+                { lead: "¿Está arriba su servicio más solicitado?", text: "No esconda su actividad principal bajo introducciones largas." },
+                { lead: "¿Son correctos el horario y el teléfono?", text: "Un horario desactualizado resta confianza al instante." },
+                { lead: "¿Es verificable todo lo que dice la página?", text: "Revise descripciones y acreditaciones, sobre todo si parte de un borrador automático." },
+                { lead: "¿Funciona el botón principal en el móvil?", text: "Pulse llamar, cómo llegar o enviar consulta para comprobarlo." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Empiece con los datos que ya tiene",
+          blocks: [
+            { type: "p", text: "Si ya cuenta con un Perfil de Empresa de Google, no necesita empezar desde una hoja en blanco. Su horario, fotos, reseñas y dirección ya están ahí." },
+            { type: "p", text: "StacksGPT convierte su ficha de Google Maps en un borrador de página de inicio, le permite pedir cambios con sus propias palabras y revisar cómo se ve en móvil y ordenador antes de decidir si publica." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Temas:",
+      topics: "web para negocios, página de inicio, negocio local",
+    },
+    it: {
+      seoTitle: "Cosa mettere in homepage aziendale | StacksGPT",
+      title: "Cosa dovrebbe includere la homepage di una piccola impresa?",
+      metaDescription: "Scopra cosa cercano per prima cosa i clienti nella homepage di un’attività locale, cosa può tralasciare all’inizio e come pubblicare una pagina chiara.",
+      deck: "Chi visita il sito di un’attività locale raramente vuole leggere dieci pagine. Vuole capire cosa fa, se lavora nella sua zona e come contattarLa.",
+      readTime: "5 min di lettura",
+      category: "Siti web per attività locali",
+      art: {
+        leftLabel: "COSA CERCANO I CLIENTI",
+        leftTitle: "Chiarezza subito",
+        leftSub: "Servizi · Zona · Orari · Contatti",
+        rightLabel: "COSA PUÒ SALTARE",
+        rightTitle: "Contenuti superflui",
+        rightSub: "Testi lunghi · News · Pop-up",
+      },
+      shortAnswerLabel: "In breve:",
+      shortAnswer: "La homepage di una piccola impresa ha bisogno solo di cinque cose: cosa fa, dove opera, i servizi principali, prove concrete della Sua attività e un modo chiaro per contattarLa. Non servono un blog o lunghi testi per sembrare affidabili. Una pagina essenziale aiuta chi naviga da smartphone a decidere subito.",
+      sections: [
+        {
+          id: "first-seconds",
+          heading: "Cosa controllano i visitatori nei primi secondi",
+          blocks: [
+            { type: "p", text: "La maggior parte delle persone che apre il Suo sito ha già un’esigenza precisa. Può arrivare da Google Maps, dal passaparola oppure dopo aver visto la Sua insegna o il Suo furgone." },
+            { type: "p", text: "Prima ancora di scorrere la pagina, cerca risposta a tre domande: offre il servizio di cui ha bisogno? È aperto e vicino? Come può chiamarLa, raggiungerLa o inviare una richiesta? Se la parte alta della pagina nasconde queste risposte dietro frasi generiche, il visitatore esce." },
+          ],
+        },
+        {
+          id: "essentials",
+          heading: "Cosa serve davvero nella homepage",
+          blocks: [
+            { type: "p", text: "Una sola pagina ben organizzata è sufficiente per coprire l’essenziale:" },
+            {
+              type: "ul",
+              items: [
+                "Un titolo chiaro: Indichi cosa fa e la città o zona che serve (ad esempio «Studio dentistico a Milano» o «Idraulico e caldaie a Torino e provincia»).",
+                "I servizi principali in ordine di priorità: Elenchi i tre-sei servizi più richiesti con una breve frase che spieghi ciascuno.",
+                "Foto reali e recensioni dei clienti: Mostri il Suo locale, il team o i lavori svolti insieme alle recensioni reali di Google.",
+                "Orari, indirizzo o area servita: Inserisca l’indirizzo della sede oppure, se va dai clienti, le zone coperte senza esporre l’indirizzo di casa.",
+                "Un passo successivo chiaro: Metta un pulsante per chiamare, aprire le indicazioni o inviare una richiesta rapida.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "leave-out",
+          heading: "Cosa può tralasciare all’inizio",
+          blocks: [
+            { type: "p", text: "Molti siti aziendali restano fermi per mesi perché i titolari pensano di dover scrivere tutto subito. In realtà, meno testo rende la pagina più leggibile e più facile da aggiornare." },
+            { type: "p", text: "Può evitare un blog se non ha tempo di pubblicare con costanza. Può anche fare a meno di lunghe biografie, foto generiche d’archivio e finestre pop-up che disturbano la lettura su telefono." },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Mantenere i dati coerenti tra sito e Google",
+          blocks: [
+            { type: "p", text: "Il sito funziona al meglio quando corrisponde alle informazioni che i clienti vedono già su Google e Google Maps. Nome, numero di telefono, orari e servizi coerenti evitano dubbi." },
+            {
+              type: "source",
+              before: "La ",
+              links: [
+                { label: "guida introduttiva alla SEO di Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=it" },
+                { label: "dati strutturati LocalBusiness", href: "https://developers.google.com/search/docs/appearance/structured-data/local-business?hl=it" },
+              ],
+              between: " consiglia di organizzare i contenuti in modo chiaro per le persone anziché riempire le frasi di parole chiave. Anche i ",
+              after: " aiutano i motori di ricerca a leggere correttamente orari e sede.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Un controllo rapido prima di pubblicare",
+          blocks: [
+            { type: "p", text: "Prima di mettere online la homepage, la rilegga dal Suo smartphone come farebbe un nuovo cliente:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Si capisce cosa fa senza scorrere?", text: "Verifichi che titolo e sottotitolo indichino chiaramente attività e zona." },
+                { lead: "Il servizio principale è ben visibile?", text: "Non lo nasconda sotto lunghe introduzioni." },
+                { lead: "Orari e telefono sono aggiornati?", text: "Orari sbagliati fanno perdere fiducia subito." },
+                { lead: "Ogni affermazione è verificabile?", text: "Controlli descrizioni e qualifiche, soprattutto se parte da una bozza automatica." },
+                { lead: "Il pulsante principale funziona su mobile?", text: "Provi a toccare chiama, indicazioni o richiesta." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Partire dai dettagli che ha già",
+          blocks: [
+            { type: "p", text: "Se ha già un Profilo dell’attività su Google, non deve iniziare da una pagina vuota. Orari, foto, recensioni e indirizzo sono già lì." },
+            { type: "p", text: "StacksGPT trasforma la Sua scheda di Google Maps in un’anteprima del sito, Le permette di chiedere modifiche con parole Sue e di controllare il risultato su telefono e computer prima di decidere se pubblicare." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Argomenti:",
+      topics: "sito web aziendale, homepage, attività locale",
+    },
+    nl: {
+      seoTitle: "Wat zet je op een zakelijke homepage? | StacksGPT",
+      title: "Wat moet er op de homepage van een klein bedrijf staan?",
+      metaDescription: "Lees wat bezoekers als eerste zoeken op de homepage van een lokaal bedrijf, wat u weg kunt laten en hoe u zonder omwegen een duidelijke pagina maakt.",
+      deck: "Wie de website van een lokaal bedrijf bezoekt, wil zelden tien pagina’s lezen. Bezoekers willen weten wat u doet, of u in de buurt werkt en hoe ze contact opnemen.",
+      readTime: "5 min leestijd",
+      category: "Websites voor lokale bedrijven",
+      art: {
+        leftLabel: "WAT BEZOEKERS ZOEKEN",
+        leftTitle: "Eerst duidelijkheid",
+        leftSub: "Diensten · Regio · Tijden · Contact",
+        rightLabel: "WAT WEG KAN BLIJVEN",
+        rightTitle: "Overbodige ruis",
+        rightSub: "Lange verhalen · Nieuws · Pop-ups",
+      },
+      shortAnswerLabel: "Kort antwoord:",
+      shortAnswer: "Een zakelijke homepage heeft maar vijf dingen nodig: wat u doet, waar u werkt, uw belangrijkste diensten, echt bewijs dat u actief bent en één duidelijke manier om contact op te nemen. U hebt geen blog of lang bedrijfsverhaal nodig om betrouwbaar over te komen. Een overzichtelijke pagina helpt mobiele bezoekers snel kiezen.",
+      sections: [
+        {
+          id: "first-seconds",
+          heading: "Waar bezoekers in de eerste seconden op letten",
+          blocks: [
+            { type: "p", text: "De meeste mensen die uw website openen, hebben al een concrete vraag. Ze komen via Google Maps, via een tip van iemand anders, of ze zagen uw bedrijfsnaam op een bus of gevel." },
+            { type: "p", text: "Voordat ze verder scrollen, zoeken ze antwoord op drie vragen: biedt u de dienst die ze nodig hebben? Bent u open en in de buurt? Hoe kunnen ze bellen, langskomen of een aanvraag sturen? Als de bovenkant van uw pagina die antwoorden verstopt achter vage slogans, haken bezoekers af." },
+          ],
+        },
+        {
+          id: "essentials",
+          heading: "Wat een lokale homepage echt nodig heeft",
+          blocks: [
+            { type: "p", text: "Met één goed opgebouwde pagina dekt u alles wat belangrijk is:" },
+            {
+              type: "ul",
+              items: [
+                "Een duidelijke kop: Noem uw vak en uw plaats of regio (bijvoorbeeld „Tandartspraktijk in Utrecht“ of „Loodgieter en cv-onderhoud in regio Haarlem“).",
+                "Uw belangrijkste diensten op volgorde: Zet de drie tot zes meest gevraagde diensten bovenaan, met bij elke dienst een korte uitleg.",
+                "Echte foto’s en reviews: Laat uw pand, team of afgerond werk zien naast recente Google-reviews.",
+                "Openingstijden, adres of werkgebied: Toon uw bezoekadres, of noem uw werkgebied als u bij klanten langsgaat zonder uw privéadres te tonen.",
+                "Eén duidelijke vervolgstap: Geef een knop om direct te bellen, de route te openen of een korte aanvraag te sturen.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "leave-out",
+          heading: "Wat u aan het begin gerust weg kunt laten",
+          blocks: [
+            { type: "p", text: "Veel bedrijfswebsites blijven maanden liggen omdat ondernemers denken dat ze alles tegelijk moeten schrijven. In de praktijk leest een compacte pagina prettiger en blijft hij makkelijker actueel." },
+            { type: "p", text: "Sla een blog over als u niet van plan bent regelmatig te schrijven. Ook lange achtergrondverhalen, algemene stockfoto’s en pop-ups die op een telefoonscherm in de weg zitten kunt u weglaten." },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Houd uw website en Google-vermelding gelijk",
+          blocks: [
+            { type: "p", text: "Uw website werkt het best als de gegevens overeenkomen met wat klanten op Google Zoeken en Google Maps zien. Gelijke namen, telefoonnummers, openingstijden en diensten voorkomen verwarring." },
+            {
+              type: "source",
+              before: "De ",
+              links: [
+                { label: "SEO-startersgids van Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=nl" },
+                { label: "LocalBusiness gestructureerde gegevens", href: "https://developers.google.com/search/docs/appearance/structured-data/local-business?hl=nl" },
+              ],
+              between: " raadt aan pagina’s logisch in te delen voor bezoekers in plaats van zinnen vol te proppen met zoekwoorden. Met ",
+              after: " kunnen zoekmachines uw tijden en adres bovendien betrouwbaar uitlezen.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Snelle controle voordat u publiceert",
+          blocks: [
+            { type: "p", text: "Bekijk uw homepage voor publicatie op uw eigen telefoon alsof u een nieuwe klant bent:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Ziet u zonder scrollen wat het bedrijf doet?", text: "Controleer of de kop uw dienst en regio duidelijk noemt." },
+                { lead: "Staat uw belangrijkste dienst bovenaan?", text: "Verstop uw kernwerk niet onder een lange inleiding." },
+                { lead: "Kloppen openingstijden en telefoonnummer?", text: "Verouderde tijden schaden direct het vertrouwen." },
+                { lead: "Is elke bewering op de pagina juist?", text: "Controleer tekst en kwalificaties zelf, zeker bij een automatisch opgesteld ontwerp." },
+                { lead: "Werkt de hoofdknop op uw telefoon?", text: "Tik op bellen, route of aanvraag om te testen." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Begin met de gegevens die u al hebt",
+          blocks: [
+            { type: "p", text: "Hebt u al een Google Bedrijfsprofiel, dan hoeft u uw homepage niet vanaf een leeg scherm op te bouwen. Uw tijden, foto’s, reviews en adres staan er al." },
+            { type: "p", text: "StacksGPT zet uw Google Maps-vermelding om in een concept-homepage, laat u de tekst in uw eigen woorden aanpassen en toont het resultaat op telefoon en desktop voordat u publiceert." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Onderwerpen:",
+      topics: "zakelijke website, homepage, lokaal bedrijf",
+    },
+    pt: {
+      seoTitle: "O que pôr na página inicial do negócio | StacksGPT",
+      title: "O que deve incluir a página inicial de uma pequena empresa?",
+      metaDescription: "Saiba o que os clientes procuram primeiro na página inicial de um negócio local, o que pode deixar de fora e como publicar um site claro sem demoras.",
+      deck: "Quem visita o site de um negócio local raramente quer ler dez páginas. Quer saber o que faz, se atende na sua zona e como entrar em contacto.",
+      readTime: "5 min de leitura",
+      category: "Sites para negócios locais",
+      art: {
+        leftLabel: "O QUE OS CLIENTES PROCURAM",
+        leftTitle: "Clareza primeiro",
+        leftSub: "Serviços · Zona · Horário · Contacto",
+        rightLabel: "O QUE PODE DEIXAR DE FORA",
+        rightTitle: "Excesso de texto",
+        rightSub: "Textos longos · Notícias · Pop-ups",
+      },
+      shortAnswerLabel: "Resposta curta:",
+      shortAnswer: "A página inicial de uma pequena empresa precisa apenas de cinco elementos: o que faz, onde trabalha, os serviços principais, provas reais de atividade e uma forma clara de contacto. Não precisa de um blogue nem de textos longos para parecer credível. Uma página focada facilita a decisão no telemóvel.",
+      sections: [
+        {
+          id: "first-seconds",
+          heading: "O que os visitantes verificam nos primeiros segundos",
+          blocks: [
+            { type: "p", text: "A maioria das pessoas que chega ao site de um negócio local já tem uma necessidade concreta. Pode vir do Google Maps, de uma recomendação ou de ter visto a sua montra ou carrinha." },
+            { type: "p", text: "Antes de deslizar a página, procura resposta a três perguntas: oferece o serviço necessário? Está aberto e perto? Como ligar, visitar ou enviar um pedido? Se o topo da página esconder essas respostas atrás de frases vagas, o visitante sai." },
+          ],
+        },
+        {
+          id: "essentials",
+          heading: "O que a página inicial precisa mesmo de ter",
+          blocks: [
+            { type: "p", text: "Uma única página bem organizada chega para cobrir o essencial:" },
+            {
+              type: "ul",
+              items: [
+                "Um título direto: Indique o que faz e a cidade ou zona onde trabalha (por exemplo, «Clínica dentária no Porto» ou «Canalização e reparações em Lisboa»).",
+                "Os serviços principais por ordem de prioridade: Liste os três a seis serviços mais procurados com uma frase simples para cada um.",
+                "Fotos reais e avaliações de clientes: Mostre o espaço, a equipa ou trabalhos concluídos junto com avaliações reais do Google.",
+                "Horário, morada ou área de serviço: Indique a morada onde recebe clientes ou, se se desloca, as zonas que cobre sem expor a morada de casa.",
+                "Um próximo passo claro: Disponibilize um botão para ligar, abrir direções ou enviar um pedido rápido.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "leave-out",
+          heading: "O que pode deixar de fora no início",
+          blocks: [
+            { type: "p", text: "Muitos sites ficam meses por publicar porque os proprietários sentem que têm de escrever tudo de uma vez. Na prática, menos texto torna a página mais fácil de ler e de manter atualizada." },
+            { type: "p", text: "Pode dispensar um blogue se não planeia publicar com regularidade. Também pode evitar biografias longas, fotografias genéricas de banco de imagens e janelas pop-up que atrapalham no ecrã do telemóvel." },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Mantenha os dados alinhados entre o site e o Google",
+          blocks: [
+            { type: "p", text: "O site funciona melhor quando corresponde aos detalhes que os clientes já veem na Pesquisa Google e no Maps. Manter nome, telefone, horário e serviços consistentes evita dúvidas." },
+            {
+              type: "source",
+              before: "O ",
+              links: [
+                { label: "Guia inicial de SEO da Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=pt-PT" },
+                { label: "dados estruturados LocalBusiness", href: "https://developers.google.com/search/docs/appearance/structured-data/local-business?hl=pt-PT" },
+              ],
+              between: " recomenda organizar o conteúdo para ajudar o utilizador em vez de repetir palavras-chave. Adicionar ",
+              after: " também ajuda os motores de busca a ler o horário e a localização corretamente.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Verificação rápida antes de publicar",
+          blocks: [
+            { type: "p", text: "Antes de colocar a página online, leia-a no seu telemóvel como se fosse um cliente novo:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Percebe-se o que a empresa faz sem deslizar?", text: "Confirme se o título indica claramente o serviço e a zona." },
+                { lead: "O serviço principal aparece logo no início?", text: "Não esconda o essencial debaixo de introduções longas." },
+                { lead: "O horário e o telefone estão atualizados?", text: "Horários errados fazem perder confiança de imediato." },
+                { lead: "Tudo o que está escrito é exato?", text: "Confirme descrições e qualificações, sobretudo se partiu de um rascunho automático." },
+                { lead: "O botão principal funciona no telemóvel?", text: "Teste ligar, direções ou pedido de contacto." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Comece com os dados que já tem",
+          blocks: [
+            { type: "p", text: "Se já tem um Perfil da Empresa no Google, não precisa de começar de uma página em branco. O horário, as fotos, as avaliações e a morada já lá estão." },
+            { type: "p", text: "O StacksGPT transforma a ficha do Google Maps num rascunho de página inicial, permite pedir alterações por palavras suas e rever o aspeto no telemóvel e no computador antes de decidir publicar." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tópicos:",
+      topics: "site empresarial, página inicial, negócio local",
+    },
+    pl: {
+      seoTitle: "Co umieścić na stronie głównej firmy? | StacksGPT",
+      title: "Co powinna zawierać strona główna małej firmy?",
+      metaDescription: "Sprawdź, czego klienci szukają na stronie głównej lokalnej firmy w pierwszych sekundach, co można pominąć na starcie i jak opublikować prostą stronę.",
+      deck: "Kto odwiedza stronę lokalnej firmy, rzadko chce czytać dziesięć podstron. Chce wiedzieć, czym się zajmujesz, gdzie działasz i jak się skontaktować.",
+      readTime: "5 min czytania",
+      category: "Strony dla lokalnych firm",
+      art: {
+        leftLabel: "CZEGO SZUKAJĄ KLIENCI",
+        leftTitle: "Najpierw konkrety",
+        leftSub: "Usługi · Okolica · Godziny · Kontakt",
+        rightLabel: "CO MOŻNA POMINĄĆ",
+        rightTitle: "Zbędny szum",
+        rightSub: "Długie eseje · Aktualności · Okienka",
+      },
+      shortAnswerLabel: "Krótka odpowiedź:",
+      shortAnswer: "Strona główna małej firmy potrzebuje tylko pięciu rzeczy: czym się zajmujesz, gdzie działasz, głównych usług, prawdziwych dowodów z pracy oraz jednego jasnego sposobu kontaktu. Nie potrzebujesz bloga ani długiej historii firmy, żeby wyglądać wiarygodnie. Przejrzysta strona ułatwia decyzję na telefonie.",
+      sections: [
+        {
+          id: "first-seconds",
+          heading: "Co odwiedzający sprawdzają w pierwszych sekundach",
+          blocks: [
+            { type: "p", text: "Większość osób, które trafiają na stronę lokalnej firmy, ma już konkretny problem do rozwiązania. Przychodzą z Map Google, z polecenia albo po zobaczeniu szyldu czy samochodu firmowego." },
+            { type: "p", text: "Zanim przewiną stronę, szukają odpowiedzi na trzy pytania: czy oferujesz potrzebną usługę? Czy masz otwarte i działasz w okolicy? Jak zadzwonić, dojechać albo wysłać zapytanie? Jeśli góra strony chowa te informacje za ogólnymi hasłami, użytkownik wychodzi." },
+          ],
+        },
+        {
+          id: "essentials",
+          heading: "Czego naprawdę potrzebuje strona główna",
+          blocks: [
+            { type: "p", text: "Jedna dobrze ułożona strona wystarczy, aby pokazać to, co najważniejsze:" },
+            {
+              type: "ul",
+              items: [
+                "Prosty nagłówek: Podaj nazwę usługi oraz miasto lub okolicę (na przykład „Gabinet stomatologiczny na Mokotowie” albo „Usługi hydrauliczne we Wrocławiu”).",
+                "Główne usługi w kolejności od najważniejszych: Wymień trzy do sześciu najczęstszych zleceń i opisz każde jednym krótkim zdaniem.",
+                "Prawdziwe zdjęcia i opinie klientów: Pokaż lokal, zespół lub wykonane prace obok aktualnych opinii z Google.",
+                "Godziny otwarcia, adres lub obszar działania: Podaj adres punktu albo miejscowości, do których dojeżdżasz, bez ujawniania adresu domowego.",
+                "Jeden wyraźny krok dalej: Dodaj przycisk do połączenia telefonicznego, trasy dojazdu albo krótkiego zapytania.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "leave-out",
+          heading: "Co można spokojnie pominąć na początku",
+          blocks: [
+            { type: "p", text: "Wiele firmowych stron miesiącami nie trafia do sieci, bo właściciele czują, że muszą napisać wszystko naraz. W praktyce krótsza strona jest wygodniejsza w czytaniu i łatwiejsza do aktualizowania." },
+            { type: "p", text: "Pomiń bloga, jeśli nie planujesz regularnie pisać. Możesz też zrezygnować z długich życiorysów, przypadkowych zdjęć stockowych oraz wyskakujących okienek, które przeszkadzają na ekranie telefonu." },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Zadbaj o spójność między stroną a Google",
+          blocks: [
+            { type: "p", text: "Strona działa najlepiej wtedy, gdy zgadza się z informacjami widocznymi w wyszukiwarce i Mapach Google. Spójna nazwa firmy, numer telefonu, godziny i lista usług eliminują wątpliwości." },
+            {
+              type: "source",
+              before: "",
+              links: [
+                { label: "Przewodnik Google dla początkujących o SEO", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=pl" },
+                { label: "danych strukturalnych LocalBusiness", href: "https://developers.google.com/search/docs/appearance/structured-data/local-business?hl=pl" },
+              ],
+              between: " zaleca układanie treści z myślą o użytkownikach zamiast upychania słów kluczowych. Dodanie ",
+              after: " pomaga też wyszukiwarkom poprawnie odczytać godziny otwarcia i adres.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Szybkie sprawdzenie przed publikacją",
+          blocks: [
+            { type: "p", text: "Zanim opublikujesz stronę, przejrzyj ją na własnym telefonie jak nowy klient:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Czy bez przewijania widać, czym zajmuje się firma?", text: "Sprawdź, czy nagłówek jasno nazywa usługę i miasto." },
+                { lead: "Czy najważniejsza usługa jest na górze?", text: "Nie ukrywaj głównej oferty pod długim wstępem." },
+                { lead: "Czy godziny i telefon są aktualne?", text: "Nieaktualne godziny szybko podważają zaufanie." },
+                { lead: "Czy każda informacja na stronie jest prawdziwa?", text: "Sprawdź opisy i uprawnienia samodzielnie, zwłaszcza gdy korzystasz z automatycznego szkicu." },
+                { lead: "Czy główny przycisk działa na telefonie?", text: "Kliknij połączenie, trasę lub formularz zapytania." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Zacznij od danych, które już masz",
+          blocks: [
+            { type: "p", text: "Jeśli masz już Profil Firmy w Google, nie musisz zaczynać od pustej kartki. Godziny otwarcia, zdjęcia, opinie i adres już tam są." },
+            { type: "p", text: "StacksGPT zamienia wizytówkę z Map Google w szkic strony głównej, pozwala poprawić tekst własnymi słowami i sprawdzić wygląd na telefonie oraz komputerze przed publikacją." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tematy:",
+      topics: "strona firmowa, strona główna, lokalna firma",
+    },
+  },
+
+  "should-you-show-prices-on-your-website": {
+    en: {
+      seoTitle: "Should You Show Prices on Your Website? | StacksGPT",
+      title: "Should You Show Prices on Your Small Business Website?",
+      metaDescription: "See when showing prices helps small service businesses, when starting rates or ranges work better, and how to avoid wasting time on the wrong enquiries.",
+      deck: "Many service businesses leave prices off their website because every job is slightly different. Here is when showing numbers helps, and what to write when you cannot quote a flat rate.",
+      readTime: "5 min read",
+      category: "Small business websites",
+      art: {
+        leftLabel: "FIXED SERVICES",
+        leftTitle: "Clear flat prices",
+        leftSub: "Check-ups · Haircuts · Standard visits",
+        rightLabel: "CUSTOM WORK",
+        rightTitle: "Ranges & starting rates",
+        rightSub: "From $X · Typical range · Cost drivers",
+      },
+      shortAnswerLabel: "Short answer:",
+      shortAnswer: "For most local service businesses, showing at least a starting price or typical range is better than hiding prices completely. When visitors see no numbers at all, they often assume you are out of their budget or call just to ask what you charge. If your work varies by job, explain what affects the final quote so expectations are clear before anyone books.",
+      sections: [
+        {
+          id: "hiding-prices",
+          heading: "Why hiding prices often backfires",
+          blocks: [
+            { type: "p", text: "Many owners leave prices off their site because they do not want to scare people away or lock themselves into a number before seeing the job. In practice, saying “Call for a quote” for everything creates two common headaches." },
+            { type: "p", text: "First, you spend time answering phone calls and emails from people whose budget is nowhere near what the job costs. Second, visitors comparing two local providers on their phone often choose the one that gives them a clear ballpark, because it feels more straightforward and saves them a phone call." },
+          ],
+        },
+        {
+          id: "fixed-vs-custom",
+          heading: "When fixed prices make sense—and when they do not",
+          blocks: [
+            { type: "p", text: "Fixed prices work best when the time and materials are predictable. A standard dental check-up, a 50-minute therapy session, a haircut, or a routine boiler service can usually be listed with a clear fee." },
+            { type: "p", text: "Fixed prices do not work well when the scope changes dramatically from one customer to the next—such as home renovations, interior design projects, emergency plumbing repairs, or multi-stage legal work. Publishing a single flat price on custom work risks either underquoting yourself or frustrating a customer when the real estimate comes back higher." },
+          ],
+        },
+        {
+          id: "alternatives",
+          heading: "Practical ways to show pricing for custom work",
+          blocks: [
+            { type: "p", text: "You do not have to choose between an exact price list and total silence. Three middle-ground options work well for custom local services:" },
+            {
+              type: "ul",
+              items: [
+                "“Starting from” prices: Give a clear floor for a standard service (for example, “Initial consultation from £80” or “Full-room design starting at $1,200”), so visitors know your baseline before enquiring.",
+                "Typical price ranges: Share what most customers end up paying for a common job, along with one sentence explaining why a project lands at the lower or higher end.",
+                "What is included in a quote: If you genuinely cannot list numbers, state clearly what your estimate covers—such as an on-site visit, call-out fee, or free initial 15-minute call—so visitors know what happens next.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Keep prices consistent across your website and Google",
+          blocks: [
+            { type: "p", text: "If you list prices on your website, make sure they match any service prices you add to your Google Business Profile, and review them whenever your rates change." },
+            {
+              type: "source",
+              before: "Google’s ",
+              links: [{ label: "guidelines for representing your business", href: "https://support.google.com/business/answer/3038177?hl=en" }],
+              after: " require business information to stay accurate and reflect your real-world offering. If you are not ready to maintain detailed pricing in two places, keep your Google profile focused on your core services and use your website to explain ranges and how quotes work.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "How to decide for your business",
+          blocks: [
+            { type: "p", text: "Use this quick checklist to pick the right approach for your homepage:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Do you offer repeatable, fixed-length services?", text: "List the exact price next to each one." },
+                { lead: "Do jobs share a common starting point?", text: "Use “Starting from” pricing for your main packages." },
+                { lead: "Does every job depend on size, materials, or urgency?", text: "Give a typical range and list the two or three factors that change the cost." },
+                { lead: "Is a site visit or diagnosis required first?", text: "State whether the initial visit or quote is free or carries a fixed call-out fee." },
+                { lead: "Can you keep the numbers updated?", text: "Only publish prices you are willing to review when your costs change." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Start with clear service copy you control",
+          blocks: [
+            { type: "p", text: "Deciding what to share about pricing is really about saving time—both for your customers and for yourself. Clear expectations lead to better-informed calls and fewer dead-end enquiries." },
+            { type: "p", text: "If you want a simple place to test your service descriptions and pricing notes, StacksGPT turns your Google Maps listing into an editable website preview where you can adjust your wording in plain language and review it before publishing." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Topics:",
+      topics: "small-business website, service pricing, local business",
+    },
+    de: {
+      seoTitle: "Preise auf der Website zeigen oder nicht? | StacksGPT",
+      title: "Sollten Sie Preise auf Ihrer Firmenwebsite zeigen?",
+      metaDescription: "Wann feste Preise lokalen Dienstleistern helfen, wann Preisspannen oder „ab“-Preise besser passen und wie Sie unpassende Anfragen im Alltag vermeiden.",
+      deck: "Viele Dienstleister lassen Preise auf ihrer Website weg, weil jeder Auftrag etwas anders ist. Wann konkrete Zahlen helfen – und was Sie schreiben können, wenn ein Festpreis nicht passt.",
+      readTime: "5 Min. Lesezeit",
+      category: "Websites für lokale Unternehmen",
+      art: {
+        leftLabel: "FESTE LEISTUNGEN",
+        leftTitle: "Klare Festpreise",
+        leftSub: "Kontrolle · Haarschnitt · Standardtermin",
+        rightLabel: "INDIVIDUELLE PROJEKTE",
+        rightTitle: "Spannen & Ab-Preise",
+        rightSub: "Ab X € · Typische Spanne · Faktoren",
+      },
+      shortAnswerLabel: "Kurzantwort:",
+      shortAnswer: "Für die meisten lokalen Dienstleister ist ein Startpreis oder eine typische Preisspanne besser, als gar keine Zahlen zu nennen. Sehen Besucher überhaupt keinen Preis, vermuten sie oft höhere Kosten oder rufen nur an, um nach dem Tarif zu fragen. Bei individuellen Aufträgen reicht ein kurzer Hinweis darauf, wovon der Endpreis abhängt.",
+      sections: [
+        {
+          id: "hiding-prices",
+          heading: "Warum fehlende Preise oft nach hinten losgehen",
+          blocks: [
+            { type: "p", text: "Viele Inhaber verzichten auf Preisangaben, weil sie niemanden abschrecken oder sich vor einer Besichtigung nicht festlegen wollen. In der Praxis führt ein pauschales „Preis auf Anfrage“ oft zu zwei Problemen." },
+            { type: "p", text: "Erstens kostet es Zeit, Anfragen von Interessenten zu beantworten, deren Budget weit unter Ihren Kosten liegt. Zweitens entscheiden sich Besucher auf dem Smartphone häufig für den Anbieter, der zumindest eine grobe Orientierung gibt – weil das verlässlicher wirkt und einen Anruf spart." },
+          ],
+        },
+        {
+          id: "fixed-vs-custom",
+          heading: "Wann Festpreise sinnvoll sind – und wann nicht",
+          blocks: [
+            { type: "p", text: "Feste Preise passen immer dann, wenn Zeitaufwand und Material gut planbar sind. Eine Standard-Kontrolluntersuchung, eine 50-minütige Beratungssitzung, ein Haarschnitt oder eine jährliche Wartung lassen sich meist klar auspreisen." },
+            { type: "p", text: "Weniger geeignet sind Festpreise, wenn der Umfang stark schwankt – etwa bei Renovierungen, Innenarchitektur, akuten Reparaturen oder komplexer Beratung. Ein fester Pauschalpreis führt bei individuellen Projekten schnell zu Missverständnissen, wenn der tatsächliche Aufwand höher liegt." },
+          ],
+        },
+        {
+          id: "alternatives",
+          heading: "Praktische Alternativen für individuelle Leistungen",
+          blocks: [
+            { type: "p", text: "Sie müssen sich nicht zwischen einer starren Preisliste und völligem Schweigen entscheiden. Drei Zwischenlösungen funktionieren im Alltag gut:" },
+            {
+              type: "ul",
+              items: [
+                "„Ab“-Preise: Nennen Sie einen klaren Einstieg für eine Standardleistung (zum Beispiel „Erstberatung ab 80 €“ oder „Raumkonzept ab 1.200 €“), damit Besucher Ihren Rahmen kennen.",
+                "Typische Preisspannen: Geben Sie an, was die meisten Kunden für einen gängigen Auftrag zahlen, und erklären Sie in einem Satz, wodurch der Preis steigt oder sinkt.",
+                "Was ein Angebot umfasst: Wenn sich wirklich keine Zahlen nennen lassen, beschreiben Sie klar, was der erste Schritt beinhaltet – etwa ein kostenloses 15-Minuten-Gespräch oder eine kostenpflichtige Anfahrt zur Einschätzung vor Ort.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Preise zwischen Website und Google stimmig halten",
+          blocks: [
+            { type: "p", text: "Wenn Sie Preise auf Ihrer Website nennen, sollten sie mit etwaigen Leistungsangaben in Ihrem Google Unternehmensprofil übereinstimmen." },
+            {
+              type: "source",
+              before: "Die ",
+              links: [{ label: "Richtlinien zur Unternehmensdarstellung von Google", href: "https://support.google.com/business/answer/3038177?hl=de" }],
+              after: " verlangen, dass hinterlegte Informationen aktuell und zutreffend bleiben. Wenn Sie keine detaillierten Preise an zwei Stellen pflegen möchten, halten Sie Ihr Google-Profil auf die Hauptleistungen beschränkt und erklären Sie Preisspannen auf Ihrer Website.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "So treffen Sie die Entscheidung für Ihren Betrieb",
+          blocks: [
+            { type: "p", text: "Mit dieser kurzen Checkliste wählen Sie das passende Modell:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Bieten Sie wiederkehrende Leistungen mit festem Ablauf an?", text: "Zeigen Sie den genauen Preis direkt daneben." },
+                { lead: "Haben Ihre Aufträge einen gemeinsamen Einstieg?", text: "Nutzen Sie „Ab“-Preise für Ihre wichtigsten Pakete." },
+                { lead: "Hängt jeder Auftrag von Fläche, Material oder Dringlichkeit ab?", text: "Nennen Sie eine übliche Spanne und zwei bis drei Einflussfaktoren." },
+                { lead: "Ist zuerst ein Termin vor Ort nötig?", text: "Schreiben Sie klar, ob die Ersteinschätzung kostenlos ist oder eine Pauschale kostet." },
+                { lead: "Können Sie die Zahlen aktuell halten?", text: "Veröffentlichen Sie nur Preise, die Sie bei Kostenänderungen auch anpassen." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Mit klaren Leistungstexten starten, die Sie selbst steuern",
+          blocks: [
+            { type: "p", text: "Bei der Frage nach Preisen geht es vor allem darum, Zeit zu sparen – für Ihre Kunden und für Sie selbst. Klare Erwartungen führen zu passenderen Anfragen." },
+            { type: "p", text: "Wenn Sie Ihre Leistungsbeschreibungen und Preishinweise einfach ausprobieren möchten, erstellt StacksGPT aus Ihrem Google-Maps-Eintrag eine bearbeitbare Website-Vorschau, deren Texte Sie in eigenen Worten anpassen können, bevor Sie veröffentlichen." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Themen:",
+      topics: "Firmenwebsite, Preisangaben, lokales Unternehmen",
+    },
+    fr: {
+      seoTitle: "Afficher ses prix sur son site web ? | StacksGPT",
+      title: "Faut-il afficher vos prix sur le site web de votre entreprise ?",
+      metaDescription: "Découvrez quand l’affichage des prix aide une entreprise de services, quand privilégier des tarifs de départ ou fourchettes et comment éviter les malentendus.",
+      deck: "Beaucoup d’entreprises de services n’affichent aucun tarif parce que chaque intervention est différente. Voici quand donner des chiffres aide vraiment — et quoi écrire lorsque le sur-mesure s’impose.",
+      readTime: "5 min de lecture",
+      category: "Sites web pour entreprises locales",
+      art: {
+        leftLabel: "PRESTATIONS FIXES",
+        leftTitle: "Tarifs clairs",
+        leftSub: "Bilan · Coupe · Séance standard",
+        rightLabel: "SUR MESURE",
+        rightTitle: "Fourchettes & dès X €",
+        rightSub: "À partir de · Ordre de prix · Critères",
+      },
+      shortAnswerLabel: "En bref :",
+      shortAnswer: "Pour la plupart des services locaux, afficher au moins un tarif de départ ou une fourchette indicative vaut mieux que de ne rien indiquer du tout. Sans repère, les visiteurs supposent souvent que c’est hors budget ou appellent uniquement pour connaître vos tarifs. Si le coût varie, expliquez simplement ce qui fait évoluer le devis.",
+      sections: [
+        {
+          id: "hiding-prices",
+          heading: "Pourquoi cacher ses prix se retourne souvent contre vous",
+          blocks: [
+            { type: "p", text: "Beaucoup de dirigeants évitent d’afficher leurs tarifs par crainte de faire fuir des clients ou de s’engager avant d’avoir vu la demande. En pratique, la mention « Sur devis uniquement » crée deux problèmes fréquents." },
+            { type: "p", text: "D’abord, vous passez du temps à répondre à des personnes dont le budget ne correspond pas du tout à la prestation. Ensuite, sur téléphone, un visiteur qui compare deux professionnels choisit souvent celui qui donne un ordre de grandeur clair, car cela évite un appel inutile." },
+          ],
+        },
+        {
+          id: "fixed-vs-custom",
+          heading: "Quand le prix fixe fonctionne — et quand il ne convient pas",
+          blocks: [
+            { type: "p", text: "Un tarif fixe est adapté lorsque le temps et les fournitures sont prévisibles. Un contrôle dentaire standard, une séance de 50 minutes, une coupe de cheveux ou un entretien courant peuvent afficher un prix clair." },
+            { type: "p", text: "À l’inverse, le prix fixe ne convient pas lorsque l’ampleur varie fortement d’un client à l’autre — comme une rénovation, un projet d’architecture d’intérieur, un dépannage complexe ou un accompagnement juridique. Donner un montant unique dans ce cas risque de créer de fausses attentes." },
+          ],
+        },
+        {
+          id: "alternatives",
+          heading: "Des solutions pratiques pour les prestations sur mesure",
+          blocks: [
+            { type: "p", text: "Vous n’avez pas à choisir entre une grille rigide et le silence complet. Trois approches simples fonctionnent bien pour les services locaux :" },
+            {
+              type: "ul",
+              items: [
+                "Le tarif « à partir de » : Indiquez un seuil clair pour une prestation type (par exemple « Première consultation à partir de 80 € » ou « Étude d’une pièce à partir de 1 200 € »), afin de situer votre niveau de prix.",
+                "Des fourchettes habituelles : Donnez l’ordre de prix constaté pour un chantier courant, suivi d’une phrase expliquant ce qui fait varier le montant.",
+                "Ce que comprend le devis : Si aucun chiffre n’est réaliste à l’avance, précisez comment démarre la demande — par exemple un appel de 15 minutes gratuit ou un déplacement facturé pour diagnostic.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Garder vos tarifs cohérents entre votre site et Google",
+          blocks: [
+            { type: "p", text: "Si vous publiez des prix sur votre site, veillez à ce qu’ils correspondent aux tarifs éventuellement renseignés sur votre fiche d’établissement Google." },
+            {
+              type: "source",
+              before: "Les ",
+              links: [{ label: "règles de présentation de Google", href: "https://support.google.com/business/answer/3038177?hl=fr" }],
+              after: " exigent des informations exactes et à jour. Si vous préférez éviter de mettre à jour des montants à deux endroits, gardez votre fiche Google centrée sur vos services principaux et détaillez vos fourchettes sur votre site.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Comment choisir pour votre activité",
+          blocks: [
+            { type: "p", text: "Utilisez cette liste rapide pour trancher :" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Vos prestations ont-elles une durée et un contenu fixes ?", text: "Affichez le tarif exact en face de chaque service." },
+                { lead: "Vos projets partent-ils d’une base commune ?", text: "Utilisez la mention « À partir de » pour vos formules principales." },
+                { lead: "Chaque intervention dépend-elle de la surface, des matériaux ou de l’urgence ?", text: "Indiquez une fourchette réaliste et deux ou trois facteurs qui influencent le prix." },
+                { lead: "Une visite sur place est-elle indispensable ?", text: "Précisez si le déplacement ou le devis initial est gratuit ou facturé." },
+                { lead: "Pouvez-vous tenir ces chiffres à jour ?", text: "Ne publiez que les tarifs que vous pensez actualiser lorsque vos coûts évoluent." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Partir d’une présentation claire de vos services",
+          blocks: [
+            { type: "p", text: "Choisir quoi afficher côté tarifs sert avant tout à faire gagner du temps à vos clients et à vous-même. Des attentes claires mènent à des demandes plus pertinentes." },
+            { type: "p", text: "Si vous souhaitez tester la présentation de vos services et de vos tarifs, StacksGPT transforme votre fiche Google Maps en aperçu de site modifiable dans vos propres mots avant toute publication." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Sujets :",
+      topics: "site web d’entreprise, tarification, entreprise locale",
+    },
+    es: {
+      seoTitle: "¿Mostrar precios en la web del negocio? | StacksGPT",
+      title: "¿Conviene mostrar precios en la web de su pequeño negocio?",
+      metaDescription: "Sepa cuándo conviene mostrar precios en la web de un negocio de servicios, cuándo usar tarifas orientativas y cómo evitar consultas que no encajan.",
+      deck: "Muchos negocios de servicios omiten los precios en su web porque cada trabajo es distinto. Aquí verá cuándo ayuda mostrar cifras y qué escribir cuando no puede dar una tarifa cerrada.",
+      readTime: "5 min de lectura",
+      category: "Sitios web para negocios locales",
+      art: {
+        leftLabel: "SERVICIOS FIJOS",
+        leftTitle: "Tarifas claras",
+        leftSub: "Revisión · Corte · Sesión estándar",
+        rightLabel: "TRABAJOS A MEDIDA",
+        rightTitle: "Rangos y desde X €",
+        rightSub: "Desde · Rango habitual · Factores",
+      },
+      shortAnswerLabel: "En resumen:",
+      shortAnswer: "Para la mayoría de los negocios locales de servicios, mostrar al menos un precio inicial o un rango orientativo funciona mejor que ocultar cualquier cifra. Cuando no ven ningún precio, muchos visitantes asumen que será más caro o llaman solo para preguntar cuánto cuesta. Si cada trabajo varía, explique qué factores determinan el presupuesto final.",
+      sections: [
+        {
+          id: "hiding-prices",
+          heading: "Por qué ocultar los precios suele jugar en contra",
+          blocks: [
+            { type: "p", text: "Muchos propietarios prefieren no publicar tarifas para no ahuyentar a posibles clientes ni comprometerse antes de ver el encargo. En la práctica, poner «Consultar precio» en todo suele generar dos inconvenientes." },
+            { type: "p", text: "Por un lado, dedica tiempo a responder llamadas y correos de personas cuyo presupuesto está lejos de su tarifa real. Por otro, quien compara dos negocios desde el móvil suele contactar primero con el que da una referencia clara, porque transmite transparencia y ahorra una llamada." },
+          ],
+        },
+        {
+          id: "fixed-vs-custom",
+          heading: "Cuándo funcionan los precios cerrados y cuándo no",
+          blocks: [
+            { type: "p", text: "Un precio fijo tiene sentido cuando el tiempo y los materiales son previsibles. Una revisión dental básica, una sesión de 50 minutos, un corte de pelo o un mantenimiento estándar pueden llevar una tarifa concreta." },
+            { type: "p", text: "En cambio, el precio cerrado no funciona bien cuando el alcance cambia mucho de un cliente a otro —como reformas, diseño de interiores, averías urgentes o asuntos legales complejos. Dar una cifra única en trabajos a medida puede generar malentendidos si luego el presupuesto real es mayor." },
+          ],
+        },
+        {
+          id: "alternatives",
+          heading: "Alternativas prácticas para trabajos a medida",
+          blocks: [
+            { type: "p", text: "No tiene por qué elegir entre una lista rígida y el silencio total. Tres fórmulas intermedias funcionan muy bien en servicios locales:" },
+            {
+              type: "ul",
+              items: [
+                "Precios «desde»: Indique una base clara para un servicio habitual (por ejemplo, «Primera consulta desde 80 €» o «Diseño de estancia desde 1.200 €»), para situar al cliente antes de escribirle.",
+                "Rangos orientativos: Muestre lo que suelen costar la mayoría de los encargos similares y añada una frase explicando qué encarece o abarata el trabajo.",
+                "Qué incluye el presupuesto: Si es imposible dar cifras previas, explique cómo funciona el primer paso —por ejemplo, si la visita técnica tiene coste o si ofrece una llamada inicial gratuita de 15 minutos.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Mantenga la coherencia entre su web y Google",
+          blocks: [
+            { type: "p", text: "Si publica precios en su sitio web, asegúrese de que coincidan con los importes que haya añadido en su Perfil de Empresa de Google." },
+            {
+              type: "source",
+              before: "Las ",
+              links: [{ label: "directrices de representación de Google", href: "https://support.google.com/business/answer/3038177?hl=es" }],
+              after: " exigen que la información sea veraz y esté actualizada. Si no quiere mantener precios detallados en dos sitios, deje su ficha de Google centrada en sus servicios principales y utilice la web para explicar rangos y condiciones.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Cómo decidir para su negocio",
+          blocks: [
+            { type: "p", text: "Use esta lista breve para elegir el enfoque adecuado:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "¿Ofrece servicios repetibles con duración fija?", text: "Muestre el precio exacto junto a cada uno." },
+                { lead: "¿Sus proyectos parten de una base común?", text: "Use precios «Desde» en sus opciones principales." },
+                { lead: "¿Depende cada trabajo de metros, materiales o urgencia?", text: "Dé un rango orientativo y mencione dos o tres factores que influyen en el coste." },
+                { lead: "¿Hace falta revisar el caso antes?", text: "Indique si la visita o valoración inicial es gratuita o tiene tarifa fija." },
+                { lead: "¿Podrá mantener las cifras al día?", text: "Publique solo precios que esté dispuesto a revisar cuando cambien sus costes." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Empiece con textos de servicios claros bajo su control",
+          blocks: [
+            { type: "p", text: "Decidir qué mostrar sobre precios consiste en ahorrar tiempo, tanto a sus clientes como a usted. Unas expectativas claras generan consultas mejor informadas." },
+            { type: "p", text: "Si quiere probar cómo presentar sus servicios y notas de tarifas, StacksGPT convierte su ficha de Google Maps en una vista previa editable donde puede ajustar el texto con sus propias palabras antes de publicar." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Temas:",
+      topics: "web para negocios, precios, negocio local",
+    },
+    it: {
+      seoTitle: "Mostrare i prezzi sul sito aziendale? | StacksGPT",
+      title: "Conviene mostrare i prezzi sul sito di una piccola impresa?",
+      metaDescription: "Scopra quando indicare i prezzi aiuta una piccola impresa di servizi, quando usare tariffe di partenza o fasce di costo e come evitare richieste fuori budget.",
+      deck: "Molte attività di servizi non mostrano i prezzi sul sito perché ogni lavoro è diverso. Ecco quando indicare le cifre aiuta davvero e cosa scrivere quando un preventivo fisso non è possibile.",
+      readTime: "5 min di lettura",
+      category: "Siti web per attività locali",
+      art: {
+        leftLabel: "SERVIZI STANDARD",
+        leftTitle: "Prezzi fissi chiari",
+        leftSub: "Controllo · Taglio · Seduta standard",
+        rightLabel: "LAVORI SU MISURA",
+        rightTitle: "Fasce e «a partire da»",
+        rightSub: "Da X € · Fascia media · Fattori",
+      },
+      shortAnswerLabel: "In breve:",
+      shortAnswer: "Per la maggior parte delle attività locali, mostrare almeno un prezzo di partenza o una fascia indicativa è meglio che nascondere tutto. Senza riferimenti, molti visitatori pensano che il costo sia troppo alto o chiamano solo per chiedere il prezzo. Se ogni lavoro varia, spieghi in breve cosa incide sul preventivo finale.",
+      sections: [
+        {
+          id: "hiding-prices",
+          heading: "Perché nascondere i prezzi spesso si ritorce contro",
+          blocks: [
+            { type: "p", text: "Molti titolari evitano di indicare le tariffe per timore di spaventare i clienti o di vincolarsi prima di vedere il lavoro. In pratica, scrivere «Prezzo su richiesta» ovunque crea spesso due problemi." },
+            { type: "p", text: "Primo, fa perdere tempo a rispondere a richieste con un budget molto lontano dai Suoi costi reali. Secondo, chi confronta due attività dallo smartphone sceglie spesso chi dà almeno un’idea di spesa, perché appare più trasparente ed evita una telefonata." },
+          ],
+        },
+        {
+          id: "fixed-vs-custom",
+          heading: "Quando funzionano i prezzi fissi e quando no",
+          blocks: [
+            { type: "p", text: "Un prezzo fisso è adatto quando tempo e materiali sono prevedibili. Una visita dentistica di controllo, una seduta da 50 minuti, un taglio di capelli o una manutenzione standard possono avere una tariffa chiara." },
+            { type: "p", text: "Non funziona invece quando l’impegno cambia molto da un caso all’altro — come ristrutturazioni, interior design, riparazioni urgenti o consulenze articolate. Mettere un prezzo unico su lavori su misura rischia di creare aspettative sbagliate." },
+          ],
+        },
+        {
+          id: "alternatives",
+          heading: "Soluzioni pratiche per lavori su misura",
+          blocks: [
+            { type: "p", text: "Non deve scegliere tra un listino rigido e il silenzio totale. Tre soluzioni intermedie funzionano bene per i servizi locali:" },
+            {
+              type: "ul",
+              items: [
+                "Prezzi «a partire da»: Indichi una soglia chiara per un servizio base (ad esempio «Prima consulenza a partire da 80 €» o «Progetto stanza a partire da 1.200 €»), così chi legge conosce il punto di partenza.",
+                "Fasce di prezzo tipiche: Indichi quanto spendono in media i clienti per un intervento comune, aggiungendo una frase sui fattori che fanno salire o scendere la cifra.",
+                "Cosa include il preventivo: Se non può indicare numeri in anticipo, spieghi chiaramente come funziona il primo contatto — ad esempio se il sopralluogo è gratuito o prevede un diritto di chiamata.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Mantenere i prezzi coerenti tra sito e Google",
+          blocks: [
+            { type: "p", text: "Se pubblica dei prezzi sul sito, si assicuri che corrispondano a quelli eventualmente inseriti nel Profilo dell’attività su Google." },
+            {
+              type: "source",
+              before: "Le ",
+              links: [{ label: "norme di Google sulla rappresentazione dell’attività", href: "https://support.google.com/business/answer/3038177?hl=it" }],
+              after: " richiedono dati corretti e aggiornati. Se preferisce non aggiornare i prezzi in due posti diversi, lasci sulla scheda Google i servizi principali e usi il sito per spiegare fasce di costo e modalità di preventivo.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Come decidere per la Sua attività",
+          blocks: [
+            { type: "p", text: "Usi questa breve lista per scegliere l’approccio giusto:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Offre servizi ripetibili e di durata fissa?", text: "Indichi il prezzo esatto accanto a ciascuno." },
+                { lead: "I lavori hanno una base comune?", text: "Usi formule «A partire da» per i pacchetti principali." },
+                { lead: "Ogni incarico dipende da dimensioni, materiali o urgenza?", text: "Indichi una fascia orientativa e due o tre elementi che cambiano il costo." },
+                { lead: "Serve prima un sopralluogo o una diagnosi?", text: "Specifichi se la prima uscita è gratuita o a tariffa fissa." },
+                { lead: "Riesce a tenere i numeri aggiornati?", text: "Pubblichi solo prezzi che intende rivedere quando cambiano i costi." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Partire da testi chiari che controlla Lei",
+          blocks: [
+            { type: "p", text: "Decidere cosa mostrare sui prezzi serve soprattutto a risparmiare tempo, sia ai clienti sia a Lei. Aspettative chiare portano richieste più adatte." },
+            { type: "p", text: "Se vuole provare come presentare i Suoi servizi e le note sui prezzi, StacksGPT trasforma la Sua scheda di Google Maps in un’anteprima modificabile con parole Sue prima di decidere se pubblicare." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Argomenti:",
+      topics: "sito web aziendale, prezzi servizi, attività locale",
+    },
+    nl: {
+      seoTitle: "Prijzen tonen op je zakelijke website? | StacksGPT",
+      title: "Moet u prijzen tonen op de website van uw bedrijf?",
+      metaDescription: "Lees wanneer vaste prijzen lokale dienstverleners helpen, wanneer vanaf-prijzen of richtprijzen beter werken en hoe u onnodige aanvragen voorkomt.",
+      deck: "Veel dienstverleners zetten geen prijzen op hun website omdat elke klus anders is. Wanneer bedragen juist helpen — en wat u kunt schrijven als een vaste prijs niet past.",
+      readTime: "5 min leestijd",
+      category: "Websites voor lokale bedrijven",
+      art: {
+        leftLabel: "STANDAARDDIENSTEN",
+        leftTitle: "Duidelijke vaste prijs",
+        leftSub: "Controle · Knipbeurt · Sessie",
+        rightLabel: "MAATWERK",
+        rightTitle: "Richt- en vanaf-prijzen",
+        rightSub: "Vanaf € X · Bandbreedte · Factoren",
+      },
+      shortAnswerLabel: "Kort antwoord:",
+      shortAnswer: "Voor de meeste lokale dienstverleners werkt het beter om minstens een vanaf-prijs of richtprijs te noemen dan om helemaal niets te tonen. Zien bezoekers geen enkel bedrag, dan schatten ze de kosten vaak hoger in of bellen ze alleen om naar de prijs te vragen. Varieert het werk per klant, leg dan kort uit wat de uiteindelijke offerte bepaalt.",
+      sections: [
+        {
+          id: "hiding-prices",
+          heading: "Waarom prijzen verbergen vaak tegen u werkt",
+          blocks: [
+            { type: "p", text: "Veel ondernemers laten prijzen weg omdat ze niemand willen afschrikken of zich niet vooraf willen vastleggen. In de praktijk zorgt „Prijs op aanvraag“ vaak voor twee nadelen." },
+            { type: "p", text: "Ten eerste kost het tijd om aanvragen te beantwoorden van mensen met een budget dat niet aansluit. Ten tweede kiezen mobiele bezoekers die twee bedrijven vergelijken vaak voor degene die wél een richtlijn geeft, omdat dat duidelijker voelt en een telefoontje scheelt." },
+          ],
+        },
+        {
+          id: "fixed-vs-custom",
+          heading: "Wanneer vaste prijzen werken — en wanneer niet",
+          blocks: [
+            { type: "p", text: "Een vaste prijs werkt goed als tijd en materiaal voorspelbaar zijn. Een standaard controle, een sessie van 50 minuten, een knipbeurt of regulier onderhoud kunt u prima met een vast tarief tonen." },
+            { type: "p", text: "Vaste prijzen werken minder goed als de omvang sterk verschilt — zoals verbouwingen, interieurontwerp, spoedreparaties of uitgebreid advieswerk. Eén vast bedrag wekt bij maatwerk snel verkeerde verwachtingen." },
+          ],
+        },
+        {
+          id: "alternatives",
+          heading: "Praktische alternatieven voor maatwerk",
+          blocks: [
+            { type: "p", text: "U hoeft niet te kiezen tussen een strakke prijslijst en totale stilte. Drie tussenvormen werken goed voor lokale bedrijven:" },
+            {
+              type: "ul",
+              items: [
+                "Vanaf-prijzen: Geef een duidelijke ondergrens voor een veelgevraagde dienst (bijvoorbeeld „Eerste consult vanaf € 80“ of „Kamerontwerp vanaf € 1.200“), zodat bezoekers weten waar ze ongeveer aan toe zijn.",
+                "Gebruikelijke prijsbandbreedtes: Noem wat de meeste klanten gemiddeld betalen voor een standaardklus, met één zin over wat de prijs hoger of lager maakt.",
+                "Wat een offerte inhoudt: Als vooraf echt geen bedrag te geven is, leg dan uit hoe de eerste stap werkt — zoals een gratis kennismaking van 15 minuten of een vast voorrijtarief voor een opname.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Houd prijzen gelijk tussen uw website en Google",
+          blocks: [
+            { type: "p", text: "Zet u prijzen op uw website, zorg dan dat ze kloppen met eventuele dienstprijzen op uw Google Bedrijfsprofiel." },
+            {
+              type: "source",
+              before: "Volgens de ",
+              links: [{ label: "richtlijnen van Google voor uw bedrijfsvermelding", href: "https://support.google.com/business/answer/3038177?hl=nl" }],
+              after: " moeten gegevens actueel en juist zijn. Wilt u geen gedetailleerde tarieven op twee plekken bijhouden, houd dan op Google alleen uw hoofddiensten aan en leg prijsbandbreedtes uit op uw website.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Hoe u kiest voor uw bedrijf",
+          blocks: [
+            { type: "p", text: "Gebruik deze korte checklist om de juiste vorm te kiezen:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Biedt u vaste, herhaalbare diensten aan?", text: "Zet de exacte prijs naast elke dienst." },
+                { lead: "Hebben opdrachten een vast startpunt?", text: "Gebruik „Vanaf“-prijzen bij uw hoofdpakketten." },
+                { lead: "Hangt elke klus af van oppervlakte, materiaal of spoed?", text: "Geef een richtprijs en noem twee of drie factoren die de prijs bepalen." },
+                { lead: "Is eerst een bezoek op locatie nodig?", text: "Vermeld duidelijk of een eerste inspectie gratis is of een vast tarief heeft." },
+                { lead: "Kunt u de bedragen actueel houden?", text: "Publiceer alleen prijzen die u aanpast zodra uw kosten veranderen." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Begin met duidelijke dienstteksten in eigen hand",
+          blocks: [
+            { type: "p", text: "Nadenken over prijzen gaat vooral over tijd besparen — voor uw klanten en voor uzelf. Duidelijke verwachtingen leveren betere aanvragen op." },
+            { type: "p", text: "Wilt u eenvoudig testen hoe uw diensten en prijsuitleg overkomen, dan maakt StacksGPT van uw Google Maps-vermelding een bewerkbaar website-voorbeeld dat u in uw eigen woorden kunt aanpassen voordat u publiceert." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Onderwerpen:",
+      topics: "zakelijke website, prijsinformatie, lokaal bedrijf",
+    },
+    pt: {
+      seoTitle: "Mostrar preços no site da empresa? | StacksGPT",
+      title: "Deve mostrar preços no site da sua pequena empresa?",
+      metaDescription: "Saiba quando mostrar preços ajuda um negócio local de serviços, quando usar valores base ou intervalos e como evitar pedidos fora do seu orçamento.",
+      deck: "Muitas empresas de serviços não colocam preços no site porque cada trabalho é diferente. Veja quando mostrar valores ajuda — e o que escrever quando não pode dar um preço fechado.",
+      readTime: "5 min de leitura",
+      category: "Sites para negócios locais",
+      art: {
+        leftLabel: "SERVIÇOS FIXOS",
+        leftTitle: "Preços claros",
+        leftSub: "Consulta · Corte · Sessão padrão",
+        rightLabel: "TRABALHO À MEDIDA",
+        rightTitle: "Intervalos e desde X €",
+        rightSub: "Desde · Valor médio · Fatores",
+      },
+      shortAnswerLabel: "Resposta curta:",
+      shortAnswer: "Para a maioria dos negócios locais de serviços, mostrar pelo menos um preço inicial ou intervalo habitual é melhor do que esconder todos os valores. Sem qualquer referência, muitos visitantes assumem que é demasiado caro ou ligam apenas para perguntar quanto custa. Se o valor varia consoante o trabalho, explique em poucas palavras o que influencia o orçamento.",
+      sections: [
+        {
+          id: "hiding-prices",
+          heading: "Porque esconder os preços costuma jogar contra si",
+          blocks: [
+            { type: "p", text: "Muitos proprietários evitam mostrar tarifas por receio de afastar clientes ou de se comprometerem antes de avaliar o pedido. Na prática, escrever «Preço sob consulta» em tudo gera dois problemas comuns." },
+            { type: "p", text: "Primeiro, gasta tempo a responder a pedidos cujo orçamento está longe do custo real do serviço. Segundo, quem compara dois negócios no telemóvel contacta muitas vezes o que dá uma referência clara, porque transmite transparência e poupa uma chamada." },
+          ],
+        },
+        {
+          id: "fixed-vs-custom",
+          heading: "Quando os preços fixos funcionam — e quando não funcionam",
+          blocks: [
+            { type: "p", text: "Um preço fixo faz sentido quando o tempo e os materiais são previsíveis. Uma consulta de rotina, uma sessão de 50 minutos, um corte de cabelo ou uma manutenção padrão podem ter um valor claro." },
+            { type: "p", text: "Não funciona bem quando a dimensão varia muito de cliente para cliente — como remodelações, design de interiores, reparações urgentes ou serviços jurídicos complexos. Colocar um preço único em trabalho à medida pode criar expectativas erradas." },
+          ],
+        },
+        {
+          id: "alternatives",
+          heading: "Alternativas práticas para trabalho por medida",
+          blocks: [
+            { type: "p", text: "Não tem de escolher entre uma tabela rígida e o silêncio total. Três soluções intermédias funcionam bem em serviços locais:" },
+            {
+              type: "ul",
+              items: [
+                "Preços «desde»: Indique um valor base para um serviço comum (por exemplo, «Primeira consulta desde 80 €» ou «Projeto de divisão desde 1.200 €»), para situar o cliente antes do contacto.",
+                "Intervalos habituais: Partilhe quanto costuma custar a maioria dos trabalhos semelhantes e explique numa frase o que faz o valor subir ou descer.",
+                "O que inclui o orçamento: Se não for possível dar números antecipadamente, explique como funciona o primeiro passo — por exemplo, se a visita ao local é gratuita ou tem taxa fixa.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Mantenha os preços alinhados entre o site e o Google",
+          blocks: [
+            { type: "p", text: "Se publicar preços no seu site, confirme se coincidem com eventuais valores indicados no Perfil da Empresa no Google." },
+            {
+              type: "source",
+              before: "As ",
+              links: [{ label: "diretrizes da Google para representar a empresa", href: "https://support.google.com/business/answer/3038177?hl=pt-PT" }],
+              after: " exigem informações exatas e atualizadas. Se preferir não atualizar tabelas em dois locais, mantenha a ficha do Google focada nos serviços principais e use o site para explicar intervalos e condições.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Como decidir para o seu negócio",
+          blocks: [
+            { type: "p", text: "Use esta lista rápida para escolher a melhor abordagem:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Oferece serviços repetíveis com duração fixa?", text: "Mostre o preço exato ao lado de cada um." },
+                { lead: "Os projetos partem de uma base comum?", text: "Use valores «Desde» nos pacotes principais." },
+                { lead: "Cada trabalho depende de área, materiais ou urgência?", text: "Dê um intervalo realista e indique dois ou três fatores que alteram o custo." },
+                { lead: "É necessária uma visita ou avaliação prévia?", text: "Diga claramente se a avaliação inicial é gratuita ou paga." },
+                { lead: "Consegue manter os valores atualizados?", text: "Publique apenas preços que pretenda rever quando os custos mudarem." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Comece com descrições claras sob o seu controlo",
+          blocks: [
+            { type: "p", text: "Decidir o que mostrar sobre preços serve sobretudo para poupar tempo — aos seus clientes e a si. Expectativas claras trazem pedidos mais adequados." },
+            { type: "p", text: "Se quiser testar como apresentar os seus serviços e notas de preços, o StacksGPT transforma a sua ficha do Google Maps numa pré-visualização editável onde pode ajustar o texto por palavras suas antes de publicar." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tópicos:",
+      topics: "site empresarial, preços de serviços, negócio local",
+    },
+    pl: {
+      seoTitle: "Czy pokazywać ceny na stronie firmy? | StacksGPT",
+      title: "Czy warto pokazywać ceny na stronie małej firmy?",
+      metaDescription: "Sprawdź, kiedy podawanie cen pomaga lokalnej firmie usługowej, kiedy lepiej sprawdzają się stawki „od” lub widełki i jak ograniczyć nietrafione zapytania.",
+      deck: "Wiele firm usługowych nie podaje cen na stronie, bo każde zlecenie jest inne. Zobacz, kiedy liczby pomagają — i co napisać, gdy nie da się podać jednej stałej kwoty.",
+      readTime: "5 min czytania",
+      category: "Strony dla lokalnych firm",
+      art: {
+        leftLabel: "STAŁE USŁUGI",
+        leftTitle: "Jasne ceny",
+        leftSub: "Wizyta · Strzyżenie · Przegląd",
+        rightLabel: "ZLECENIA INDYWIDUALNE",
+        rightTitle: "Widełki i stawki „od”",
+        rightSub: "Od X zł · Zakres · Czynniki",
+      },
+      shortAnswerLabel: "Krótka odpowiedź:",
+      shortAnswer: "W większości lokalnych firm usługowych lepiej pokazać przynajmniej cenę wyjściową albo typowe widełki niż całkowicie ukrywać koszty. Bez żadnego punktu odniesienia odwiedzający często zakładają, że będzie drożej, albo dzwonią wyłącznie z pytaniem o stawkę. Gdy wycena zależy od zlecenia, wyjaśnij krótko, co wpływa na ostateczny koszt.",
+      sections: [
+        {
+          id: "hiding-prices",
+          heading: "Dlaczego ukrywanie cen często działa na niekorzyść",
+          blocks: [
+            { type: "p", text: "Wielu właścicieli pomija cennik, bo nie chce nikogo zniechęcić ani wiązać się kwotą przed obejrzeniem zlecenia. W praktyce zapis „Wycena indywidualna” przy wszystkim powoduje dwa częste problemy." },
+            { type: "p", text: "Po pierwsze, poświęcasz czas na telefony i wiadomości od osób, których budżet zupełnie nie pasuje do kosztów usługi. Po drugie, klienci porównujący dwie firmy na telefonie częściej wybierają tę, która podaje choćby orientacyjny poziom cen — bo wygląda to przejrzyściej i oszczędza telefon." },
+          ],
+        },
+        {
+          id: "fixed-vs-custom",
+          heading: "Kiedy stałe ceny mają sens, a kiedy nie",
+          blocks: [
+            { type: "p", text: "Stała cena sprawdza się wtedy, gdy czas pracy i materiały są przewidywalne. Standardowa wizyta kontrolna, 50-minutowa konsultacja, strzyżenie czy rutynowy przegląd mogą mieć jasno określoną stawkę." },
+            { type: "p", text: "Stałe ceny nie sprawdzają się dobrze, gdy zakres prac mocno się różni — na przykład przy remontach, projektowaniu wnętrz, pilnych naprawach czy złożonych sprawach prawnych. Jedna sztywna kwota przy pracy indywidualnej łatwo prowadzi do nieporozumień." },
+          ],
+        },
+        {
+          id: "alternatives",
+          heading: "Praktyczne rozwiązania dla wycen indywidualnych",
+          blocks: [
+            { type: "p", text: "Nie musisz wybierać między sztywnym cennikiem a całkowitym brakiem informacji. W lokalnych usługach dobrze działają trzy pośrednie rozwiązania:" },
+            {
+              type: "ul",
+              items: [
+                "Ceny „od”: Podaj wyraźny próg dla typowej usługi (na przykład „Pierwsza konsultacja od 250 zł” albo „Projekt jednego pokoju od 4 000 zł”), aby klient znał poziom cen przed kontaktem.",
+                "Typowe widełki cenowe: Napisz, ile zwykle płaci większość klientów za podobne zlecenie, i jednym zdaniem wyjaśnij, od czego zależy dolna lub górna granica.",
+                "Co obejmuje wycena: Jeśli nie da się podać kwot z góry, opisz jasno pierwszy krok — na przykład czy wstępna rozmowa trwa 15 minut i jest bezpłatna, czy dojazd na oględziny ma stałą opłatę.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "consistency",
+          heading: "Zadbaj o spójność cen między stroną a Google",
+          blocks: [
+            { type: "p", text: "Jeśli podajesz ceny na stronie, upewnij się, że zgadzają się z ewentualnymi kwotami wpisanymi w Profilu Firmy w Google." },
+            {
+              type: "source",
+              before: "",
+              links: [{ label: "Wytyczne Google dotyczące prezentacji firmy", href: "https://support.google.com/business/answer/3038177?hl=pl" }],
+              after: " wymagają rzetelnych i aktualnych danych. Jeśli nie chcesz pilnować szczegółowego cennika w dwóch miejscach naraz, zostaw w wizytówce Google główne usługi, a widełki i zasady wyceny wyjaśnij na stronie.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Jak zdecydować w swojej firmie",
+          blocks: [
+            { type: "p", text: "Użyj tej krótkiej listy, aby wybrać właściwy sposób:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Czy oferujesz powtarzalne usługi o stałym czasie trwania?", text: "Pokaż dokładną cenę przy każdej z nich." },
+                { lead: "Czy zlecenia mają wspólny punkt wyjścia?", text: "Użyj stawek „Od” przy głównych pakietach." },
+                { lead: "Czy każde zlecenie zależy od metrażu, materiałów lub pilności?", text: "Podaj realne widełki i dwa lub trzy czynniki wpływające na koszt." },
+                { lead: "Czy najpierw potrzebne są oględziny lub diagnoza?", text: "Napisz wprost, czy pierwsza wizyta jest bezpłatna, czy płatna." },
+                { lead: "Czy będziesz aktualizować te liczby?", text: "Publikuj tylko te ceny, które zamierzasz poprawiać przy zmianie kosztów." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Zacznij od jasnych opisów usług, nad którymi masz kontrolę",
+          blocks: [
+            { type: "p", text: "Decyzja o pokazywaniu cen sprowadza się do oszczędności czasu — zarówno dla klientów, jak i dla Ciebie. Jasne oczekiwania przynoszą lepiej dopasowane zapytania." },
+            { type: "p", text: "Jeśli chcesz łatwo sprawdzić, jak wyglądają opisy Twoich usług i informacje o cenach, StacksGPT zamienia wizytówkę z Map Google w edytowalny podgląd strony, w którym poprawisz tekst własnymi słowami przed publikacją." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tematy:",
+      topics: "strona firmowa, cennik usług, lokalna firma",
+    },
+  },
+} satisfies Record<string, Record<UiLocale, LocalizedArticleContent>>;
+
+export type MultilingualArticleSlug = keyof typeof LOCALIZED_ARTICLES;

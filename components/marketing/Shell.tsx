@@ -9,7 +9,15 @@ import { LogoMark } from "./Illustrations";
 
 /** Header and footer shared by the marketing pages. */
 
-export function MarketingHeader({ locale = "en", pricing = false }: { locale?: UiLocale; pricing?: boolean }) {
+export function MarketingHeader({
+  locale = "en",
+  pricing = false,
+  localeHref,
+}: {
+  locale?: UiLocale;
+  pricing?: boolean;
+  localeHref?: (l: UiLocale) => string;
+}) {
   const t = MESSAGES[locale].common;
   return (
     <header className="nav wrap" lang={locale}>
@@ -24,7 +32,7 @@ export function MarketingHeader({ locale = "en", pricing = false }: { locale?: U
         <Link href={pricing ? "/pricing" : `/pricing?${LOCALE_PARAM}=${locale}`} className="nav-link" aria-current={pricing ? "page" : undefined}>
           {PRICING[locale].title}
         </Link>
-        <LanguageMenu locale={locale} landing={!pricing} />
+        <LanguageMenu locale={locale} landing={!pricing} localeHref={localeHref} />
         <Link href="/studio" className="nav-link">
           {t.signIn}
         </Link>
@@ -41,7 +49,15 @@ export function MarketingHeader({ locale = "en", pricing = false }: { locale?: U
  * language's own address; elsewhere the page stays and only the language
  * changes. Either way the choice is remembered (see middleware.ts).
  */
-export function LanguageMenu({ locale, landing = true }: { locale: UiLocale; landing?: boolean }) {
+export function LanguageMenu({
+  locale,
+  landing = true,
+  localeHref,
+}: {
+  locale: UiLocale;
+  landing?: boolean;
+  localeHref?: (l: UiLocale) => string;
+}) {
   return (
     <details className="lang-menu">
       <summary aria-label={MESSAGES[locale].common.language}>
@@ -52,7 +68,7 @@ export function LanguageMenu({ locale, landing = true }: { locale: UiLocale; lan
         {UI_LOCALES.map((l) => (
           <li key={l}>
             <a
-              href={`${landing ? landingPath(l) : ""}?${LOCALE_PARAM}=${l}`}
+              href={`${localeHref ? localeHref(l) : landing ? landingPath(l) : ""}?${LOCALE_PARAM}=${l}`}
               hrefLang={l}
               lang={l}
               aria-current={l === locale ? "true" : undefined}
@@ -75,7 +91,15 @@ function GlobeIcon() {
   );
 }
 
-export function MarketingFooter({ locale = "en", pricing = false }: { locale?: UiLocale; pricing?: boolean }) {
+export function MarketingFooter({
+  locale = "en",
+  pricing = false,
+  localeHref,
+}: {
+  locale?: UiLocale;
+  pricing?: boolean;
+  localeHref?: (l: UiLocale) => string;
+}) {
   const t = MESSAGES[locale].common;
   return (
     <footer className="foot wrap" lang={locale}>
@@ -97,7 +121,7 @@ export function MarketingFooter({ locale = "en", pricing = false }: { locale?: U
       </nav>
       <nav className="foot-langs" aria-label={t.language}>
         {UI_LOCALES.map((l) => (
-          <a key={l} href={`${pricing ? "/pricing" : landingPath(l)}?${LOCALE_PARAM}=${l}`} hrefLang={l} lang={l} aria-current={l === locale ? "true" : undefined}>
+          <a key={l} href={`${localeHref ? localeHref(l) : pricing ? "/pricing" : landingPath(l)}?${LOCALE_PARAM}=${l}`} hrefLang={l} lang={l} aria-current={l === locale ? "true" : undefined}>
             {LOCALE_NAMES[l]}
           </a>
         ))}

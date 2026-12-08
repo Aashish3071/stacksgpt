@@ -1,4 +1,10 @@
 import { siteUrl } from "@/app/site";
+import { DEFAULT_LOCALE, UI_LOCALES, type UiLocale } from "@/lib/i18n/locales";
+import {
+  LOCALIZED_ARTICLES,
+  type LocalizedArticleContent,
+  type MultilingualArticleSlug,
+} from "./localized-articles";
 
 export type BlogArticleSummary = {
   slug: string;
@@ -12,6 +18,24 @@ export type BlogArticleSummary = {
 
 export const BLOG_ARTICLES: BlogArticleSummary[] = [
   {
+    slug: "what-to-put-on-a-small-business-homepage",
+    title: LOCALIZED_ARTICLES["what-to-put-on-a-small-business-homepage"].en.title,
+    excerpt: LOCALIZED_ARTICLES["what-to-put-on-a-small-business-homepage"].en.deck,
+    publishedAt: "2026-12-08",
+    readTime: LOCALIZED_ARTICLES["what-to-put-on-a-small-business-homepage"].en.readTime,
+    category: LOCALIZED_ARTICLES["what-to-put-on-a-small-business-homepage"].en.category,
+    metaDescription: LOCALIZED_ARTICLES["what-to-put-on-a-small-business-homepage"].en.metaDescription,
+  },
+  {
+    slug: "should-you-show-prices-on-your-website",
+    title: LOCALIZED_ARTICLES["should-you-show-prices-on-your-website"].en.title,
+    excerpt: LOCALIZED_ARTICLES["should-you-show-prices-on-your-website"].en.deck,
+    publishedAt: "2026-12-08",
+    readTime: LOCALIZED_ARTICLES["should-you-show-prices-on-your-website"].en.readTime,
+    category: LOCALIZED_ARTICLES["should-you-show-prices-on-your-website"].en.category,
+    metaDescription: LOCALIZED_ARTICLES["should-you-show-prices-on-your-website"].en.metaDescription,
+  },
+  {
     slug: "google-business-profile-vs-website",
     title: "Google Business Profile vs. Website: Do You Need Both?",
     excerpt: "Your Google Business Profile helps people find and contact you. A website gives you room to explain what you do. Here’s how to decide whether you need both.",
@@ -22,6 +46,46 @@ export const BLOG_ARTICLES: BlogArticleSummary[] = [
   },
 ];
 
-export function blogArticleUrl(slug: string) {
-  return siteUrl(`/blog/${slug}`);
+export const MULTILINGUAL_ARTICLE_SLUGS = Object.keys(LOCALIZED_ARTICLES) as MultilingualArticleSlug[];
+
+export function isMultilingualSlug(slug: string): slug is MultilingualArticleSlug {
+  return slug in LOCALIZED_ARTICLES;
+}
+
+export function getLocalizedArticle(slug: MultilingualArticleSlug, locale: UiLocale): LocalizedArticleContent {
+  return LOCALIZED_ARTICLES[slug][locale];
+}
+
+export function blogPath(locale: UiLocale, slug?: string): string {
+  const base = locale === DEFAULT_LOCALE ? "/blog" : `/${locale}/blog`;
+  return slug ? `${base}/${slug}` : base;
+}
+
+export function blogArticleUrl(slug: string, locale: UiLocale = DEFAULT_LOCALE): string {
+  return siteUrl(blogPath(locale, slug));
+}
+
+export function blogAlternates(slug?: string): Record<string, string> {
+  const languages: Record<string, string> = Object.fromEntries(
+    UI_LOCALES.map((l) => [l, siteUrl(blogPath(l, slug))]),
+  );
+  languages["x-default"] = siteUrl(blogPath("en", slug));
+  return languages;
+}
+
+export function blogArticlesForLocale(locale: UiLocale): BlogArticleSummary[] {
+  if (locale === DEFAULT_LOCALE) return BLOG_ARTICLES;
+  return MULTILINGUAL_ARTICLE_SLUGS.map((slug) => {
+    const base = BLOG_ARTICLES.find((a) => a.slug === slug)!;
+    const loc = LOCALIZED_ARTICLES[slug][locale];
+    return {
+      slug,
+      title: loc.title,
+      excerpt: loc.deck,
+      publishedAt: base.publishedAt,
+      readTime: loc.readTime,
+      category: loc.category,
+      metaDescription: loc.metaDescription,
+    };
+  });
 }

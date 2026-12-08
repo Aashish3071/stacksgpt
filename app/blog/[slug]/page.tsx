@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
-import { BLOG_ARTICLES, blogArticleUrl } from "@/lib/blog/articles";
+import {
+  BLOG_ARTICLES,
+  blogArticleUrl,
+  isMultilingualSlug,
+} from "@/lib/blog/articles";
+import { LocalizedArticleView, localizedArticleMetadata } from "@/components/blog/BlogViews";
 import { getLocale } from "@/lib/i18n/server";
 import { siteUrl } from "@/app/site";
 import "../blog.css";
@@ -20,6 +25,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
+  if (isMultilingualSlug(slug)) return localizedArticleMetadata(slug, "en");
   const article = BLOG_ARTICLES.find((item) => item.slug === slug);
   if (!article) return { title: "Article not found | StacksGPT" };
   const url = blogArticleUrl(article.slug);
@@ -44,6 +50,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (isMultilingualSlug(slug)) return <LocalizedArticleView slug={slug} locale="en" />;
   const article = BLOG_ARTICLES.find((item) => item.slug === slug);
   if (!article) notFound();
   const locale = await getLocale();
