@@ -1,4 +1,5 @@
 import "server-only";
+import { kitReply } from "./fake-kit";
 import type { ChatMessage } from "./freemodel";
 
 /**
@@ -107,6 +108,7 @@ function chatReply(messages: ChatMessage[]): string {
 export async function fakeCompletion(messages: ChatMessage[]): Promise<string> {
   await new Promise((r) => setTimeout(r, 400));
   const system = messages[0]?.content ?? "";
+  if (system.includes("THE SECTION KIT")) return kitReply(messages[messages.length - 1]?.content ?? "", messages.filter((m) => m.role === "user").map((m) => m.content).join("\n"));
   if (system.includes("===HTML===")) return pageReply(messages);
   return system.includes('"reply"') ? chatReply(messages) : draftReply(messages);
 }

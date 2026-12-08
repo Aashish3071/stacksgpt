@@ -1,6 +1,8 @@
 import type { Place, PlacePhoto } from "@/lib/places/types";
 import type { SiteContent } from "./content";
 import { LANGUAGES, SITE_TEXT, fill, siteLanguage } from "./languages";
+import { KIT_CSS } from "./kit/css";
+import { ICON_SPRITE } from "./kit/icons";
 import { PAGE_KEYS, markCurrent, pageHtml, type PageKey } from "./pages";
 import { digits, directionsUrl, sameDay, splitHours, todayHours, whatsappNumber } from "./live";
 
@@ -183,6 +185,7 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
   ].filter(Boolean);
   body += `<p class="sg-credits">${notes.join(" · ")}</p>`;
 
+  if (code.kit) return { fonts: fontsHref(code.fonts), css: BASE_CSS + KIT_CSS + code.css, body: ICON_SPRITE + body };
   return { fonts: fontsHref(code.fonts), css: BASE_CSS + code.css, body };
 }
 
