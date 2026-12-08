@@ -170,8 +170,11 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       setMessages((prev) => [...prev, ...result.messages]);
       if (result.content) onContent(result.content);
       return true;
-    } catch {
-      setError(t.failed);
+    } catch (error) {
+      // Usually the request was cut off (time limit) or the connection dropped.
+      console.error("Chat request failed:", error);
+      const detail = error instanceof Error && error.message ? ` (${error.message.slice(0, 120)})` : "";
+      setError(`${t.failed}${detail}`);
       return false;
     } finally {
       setPending(null);

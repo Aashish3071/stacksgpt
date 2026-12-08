@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
@@ -220,6 +220,22 @@ export async function checkSlugAction(siteId: string, slug: string): Promise<{ o
   return { ok: true };
 }
 
+
+/**
+ * Runs an AI action so an unexpected error comes back as a message the
+ * owner can read (and shows in Vercel's logs), instead of a bare failure.
+ */
+async function safely(name: string, action: () => Promise<ChatActionResult>): Promise<ChatActionResult> {
+  try {
+    return await action();
+  } catch (error) {
+    unstable_rethrow(error);
+    const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    console.error(`[${name}] failed:`, error);
+    return { ok: false, message: `Something went wrong on our side (${detail.slice(0, 160)}). Please try again.` };
+  }
+}
+
 /** Publishes the saved draft. The editor saves any pending changes first. */
 export async function publishAction(siteId: string, slug: string): Promise<PublishActionResult> {
   const user = await requireUser();
@@ -265,6 +281,10 @@ export type ChatActionResult =
   | { ok: false; message: string };
 
 export async function chatAction(siteId: string, message: string, target?: string, files?: unknown, page?: string): Promise<ChatActionResult> {
+  return safely("chatAction", () => chatInner(siteId, message, target, files, page));
+}
+
+async function chatInner(siteId: string, message: string, target?: string, files?: unknown, page?: string): Promise<ChatActionResult> {
   const started = Date.now();
   const user = await requireUser();
   const attached = readAttachments(files, String(siteId));
@@ -405,6 +425,10 @@ export async function undoChatAction(siteId: string, messageId: string): Promise
  * redesign). Takes a minute or two; the editor shows progress meanwhile.
  */
 export async function buildDesignAction(siteId: string, request?: string): Promise<ChatActionResult> {
+  return safely("buildDesignAction", () => buildDesignInner(siteId, request));
+}
+
+async function buildDesignInner(siteId: string, request?: string): Promise<ChatActionResult> {
   const started = Date.now();
   const user = await requireUser();
   if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
@@ -447,6 +471,10 @@ export async function buildDesignAction(siteId: string, request?: string): Promi
  * after the home page is built, each in its own request.
  */
 export async function buildSubpageAction(siteId: string, page: string): Promise<ChatActionResult> {
+  return safely("buildSubpageAction", () => buildSubpageInner(siteId, page));
+}
+
+async function buildSubpageInner(siteId: string, page: string): Promise<ChatActionResult> {
   const started = Date.now();
   const user = await requireUser();
   if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
