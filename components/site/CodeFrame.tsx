@@ -4,6 +4,7 @@ import { forwardRef, useMemo } from "react";
 import type { Place } from "@/lib/places/types";
 import type { SiteContent } from "@/lib/sites/content";
 import { customDocument } from "@/lib/sites/custom";
+import type { PageKey } from "@/lib/sites/pages";
 
 /**
  * An AI-coded page in a sandbox, like Lovable's preview: its own document,
@@ -13,10 +14,10 @@ import { customDocument } from "@/lib/sites/custom";
  * editor read the page for click-to-comment.
  */
 
-type Props = { place: Place; content: SiteContent; title: string; className?: string };
+type Props = { place: Place; content: SiteContent; title: string; className?: string; page?: PageKey };
 
-export const CodeFrame = forwardRef<HTMLIFrameElement, Props>(function CodeFrame({ place, content, title, className }, ref) {
-  const doc = useMemo(() => customDocument(place, content), [place, content]);
+export const CodeFrame = forwardRef<HTMLIFrameElement, Props>(function CodeFrame({ place, content, title, className, page = "home" }, ref) {
+  const doc = useMemo(() => customDocument(place, content, page), [place, content, page]);
   return (
     <iframe
       ref={ref}

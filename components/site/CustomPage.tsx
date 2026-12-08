@@ -1,6 +1,7 @@
 import type { Place } from "@/lib/places/types";
 import type { SiteContent } from "@/lib/sites/content";
 import { shadowMarkup } from "@/lib/sites/custom";
+import type { PageKey } from "@/lib/sites/pages";
 import { LANGUAGES, siteLanguage } from "@/lib/sites/languages";
 
 /**
@@ -10,8 +11,18 @@ import { LANGUAGES, siteLanguage } from "@/lib/sites/languages";
  * event handlers can be in it). Fonts load in the main document, because
  * browsers ignore @font-face inside shadow roots.
  */
-export function CustomPage({ place, content, slug, enquirySent }: { place: Place; content: SiteContent; slug?: string; enquirySent?: boolean }) {
-  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent });
+type Props = {
+  place: Place;
+  content: SiteContent;
+  slug?: string;
+  enquirySent?: boolean;
+  page?: PageKey;
+  /** The address of each page, for the menu links. */
+  link: (page: PageKey) => string;
+};
+
+export function CustomPage({ place, content, slug, enquirySent, page, link }: Props) {
+  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link });
   const lang = siteLanguage(content);
   return (
     <>

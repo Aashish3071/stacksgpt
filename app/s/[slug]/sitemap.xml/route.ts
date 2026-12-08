@@ -1,18 +1,21 @@
+import { builtPages } from "@/lib/sites/pages";
 import { loadPublished, publicUrl } from "@/lib/sites/published";
 
 export const dynamic = "force-dynamic";
 
-/** A one-page sitemap for a published site, at {slug}.stacksgpt.com/sitemap.xml. */
+/** The sitemap of a published site (its home page and any other pages) for a published site, at {slug}.stacksgpt.com/sitemap.xml. */
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const data = await loadPublished(decodeURIComponent(slug));
   if (!data || data.place?.demo) return new Response("Not found", { status: 404 });
+  const url = publicUrl(data.site);
+  const pages = builtPages(data.site.published.content.code);
+  const urls = (pages.length ? pages : ["home"])
+    .map((p) => `  <url>\n    <loc>${url}/${p === "home" ? "" : p}</loc>\n    <lastmod>${data.site.published.at.toISOString()}</lastmod>\n  </url>`)
+    .join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${publicUrl(data.site)}/</loc>
-    <lastmod>${data.site.published.at.toISOString()}</lastmod>
-  </url>
+${urls}
 </urlset>
 `;
   return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });

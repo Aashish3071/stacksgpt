@@ -3,6 +3,13 @@
  * server, the editor and the middleware, so no server-only imports here.
  */
 
+/**
+ * Set by the middleware when a published site is served on its own address
+ * ({slug}.stacksgpt.com or the owner's domain), so links between its pages
+ * are /services rather than /s/{slug}/services. Only changes links.
+ */
+export const OWN_ADDRESS_HEADER = "x-sg-own-address";
+
 /** Root domain for published sites, e.g. "stacksgpt.com". Unset locally. */
 export const SITES_DOMAIN = process.env.NEXT_PUBLIC_SITES_DOMAIN?.trim().toLowerCase() || null;
 

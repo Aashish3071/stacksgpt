@@ -114,6 +114,20 @@ export async function fakeCompletion(messages: ChatMessage[]): Promise<string> {
 /** A fixed AI-coded page, so the sandboxed preview can be tested without tokens. */
 function pageReply(messages: ChatMessage[]): string {
   const last = messages[messages.length - 1]?.content ?? "";
+  const sub = last.match(/Now build the (Services|About|Contact) page/)?.[1];
+  if (sub) return subpageReply(sub);
+  const editing = last.match(/This is the (Services|About|Contact) page/)?.[1];
+  if (editing) {
+    // A change to another page: the shared stylesheet, with that page's own markup.
+    const home = homeReply(last);
+    const page = subpageReply(editing);
+    const css = page.split("===CSS===\n")[1].split("\n===HTML===")[0];
+    return home.split("===HTML===")[0].replace("===CSS===\n", `===CSS===\n${css}\n`) + "===HTML===" + page.split("===HTML===")[1];
+  }
+  return homeReply(last);
+}
+
+function homeReply(last: string): string {
   const request = last.split("My request:")[1]?.split("\n")[0] ?? "";
   const dark = /dark|night|black/i.test(request);
   const bg = dark ? "#14110f" : "#f6f1ea";
@@ -129,6 +143,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 Inter,sys
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
 .top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
 .brand{font:600 20px/1 Fraunces,serif;letter-spacing:-.01em}
+.brand{color:inherit;text-decoration:none}
+.menu{display:flex;gap:22px}.menu a{color:var(--muted);text-decoration:none}.menu a[aria-current=page]{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
 .top a.cta{background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:500}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,5vw,72px);align-items:end;padding:clamp(48px,9vw,120px) 0}
 .hero h1{font:300 clamp(44px,7vw,104px)/.95 Fraunces,serif;letter-spacing:-.035em;margin:0 0 28px}
@@ -146,7 +162,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 Inter,sys
 footer{padding:40px 0;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 @media (max-width:760px){.hero,.band{grid-template-columns:1fr}.hero .pic{aspect-ratio:1}}
 ===HTML===
-<header class="wrap top" data-part="header"><span class="brand">{{name}}</span><a class="cta" href="{{call_href}}">Call {{phone}}</a></header>
+<header class="wrap top" data-part="header"><a class="brand" href="{{page_home_href}}">{{name}}</a><nav class="menu"><a href="{{page_services_href}}">Services</a><a href="{{page_about_href}}">About</a><a href="{{page_contact_href}}">Contact</a></nav><a class="cta" href="{{call_href}}">Call {{phone}}</a></header>
 <main>
 <section class="wrap hero" data-part="hero"><div><h1>Care that feels <em>personal</em></h1><p>{{name}} in {{area}}. Come in, ask anything, and leave knowing exactly what happens next.</p><div class="meta"><sg-open></sg-open><sg-rating></sg-rating></div></div><sg-photo n="0" class="pic"></sg-photo></section>
 <section class="wrap band" data-part="reviews"><h2>In their words</h2><sg-reviews limit="2"></sg-reviews></section>
@@ -154,5 +170,29 @@ footer{padding:40px 0;color:var(--muted);font-size:14px;border-top:1px solid var
 <section class="wrap band" data-part="contact"><h2>Ask us anything</h2><sg-enquiry></sg-enquiry></section>
 </main>
 <footer class="wrap" data-part="footer">© {{year}} {{name}}</footer>
+===END===`;
+}
+
+/** A fixed other page (services, about, contact) for the fake model. */
+function subpageReply(name: string): string {
+  const body: Record<string, string> = {
+    Services: `<section class="wrap band" data-part="services"><h2>What we do</h2><p class="big">Every visit starts with a conversation about what you need.</p></section>`,
+    About: `<section class="wrap band" data-part="about"><h2>Our story</h2><p class="big">A practice in {{area}} that takes its time with every patient.</p></section><section class="wrap band" data-part="reviews"><h2>In their words</h2><sg-reviews limit="3"></sg-reviews></section>`,
+    Contact: `<section class="wrap band" data-part="contact"><h2>Write to us</h2><sg-enquiry></sg-enquiry></section><section class="wrap band" data-part="visit"><h2>Visit</h2><div><p class="big">{{address}}</p><sg-hours></sg-hours></div></section>`,
+  };
+  return `===REPLY===
+I built your ${name} page to match the home page.
+===FONTS===
+Fraunces:opsz,wght@9..144,300;9..144,600
+Inter:wght@400;500;600
+===CSS===
+.${name.toLowerCase()}-intro{padding:clamp(48px,8vw,104px) 0 24px}.${name.toLowerCase()}-intro h1{font:300 clamp(40px,6vw,84px)/1 Fraunces,serif;letter-spacing:-.03em;margin:0}
+===HTML===
+${homeReply("").match(/<header[\s\S]*?<\/header>/)![0]}
+<main>
+<section class="wrap ${name.toLowerCase()}-intro" data-part="hero"><h1>${name}</h1></section>
+${body[name]}
+</main>
+${homeReply("").match(/<footer[\s\S]*?<\/footer>/)![0]}
 ===END===`;
 }

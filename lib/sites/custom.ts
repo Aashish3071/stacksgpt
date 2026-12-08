@@ -1,6 +1,7 @@
 import type { Place, PlacePhoto } from "@/lib/places/types";
 import type { SiteContent } from "./content";
 import { LANGUAGES, SITE_TEXT, fill, siteLanguage } from "./languages";
+import { PAGE_KEYS, markCurrent, pageHtml, type PageKey } from "./pages";
 import { digits, directionsUrl, sameDay, splitHours, todayHours, whatsappNumber } from "./live";
 
 /**
@@ -59,7 +60,18 @@ img{max-width:100%;display:block}
 const MAIN_SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://stacksgpt.com").replace(/\/+$/, "");
 
 /** slug is set on the published site, where visitors get a "Report this website" link. */
-export type RenderOptions = { /** After a visitor sent the enquiry form. */ enquirySent?: boolean };
+export type RenderOptions = {
+  /** After a visitor sent the enquiry form. */
+  enquirySent?: boolean;
+  /** Which page to show; the home page when missing or not built. */
+  page?: PageKey;
+  /**
+   * The address of each page, for menu links (see pagePath). Missing in the
+   * editor's preview, where menu links go nowhere: the editor switches
+   * pages with its own tabs.
+   */
+  link?: (page: PageKey) => string;
+};
 
 export function renderCustom(place: Place, content: SiteContent, slug?: string, options: RenderOptions = {}): { fonts: string | null; css: string; body: string } {
   const code = content.code;
@@ -92,6 +104,9 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
     whatsapp_href: wa ? esc(`https://wa.me/${wa}`) : phone ? esc(`tel:${digits(phone)}`) : "#",
     email_href: content.contact.email ? esc(`mailto:${content.contact.email}`) : "#",
     year: String(new Date().getFullYear()),
+    ...Object.fromEntries(
+      PAGE_KEYS.map((p) => [`page_${p}_href`, options.link ? esc(options.link(p)) : "#"]),
+    ),
   };
 
   const cls = (a: Record<string, string>, own: string) => esc([a.class, own].filter(Boolean).join(" "));
@@ -148,7 +163,9 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
     },
   };
 
-  let body = code.html.replace(/<sg-(photo|hours|open|rating|reviews|enquiry)\b([^>]*)>(?:\s*<\/sg-\1>)?/g, (_, kind: string, raw: string) =>
+  const page = options.page ?? "home";
+  const html = pageHtml(code, page) ?? code.html;
+  let body = markCurrent(html, pageHtml(code, page) === null ? "home" : page).replace(/<sg-(photo|hours|open|rating|reviews|enquiry)\b([^>]*)>(?:\s*<\/sg-\1>)?/g, (_, kind: string, raw: string) =>
     parts[kind](attrs(raw)),
   );
   body = body.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (m, key: string) => tokens[key] ?? "");
@@ -184,8 +201,8 @@ export function shadowMarkup(place: Place, content: SiteContent, slug?: string, 
 }
 
 /** The whole page as a document, for the editor's sandboxed preview frame. */
-export function customDocument(place: Place, content: SiteContent): string {
-  const { fonts, css, body } = renderCustom(place, content);
+export function customDocument(place: Place, content: SiteContent, page: PageKey = "home"): string {
+  const { fonts, css, body } = renderCustom(place, content, undefined, { page });
   const head = `${fonts ? `<link rel="stylesheet" href="${esc(fonts)}">` : ""}<style>${css}</style>`;
   const lang = siteLanguage(content);
   // No scripts can run: the frame has no allow-scripts, and the policy says so too.

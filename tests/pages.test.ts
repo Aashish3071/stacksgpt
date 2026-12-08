@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import { demoPlace } from "@/lib/places/demo";
+import { templateContent } from "@/lib/sites/categories";
+import { cleanHtml, parseCodeReply } from "@/lib/sites/codegen";
+import { SiteContentSchema } from "@/lib/sites/content";
+import { renderCustom } from "@/lib/sites/custom";
+import { applyChrome, builtPages, chromeOf, missingPages, pageHtml, pagePath, syncChrome, withPage } from "@/lib/sites/pages";
+
+const place = demoPlace("demo-smile-studio-dental")!;
+const base = templateContent("dentist", { name: place.name, area: place.area });
+
+const header = (label: string) =>
+  `<header data-part="header"><a href="{{page_home_href}}">${label}</a><nav><a href="{{page_services_href}}">Services</a><a href="{{page_contact_href}}">Contact</a></nav></header>`;
+const footer = (label: string) => `<footer data-part="footer">${label}</footer>`;
+const home = `${header("Home menu")}<main><h1>Welcome</h1></main>${footer("Home footer")}`;
+const code = { html: home, css: ".a{color:red}", fonts: [] };
+
+describe("pages", () => {
+  it("adds pages in menu order and lists what is built", () => {
+    let c = withPage(code, "contact", "<main>C</main>");
+    c = withPage(c, "services", "<main>S</main>");
+    expect(c.pages?.map((p) => p.id)).toEqual(["services", "contact"]);
+    expect(builtPages(c)).toEqual(["home", "services", "contact"]);
+    expect(missingPages(c)).toEqual(["about"]);
+    expect(pageHtml(c, "about")).toBeNull();
+    expect(pageHtml(withPage(c, "services", "<main>S2</main>"), "services")).toBe("<main>S2</main>");
+    expect(SiteContentSchema.safeParse({ ...base, code: c }).success).toBe(true);
+    expect(SiteContentSchema.safeParse({ ...base, code: { ...c, pages: [{ id: "blog", html: "" }] } }).success).toBe(false);
+  });
+
+  it("copies the header and footer between pages", () => {
+    const page = `${header("Other menu")}<main><header class="card-head">Card</header><h1>Services</h1></main>${footer("Other footer")}`;
+    const out = applyChrome(page, chromeOf(home));
+    expect(out).toContain("Home menu");
+    expect(out).toContain("Home footer");
+    expect(out).not.toContain("Other menu");
+    expect(out).toContain("<h1>Services</h1>");
+    // A page without them gets them added.
+    expect(applyChrome("<main>x</main>", chromeOf(home))).toBe(`${header("Home menu")}<main>x</main>${footer("Home footer")}`);
+  });
+
+  it("spreads a changed header to every page", () => {
+    let c = withPage(code, "services", `${header("Home menu")}<main>S</main>${footer("Home footer")}`);
+    c = withPage(c, "about", `${header("Home menu")}<main>A</main>${footer("Home footer")}`);
+    c = withPage(c, "services", `${header("New menu")}<main>S</main>${footer("New footer")}`);
+    const synced = syncChrome(c, "services");
+    for (const p of ["home", "services", "about"] as const) {
+      expect(pageHtml(synced, p)).toContain("New menu");
+      expect(pageHtml(synced, p)).toContain("New footer");
+    }
+    expect(pageHtml(synced, "about")).toContain("<main>A</main>");
+  });
+
+  it("makes page addresses for each kind of host", () => {
+    expect(pagePath("", "home")).toBe("/");
+    expect(pagePath("", "services")).toBe("/services");
+    expect(pagePath("/s/smile", "home")).toBe("/s/smile");
+    expect(pagePath("/s/smile", "about")).toBe("/s/smile/about");
+  });
+
+  it("keeps page link tokens through cleaning", () => {
+    expect(cleanHtml(header("x"))).toContain('href="{{page_services_href}}"');
+  });
+
+  it("renders the chosen page with working links and the current one marked", () => {
+    const c = withPage(code, "services", `${header("Home menu")}<main><h1>All services</h1></main>${footer("Home footer")}`);
+    const content = { ...base, code: c };
+    const { body } = renderCustom(place, content, "smile", { page: "services", link: (p) => pagePath("/s/smile", p) });
+    expect(body).toContain("All services");
+    expect(body).toContain('href="/s/smile/services" aria-current="page"');
+    expect(body).toContain('href="/s/smile"');
+    expect(body).not.toContain("{{");
+    // In the editor's preview links go nowhere.
+    expect(renderCustom(place, content, undefined, { page: "services" }).body).toContain('href="#" aria-current="page"');
+    // A page that is not built shows the home page.
+    expect(renderCustom(place, content, "smile", { page: "about", link: (p) => pagePath("", p) }).body).toContain("Welcome");
+  });
+
+  it("accepts a new page with no CSS of its own", () => {
+    const r = parseCodeReply("===REPLY===\nDone.\n===FONTS===\n===CSS===\n===HTML===\n<main><h1>About</h1></main>\n===END===", true);
+    expect(r?.code.html).toContain("About");
+    expect(r?.code.css).toBe("");
+    expect(parseCodeReply("===REPLY===\nDone.\n===FONTS===\n===CSS===\n===HTML===\n<main>x</main>\n===END===")).toBeNull();
+  });
+});

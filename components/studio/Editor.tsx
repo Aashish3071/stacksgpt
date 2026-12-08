@@ -8,6 +8,7 @@ import { SiteView } from "@/components/site/SiteView";
 import { Icon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
 import type { CategoryId, SiteContent } from "@/lib/sites/content";
+import { PAGE_KEYS, pageHtml, type PageKey } from "@/lib/sites/pages";
 import type { MessageRecord } from "@/lib/sites/store";
 import { BriefPanel } from "./BriefPanel";
 import { ChatPanel, type BuildRequest, type QueuedComment } from "./ChatPanel";
@@ -57,11 +58,14 @@ export function Editor(props: Props) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [queued, setQueued] = useState<QueuedComment | null>(null);
   const [codeFrame, setCodeFrame] = useState<HTMLIFrameElement | null>(null);
+  // The page shown in the preview, and the one chat changes and comments apply to.
+  const [page, setPage] = useState<PageKey>("home");
   // Asks the AI to design and code the page; sent through the chat so its reply shows there.
   const [build, setBuild] = useState<BuildRequest | null>(null);
   // The business questions: "first" before the first build, "edit" when reopened.
   const [brief, setBrief] = useState<"first" | "edit" | null>(null);
   const startBuild = useCallback(() => setBuild((b) => ({ id: (b?.id ?? 0) + 1, request: "" })), []);
+  const buildOnePage = (p: PageKey) => p !== "home" && setBuild((b) => ({ id: (b?.id ?? 0) + 1, request: "", page: p }));
   useEffect(() => {
     // The first time a site without an AI-coded page is opened, the owner is
     // asked a few questions (unless already answered), then the AI builds it.
@@ -179,6 +183,8 @@ export function Editor(props: Props) {
           ? msg(save.message)
           : t.saved;
 
+  const pageMissing = Boolean(content.code) && pageHtml(content.code!, page) === null;
+  const pagePart = page === "home" ? "" : `/${page}`;
   const publishLabel = !live ? t.publish : hasChanges ? t.update : t.live;
   const address = live ? live.url.replace(/^https?:\/\//, "") : t.unpublished;
 
@@ -226,7 +232,7 @@ export function Editor(props: Props) {
             <span>{statusText}</span>
           </p>
           <Link
-            href={`/studio/sites/${siteId}/preview`}
+            href={`/studio/sites/${siteId}/preview${page === "home" ? "" : `?page=${page}`}`}
             className="st-btn st-btn-ghost st-btn-sm ed-preview-link"
             target="_blank"
             onClick={() => markGuide({ checked: true })}
@@ -330,6 +336,7 @@ export function Editor(props: Props) {
               onWorking={setAiWorking}
               queued={queued}
               build={build}
+              page={page}
               uploads={props.uploadsEnabled}
             />
           </div>
@@ -355,14 +362,39 @@ export function Editor(props: Props) {
               <span className="ed-url">
                 <Icon name={live ? "globe" : "info"} size={12} />
                 {address}
+                {live && pagePart}
               </span>
             </div>
-            {content.code ? (
-              <CodeFrame ref={setCodeFrame} className="ed-code" place={place} content={content} title={t.websitePreview} />
+            {content.code && (
+              <nav className="ed-pages" aria-label={t.pages.label}>
+                {PAGE_KEYS.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    aria-current={p === page ? "page" : undefined}
+                    className={pageHtml(content.code!, p) === null ? "is-missing" : ""}
+                    onClick={() => setPage(p)}
+                  >
+                    {t.pages[p]}
+                  </button>
+                ))}
+              </nav>
+            )}
+            {content.code && pageMissing ? (
+              <div className="ed-page-missing">
+                <p>{t.pages.missing}</p>
+                {aiEnabled && (
+                  <button type="button" className="st-btn st-btn-sm" disabled={aiWorking} onClick={() => buildOnePage(page)}>
+                    {t.pages.build}
+                  </button>
+                )}
+              </div>
+            ) : content.code ? (
+              <CodeFrame ref={setCodeFrame} className="ed-code" place={place} content={content} title={t.websitePreview} page={page} />
             ) : (
               <SiteView place={place} content={content} category={category} editable={aiEnabled} />
             )}
-            {aiEnabled && (
+            {aiEnabled && !pageMissing && (
               <CommentLayer
                 key={content.code ? "code" : "blocks"}
                 frame={content.code ? codeFrame : undefined}

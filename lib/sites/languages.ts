@@ -85,6 +85,10 @@ export type SiteText = {
   formMessage: string;
   formSend: string;
   formSent: string;
+  /** Page names, for browser tab titles of the other pages. */
+  pageServices: string;
+  pageAbout: string;
+  pageContact: string;
 };
 
 export const SITE_TEXT: Record<LanguageId, SiteText> = {
@@ -128,6 +132,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "Your message",
     formSend: "Send message",
     formSent: "Thank you. Your message has been sent, and we will get back to you soon.",
+    pageServices: "Services",
+    pageAbout: "About",
+    pageContact: "Contact",
   },
   es: {
     call: "Llamar ahora",
@@ -169,6 +176,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "Su mensaje",
     formSend: "Enviar mensaje",
     formSent: "Gracias. Su mensaje se ha enviado y le responderemos pronto.",
+    pageServices: "Servicios",
+    pageAbout: "Sobre nosotros",
+    pageContact: "Contacto",
   },
   fr: {
     call: "Appeler",
@@ -210,6 +220,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "Votre message",
     formSend: "Envoyer le message",
     formSent: "Merci. Votre message a bien été envoyé, nous vous répondrons rapidement.",
+    pageServices: "Services",
+    pageAbout: "À propos",
+    pageContact: "Contact",
   },
   de: {
     call: "Jetzt anrufen",
@@ -251,6 +264,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "Ihre Nachricht",
     formSend: "Nachricht senden",
     formSent: "Vielen Dank. Ihre Nachricht wurde gesendet, wir melden uns bald bei Ihnen.",
+    pageServices: "Leistungen",
+    pageAbout: "Über uns",
+    pageContact: "Kontakt",
   },
   it: {
     call: "Chiama ora",
@@ -292,6 +308,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "Il suo messaggio",
     formSend: "Invia messaggio",
     formSent: "Grazie. Il suo messaggio è stato inviato e le risponderemo presto.",
+    pageServices: "Servizi",
+    pageAbout: "Chi siamo",
+    pageContact: "Contatti",
   },
   pt: {
     call: "Ligar agora",
@@ -333,6 +352,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "A sua mensagem",
     formSend: "Enviar mensagem",
     formSent: "Obrigado. A sua mensagem foi enviada e responderemos em breve.",
+    pageServices: "Serviços",
+    pageAbout: "Sobre nós",
+    pageContact: "Contacto",
   },
   nl: {
     call: "Bel nu",
@@ -374,6 +396,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "Uw bericht",
     formSend: "Bericht versturen",
     formSent: "Dank u. Uw bericht is verstuurd, we nemen snel contact met u op.",
+    pageServices: "Diensten",
+    pageAbout: "Over ons",
+    pageContact: "Contact",
   },
   pl: {
     call: "Zadzwoń",
@@ -415,6 +440,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "Twoja wiadomość",
     formSend: "Wyślij wiadomość",
     formSent: "Dziękujemy. Wiadomość została wysłana, wkrótce się odezwiemy.",
+    pageServices: "Usługi",
+    pageAbout: "O nas",
+    pageContact: "Kontakt",
   },
   tr: {
     call: "Hemen ara",
@@ -456,6 +484,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "Mesajınız",
     formSend: "Mesaj gönder",
     formSent: "Teşekkürler. Mesajınız gönderildi, en kısa sürede size dönüş yapacağız.",
+    pageServices: "Hizmetler",
+    pageAbout: "Hakkımızda",
+    pageContact: "İletişim",
   },
   ar: {
     call: "اتصل الآن",
@@ -497,6 +528,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "رسالتك",
     formSend: "إرسال الرسالة",
     formSent: "شكرًا لك. تم إرسال رسالتك وسنرد عليك قريبًا.",
+    pageServices: "الخدمات",
+    pageAbout: "من نحن",
+    pageContact: "اتصل بنا",
   },
   hi: {
     call: "अभी कॉल करें",
@@ -538,6 +572,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "आपका संदेश",
     formSend: "संदेश भेजें",
     formSent: "धन्यवाद। आपका संदेश भेज दिया गया है, हम जल्द ही आपसे संपर्क करेंगे।",
+    pageServices: "सेवाएँ",
+    pageAbout: "हमारे बारे में",
+    pageContact: "संपर्क",
   },
   id: {
     call: "Telepon sekarang",
@@ -579,6 +616,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "Pesan Anda",
     formSend: "Kirim pesan",
     formSent: "Terima kasih. Pesan Anda sudah terkirim dan kami akan segera membalas.",
+    pageServices: "Layanan",
+    pageAbout: "Tentang kami",
+    pageContact: "Kontak",
   },
   ja: {
     call: "電話する",
@@ -620,6 +660,9 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     formMessage: "メッセージ",
     formSend: "送信する",
     formSent: "ありがとうございます。メッセージを送信しました。折り返しご連絡いたします。",
+    pageServices: "サービス",
+    pageAbout: "私たちについて",
+    pageContact: "お問い合わせ",
   },
 };
 

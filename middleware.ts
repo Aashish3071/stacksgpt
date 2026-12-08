@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isOwnHost } from "@/lib/domains/names";
-import { SITES_DOMAIN, slugFromHost } from "@/lib/sites/address";
+import { OWN_ADDRESS_HEADER, SITES_DOMAIN, slugFromHost } from "@/lib/sites/address";
 import {
   cookieDomain,
   detectLocale,
@@ -42,6 +42,13 @@ const SITE_FILES = /^\/(?:robots\.txt|sitemap\.xml|og\.png)$/;
 
 const PASSTHROUGH = /^\/(?:api|_next|demo|favicon\.ico|logo\.jpg|robots\.txt|sitemap\.xml)(?:\/|$)/;
 
+/** Tells a published site it is on its own address (see OWN_ADDRESS_HEADER). */
+function onOwnAddress(request: NextRequest): Headers {
+  const headers = new Headers(request.headers);
+  headers.set(OWN_ADDRESS_HEADER, "1");
+  return headers;
+}
+
 export function middleware(request: NextRequest) {
   const host = request.headers.get("host") ?? "";
   const { pathname, search } = request.nextUrl;
@@ -64,13 +71,13 @@ export function middleware(request: NextRequest) {
   if (isCustom) {
     const url = request.nextUrl.clone();
     url.pathname = `/s/${hostname}${pathname === "/" ? "" : pathname}`;
-    return NextResponse.rewrite(url);
+    return NextResponse.rewrite(url, { request: { headers: onOwnAddress(request) } });
   }
 
   if (onSite) {
     const url = request.nextUrl.clone();
     url.pathname = `/s/${slug}${pathname === "/" ? "" : pathname}`;
-    return NextResponse.rewrite(url);
+    return NextResponse.rewrite(url, { request: { headers: onOwnAddress(request) } });
   }
 
   // /s/{slug} on any other host: the real address once subdomains are set up.
