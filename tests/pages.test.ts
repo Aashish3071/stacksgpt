@@ -83,3 +83,29 @@ describe("pages", () => {
     expect(parseCodeReply("===REPLY===\nDone.\n===FONTS===\n===CSS===\n===HTML===\n<main>x</main>\n===END===")).toBeNull();
   });
 });
+
+describe("section kit", () => {
+  it("adds the kit's styles and icons only to kit pages", async () => {
+    const { KIT_CSS } = await import("@/lib/sites/kit/css");
+    const kit = renderCustom(place, { ...base, code: { ...code, kit: 1 } });
+    expect(kit.css).toContain(KIT_CSS);
+    expect(kit.body).toContain('<symbol id="k-i-phone"');
+    const free = renderCustom(place, { ...base, code });
+    expect(free.css).not.toContain(KIT_CSS);
+    expect(free.body).not.toContain("k-i-phone");
+  });
+
+  it("keeps kit markup through cleaning", () => {
+    const html = `<a class="k-btn k-btn-primary" href="{{call_href}}"><svg class="k-icon"><use href="#k-i-phone"/></svg>Call</a><details class="k-menu"><summary aria-label="Menu"><span></span></summary></details>`;
+    const out = cleanHtml(html);
+    expect(out).toContain('<use href="#k-i-phone">');
+    expect(out).toContain('class="k-menu"');
+  });
+
+  it("lists every theme and icon in the AI's instructions", async () => {
+    const { KIT_GUIDE } = await import("@/lib/sites/kit/guide");
+    const { KIT_THEMES } = await import("@/lib/sites/kit/themes");
+    for (const t of KIT_THEMES) expect(KIT_GUIDE).toContain(t.id);
+    expect(KIT_GUIDE).toContain("k-i-NAME");
+  });
+});

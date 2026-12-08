@@ -131,6 +131,8 @@ export const SiteContentSchema = z.object({
        * The other pages (html is the home page). They share the CSS, and
        * their header and footer are copies of the home page's.
        */
+      /** 1: built from the section kit (lib/sites/kit), whose CSS is added when it is shown. */
+      kit: z.literal(1).optional(),
       pages: z
         .array(z.object({ id: z.enum(PAGE_IDS), html: z.string().max(MAX_CODE_HTML) }))
         .max(PAGE_IDS.length)

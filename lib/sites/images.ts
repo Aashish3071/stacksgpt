@@ -75,6 +75,8 @@ export function plannedSubjects(category: CategoryId, content: SiteContent, coun
     .map((s) => s.replace(/[-–:]?\s*[£$€₹]\s?\d.*$/, "").trim())
     .find((s) => s.length > 2 && s.length < 60);
   if (service) list.splice(1, 0, `a setting that suggests "${service}", shown through the space and equipment, not people's bodies`);
+  // Kit pages use more pictures than each list has: the same place from other angles.
+  list.push("the same kind of space seen from a different angle, wide shot, natural light", "an inviting detail of the space, close-up, shallow depth of field");
   return list.slice(0, count);
 }
 
@@ -212,6 +214,7 @@ export async function makeImage(
 export function imagesToMake(content: SiteContent, googlePhotos: number): number {
   const own = (content.photos ?? []).filter((p) => !p.ai).length;
   if ((content.photos ?? []).some((p) => p.ai)) return 0;
-  if (own >= 3) return 0;
-  return Math.min(3, Math.max(1, 4 - own - googlePhotos));
+  // Kit pages look best with about six pictures (hero, about, three cards, gallery).
+  if (own >= 4) return 0;
+  return Math.min(5, Math.max(1, 6 - own - googlePhotos));
 }

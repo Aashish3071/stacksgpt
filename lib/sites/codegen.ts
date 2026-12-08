@@ -6,9 +6,9 @@ import { CATEGORIES } from "./categories";
 import { MAX_CODE_CSS, MAX_CODE_HTML, type CategoryId, type PageId, type SiteContent } from "./content";
 import { briefForPrompt, briefTexts } from "./brief";
 import { breaksRules, FACTS_NOTE, factsFor, languageRule, ownerSupplied } from "./copy";
-import { seedOf } from "./design";
 import { LANGUAGES, siteLanguage } from "./languages";
 import type { Code } from "./custom";
+import { KIT_GUIDE } from "./kit/guide";
 import { applyChrome, chromeOf, pageHtml, syncChrome, withPage, type PageKey } from "./pages";
 
 /**
@@ -21,7 +21,7 @@ import { applyChrome, chromeOf, pageHtml, syncChrome, withPage, type PageKey } f
 
 /* ---------- The brief ---------- */
 
-const SYSTEM = `You are a world-class web designer and front-end developer, the kind whose sites win Awwwards and get featured on Godly and Land-book. You design and hand-code multi-page websites for small local businesses. Each site must feel bespoke, premium and made for this business by a top studio: never like a template, never like a generic AI page.
+export const FREE_SYSTEM = `You are a world-class web designer and front-end developer, the kind whose sites win Awwwards and get featured on Godly and Land-book. You design and hand-code multi-page websites for small local businesses. Each site must feel bespoke, premium and made for this business by a top studio: never like a template, never like a generic AI page.
 
 DESIGN STANDARD
 - Start from a clear art direction that fits this business and its customers (for example: warm editorial, calm clinical luxury, bold contemporary, soft organic, refined minimal). Commit to it in every detail.
@@ -85,18 +85,58 @@ the complete stylesheet
 the complete contents of <body> (header, main, footer)
 ===END===`;
 
-const DIRECTIONS = [
-  "warm editorial: magazine-like typography, generous margins, a serif display face",
-  "quiet luxury: soft neutrals, refined serif, lots of air, slow subtle motion",
-  "bold contemporary: oversized grotesk type, strong colour blocks, confident grid",
-  "soft organic: rounded shapes, gentle gradients, friendly humanist type",
-  "crisp modern minimal: precise grid, one vivid accent, sharp details",
-  "crafted and tactile: paper-like texture, warm tones, distinctive display type",
-];
+/**
+ * The kit designer: composes pages from the section kit (lib/sites/kit), so
+ * the craft is fixed and every site is rich and polished whichever model
+ * writes it. Used for every new build; FREE_SYSTEM stays for older pages.
+ */
+export const KIT_SYSTEM = `You are a senior web designer and front-end developer at a studio that builds premium websites for local businesses, the quality of the best agency sites and Lovable builds: rich, photo-led, polished and made to turn visitors into customers. Pages are full and generous, with plenty of real content and pictures, never sparse, never a thin column of text.
 
-function artDirection(place: Place): string {
-  return DIRECTIONS[seedOf(`${place.id}:art`) % DIRECTIONS.length];
-}
+${KIT_GUIDE}
+
+SITE PAGES
+- Every site has four pages: Home, Services, About and Contact. You build or change one page per request. All pages share one stylesheet, one header and one footer, so they feel like one site.
+- The header menu links to every page with these href tokens: {{page_home_href}} {{page_services_href}} {{page_about_href}} {{page_contact_href}}. The name or logo links to {{page_home_href}}. The menu link to the page being shown gets aria-current="page" automatically; style a[aria-current="page"] so visitors can see where they are. Link between pages from sections too (for example, all services on {{page_services_href}}). Never use other page addresses.
+- Home: the landing page. It introduces the business and gives a taste of each other page, with links to them.
+- Services: every service in depth, from the facts and what the owner said, what to expect, questions and answers, and a closing call to action.
+- About: the story, the approach and what makes the business different, the team only if the owner named them, reviews and photos.
+- Contact: the enquiry form, opening hours, the address with directions, and phone, WhatsApp and email when they exist.
+
+TECHNICAL RULES (these are enforced; anything else is removed)
+- No JavaScript of any kind, no <script>, no event attributes, no <form> (use <sg-enquiry>), no <input>, <iframe>, <video>, <canvas> or <img>. Use <details>/<summary> for anything interactive.
+- No images from the internet and no stock photos. Photos come only from <sg-photo>. If there are no photos, design with typography, colour, shape and texture instead; it should still look premium.
+- CSS only in the CSS block: no @import, no url() except data: SVG. Style the generated parts (.sg-hours, .sg-review, .sg-open and the rest) to match your design.
+- Put data-part on each main block so the owner can click it and comment: header, hero, about, services, reviews, gallery, visit, faq, cta, footer (use the ones you include).
+
+LIVE PARTS FROM GOOGLE (filled in on every visit; never type these details yourself)
+- Page link tokens for href: {{page_home_href}} {{page_services_href}} {{page_about_href}} {{page_contact_href}}
+- Text tokens: {{name}} {{phone}} {{address}} {{area}} {{rating}} {{review_count}} {{email}} {{today_hours}} {{year}}
+- Link tokens for href: {{call_href}} {{directions_href}} {{whatsapp_href}} {{email_href}}
+- <sg-photo n="0" class="..."></sg-photo> becomes <img class="... sg-photo">; n counts from 0. Only use n below the photo count you are given. Size and crop them with your classes (object-fit is set to cover).
+- <sg-hours class="..."></sg-hours> becomes <dl class="... sg-hours"> with <div class="sg-hours-row [is-today]"><dt>day</dt><dd>hours</dd></div> rows.
+- <sg-open class="..."></sg-open> becomes <span class="... sg-open" data-open="true|false"> "Open today, 9–5" or "Closed today".
+- <sg-rating class="..."></sg-rating> becomes "4.8 ★ <span class=sg-rating-count>120 reviews on Google</span>".
+- <sg-reviews limit="3" class="..."></sg-reviews> becomes <div class="... sg-reviews"> of <figure class="sg-review"><p class="sg-review-stars">★★★★★</p><blockquote>text</blockquote><figcaption>author</figcaption></figure>.
+- <sg-enquiry class="..."></sg-enquiry> becomes the enquiry form: <form class="... sg-enquiry"> with <label class="sg-field [sg-field-wide]"><span>label</span><input|textarea></label> fields (name, email or phone, message) and <button class="sg-enquiry-send">. Visitors' messages go to the owner. Put exactly one in the contact section, give it a heading and a short line inviting questions or bookings, and style .sg-enquiry, .sg-field span, .sg-field input, .sg-field textarea and .sg-enquiry-send to match the design (a two-column grid with the message field spanning both looks good on wide screens).
+- A live part renders nothing when Google has no data for it, so the design must still work without it. Only use the phone, email, WhatsApp and rating parts when the facts say they exist.
+
+WRITING
+- Write all copy yourself: specific, warm, confident and human, in the voice of this business. Concrete details from the facts, no filler. No stock phrases ("Welcome to", "nestled", "dedicated to", "passionate about", "your trusted partner", "elevate", "journey", "unlock"), no em dashes, no exclamation marks.
+- Never invent facts: no prices, years of experience, awards, qualifications, team members, guarantees, results or words like "best", "leading" or "top". Use only the facts given and what the owner told you or attached.
+
+LENGTH
+- CSS: the theme's :root block, then at most about 60 lines of your own touches. HTML: 9 to 12 sections on the home page, 5 to 8 on the others. No comments.
+
+OUTPUT FORMAT (exactly this, nothing before or after)
+===REPLY===
+One or two plain sentences to the owner about what you built or changed (in the owner's language).
+===FONTS===
+Google Fonts css2 family specs, one per line, e.g. Fraunces:opsz,wght@9..144,300;9..144,600
+===CSS===
+the complete stylesheet
+===HTML===
+the complete contents of <body> (header, main, footer)
+===END===`;
 
 /* ---------- Cleaning ---------- */
 
@@ -331,17 +371,17 @@ const failed = (reason: string) => `Sorry, I could not build that design this ti
 
 /** Designs and codes the whole page from scratch (first build, or "redesign"). */
 export async function buildPage(input: CodeInput): Promise<CodeOutcome> {
-  const { place, message } = input;
+  const { message } = input;
   const request = message?.trim()
     ? `My request: ${message.trim()}`
-    : `Design and build the home page of my website now. Art direction to start from (make it your own): ${artDirection(place)}.`;
+    : "Design and build the home page of my website now, from the section kit: choose the theme that suits my business and make the page rich and complete.";
   const messages: ChatMessage[] = [
-    { role: "system", content: SYSTEM },
+    { role: "system", content: KIT_SYSTEM },
     { role: "user", content: `${factSheet(input)}\n\n${request}${extras(input)}` },
   ];
   const result = await ask(messages, input.newPhotos ?? [], "", [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline);
   if (!result.ok) return { ok: false, reply: failed(result.reason) };
-  return { ok: true, reply: result.parsed.reply || "Your website is ready.", code: result.parsed.code };
+  return { ok: true, reply: result.parsed.reply || "Your website is ready.", code: { ...result.parsed.code, kit: 1 } };
 }
 
 const PAGE_NAMES: Record<PageKey, string> = { home: "Home", services: "Services", about: "About", contact: "Contact" };
@@ -366,7 +406,7 @@ export async function buildSubpage(input: CodeInput & { page: PageId }): Promise
   if (!current) return { ok: false, reply: failed("the home page has not been built yet") };
   const name = PAGE_NAMES[input.page];
   const messages: ChatMessage[] = [
-    { role: "system", content: SYSTEM },
+    { role: "system", content: current.kit ? KIT_SYSTEM : FREE_SYSTEM },
     {
       role: "user",
       content: `${factSheet(input)}\n\nThe site so far: its stylesheet and home page.\n${pageBlock(current, current.html)}\n\nNow build the ${name} page. ${PAGE_BRIEFS[input.page]} Use exactly the same header and footer markup as the home page, and the same fonts, colours, spacing and components, so it is clearly the same site; give it its own h1 and a layout that suits what it says, not a copy of the home page.\n\nIn the ===CSS=== part send only the new rules this page needs, with new class names (start them with ${input.page}-) so the home page does not change; leave it empty if the existing rules are enough. In ===FONTS=== repeat the same fonts. In ===HTML=== send the whole <body> contents of the ${name} page.${extras(input)}`,
@@ -397,7 +437,7 @@ export async function editPage(input: CodeInput & { page?: PageKey }): Promise<C
     ? `\n\nThis is the ${PAGE_NAMES[page]} page. The header and footer are shared by every page, so a change to them changes the whole site. The stylesheet is shared too: keep the rules other pages use working.`
     : "";
   const messages: ChatMessage[] = [
-    { role: "system", content: SYSTEM },
+    { role: "system", content: current.kit ? KIT_SYSTEM : FREE_SYSTEM },
     { role: "user", content: factSheet(input) },
     { role: "assistant", content: "Understood. Send me the current page and what you would like changed." },
     ...(input.history ?? []).slice(-6).map<ChatMessage>((t) => ({ role: t.role, content: t.text.slice(0, 1500) })),
