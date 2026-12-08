@@ -45,7 +45,7 @@ export async function lookAtPhotos(place: Place, business: string): Promise<(Pho
             },
           ],
         }),
-        signal: AbortSignal.timeout(45_000),
+        signal: AbortSignal.timeout(20_000),
         cache: "no-store",
       });
       if (res.ok) {
