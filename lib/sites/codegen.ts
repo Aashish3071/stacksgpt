@@ -210,9 +210,19 @@ export function parseCodeReply(text: string, cssOptional = false): CodeReply | n
   // Tolerate a whole document instead of the body contents.
   const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
   if (body) html = body[1];
+  // One spec per line, but models also copy "FONTS: a | b" or paste whole Google Fonts links.
   const fonts = part("FONTS")
-    .split("\n")
-    .map((f) => f.trim().replace(/^family=/, "").replace(/\+/g, " "))
+    .replace(/^\s*fonts\s*:/i, "")
+    .split(/\n|\s\|\s|&(?=family=)/)
+    .map((f) =>
+      f
+        .trim()
+        .replace(/^[-*•]\s*/, "")
+        .replace(/^.*?css2\?/, "")
+        .replace(/^family=/, "")
+        .replace(/&display=\w+$/, "")
+        .replace(/\+/g, " "),
+    )
     .filter(Boolean)
     .slice(0, 4);
   const reply = part("REPLY").replace(/\s+/g, " ").slice(0, 600);

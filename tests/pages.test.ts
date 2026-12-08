@@ -118,3 +118,25 @@ describe("colour directions", () => {
     expect(colourDirection("abc")).toBe(colourDirection("abc"));
   });
 });
+
+describe("reading the fonts the AI chose", () => {
+  it("accepts one per line, a | list, a FONTS: label or a Google Fonts link", () => {
+    const reply = (fonts: string) => parseCodeReply(`===REPLY===\nok\n===FONTS===\n${fonts}\n===CSS===\nbody{}\n===HTML===\n<main>x</main>\n===END===`)!.code.fonts;
+    const want = ["Fraunces:wght@400;600", "Inter:wght@400;500"];
+    expect(reply("Fraunces:wght@400;600\nInter:wght@400;500")).toEqual(want);
+    expect(reply("FONTS: Fraunces:wght@400;600 | Inter:wght@400;500")).toEqual(want);
+    expect(reply("https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=Inter:wght@400;500&display=swap")).toEqual(want);
+    expect(reply("- Fraunces:wght@400;600\n- Inter:wght@400;500")).toEqual(want);
+  });
+});
+
+describe("kit themes", () => {
+  it("only use font specs that load", async () => {
+    const { KIT_THEMES } = await import("@/lib/sites/kit/themes");
+    const { fontsHref } = await import("@/lib/sites/custom");
+    for (const t of KIT_THEMES) {
+      const href = fontsHref(t.fonts) ?? "";
+      expect(href.split("family=").length - 1, t.id).toBe(t.fonts.length);
+    }
+  });
+});
