@@ -45,18 +45,28 @@ export function MarketingHeader({
           {t.getStarted}
         </Link>
       </nav>
-      <details className="mobile-menu">
-        <summary aria-label="Open navigation menu"><span /><span /><span /></summary>
-        <nav className="mobile-menu-panel" aria-label="Mobile navigation">
-          <p>{t.resources}</p>
-          <Link href="/resources/quickstart">Quick Start Guide</Link>
-          <Link href={blogPath(locale)}>Blog</Link>
-          <Link href={pricing ? "/pricing" : `/pricing?${LOCALE_PARAM}=${locale}`}>{PRICING[locale].title}</Link>
-          <LanguageMenu locale={locale} landing={!pricing} localeHref={localeHref} />
-          <Link href="/studio">{t.signIn}</Link>
-          <Link href="/studio/new" className="mobile-menu-cta">{t.getStarted}</Link>
-        </nav>
-      </details>
+      <div className="mobile-header-actions">
+        <LanguageMenu locale={locale} landing={!pricing} localeHref={localeHref} />
+        <details className="mobile-menu">
+          <summary aria-label="Open main menu"><span /><span /><span /></summary>
+          <nav className="mobile-menu-panel" aria-label="Mobile navigation">
+            <section className="mobile-menu-group" aria-labelledby="mobile-resources-heading">
+              <h2 id="mobile-resources-heading">{t.resources}</h2>
+              <Link href="/resources/quickstart">Quick Start Guide</Link>
+              <Link href={blogPath(locale)}>Blog</Link>
+            </section>
+            <section className="mobile-menu-group" aria-labelledby="mobile-plans-heading">
+              <h2 id="mobile-plans-heading">Plans</h2>
+              <Link href={pricing ? "/pricing" : `/pricing?${LOCALE_PARAM}=${locale}`} aria-current={pricing ? "page" : undefined}>{PRICING[locale].title}</Link>
+            </section>
+            <section className="mobile-menu-group mobile-menu-account" aria-labelledby="mobile-account-heading">
+              <h2 id="mobile-account-heading">Account</h2>
+              <Link href="/studio" className="mobile-menu-signin">{t.signIn}</Link>
+              <Link href="/studio/new" className="mobile-menu-cta">{t.getStarted}</Link>
+            </section>
+          </nav>
+        </details>
+      </div>
     </header>
   );
 }
