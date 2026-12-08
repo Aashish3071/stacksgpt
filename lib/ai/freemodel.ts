@@ -107,7 +107,7 @@ export async function completeText(
 ): Promise<TextResult> {
   if (aiFake) return { ok: true, text: await fakeCompletion(messages) };
   if (!env.freemodelApiKey) return { ok: false, reason: "no API key" };
-  const attempt = async (wire: WireMessage[], maxTokens: number): Promise<TextResult & { status?: number }> => {
+  const attempt = async (wire: WireMessage[], maxTokens: number): Promise<TextResult & { status?: number; empty?: boolean }> => {
     if (!(await reserveServiceCall("ai"))) return { ok: false, reason: "the AI is temporarily unavailable" };
     const left = options.deadline - Date.now();
     if (left < 15_000) return { ok: false, reason: "out of time" };
@@ -115,6 +115,7 @@ export async function completeText(
     const timer = setTimeout(() => controller.abort(), left);
     let text = "";
     let finish: string | undefined;
+    let streamError = "";
     try {
       const res = await fetch(`${env.freemodelBaseUrl}/chat/completions`, {
         method: "POST",
@@ -150,7 +151,8 @@ export async function completeText(
             const data = line.replace(/^data:\s*/, "").trim();
             if (!line.startsWith("data:") || !data || data === "[DONE]") continue;
             try {
-              const chunk = JSON.parse(data) as { choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[] };
+              const chunk = JSON.parse(data) as { choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[]; error?: { message?: string } | string };
+              if (chunk.error) streamError = typeof chunk.error === "string" ? chunk.error : chunk.error.message ?? "error";
               text += chunk.choices?.[0]?.delta?.content ?? "";
               finish = chunk.choices?.[0]?.finish_reason ?? finish;
             } catch {
@@ -163,7 +165,10 @@ export async function completeText(
         console.error(`FreeModel reply was cut off at ${maxTokens} tokens`);
         return { ok: false, reason: "the AI's reply was too long and was cut off" };
       }
-      if (!text.trim()) return { ok: false, reason: "the AI sent an empty reply" };
+      if (!text.trim()) {
+        if (streamError) console.error(`FreeModel stream error: ${streamError.slice(0, 200)}`);
+        return { ok: false, reason: "the AI sent an empty reply", empty: true };
+      }
       return { ok: true, text };
     } catch (error) {
       if (controller.signal.aborted) {
@@ -184,6 +189,8 @@ export async function completeText(
   result ??= await attempt(messages, options.maxTokens);
   // A model with a smaller output limit rejects a large max_tokens.
   if (!result.ok && result.status === 400 && /token/i.test(result.reason)) result = await attempt(messages, 8000);
+  // An empty reply is usually a passing hiccup at the provider: ask once more.
+  if (!result.ok && result.empty) result = await attempt(messages, options.maxTokens);
   return result.ok ? { ok: true, text: result.text } : { ok: false, reason: result.reason };
 }
 

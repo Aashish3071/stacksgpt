@@ -6,7 +6,8 @@ import { requireUser } from "@/lib/auth";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, aiImagesEnabled, placesDemoMode } from "@/lib/env";
-import { imageSubject, imagesToMake, makeImage, plannedSubjects, wantsImage } from "@/lib/sites/images";
+import { imageSubject, imagesToMake, kindOf, makeImage, plannedSubjects, wantsImage } from "@/lib/sites/images";
+import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
 import { isAddressOnly } from "@/lib/places/kind";
 import { resolveInput } from "@/lib/places/resolve";
@@ -332,6 +333,7 @@ export async function chatAction(siteId: string, message: string, target?: strin
       target: typeof target === "string" && target.trim() ? target.slice(0, 800) : undefined,
       documents,
       newPhotos: fresh,
+      photoKinds: await lookAtPhotos(place, kindOf(place, site.category)),
       deadline: started + 275_000,
       page: isPageKey(page) ? page : "home",
     });
@@ -422,7 +424,8 @@ export async function buildDesignAction(siteId: string, request?: string): Promi
   const message = typeof request === "string" ? request.trim().slice(0, MAX_MESSAGE) : "";
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   const ownerTexts = [...history.filter((m) => m.role === "user").map((m) => m.text), message];
-  const built = await buildPage({ place, category: site.category, content: site.content, ownerTexts, message });
+  const photoKinds = await lookAtPhotos(place, kindOf(place, site.category));
+  const built = await buildPage({ place, category: site.category, content: site.content, ownerTexts, message, photoKinds });
   const next = built.ok ? { ...site.content, code: built.code } : null;
   if (next) await updateSiteContent(user.id, site.id, next);
   const messages = await addMessages(site.id, [
@@ -464,7 +467,8 @@ export async function buildSubpageAction(siteId: string, page: string): Promise<
 
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   const ownerTexts = history.filter((m) => m.role === "user").map((m) => m.text);
-  const built = await buildSubpage({ place, category: site.category, content: site.content, ownerTexts, page });
+  const photoKinds = await lookAtPhotos(place, kindOf(place, site.category));
+  const built = await buildSubpage({ place, category: site.category, content: site.content, ownerTexts, page, photoKinds });
   const next = built.ok ? { ...site.content, code: built.code } : null;
   if (next) await updateSiteContent(user.id, site.id, next);
   const messages = await addMessages(site.id, [
@@ -521,7 +525,8 @@ export async function prepareImagesAction(siteId: string): Promise<{ ok: true; a
   if (!site) return { ok: false, message: "This website could not be found." };
   const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
   if (!place) return { ok: true, added: 0, content: null };
-  const count = imagesToMake(site.content, place.photos.length);
+  const kinds = await lookAtPhotos(place, kindOf(place, site.category));
+  const count = imagesToMake(site.content, place.photos.length, kinds);
   if (!count) return { ok: true, added: 0, content: null };
   const subjects = plannedSubjects(site.category, site.content, count);
   const made = (

@@ -43,7 +43,7 @@ SECTIONS (copy the structure; change words, order, photos and which ones you use
 21. Floating call button for phones (after the footer): <a class="k-btn k-btn-primary k-float" href="{{call_href}}"><svg class="k-icon"><use href="#k-i-phone"/></svg>Call</a>
 
 PAGE RECIPES (vary them; never the same order for every business)
-- Home: top bar, header, a hero (photo hero when there is a good photo), marquee or facts strip, split about, services (cards with photos when there are enough photos, otherwise icon cards), steps or a second split, reviews, gallery when there are 4+ photos, FAQ, closing call to action, footer, floating call button.
+- Home: top bar, header, a hero (photo hero only with a photo whose note allows the hero; never a street, building-outside, door or sign photo), marquee or facts strip, split about, services (cards with photos only when enough photos fit service cards, otherwise icon cards), steps or a second split, reviews, gallery when there are 4+ photos, FAQ, closing call to action, footer, floating call button.
 - Services: header, inner page heading, numbered service rows with real detail, steps, FAQ, closing call to action, footer.
 - About: header, inner page heading, split (story), facts strip, a ticks list of what makes it different, reviews (is-feature), gallery, closing call to action, footer.
 - Contact: header, inner page heading, a k-visit grid with the tiles and the enquiry form, then hours, closing line, footer.
