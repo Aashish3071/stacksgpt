@@ -4,7 +4,7 @@ import { templateContent } from "@/lib/sites/categories";
 import { cleanHtml, parseCodeReply } from "@/lib/sites/codegen";
 import { SiteContentSchema } from "@/lib/sites/content";
 import { renderCustom } from "@/lib/sites/custom";
-import { applyChrome, builtPages, chromeOf, missingPages, pageHtml, pagePath, syncChrome, withPage } from "@/lib/sites/pages";
+import { applyChrome, builtPages, inHomeFrame, chromeOf, missingPages, pageHtml, pagePath, syncChrome, withPage } from "@/lib/sites/pages";
 
 const place = demoPlace("demo-smile-studio-dental")!;
 const base = templateContent("dentist", { name: place.name, area: place.area });
@@ -138,5 +138,22 @@ describe("kit themes", () => {
       const href = fontsHref(t.fonts) ?? "";
       expect(href.split("family=").length - 1, t.id).toBe(t.fonts.length);
     }
+  });
+});
+
+describe("inHomeFrame", () => {
+  const home = `<div class="top">bar</div><header>menu</header><main><h1>Home</h1></main><footer>foot</footer><a class="float">Call</a>`;
+  it("keeps everything around the home page's main", () => {
+    expect(inHomeFrame(home, "<main><h1>Services</h1></main>")).toBe(
+      `<div class="top">bar</div><header>menu</header><main><h1>Services</h1></main><footer>foot</footer><a class="float">Call</a>`,
+    );
+  });
+  it("ignores a header and footer the AI sent anyway", () => {
+    expect(inHomeFrame(home, "<header>other</header><main id=\"s\">x</main><footer>other</footer>")).toBe(
+      `<div class="top">bar</div><header>menu</header><main id="s">x</main><footer>foot</footer><a class="float">Call</a>`,
+    );
+  });
+  it("falls back to the header and footer without a main", () => {
+    expect(inHomeFrame(home, "<section>x</section>")).toBe("<header>menu</header><section>x</section><footer>foot</footer>");
   });
 });

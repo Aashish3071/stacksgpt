@@ -273,20 +273,27 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       const pages = build.page ? [build.page] : PAGE_IDS;
       const offset = build.page ? 0 : 1;
       for (const [i, p] of pages.entries()) {
-        let built = false;
-        const ok = await run(
-          null,
-          () => buildSubpageAction(siteId, p),
-          t.designingPage
-            .replace("{page}", all.editor.pages[p])
-            .replace("{n}", String(i + 1 + offset))
-            .replace("{total}", String(pages.length + offset)),
-          (result) => {
-            // No content and no messages: the page was already there, so go on to the next.
-            built = result.content !== null || result.messages.length === 0;
-          },
-        );
-        if (!ok || !built) return;
+        // A slow AI reply can miss the time limit: try each page twice, and
+        // if it still fails, go on to the next page (the page tab offers a
+        // button to build it later) instead of leaving the rest unbuilt.
+        for (let attempt = 0; attempt < 2; attempt++) {
+          let built = false;
+          const ok = await run(
+            null,
+            () => buildSubpageAction(siteId, p),
+            t.designingPage
+              .replace("{page}", all.editor.pages[p])
+              .replace("{n}", String(i + 1 + offset))
+              .replace("{total}", String(pages.length + offset)),
+            (result) => {
+              // No content and no messages: the page was already there.
+              built = result.content !== null || result.messages.length === 0;
+            },
+          );
+          if (built) break;
+          // Signed out, daily limit and the like: the next request would fail too.
+          if (!ok) return;
+        }
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when a new request arrives
