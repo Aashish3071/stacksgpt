@@ -75,6 +75,20 @@ export function applyChrome(html: string, chrome: Chrome): string {
   return out;
 }
 
+/**
+ * Puts a new page's <main> inside the home page's frame: everything before
+ * and after the home page's <main> (top bar, header, footer, floating call
+ * button), so the AI only writes the part that differs. Without a <main> on
+ * either side, the header and footer are put in place instead.
+ */
+export function inHomeFrame(homeHtml: string, pageHtml: string): string {
+  const main = pageHtml.match(/<main\b[\s\S]*<\/main>/i)?.[0];
+  const start = homeHtml.search(/<main\b/i);
+  const end = homeHtml.toLowerCase().lastIndexOf("</main>");
+  if (!main || start < 0 || end < start) return applyChrome(pageHtml, chromeOf(homeHtml));
+  return homeHtml.slice(0, start) + main + homeHtml.slice(end + "</main>".length);
+}
+
 /** After a page changed, every other page gets its header and footer, so the menu stays the same everywhere. */
 export function syncChrome(code: Code, from: PageKey): Code {
   const source = pageHtml(code, from);

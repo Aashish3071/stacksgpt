@@ -138,6 +138,11 @@ export const builderPl: Builder = {
     cancel: "Anuluj",
     settings: "Ustawienia",
     close: "Zamknij",
+    uploadPhoto: "Prześlij zdjęcie",
+    uploadLogo: "Prześlij swoje logo",
+    newPicture: "Utwórz nowy obraz",
+    picturePending: "Przygotowuję obraz…",
+    pictureDescribe: "Opisz obraz, który chcesz (opcjonalnie)",
     areas: {
       page: "Strona",
       header: "Górny pasek",

@@ -136,6 +136,11 @@ export const builderPt: Builder = {
     cancel: "Cancelar",
     settings: "Definições",
     close: "Fechar",
+    uploadPhoto: "Carregar uma foto",
+    uploadLogo: "Carregar o seu logótipo",
+    newPicture: "Criar uma nova imagem",
+    picturePending: "A preparar a imagem…",
+    pictureDescribe: "Descreva a imagem que pretende (opcional)",
     areas: {
       page: "Página",
       header: "Barra superior",

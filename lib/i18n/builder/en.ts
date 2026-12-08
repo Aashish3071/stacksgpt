@@ -145,6 +145,11 @@ export const builderEn = {
     cancel: "Cancel",
     settings: "Settings",
     close: "Close",
+    uploadPhoto: "Upload a photo",
+    uploadLogo: "Upload your logo",
+    newPicture: "Make a new picture",
+    picturePending: "Working on the picture…",
+    pictureDescribe: "Describe the picture you want (optional)",
     areas: {
       page: "Page",
       header: "Top bar",

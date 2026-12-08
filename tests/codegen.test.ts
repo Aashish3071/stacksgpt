@@ -83,3 +83,25 @@ describe("renderCustom", () => {
     expect(fontsHref(['Inter"><script>', "Inter:wght@400;600"])).toBe("https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap");
   });
 });
+
+describe("pictures and logo", () => {
+  const code = { html: '<header><a class="k-brand" href="{{page_home_href}}"><span class="k-mark">S</span>{{name}}</a></header><sg-photo n="0"></sg-photo><sg-photo n="1"></sg-photo>', css: "", fonts: [] };
+  const withPhotos = (extra: object) => ({ ...base, code, photos: [{ url: "https://x.public.blob.vercel-storage.com/a.png", ai: true }], ...extra });
+  it("shows only the site's own pictures when Google photos are off", () => {
+    const { body } = renderCustom(place, withPhotos({ photoSource: "ai" }), "smile");
+    expect(body).toContain("https://x.public.blob.vercel-storage.com/a.png");
+    expect(body).not.toContain("/api/places/photo");
+  });
+  it("keeps Google photos for older sites", () => {
+    const { body } = renderCustom({ ...place, photos: [{ url: "/api/places/photo?ref=1" }] }, withPhotos({}), "smile");
+    expect(body).toContain("/api/places/photo?ref=1");
+  });
+  it("puts the owner's logo in place of the AI's letter, or nothing", () => {
+    expect(renderCustom(place, withPhotos({}), "smile").body).not.toContain("k-mark");
+    const { body } = renderCustom(place, withPhotos({ logo: { url: "https://x.public.blob.vercel-storage.com/logo.png" } }), "smile");
+    expect(body).toContain('<img class="k-logo" src="https://x.public.blob.vercel-storage.com/logo.png"');
+  });
+  it("links menu items to editor pages in the preview", () => {
+    expect(customDocument(place, withPhotos({}), "home")).toContain('href="#sg-page-home"');
+  });
+});

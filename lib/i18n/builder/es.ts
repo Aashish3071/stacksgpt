@@ -136,6 +136,11 @@ export const builderEs: Builder = {
     cancel: "Cancelar",
     settings: "Ajustes",
     close: "Cerrar",
+    uploadPhoto: "Subir una foto",
+    uploadLogo: "Subir su logotipo",
+    newPicture: "Crear una imagen nueva",
+    picturePending: "Preparando la imagen…",
+    pictureDescribe: "Describa la imagen que desea (opcional)",
     areas: {
       page: "Página",
       header: "Barra superior",

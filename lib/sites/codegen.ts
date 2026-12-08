@@ -10,7 +10,7 @@ import { breaksRules, FACTS_NOTE, factsFor, languageRule, ownerSupplied } from "
 import { LANGUAGES, siteLanguage } from "./languages";
 import type { Code } from "./custom";
 import { KIT_GUIDE } from "./kit/guide";
-import { applyChrome, chromeOf, pageHtml, syncChrome, withPage, type PageKey } from "./pages";
+import { inHomeFrame, pageHtml, syncChrome, withPage, type PageKey } from "./pages";
 import { placement, type PhotoKind } from "./photo-kinds";
 
 /**
@@ -282,6 +282,8 @@ export type CodeOutcome = { ok: true; reply: string; code: Code } | { ok: false;
 /** Which <sg-photo> numbers are which: the owner's photos, AI-made pictures, then Google's (with what each shows, when known). */
 export function photoNote(content: SiteContent, googleCount: number, googleKinds?: (PhotoKind | null)[] | null): string {
   const ours = content.photos ?? [];
+  // Sites that show only their own and AI-made pictures never see Google's.
+  if (content.photoSource === "ai") googleCount = 0;
   const total = ours.length + googleCount;
   if (!total) return "Photos available: 0.";
   const lines = ours.map((p, n) => `n=${n}: ${p.ai ? "AI-made picture" : "the owner's own photo"}${p.alt ? ` (${p.alt})` : ""}`);
@@ -457,14 +459,14 @@ export async function buildSubpage(input: CodeInput & { page: PageId }): Promise
     { role: "system", content: current.kit ? KIT_SYSTEM : FREE_SYSTEM },
     {
       role: "user",
-      content: `${factSheet(input)}\n\nThe site so far: its stylesheet and home page.\n${pageBlock(current, current.html)}\n\nNow build the ${name} page. ${PAGE_BRIEFS[input.page]} Use exactly the same header and footer markup as the home page, and the same fonts, colours, spacing and components, so it is clearly the same site; give it its own h1 and a layout that suits what it says, not a copy of the home page.\n\nIn the ===CSS=== part send only the new rules this page needs, with new class names (start them with ${input.page}-) so the home page does not change; leave it empty if the existing rules are enough. In ===FONTS=== repeat the same fonts. In ===HTML=== send the whole <body> contents of the ${name} page.${extras(input)}`,
+      content: `${factSheet(input)}\n\nThe site so far: its stylesheet and home page.\n${pageBlock(current, current.html)}\n\nNow build the ${name} page. ${PAGE_BRIEFS[input.page]} Use the same fonts, colours, spacing and components as the home page, so it is clearly the same site; give it its own h1 and a layout that suits what it says, not a copy of the home page. Keep it focused: about five to seven sections, so it is written in time.\n\nIn the ===CSS=== part send only the new rules this page needs, with new class names (start them with ${input.page}-) so the home page does not change; leave it empty if the existing rules are enough. In ===FONTS=== repeat the same fonts. In ===HTML=== send only the <main> element of the ${name} page: leave out everything outside it (top bar, header, footer, floating buttons), which is copied from the home page automatically.${extras(input)}`,
     },
   ];
   const result = await ask(messages, input.newPhotos ?? [], current.html, [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline, true);
-  if (!result.ok) return { ok: false, reply: failed(result.reason) };
+  if (!result.ok) return { ok: false, reply: `Sorry, I could not build the ${name} page this time: ${result.reason}. Please try again in a moment.` };
   const added = result.parsed.code.css;
   const css = added && current.css.length + added.length + 1 <= MAX_CODE_CSS ? `${current.css}\n${added}` : current.css;
-  const html = applyChrome(result.parsed.code.html, chromeOf(current.html));
+  const html = inHomeFrame(current.html, result.parsed.code.html);
   return { ok: true, reply: result.parsed.reply || `Your ${name} page is ready.`, code: withPage({ ...current, css }, input.page, html) };
 }
 
