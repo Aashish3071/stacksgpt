@@ -31,6 +31,7 @@ export default async function ResourcesPage() {
       "@type": "ItemList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Quickstart guide: Build your website", url: siteUrl("/resources/quickstart") },
+        { "@type": "ListItem", position: 2, name: "Google Business Profile vs. Website: Do You Need Both?", url: siteUrl("/blog/google-business-profile-vs-website") },
       ],
     },
   };
@@ -76,16 +77,18 @@ export default async function ResourcesPage() {
             </article>
 
             <article className="resource-card resource-card-soon" aria-labelledby="resource-blog-title">
+              <Link href="/blog/google-business-profile-vs-website" className="resource-card-link" aria-label="Read: Google Business Profile vs. Website: Do You Need Both?">
               <div className="resource-art resource-art-blog" aria-hidden="true">
-                <span className="blog-sheet"><b>Ideas for your website</b><i /><i /><i /><em>COMING SOON</em></span>
+                <span className="blog-sheet"><b>Ideas for your website</b><i /><i /><i /><em>THE BLOG</em></span>
                 <span className="blog-spark">✳</span>
               </div>
               <div className="resource-card-copy">
-                <span className="resource-type">THE STACKSGPT BLOG</span>
-                <h3 id="resource-blog-title">Useful ideas for small-business websites</h3>
-                <p>We’re preparing practical articles on local websites, helpful content and making it easier for customers to reach you.</p>
-                <span className="resource-coming">Articles are coming soon</span>
+                  <span className="resource-type">THE STACKSGPT BLOG <span>· 6 MIN READ</span></span>
+                  <h3 id="resource-blog-title">Google Business Profile vs. Website: Do You Need Both?</h3>
+                  <p>Understand what each one does, when a website can help, and how to decide what your business needs.</p>
+                  <span className="resource-read">Read the article <span aria-hidden="true">→</span></span>
               </div>
+              </Link>
             </article>
           </div>
         </section>
