@@ -198,7 +198,14 @@
   .builder-landing .mobile-menu-panel .mobile-menu-cta { justify-content: center; margin-top: 4px; background: #fff; color: #30216f; }
   .builder-landing .mobile-menu-panel .lang-menu { margin: 2px 0; border-top: 1px solid #ffffff2e; border-bottom: 1px solid #ffffff2e; }
   .builder-landing .mobile-menu-panel .lang-menu summary { min-height: 42px; color: #fff; }
-  .builder-landing .mobile-menu-panel .lang-menu ul { top: auto; right: 0; bottom: calc(100% + 4px); }
+  /* In the phone menu the languages open in place, as a list, with the current one named. */
+  .builder-landing .mobile-menu-panel .lang-menu summary { display: flex; width: 100%; padding: 8px 10px; font-size: 15px; font-weight: 650; }
+  .builder-landing .mobile-menu-panel .lang-menu summary span { display: inline; }
+  .builder-landing .mobile-menu-panel .lang-menu[open] summary { background: rgba(255,255,255,.12); }
+  .builder-landing .mobile-menu-panel .lang-menu ul { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; min-width: 0; margin: 4px 0 6px; padding: 0; background: none; border: 0; box-shadow: none; }
+  .builder-landing .mobile-menu-panel .lang-menu a { color: #fff; font-size: 14px; }
+  .builder-landing .mobile-menu-panel .lang-menu a:hover { background: rgba(255,255,255,.12); }
+  .builder-landing .mobile-menu-panel .lang-menu a[aria-current] { color: #b9f6cf; }
 }
 @media (min-width: 561px) and (max-width: 680px) {
   .builder-landing .nav .brand { font-size: 21px; }
