@@ -282,6 +282,8 @@ export type CodeOutcome = { ok: true; reply: string; code: Code } | { ok: false;
 /** Which <sg-photo> numbers are which: the owner's photos, AI-made pictures, then Google's (with what each shows, when known). */
 export function photoNote(content: SiteContent, googleCount: number, googleKinds?: (PhotoKind | null)[] | null): string {
   const ours = content.photos ?? [];
+  // Sites that show only their own and AI-made pictures never see Google's.
+  if (content.photoSource === "ai") googleCount = 0;
   const total = ours.length + googleCount;
   if (!total) return "Photos available: 0.";
   const lines = ours.map((p, n) => `n=${n}: ${p.ai ? "AI-made picture" : "the owner's own photo"}${p.alt ? ` (${p.alt})` : ""}`);

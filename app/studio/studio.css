@@ -2750,6 +2750,24 @@ a.st-brand-tag:hover { background:#e4dff6 }
   gap: 8px;
 }
 
+.cmt-pop-image {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #ececf1;
+}
+
+.cmt-pop-note {
+  margin: 0;
+  font-size: 13px;
+  color: #52525b;
+}
+
+.cmt-pop-note.is-error {
+  color: #b42318;
+}
+
 .ed-frame [data-edit] {
   cursor: pointer;
 }

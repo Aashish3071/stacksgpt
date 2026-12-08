@@ -69,17 +69,32 @@ export function imagePrompt(place: Place, category: CategoryId, content: SiteCon
   ].join(" ");
 }
 
-/** The pictures to make for a first build: the hero, then two more. */
-export function plannedSubjects(category: CategoryId, content: SiteContent, count: number): string[] {
-  const list = [...(SUBJECTS[category] ?? SUBJECTS.other).show];
-  // A service the owner named makes the second picture more specific.
-  const service = content.brief?.services
-    ?.split("\n")
+/**
+ * The pictures to make for a first build: the hero first, then the
+ * business's own services (one picture each, for service cards), then
+ * more views of the place for the about section and gallery.
+ */
+export function plannedSubjects(category: CategoryId, content: SiteContent, count: number, services: string[] = []): string[] {
+  const [hero, ...rest] = (SUBJECTS[category] ?? SUBJECTS.other).show;
+  // Services the owner named, or the ones the listing suggests.
+  const named = (content.brief?.services ?? "")
+    .split("\n")
     .map((s) => s.replace(/[-–:]?\s*[£$€₹]\s?\d.*$/, "").trim())
-    .find((s) => s.length > 2 && s.length < 60);
-  if (service) list.splice(1, 0, `a setting that suggests "${service}", shown through the space and equipment, not people's bodies`);
-  // Kit pages use more pictures than each list has: the same place from other angles.
-  list.push("the same kind of space seen from a different angle, wide shot, natural light", "an inviting detail of the space, close-up, shallow depth of field");
+    .filter((s) => s.length > 2 && s.length < 60);
+  const serviceShots = [...new Set([...named, ...services])]
+    .slice(0, 3)
+    .map((s) => `a setting that suggests "${s}", shown through the space and equipment, not people's bodies`);
+  const list = [
+    hero,
+    ...serviceShots,
+    ...rest,
+    // Kit pages use more pictures than each list has: the same place from other angles.
+    "the same kind of space seen from a different angle, wide shot, natural light",
+    "an inviting detail of the space, close-up, shallow depth of field",
+    "a welcoming entrance area inside the premises, soft daylight, no signs",
+    "a calm seating or waiting area with natural materials and plants",
+    "textures and materials of the space in close-up, warm light, abstract and refined",
+  ];
   return list.slice(0, count);
 }
 
@@ -224,6 +239,9 @@ export async function makeImage(
   return null;
 }
 
+/** How many pictures a site without Google photos starts with. */
+export const AI_SET = 8;
+
 /**
  * How many pictures a first build makes: always a hero, and enough to show
  * about six good pictures in all. Google photos of the street or the
@@ -232,6 +250,8 @@ export async function makeImage(
 export function imagesToMake(content: SiteContent, googlePhotos: number, googleKinds?: (PhotoKind | null)[] | null): number {
   const own = (content.photos ?? []).filter((p) => !p.ai).length;
   if ((content.photos ?? []).some((p) => p.ai)) return 0;
+  // A site that shows no Google photos gets a full set: hero, services and gallery.
+  if (content.photoSource === "ai") return Math.max(0, AI_SET - own);
   if (own >= 4) return 0;
   // Unchecked, assume about half of a listing's photos are of the outside.
   const usable = googleKinds ? googleKinds.slice(0, googlePhotos).filter(isFeatureKind).length : Math.floor(googlePhotos / 2);

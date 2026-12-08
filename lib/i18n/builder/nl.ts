@@ -134,6 +134,11 @@ export const builderNl: Builder = {
     cancel: "Annuleren",
     settings: "Instellingen",
     close: "Sluiten",
+    uploadPhoto: "Foto uploaden",
+    uploadLogo: "Uw logo uploaden",
+    newPicture: "Nieuwe afbeelding maken",
+    picturePending: "Bezig met de afbeelding…",
+    pictureDescribe: "Beschrijf de afbeelding die u wilt (optioneel)",
     areas: {
       page: "Pagina",
       header: "Bovenbalk",

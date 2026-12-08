@@ -12,7 +12,9 @@ import { useI18n } from "./I18n";
  */
 
 type Box = { top: number; left: number; width: number; height: number };
-type Picked = { target: string; box: Box };
+/** A picture or the logo the owner clicked: they can swap it without the AI rewriting the page. */
+type PickedImage = { kind: "photo"; src: string } | { kind: "logo" };
+type Picked = { target: string; box: Box; image?: PickedImage };
 
 type Props = {
   disabled: boolean;
@@ -23,7 +25,17 @@ type Props = {
    * AI with a short description of that element.
    */
   frame?: HTMLIFrameElement | null;
+  /** Swaps a picture (by its address) or the logo; resolves to an error message, or null when done. */
+  onImage?: (target: string, change: { file?: File; describe?: string }) => Promise<string | null>;
 };
+
+/** A picture or the brand (logo) in an AI-coded page, if that is what was clicked. */
+function imageOf(el: Element): PickedImage | undefined {
+  if (el.tagName === "IMG" && el.classList.contains("k-logo")) return { kind: "logo" };
+  if (el.closest(".k-brand")) return { kind: "logo" };
+  const src = el.tagName === "IMG" && el.classList.contains("sg-photo") ? el.getAttribute("src") : null;
+  return src ? { kind: "photo", src } : undefined;
+}
 
 /** What the AI is told about an element picked in an AI-coded page. */
 function describe(el: Element): string {
@@ -41,7 +53,10 @@ function boxOf(el: Element, frame: Element): Box {
   return { top: r.top - f.top, left: r.left - f.left, width: r.width, height: r.height };
 }
 
-export function CommentLayer({ disabled, onSend, frame: codeFrame }: Props) {
+export function CommentLayer({ disabled, onSend, frame: codeFrame, onImage }: Props) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [swapping, setSwapping] = useState(false);
+  const [swapError, setSwapError] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastHover = useRef<Element | null>(null);
@@ -109,8 +124,9 @@ export function CommentLayer({ disabled, onSend, frame: codeFrame }: Props) {
         if (!el) return;
         picked = el;
         setFrameWidth(frame.clientWidth);
-        setPicked({ target: describe(el), box: box(el) });
+        setPicked({ target: describe(el), box: box(el), image: onImage ? imageOf(el) : undefined });
         setText("");
+        setSwapError(null);
       };
       const onScroll = () => {
         lastHover.current = null;
@@ -185,6 +201,18 @@ export function CommentLayer({ disabled, onSend, frame: codeFrame }: Props) {
     setText("");
   }
 
+  async function swap(change: { file?: File; describe?: string }) {
+    const image = picked?.image;
+    if (!image || !onImage || swapping) return;
+    setSwapping(true);
+    setSwapError(null);
+    const error = await onImage(image.kind === "logo" ? "logo" : image.src, change).catch(() => all.chat.failed);
+    setSwapping(false);
+    if (error) return setSwapError(error);
+    setPicked(null);
+    setText("");
+  }
+
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
@@ -221,9 +249,35 @@ export function CommentLayer({ disabled, onSend, frame: codeFrame }: Props) {
               onChange={(e) => setText(e.target.value.slice(0, MAX))}
               onKeyDown={onKeyDown}
               rows={3}
-              placeholder={t.placeholder}
+              placeholder={picked.image?.kind === "photo" ? t.pictureDescribe : t.placeholder}
               aria-label={t.placeholder}
             />
+            {picked.image && (
+              <div className="cmt-pop-image">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  hidden
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) void swap({ file });
+                  }}
+                />
+                <button type="button" className="st-btn st-btn-ghost st-btn-sm" disabled={disabled || swapping} onClick={() => fileRef.current?.click()}>
+                  <Icon name="paperclip" size={15} />
+                  {picked.image.kind === "logo" ? t.uploadLogo : t.uploadPhoto}
+                </button>
+                {picked.image.kind === "photo" && (
+                  <button type="button" className="st-btn st-btn-ghost st-btn-sm" disabled={disabled || swapping} onClick={() => void swap({ describe: text.trim() })}>
+                    {t.newPicture}
+                  </button>
+                )}
+              </div>
+            )}
+            {swapping && <p className="cmt-pop-note" role="status">{t.picturePending}</p>}
+            {swapError && <p className="cmt-pop-note is-error" role="alert">{swapError}</p>}
             <div className="cmt-pop-foot">
               <button type="button" className="st-btn st-btn-ghost st-btn-sm" onClick={() => setPicked(null)}>
                 {t.cancel}

@@ -134,6 +134,11 @@ export const builderDe: Builder = {
     cancel: "Abbrechen",
     settings: "Einstellungen",
     close: "Schließen",
+    uploadPhoto: "Foto hochladen",
+    uploadLogo: "Ihr Logo hochladen",
+    newPicture: "Neues Bild erstellen",
+    picturePending: "Das Bild wird bearbeitet…",
+    pictureDescribe: "Beschreiben Sie das gewünschte Bild (optional)",
     areas: {
       page: "Seite",
       header: "Kopfzeile",

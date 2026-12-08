@@ -136,6 +136,11 @@ export const builderFr: Builder = {
     cancel: "Annuler",
     settings: "Paramètres",
     close: "Fermer",
+    uploadPhoto: "Importer une photo",
+    uploadLogo: "Importer votre logo",
+    newPicture: "Créer une nouvelle image",
+    picturePending: "Image en cours…",
+    pictureDescribe: "Décrivez l'image souhaitée (facultatif)",
     areas: {
       page: "Page",
       header: "Barre du haut",

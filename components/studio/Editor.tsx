@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { saveSiteAction, type PublishState } from "@/app/studio/actions";
+import { saveSiteAction, swapImageAction, type PublishState } from "@/app/studio/actions";
+import { upload as uploadClient, uploadPresigned } from "@vercel/blob/client";
 import { CodeFrame } from "@/components/site/CodeFrame";
 import { SiteView } from "@/components/site/SiteView";
 import { Icon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
 import type { CategoryId, SiteContent } from "@/lib/sites/content";
-import { PAGE_KEYS, pageHtml, type PageKey } from "@/lib/sites/pages";
+import { isPageKey, PAGE_KEYS, pageHtml, type PageKey } from "@/lib/sites/pages";
 import type { MessageRecord } from "@/lib/sites/store";
 import { BriefPanel } from "./BriefPanel";
 import { ChatPanel, type BuildRequest, type QueuedComment } from "./ChatPanel";
@@ -158,6 +159,67 @@ export function Editor(props: Props) {
     setSave({ kind: "saved" });
     setFlash((n) => n + 1);
   }, []);
+
+  /** Swaps one picture or sets the logo, from a file the owner picks or a new AI picture. */
+  const swapImage = useCallback(
+    async (target: string, change: { file?: File; describe?: string }): Promise<string | null> => {
+      if (!(await saveNow())) return all.chat.saveFirstFailed;
+      let uploaded: string | undefined;
+      if (change.file) {
+        const ext = change.file.name.match(/\.(png|jpe?g|webp)$/i)?.[0] ?? "";
+        try {
+          const blob = await (props.uploadsPresigned ? uploadPresigned : uploadClient)(`sites/${siteId}/${crypto.randomUUID()}-${target === "logo" ? "logo" : "photo"}${ext}`, change.file, {
+            access: "public",
+            handleUploadUrl: "/api/upload",
+            clientPayload: JSON.stringify({ siteId }),
+            contentType: change.file.type,
+          });
+          uploaded = blob.url;
+        } catch {
+          return all.chat.uploadFailed.replace("{name}", change.file.name);
+        }
+      }
+      setAiWorking(true);
+      try {
+        const result = await swapImageAction(siteId, target, { upload: uploaded, describe: change.describe });
+        if (!result.ok) return result.message;
+        applyAiContent(result.content);
+        return null;
+      } finally {
+        setAiWorking(false);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t and all follow the locale
+    [siteId, saveNow, applyAiContent, props.uploadsPresigned],
+  );
+
+  // Preview only: the site's own menu links switch pages here, like on the
+  // live site, and no other link opens a copy of the page in a new tab.
+  useEffect(() => {
+    if (!codeFrame || view !== "preview") return;
+    let cleanup = () => {};
+    const attach = () => {
+      cleanup();
+      const doc = codeFrame.contentDocument;
+      if (!doc) return;
+      const onClick = (e: MouseEvent) => {
+        const a = (e.target as Element | null)?.closest?.("a");
+        const href = a?.getAttribute("href") ?? "";
+        if (!a || !href.startsWith("#")) return;
+        e.preventDefault();
+        const p = href.match(/^#sg-page-(\w+)$/)?.[1];
+        if (p && isPageKey(p)) setPage(p);
+      };
+      doc.addEventListener("click", onClick);
+      cleanup = () => doc.removeEventListener("click", onClick);
+    };
+    attach();
+    codeFrame.addEventListener("load", attach);
+    return () => {
+      codeFrame.removeEventListener("load", attach);
+      cleanup();
+    };
+  }, [codeFrame, view]);
 
   const closePublish = useCallback(() => setPublishOpen(false), []);
   const closeCelebration = useCallback(() => setCelebrate(false), []);
@@ -396,10 +458,11 @@ export function Editor(props: Props) {
             ) : (
               <SiteView place={place} content={content} category={category} editable={aiEnabled} />
             )}
-            {aiEnabled && !pageMissing && (
+            {aiEnabled && !pageMissing && view === "edit" && (
               <CommentLayer
                 key={content.code ? "code" : "blocks"}
                 frame={content.code ? codeFrame : undefined}
+                onImage={content.code && props.uploadsEnabled ? swapImage : undefined}
                 disabled={aiWorking}
                 onSend={(target, label, text) => {
                   setQueued((q) => ({ id: (q?.id ?? 0) + 1, target, label, text }));

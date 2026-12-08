@@ -77,3 +77,12 @@ describe("AI pictures", () => {
     expect(parseKinds('{"0":"nonsense"}', 1)).toBeNull();
   });
 });
+
+describe("sites without Google photos", () => {
+  it("make a full set of pictures, less the owner's own", () => {
+    expect(imagesToMake({ photoSource: "ai" } as SiteContent, 10)).toBe(8);
+    expect(imagesToMake({ photoSource: "ai", photos: [{ url: "https://x/1" }] } as SiteContent, 10)).toBe(7);
+    expect(plannedSubjects("dentist", {} as SiteContent, 8)).toHaveLength(8);
+    expect(new Set(plannedSubjects("dentist", {} as SiteContent, 8)).size).toBe(8);
+  });
+});

@@ -57,6 +57,7 @@ img{max-width:100%;display:block}
 .sg-review-stars{letter-spacing:.1em;color:#f5a623;margin:0}
 .sg-credits{margin:0;padding:12px 16px;font:12px/1.4 system-ui,sans-serif;opacity:.6;text-align:center}
 .sg-credits a{color:inherit}
+.sg-source{margin:12px 0 0;font-size:12px;opacity:.65}
 `;
 
 const MAIN_SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://stacksgpt.com").replace(/\/+$/, "");
@@ -80,7 +81,8 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
   if (!code) return { fonts: null, css: "", body: "" };
   const lang = siteLanguage(content);
   const t = SITE_TEXT[lang];
-  const photos: PlacePhoto[] = [...(content.photos ?? []).map((p) => ({ url: p.url, alt: p.alt })), ...place.photos];
+  const own: PlacePhoto[] = (content.photos ?? []).map((p) => ({ url: p.url, alt: p.alt }));
+  const photos: PlacePhoto[] = content.photoSource === "ai" ? own : [...own, ...place.photos];
   const used = new Set<number>();
 
   const phone = content.contact.phone || place.phone || place.internationalPhone || "";
@@ -161,7 +163,8 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
             `<figure class="sg-review"><p class="sg-review-stars" aria-label="${r.rating} / 5">${"★".repeat(Math.round(r.rating))}</p><blockquote>${esc(r.text.slice(0, 420))}</blockquote><figcaption>${esc(r.author)}</figcaption></figure>`,
         )
         .join("");
-      return `<div class="${cls(a, "sg-reviews")}">${items}</div>`;
+      // Google asks for its reviews to be credited where they are shown.
+      return `<div class="${cls(a, "sg-reviews")}">${items}</div><p class="sg-source">${esc(t.reviewsFromGoogle)}</p>`;
     },
   };
 
@@ -171,6 +174,9 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
     parts[kind](attrs(raw)),
   );
   body = body.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (m, key: string) => tokens[key] ?? "");
+  // The brand mark: the owner's logo, or nothing (never a letter the AI made up).
+  const logo = content.logo ? `<img class="k-logo" src="${esc(content.logo.url)}" alt="">` : "";
+  body = body.replace(/<span class="k-mark"[^>]*>[\s\S]*?<\/span>/g, logo);
 
   // Google requires photo credits next to its photos.
   const credits = [...used]
@@ -179,7 +185,6 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
     .map((a) => (a.uri ? `<a href="${esc(a.uri)}" rel="noopener noreferrer">${esc(a.name)}</a>` : esc(a.name)));
   const notes = [
     credits.length ? `${esc(t.photos)}: ${[...new Set(credits)].join(", ")}` : "",
-    esc(fill(t.detailsFrom, { source: "Google Maps" })),
     `<a href="${MAIN_SITE}" rel="noopener">${esc(fill(t.madeWith, { brand: "StacksGPT" }))}</a>`,
     slug ? `<a href="${MAIN_SITE}/report?site=${encodeURIComponent(slug)}" rel="noopener nofollow">${esc(t.report)}</a>` : "",
   ].filter(Boolean);
@@ -205,7 +210,8 @@ export function shadowMarkup(place: Place, content: SiteContent, slug?: string, 
 
 /** The whole page as a document, for the editor's sandboxed preview frame. */
 export function customDocument(place: Place, content: SiteContent, page: PageKey = "home"): string {
-  const { fonts, css, body } = renderCustom(place, content, undefined, { page });
+  // Menu links name the page; the editor catches them and switches its own tabs.
+  const { fonts, css, body } = renderCustom(place, content, undefined, { page, link: (p) => `#sg-page-${p}` });
   const head = `${fonts ? `<link rel="stylesheet" href="${esc(fonts)}">` : ""}<style>${css}</style>`;
   const lang = siteLanguage(content);
   // No scripts can run: the frame has no allow-scripts, and the policy says so too.

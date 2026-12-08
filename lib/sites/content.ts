@@ -117,6 +117,15 @@ export const SiteContentSchema = z.object({
     .max(MAX_OWNER_PHOTOS)
     .optional(),
   /**
+   * "ai": the site shows only the pictures in `photos` (AI-made, or the
+   * owner's own), never the Google listing's, whose street and stair shots
+   * landed in the wrong places. Older sites leave it unset and still show
+   * Google photos after their own.
+   */
+  photoSource: z.literal("ai").optional(),
+  /** The owner's own logo (our Blob store). Without one, the site shows the name only, never a made-up mark. */
+  logo: z.object({ url: z.url().max(500) }).optional(),
+  /**
    * The page the AI designed and coded itself (HTML and CSS, sanitised on
    * save; see lib/sites/codegen.ts). When set, it is shown instead of the
    * building-block layout. Live Google parts are placeholders filled in on

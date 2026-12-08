@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, aiImagesEnabled, placesDemoMode } from "@/lib/env";
-import { imageSubject, imagesToMake, kindOf, makeImage, plannedSubjects, wantsImage } from "@/lib/sites/images";
+import { imageSubject, imagesToMake, kindOf, makeImage, plannedSubjects, wantsImage, type MadeImage } from "@/lib/sites/images";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
 import { isAddressOnly } from "@/lib/places/kind";
@@ -24,7 +24,7 @@ import { isPageId, isPageKey, pageHtml } from "@/lib/sites/pages";
 import { BRIEF_FIELDS } from "@/lib/sites/brief";
 import { readWebsite } from "@/lib/sites/website";
 import { changedParts } from "@/lib/sites/rules";
-import { documentText, isImage, readAttachments } from "@/lib/uploads";
+import { documentText, isImage, isOwnUpload, readAttachments } from "@/lib/uploads";
 import {
   addMessages,
   chatMessagesToday,
@@ -368,7 +368,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
       target: typeof target === "string" && target.trim() ? target.slice(0, 800) : undefined,
       documents,
       newPhotos: fresh,
-      photoKinds: await lookAtPhotos(place, kindOf(place, site.category)),
+      photoKinds: site.content.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category)),
       deadline: started + 265_000,
       page: isPageKey(page) ? page : "home",
     });
@@ -464,7 +464,7 @@ async function buildDesignInner(siteId: string, request?: string): Promise<ChatA
   const message = typeof request === "string" ? request.trim().slice(0, MAX_MESSAGE) : "";
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   const ownerTexts = [...history.filter((m) => m.role === "user").map((m) => m.text), message];
-  const photoKinds = await lookAtPhotos(place, kindOf(place, site.category));
+  const photoKinds = site.content.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category));
   const built = await buildPage({ place, category: site.category, content: site.content, ownerTexts, message, photoKinds, deadline: started + 265_000 });
   const next = built.ok ? { ...site.content, code: built.code } : null;
   if (next) await updateSiteContent(user.id, site.id, next);
@@ -512,7 +512,7 @@ async function buildSubpageInner(siteId: string, page: string): Promise<ChatActi
 
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   const ownerTexts = history.filter((m) => m.role === "user").map((m) => m.text);
-  const photoKinds = await lookAtPhotos(place, kindOf(place, site.category));
+  const photoKinds = site.content.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category));
   const built = await buildSubpage({ place, category: site.category, content: site.content, ownerTexts, page, photoKinds, deadline: started + 265_000 });
   const next = built.ok ? { ...site.content, code: built.code } : null;
   if (next) await updateSiteContent(user.id, site.id, next);
@@ -571,26 +571,80 @@ export async function prepareImagesAction(siteId: string): Promise<{ ok: true; a
   if (!site) return { ok: false, message: "This website could not be found." };
   const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
   if (!place) return { ok: true, added: 0, content: null };
-  const kinds = await lookAtPhotos(place, kindOf(place, site.category));
-  const count = imagesToMake(site.content, place.photos.length, kinds);
+  // A new site shows only AI-made pictures (and the owner's own), never Google's.
+  const firstBuild = !site.content.code && !(site.content.photos ?? []).some((p) => p.ai);
+  const planned: SiteContent = firstBuild ? { ...site.content, photoSource: "ai" } : site.content;
+  const kinds = firstBuild ? null : await lookAtPhotos(place, kindOf(place, site.category));
+  const count = imagesToMake(planned, place.photos.length, kinds);
   if (!count) return { ok: true, added: 0, content: null };
   const subjects = plannedSubjects(site.category, site.content, count);
-  const made = (
-    await Promise.all(
-      subjects.map((subject, i) =>
-        // Pictures still unfinished near the time limit are dropped, so the request ends in time.
-        Promise.race([
-          makeImage(site.id, place, site.category, site.content, subject, i === 0 ? "1536x1024" : "1024x1024").catch(() => null),
-          new Promise<null>((resolve) => setTimeout(() => resolve(null), Math.max(0, started + 250_000 - Date.now()))),
-        ]),
-      ),
-    )
-  ).filter((m) => m !== null);
-  if (!made.length) return { ok: true, added: 0, content: null };
+  // A few at a time: the image service turns away bursts (429).
+  const made: (MadeImage | null)[] = new Array(subjects.length).fill(null);
+  let nextIndex = 0;
+  const worker = async () => {
+    while (nextIndex < subjects.length && Date.now() - started < 200_000) {
+      const i = nextIndex++;
+      // Pictures still unfinished near the time limit are dropped, so the request ends in time.
+      made[i] = await Promise.race([
+        makeImage(site.id, place, site.category, site.content, subjects[i], i === 0 ? "1536x1024" : "1024x1024").catch(() => null),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), Math.max(0, started + 250_000 - Date.now()))),
+      ]);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  const pictures = made.filter((m): m is MadeImage => m !== null);
+  // With no pictures at all, the site falls back to the Google listing's photos.
+  if (!pictures.length) return { ok: true, added: 0, content: null };
   const own = site.content.photos ?? [];
-  const next: SiteContent = { ...site.content, photos: [...own, ...made].slice(0, MAX_OWNER_PHOTOS) };
+  const next: SiteContent = { ...planned, photos: [...own, ...pictures].slice(0, MAX_OWNER_PHOTOS) };
   await updateSiteContent(user.id, site.id, next);
-  return { ok: true, added: made.length, content: next };
+  return { ok: true, added: pictures.length, content: next };
+}
+
+/* ---------- Swapping one picture, or the logo ---------- */
+
+export type ImageSwapResult = { ok: true; content: SiteContent } | { ok: false; message: string };
+
+/**
+ * Replaces one picture on the site, or sets the logo, without the AI
+ * rewriting the page: every place that shows that picture changes at once.
+ * `target` is the picture's current address (it must be one of the site's
+ * own pictures) or "logo". `upload` is a file the owner uploaded; without
+ * it, the AI makes a new picture, from `describe` when given.
+ */
+export async function swapImageAction(siteId: string, target: string, change: { upload?: string; describe?: string }): Promise<ImageSwapResult> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "This website could not be found." };
+  const upload = change?.upload;
+  if (upload !== undefined && !isOwnUpload(upload, site.id)) return { ok: false, message: "That file could not be used. Please upload it again." };
+
+  if (target === "logo") {
+    if (!upload) return { ok: false, message: "Please upload your logo." };
+    const next: SiteContent = { ...site.content, logo: { url: upload } };
+    await updateSiteContent(user.id, site.id, next);
+    return { ok: true, content: next };
+  }
+
+  const photos = site.content.photos ?? [];
+  const index = photos.findIndex((p) => p.url === target);
+  if (index < 0) return { ok: false, message: "This picture comes from your Google listing. Ask in chat to use another picture here." };
+  let replacement: NonNullable<SiteContent["photos"]>[number];
+  if (upload) {
+    replacement = { url: upload, alt: photos[index].alt };
+  } else {
+    if (!aiImagesEnabled) return { ok: false, message: "AI pictures are not switched on yet." };
+    const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
+    if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
+    const describe = typeof change?.describe === "string" ? change.describe.trim().slice(0, 300) : "";
+    const subject = describe ? imageSubject(describe) : photos[index].alt || "a welcoming detail of the business";
+    const made = await makeImage(site.id, place, site.category, site.content, subject, index === 0 ? "1536x1024" : "1024x1024");
+    if (!made) return { ok: false, message: "Sorry, the new picture could not be made. Please try again." };
+    replacement = made;
+  }
+  const next: SiteContent = { ...site.content, photos: photos.map((p, i) => (i === index ? replacement : p)) };
+  await updateSiteContent(user.id, site.id, next);
+  return { ok: true, content: next };
 }
 
 /* ---------- Enquiries ---------- */
