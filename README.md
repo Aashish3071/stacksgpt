@@ -88,6 +88,10 @@ npm run db:migrate
 npm run dev
 ```
 
+On Vercel, production deploys apply new migrations themselves before the
+build (`vercel-build` runs `scripts/migrate.mjs` with the project's
+`DATABASE_URL`); a failed migration stops the deploy. Preview builds skip it.
+
 Without `GOOGLE_MAPS_API_KEY` the builder uses three sample businesses. In
 development, `AI_FAKE=1` swaps FreeModel for a stand-in that spends no tokens
 and handles a few chat requests; set `FREEMODEL_API_KEY` only in production,
