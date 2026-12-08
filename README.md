@@ -119,6 +119,8 @@ cannot reserve capacity.
 | Environment variable | Default daily limit |
 | --- | ---: |
 | `STACKS_DAILY_AI_LIMIT` | 300 completion attempts |
+| `STACKS_DAILY_IMAGES_LIMIT` | 100 image generation attempts |
+| `STACKS_DAILY_WEBSITE_FETCH_LIMIT` | 500 outbound page and image downloads |
 | `STACKS_DAILY_PLACES_SEARCH_LIMIT` | 500 searches |
 | `STACKS_DAILY_PLACES_DETAILS_LIMIT` | 2,000 detail requests |
 | `STACKS_DAILY_PLACES_PHOTO_LIMIT` | 5,000 photo requests |

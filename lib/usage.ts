@@ -5,6 +5,8 @@ import { serviceUsage } from "@/lib/db/schema";
 
 const defaults = {
   ai: 300,
+  images: 100,
+  website_fetch: 500,
   places_search: 500,
   places_details: 2_000,
   places_photo: 5_000,
