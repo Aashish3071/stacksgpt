@@ -205,7 +205,8 @@
   .builder-landing .mobile-menu-group > a { display: flex; min-height: 44px; align-items: center; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; color: #fff; font-size: 15px; font-weight: 650; text-decoration: none; }
   .builder-landing .mobile-menu-panel > a:hover, .builder-landing .mobile-menu-panel > a:focus-visible { background: rgba(255,255,255,.12); outline: none; }
   .builder-landing .mobile-menu-group > a:hover, .builder-landing .mobile-menu-group > a:focus-visible { background: rgba(255,255,255,.12); outline: none; }
-  .builder-landing .mobile-menu-group > a.mobile-menu-signin { border-color: #ffffff75; background: #ffffff0d; font-weight: 750; }
+  .builder-landing .mobile-menu-group > a.mobile-menu-signin { min-height: 44px; padding-left: 10px; color: #fff; font-weight: 650; }
+  .builder-landing .mobile-menu-group > a.mobile-menu-signin:hover, .builder-landing .mobile-menu-group > a.mobile-menu-signin:focus-visible { background: rgba(255,255,255,.12); text-decoration: underline; text-underline-offset: 4px; }
   .builder-landing .mobile-menu-group > a.mobile-menu-cta { justify-content: center; margin-top: 3px; background: #fff; color: #30216f; font-weight: 800; }
   .builder-landing .mobile-menu-group > a[aria-current="page"] { box-shadow: inset 3px 0 #b9f6cf; }
 }
