@@ -23,6 +23,8 @@ type Props = {
   slug?: string;
   /** In the editor: marks each part of the page so the owner can click it and comment. */
   editable?: boolean;
+  /** "Made with StacksGPT" in the footer; paid plans remove it. */
+  badge?: boolean;
 };
 
 const MAIN_SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://stacksgpt.com").replace(/\/+$/, "");
@@ -53,7 +55,7 @@ function ActionA({ a, className }: { a: ActionLink; className: string }) {
   );
 }
 
-export function SiteView({ place, content, category, slug, editable }: Props) {
+export function SiteView({ place, content, category, slug, editable, badge = true }: Props) {
   const ed = (id: string) => (editable ? { "data-edit": id } : {});
   const palette = content.theme.accent ? paletteFromAccent(content.theme.accent) : PALETTES[content.theme.palette];
   const cat = CATEGORIES[category];
@@ -562,9 +564,11 @@ export function SiteView({ place, content, category, slug, editable }: Props) {
             </p>
             <p className="sg-foot-links">
               <span>{fill(t.detailsFrom, { source: "Google Maps" })}</span>
-              <a href={MAIN_SITE} target="_blank" rel="noopener">
-                {fill(t.madeWith, { brand: "StacksGPT" })}
-              </a>
+              {badge && (
+                <a href={MAIN_SITE} target="_blank" rel="noopener">
+                  {fill(t.madeWith, { brand: "StacksGPT" })}
+                </a>
+              )}
               {slug && (
                 <a href={`${MAIN_SITE}/report?site=${slug}`} target="_blank" rel="noopener nofollow">
                   {t.report}

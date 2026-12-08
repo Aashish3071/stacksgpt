@@ -3619,3 +3619,8 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .enq-item time { color: #8a8173; font-size: 0.8rem; }
 .enq-message { margin: 0.7rem 0 0.9rem; white-space: pre-wrap; line-height: 1.55; }
 .enq-actions { margin: 0; }
+
+/* ---------- second language (Pro) ---------- */
+.st-lang-card { display: grid; gap: 14px; }
+.st-lang-card p { margin: 0; }
+.st-lang-actions { display: flex; flex-wrap: wrap; gap: 10px; }

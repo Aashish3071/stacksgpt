@@ -176,6 +176,11 @@ export function PublishPanel(props: Props) {
               {t.ownDomain}
               <Icon name="chevronRight" size={14} />
             </a>
+            <a className="pub-domain" href={`/studio/sites/${siteId}/languages`}>
+              <Icon name="globe" size={16} />
+              {all.languages.link}
+              <Icon name="chevronRight" size={14} />
+            </a>
           </div>
           <div className="pub-foot">
             <span>{t.publishedOn.replace("{date}", new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(live.publishedAt)))}</span>

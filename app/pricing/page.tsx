@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
 import { PRICING } from "@/lib/i18n/pricing";
 import { getLocale } from "@/lib/i18n/server";
+import { currencyFor, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
+import { paidSiteCount } from "@/lib/sites/store";
 import { CONTACT_EMAIL, SITE_NAME, siteUrl } from "../site";
 import "./pricing.css";
 
@@ -15,36 +18,59 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+export const dynamic = "force-dynamic";
+
+/** Founding places left, or null when the database cannot be reached. */
+async function foundingLeft(): Promise<number | null> {
+  try {
+    return Math.max(0, FOUNDING_SPOTS - (await paidSiteCount()));
+  } catch (error) {
+    console.error("Founding count failed", error);
+    return null;
+  }
+}
+
 export default async function PricingPage() {
   const locale = await getLocale();
   const copy = PRICING[locale];
+  const currency = currencyFor((await headers()).get("x-vercel-ip-country"), locale);
   const money = new Intl.NumberFormat(locale, {
-    style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", maximumFractionDigits: 0,
+    style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0,
   });
+  const left = await foundingLeft();
+  const ask = (name: string) => (
+    <a className="pricing-action" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`StacksGPT ${name}`)}`}>{copy.ask}</a>
+  );
   const plans = [
     {
-      name: "Free Preview",
+      name: PLANS.free.name,
       monthly: 0,
-      yearly: null,
+      yearly: null as number | null,
       features: copy.free,
-      action: <Link className="pricing-action" href="/studio/new">{copy.preview}</Link>,
+      action: <Link className="pricing-action" href="/studio/new">{copy.start}</Link>,
     },
     {
-      name: "Website",
-      monthly: 12,
-      yearly: 120,
-      features: copy.website,
+      name: PLANS.starter.name,
+      monthly: PRICES.starter[currency].monthly,
+      yearly: PRICES.starter[currency].yearly,
+      features: copy.starter,
       featured: true,
-      action: <a className="pricing-action" href={`mailto:${CONTACT_EMAIL}?subject=StacksGPT%20Website`}>{copy.ask}</a>,
+      status: copy.popular,
+      action: ask(PLANS.starter.name),
     },
     {
-      name: "Website Plus",
-      monthly: 19,
-      yearly: 190,
-      features: copy.plus,
-      status: copy.comingSoon,
+      name: PLANS.pro.name,
+      monthly: PRICES.pro[currency].monthly,
+      yearly: PRICES.pro[currency].yearly,
+      features: copy.pro,
+      action: ask(PLANS.pro.name),
     },
   ];
+  const founding = left === null
+    ? copy.foundingAll.replace("{total}", String(FOUNDING_SPOTS))
+    : left > 0
+      ? copy.founding.replace("{total}", String(FOUNDING_SPOTS)).replace("{left}", String(left))
+      : null;
 
   return (
     <div className="builder-landing pricing-page" lang={locale}>
@@ -58,6 +84,7 @@ export default async function PricingPage() {
           </div>
         </section>
         <section className="wrap pricing-offers" aria-label={copy.title}>
+          {founding && <p className="pricing-founding">{founding}</p>}
           <div className="pricing-grid">
             {plans.map((plan) => (
               <article className={`pricing-card${plan.featured ? " pricing-featured" : ""}`} key={plan.name}>
@@ -76,7 +103,7 @@ export default async function PricingPage() {
               </article>
             ))}
           </div>
-          <p className="pricing-note">USD · {copy.forthcoming}</p>
+          <p className="pricing-note">{currency} · {copy.forthcoming}</p>
         </section>
       </main>
       <MarketingFooter locale={locale} pricing />

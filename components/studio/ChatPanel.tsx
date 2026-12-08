@@ -251,6 +251,11 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
   function buildText(state: BuildState): string {
     const step = state.steps[state.next];
     const pages = state.steps.filter((s) => s !== "images");
+    if (step?.startsWith("tr:")) {
+      const tr = state.steps.filter((s) => s.startsWith("tr:"));
+      const name = (all.editor.pages as Record<string, string>)[step.slice(3)] ?? step.slice(3);
+      return t.translatingPage.replace("{page}", name).replace("{n}", String(tr.indexOf(step) + 1)).replace("{total}", String(tr.length));
+    }
     if (!step || step === "images" || step === "home") return t.designing;
     const name = (all.editor.pages as Record<string, string>)[step] ?? step;
     return t.designingPage

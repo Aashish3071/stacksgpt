@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { and, count, desc, eq, gt, isNotNull, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
+import { activePlan, monthStart, type Plan } from "@/lib/plans";
 import { SiteContentSchema, type CategoryId, type SiteContent } from "./content";
 
 export type Published = { content: SiteContent; category: CategoryId; at: Date };
@@ -16,6 +17,8 @@ export type SiteRecord = {
   published: Published | null;
   customDomain: string | null;
   customDomainVerified: boolean;
+  /** The plan in force now (an expired paid plan counts as Free). */
+  plan: Plan;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -39,6 +42,7 @@ function toRecord(row: typeof schema.site.$inferSelect): SiteRecord {
     published,
     customDomain: row.customDomain,
     customDomainVerified: Boolean(row.customDomainVerifiedAt),
+    plan: activePlan(row),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -166,7 +170,7 @@ export async function slugTaken(slug: string, exceptSiteId?: string): Promise<bo
 }
 
 /** The live version of a site, for the public page. */
-export type PublishedSite = { id: string; placeId: string; slug: string; published: Published; domain: string | null };
+export type PublishedSite = { id: string; placeId: string; slug: string; published: Published; domain: string | null; plan: Plan };
 
 /** A published site by its StacksGPT address, or by its verified own domain. */
 export async function getPublishedSite(key: { slug: string } | { domain: string }): Promise<PublishedSite | null> {
@@ -182,12 +186,15 @@ export async function getPublishedSite(key: { slug: string } | { domain: string 
   if (!row) return null;
   const record = toRecord(row);
   if (!record.published || !record.slug) return null;
+  if ("domain" in key && !record.plan.customDomain) return null;
   return {
     id: record.id,
     placeId: record.placeId,
     slug: record.slug,
     published: record.published,
-    domain: record.customDomainVerified ? record.customDomain : null,
+    // A lapsed plan keeps the site live on its StacksGPT address, but not on the owner's domain.
+    domain: record.customDomainVerified && record.plan.customDomain ? record.customDomain : null,
+    plan: record.plan,
   };
 }
 
@@ -299,5 +306,20 @@ export async function chatMessagesToday(userId: string): Promise<number> {
     .from(schema.siteMessage)
     .innerJoin(schema.site, eq(schema.site.id, schema.siteMessage.siteId))
     .where(and(eq(schema.site.userId, userId), eq(schema.siteMessage.role, "user"), gt(schema.siteMessage.createdAt, since)));
+  return row?.n ?? 0;
+}
+
+/** Owner messages to the AI on one site since the start of this month. */
+export async function editsThisMonth(siteId: string): Promise<number> {
+  const [row] = await getDb()
+    .select({ n: count() })
+    .from(schema.siteMessage)
+    .where(and(eq(schema.siteMessage.siteId, siteId), eq(schema.siteMessage.role, "user"), gt(schema.siteMessage.createdAt, monthStart())));
+  return row?.n ?? 0;
+}
+
+/** Sites on a paid plan, for the founding offer's spots left. */
+export async function paidSiteCount(): Promise<number> {
+  const [row] = await getDb().select({ n: count() }).from(schema.site).where(ne(schema.site.plan, "free"));
   return row?.n ?? 0;
 }

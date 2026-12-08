@@ -1,10 +1,10 @@
 import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { env } from "@/lib/env";
-import { isPageId, pageHtml } from "./pages";
+import { isPageId, pageHtml, PAGE_KEYS, type PageKey } from "./pages";
 import { PAGE_IDS, type PageId } from "./content";
 import type { SiteContent } from "./content";
-import { buildHome, buildOnePage, prepareImages } from "./build-steps";
+import { buildHome, buildOnePage, prepareImages, translateOne } from "./build-steps";
 import { addMessages, getOwnedSite, updateSiteContent } from "./store";
 
 /**
@@ -16,7 +16,8 @@ import { addMessages, getOwnedSite, updateSiteContent } from "./store";
  * (its tab offers to build it later).
  */
 
-export type Step = "images" | "home" | PageId;
+/** "tr:home", "tr:services"…: translate that page into the site's second language (Pro). */
+export type Step = "images" | "home" | PageId | `tr:${PageKey}`;
 export type BuildJob = NonNullable<SiteContent["job"]>;
 export type StepCall = { userId: string; siteId: string; jobId: string; index: number; attempt: number };
 
@@ -25,6 +26,16 @@ export const JOB_STALE_MS = 6 * 60_000;
 
 export function stepsFor(page?: PageId): Step[] {
   return page ? [page] : ["images", "home", ...PAGE_IDS];
+}
+
+/** Steps that translate these pages into the second language. */
+export function translateSteps(pages: PageKey[]): Step[] {
+  return pages.map((p) => `tr:${p}` as const);
+}
+
+function translateTarget(step: string): PageKey | null {
+  const page = step.startsWith("tr:") ? step.slice(3) : "";
+  return (PAGE_KEYS as string[]).includes(page) ? (page as PageKey) : null;
 }
 
 export function newJob(steps: Step[], request?: string): BuildJob {
@@ -92,6 +103,10 @@ export async function runStep(call: StepCall): Promise<void> {
         ok = result.content !== null;
         if (!ok && lastTry) stop = true;
       }
+    } else if (translateTarget(step)) {
+      const result = await translateOne(userId, siteId, translateTarget(step)!);
+      ok = result === "done";
+      if (result === "stop") stop = true;
     } else if (isPageId(step)) {
       const result = await buildOnePage(userId, siteId, step, !lastTry);
       const fresh = await getOwnedSite(userId, siteId);

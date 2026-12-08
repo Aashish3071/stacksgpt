@@ -128,6 +128,18 @@
 }
 .pricing-featured .pricing-action:hover { background: var(--blue-dark); }
 
+.pricing-founding {
+  max-width: 720px;
+  margin: 0 auto 20px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+
 .pricing-note {
   margin: 20px 0 0;
   color: var(--muted);

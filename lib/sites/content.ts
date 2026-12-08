@@ -164,6 +164,19 @@ export const SiteContentSchema = z.object({
         .optional(),
     })
     .optional(),
+  /**
+   * Pro plan: the site in a second language. Each page's HTML translated by
+   * the AI (same CSS and layout); pages not translated yet show in the main
+   * language. Shown at /{language}/… on the published site.
+   */
+  second: z
+    .object({
+      language: z.enum(LANGUAGE_IDS),
+      pages: z
+        .array(z.object({ id: z.enum(["home", ...PAGE_IDS]), html: z.string().max(MAX_CODE_HTML) }))
+        .max(PAGE_IDS.length + 1),
+    })
+    .optional(),
   /** The order of the page's middle sections, as the AI arranged them. Missing means the default. */
   order: z.array(z.enum(ORDER_IDS)).max(ORDER_IDS.length).optional(),
   sections: z.object(Object.fromEntries(SECTION_IDS.map((id) => [id, z.boolean()])) as Record<SectionId, z.ZodBoolean>),
