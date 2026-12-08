@@ -151,6 +151,7 @@ footer{padding:40px 0;color:var(--muted);font-size:14px;border-top:1px solid var
 <section class="wrap hero" data-part="hero"><div><h1>Care that feels <em>personal</em></h1><p>{{name}} in {{area}}. Come in, ask anything, and leave knowing exactly what happens next.</p><div class="meta"><sg-open></sg-open><sg-rating></sg-rating></div></div><sg-photo n="0" class="pic"></sg-photo></section>
 <section class="wrap band" data-part="reviews"><h2>In their words</h2><sg-reviews limit="2"></sg-reviews></section>
 <section class="wrap band" data-part="visit"><h2>Visit</h2><div><p class="big">{{address}}</p><sg-hours></sg-hours><p><a href="{{directions_href}}">Get directions</a></p></div></section>
+<section class="wrap band" data-part="contact"><h2>Ask us anything</h2><sg-enquiry></sg-enquiry></section>
 </main>
 <footer class="wrap" data-part="footer">© {{year}} {{name}}</footer>
 ===END===`;

@@ -490,3 +490,13 @@ export async function prepareImagesAction(siteId: string): Promise<{ ok: true; a
   await updateSiteContent(user.id, site.id, next);
   return { ok: true, added: made.length, content: next };
 }
+
+/* ---------- Enquiries ---------- */
+
+/** Switches the email for each new enquiry on or off. Takes effect at once, without publishing. */
+export async function setEnquiryEmailsAction(siteId: string, on: boolean): Promise<boolean> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return false;
+  return updateSiteContent(user.id, site.id, { ...site.content, alerts: { enquiryEmails: Boolean(on) } });
+}

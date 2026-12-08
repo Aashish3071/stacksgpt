@@ -12,6 +12,9 @@ import { useI18n } from "./I18n";
  * "Business details"). Answers are the owner's own facts, so the AI may put
  * their prices, years and team on the site. Everything is optional.
  */
+/** The order the questions are shown in, for their numbers. */
+const ORDER: BriefField[] = ["services", "years", "booking", "team", "different", "tone"];
+
 export function BriefPanel(props: {
   siteId: string;
   brief: Brief | undefined;
@@ -45,7 +48,10 @@ export function BriefPanel(props: {
 
   const field = (f: BriefField, label: string, hint: string, rows = 0) => (
     <label className="brief-field">
-      <span className="brief-label">{label}</span>
+      <span className="brief-label">
+        <span className="brief-num" aria-hidden>{String(ORDER.indexOf(f) + 1).padStart(2, "0")}</span>
+        {label}
+      </span>
       {rows ? <textarea rows={rows} value={values[f]} onChange={set(f)} maxLength={f === "services" ? 1500 : 800} /> : <input value={values[f]} onChange={set(f)} maxLength={300} />}
       <span className="brief-hint">{hint}</span>
     </label>
@@ -61,10 +67,8 @@ export function BriefPanel(props: {
         }}
       >
         <header>
-          <span className="brief-icon" aria-hidden>
-            <Icon name="sparkle" size={18} />
-          </span>
           <div>
+            <p className="brief-eyebrow">{t.eyebrow}</p>
             <h2 id="brief-title">{t.title}</h2>
             <p>{t.lead}</p>
           </div>
@@ -83,7 +87,10 @@ export function BriefPanel(props: {
           {field("team", t.team, t.teamHint, 2)}
           {field("different", t.different, t.differentHint, 2)}
           <div className="brief-field">
-            <span className="brief-label">{t.tone}</span>
+            <span className="brief-label">
+              <span className="brief-num" aria-hidden>06</span>
+              {t.tone}
+            </span>
             <div className="brief-chips">
               {t.tones.map((tone) => (
                 <button
@@ -99,7 +106,10 @@ export function BriefPanel(props: {
             </div>
           </div>
           <label className="brief-field">
-            <span className="brief-label">{t.website}</span>
+            <span className="brief-label">
+              <span className="brief-num" aria-hidden>07</span>
+              {t.website}
+            </span>
             <input value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={500} placeholder="www.example.com" inputMode="url" />
             <span className="brief-hint">{t.websiteHint}</span>
           </label>
@@ -111,15 +121,15 @@ export function BriefPanel(props: {
         )}
         <footer>
           {props.firstRun ? (
-            <button type="button" className="st-btn st-btn-ghost" disabled={busy} onClick={() => void submit({ ...EMPTY_BRIEF })}>
+            <button type="button" className="brief-skip" disabled={busy} onClick={() => void submit({ ...EMPTY_BRIEF })}>
               {t.skip}
             </button>
           ) : (
-            <button type="button" className="st-btn st-btn-ghost" disabled={busy} onClick={props.onCancel}>
+            <button type="button" className="brief-skip" disabled={busy} onClick={props.onCancel}>
               {t.cancel}
             </button>
           )}
-          <button type="submit" className="st-btn st-btn-primary" disabled={busy}>
+          <button type="submit" className="brief-go" disabled={busy}>
             {busy ? (
               <>
                 <span className="st-spinner" aria-hidden /> {t.saving}

@@ -154,6 +154,8 @@ export const SiteContentSchema = z.object({
       website: z.object({ url: z.string().max(500), title: text(200), text: z.string().max(8000) }).optional(),
     })
     .optional(),
+  /** Emails to the owner. Missing means on. */
+  alerts: z.object({ enquiryEmails: z.boolean() }).optional(),
   /**
    * Set only on test sites made in the model lab (/studio/lab), which are
    * hidden from the dashboard. Which model built it, how long it took, and

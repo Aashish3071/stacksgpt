@@ -80,6 +80,11 @@ export type SiteText = {
   navLabel: string;
   factsLabel: string;
   barLabel: string;
+  formName: string;
+  formContact: string;
+  formMessage: string;
+  formSend: string;
+  formSent: string;
 };
 
 export const SITE_TEXT: Record<LanguageId, SiteText> = {
@@ -118,6 +123,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "Sections",
     factsLabel: "At a glance",
     barLabel: "Quick actions",
+    formName: "Your name",
+    formContact: "Email or phone",
+    formMessage: "Your message",
+    formSend: "Send message",
+    formSent: "Thank you. Your message has been sent, and we will get back to you soon.",
   },
   es: {
     call: "Llamar ahora",
@@ -154,6 +164,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "Secciones",
     factsLabel: "De un vistazo",
     barLabel: "Acciones rápidas",
+    formName: "Su nombre",
+    formContact: "Correo o teléfono",
+    formMessage: "Su mensaje",
+    formSend: "Enviar mensaje",
+    formSent: "Gracias. Su mensaje se ha enviado y le responderemos pronto.",
   },
   fr: {
     call: "Appeler",
@@ -190,6 +205,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "Sections",
     factsLabel: "En bref",
     barLabel: "Actions rapides",
+    formName: "Votre nom",
+    formContact: "E-mail ou téléphone",
+    formMessage: "Votre message",
+    formSend: "Envoyer le message",
+    formSent: "Merci. Votre message a bien été envoyé, nous vous répondrons rapidement.",
   },
   de: {
     call: "Jetzt anrufen",
@@ -226,6 +246,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "Bereiche",
     factsLabel: "Auf einen Blick",
     barLabel: "Schnellaktionen",
+    formName: "Ihr Name",
+    formContact: "E-Mail oder Telefon",
+    formMessage: "Ihre Nachricht",
+    formSend: "Nachricht senden",
+    formSent: "Vielen Dank. Ihre Nachricht wurde gesendet, wir melden uns bald bei Ihnen.",
   },
   it: {
     call: "Chiama ora",
@@ -262,6 +287,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "Sezioni",
     factsLabel: "In breve",
     barLabel: "Azioni rapide",
+    formName: "Il suo nome",
+    formContact: "Email o telefono",
+    formMessage: "Il suo messaggio",
+    formSend: "Invia messaggio",
+    formSent: "Grazie. Il suo messaggio è stato inviato e le risponderemo presto.",
   },
   pt: {
     call: "Ligar agora",
@@ -298,6 +328,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "Secções",
     factsLabel: "Em resumo",
     barLabel: "Ações rápidas",
+    formName: "O seu nome",
+    formContact: "Email ou telefone",
+    formMessage: "A sua mensagem",
+    formSend: "Enviar mensagem",
+    formSent: "Obrigado. A sua mensagem foi enviada e responderemos em breve.",
   },
   nl: {
     call: "Bel nu",
@@ -334,6 +369,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "Onderdelen",
     factsLabel: "In het kort",
     barLabel: "Snelle acties",
+    formName: "Uw naam",
+    formContact: "E-mail of telefoon",
+    formMessage: "Uw bericht",
+    formSend: "Bericht versturen",
+    formSent: "Dank u. Uw bericht is verstuurd, we nemen snel contact met u op.",
   },
   pl: {
     call: "Zadzwoń",
@@ -370,6 +410,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "Sekcje",
     factsLabel: "W skrócie",
     barLabel: "Szybkie akcje",
+    formName: "Imię i nazwisko",
+    formContact: "E-mail lub telefon",
+    formMessage: "Twoja wiadomość",
+    formSend: "Wyślij wiadomość",
+    formSent: "Dziękujemy. Wiadomość została wysłana, wkrótce się odezwiemy.",
   },
   tr: {
     call: "Hemen ara",
@@ -406,6 +451,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "Bölümler",
     factsLabel: "Bir bakışta",
     barLabel: "Hızlı işlemler",
+    formName: "Adınız",
+    formContact: "E-posta veya telefon",
+    formMessage: "Mesajınız",
+    formSend: "Mesaj gönder",
+    formSent: "Teşekkürler. Mesajınız gönderildi, en kısa sürede size dönüş yapacağız.",
   },
   ar: {
     call: "اتصل الآن",
@@ -442,6 +492,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "الأقسام",
     factsLabel: "لمحة سريعة",
     barLabel: "إجراءات سريعة",
+    formName: "اسمك",
+    formContact: "البريد الإلكتروني أو الهاتف",
+    formMessage: "رسالتك",
+    formSend: "إرسال الرسالة",
+    formSent: "شكرًا لك. تم إرسال رسالتك وسنرد عليك قريبًا.",
   },
   hi: {
     call: "अभी कॉल करें",
@@ -478,6 +533,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "भाग",
     factsLabel: "एक नज़र में",
     barLabel: "त्वरित कार्य",
+    formName: "आपका नाम",
+    formContact: "ईमेल या फ़ोन",
+    formMessage: "आपका संदेश",
+    formSend: "संदेश भेजें",
+    formSent: "धन्यवाद। आपका संदेश भेज दिया गया है, हम जल्द ही आपसे संपर्क करेंगे।",
   },
   id: {
     call: "Telepon sekarang",
@@ -514,6 +574,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "Bagian",
     factsLabel: "Sekilas",
     barLabel: "Aksi cepat",
+    formName: "Nama Anda",
+    formContact: "Email atau telepon",
+    formMessage: "Pesan Anda",
+    formSend: "Kirim pesan",
+    formSent: "Terima kasih. Pesan Anda sudah terkirim dan kami akan segera membalas.",
   },
   ja: {
     call: "電話する",
@@ -550,6 +615,11 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     navLabel: "セクション",
     factsLabel: "概要",
     barLabel: "クイック操作",
+    formName: "お名前",
+    formContact: "メールまたは電話番号",
+    formMessage: "メッセージ",
+    formSend: "送信する",
+    formSent: "ありがとうございます。メッセージを送信しました。折り返しご連絡いたします。",
   },
 };
 
