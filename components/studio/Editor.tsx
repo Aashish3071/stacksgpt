@@ -36,6 +36,7 @@ type Props = {
   aiEnabled: boolean;
   /** File storage is set up, so chat can take photos and documents. */
   uploadsEnabled?: boolean;
+  uploadsPresigned?: boolean;
   initialMessages: MessageRecord[];
   initialSlug: string | null;
   initialLive: PublishState | null;
@@ -338,6 +339,7 @@ export function Editor(props: Props) {
               build={build}
               page={page}
               uploads={props.uploadsEnabled}
+              presigned={props.uploadsPresigned}
             />
           </div>
         </aside>

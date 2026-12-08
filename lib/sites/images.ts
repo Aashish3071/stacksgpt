@@ -199,7 +199,7 @@ export async function makeImage(
     return { url: `${env.appUrl}/demo/${demo}.svg`, alt, ai: true };
   }
   const prompt = imagePrompt(place, category, content, subject);
-  if (!env.freemodelApiKey || !env.blobToken) return null;
+  if (!env.freemodelApiKey || !(env.blobToken || env.blobStoreId)) return null;
   for (let attempt = 0; attempt < 2; attempt++) {
     const bytes = await requestImage(attempt ? `${prompt} Keep it simple and clearly about this business.` : prompt, size).catch(() => null);
     if (!bytes || bytes.length < 1000) continue;
@@ -207,7 +207,8 @@ export async function makeImage(
     const blob = await put(`sites/${siteId}/ai-${randomBytes(6).toString("hex")}.${ext}`, bytes, {
       access: "public",
       contentType: type,
-      token: env.blobToken,
+      // Without a token the SDK signs in with Vercel OIDC and BLOB_STORE_ID.
+      ...(env.blobToken ? { token: env.blobToken } : {}),
     }).catch((error) => {
       console.error("Could not keep the AI image:", error);
       return null;

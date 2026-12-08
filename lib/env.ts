@@ -45,13 +45,19 @@ export const env = {
   // Vercel Blob store for files owners attach in chat (photos, documents).
   // Vercel sets this when a Blob store is connected to the project.
   blobToken: blobToken(),
+  // Newer Blob stores have no token: the app signs in with Vercel's OIDC
+  // token (set per request on Vercel) and this store id.
+  blobStoreId: read("BLOB_STORE_ID"),
   isProduction: process.env.NODE_ENV === "production",
   // Accounts that may use the model lab (/studio/lab), comma-separated emails.
   labEmails: (read("LAB_EMAILS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean),
 };
 
 /** Attaching photos and documents in chat needs a Blob store. */
-export const uploadsEnabled = Boolean(blobToken());
+export const uploadsEnabled = Boolean(blobToken() || read("BLOB_STORE_ID"));
+
+/** True when the store has no read-write token, so uploads use presigned URLs. */
+export const blobPresigned = !blobToken() && Boolean(read("BLOB_STORE_ID"));
 
 /** Google sign-in is offered only when both OAuth values are present. */
 export const googleSignInEnabled = Boolean(env.googleClientId && env.googleClientSecret);
@@ -90,4 +96,4 @@ export function requireEnv(value: string | undefined, name: string): string {
  * Blob store), since the image service's own links expire. FREEMODEL_IMAGES=off
  * switches them off.
  */
-export const aiImagesEnabled = aiFake || Boolean(read("FREEMODEL_API_KEY") && blobToken()) && read("FREEMODEL_IMAGES") !== "off";
+export const aiImagesEnabled = aiFake || Boolean(read("FREEMODEL_API_KEY") && (blobToken() || read("BLOB_STORE_ID"))) && read("FREEMODEL_IMAGES") !== "off";
