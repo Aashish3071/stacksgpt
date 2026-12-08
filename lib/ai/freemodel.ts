@@ -101,7 +101,7 @@ export type TextResult = { ok: true; text: string } | { ok: false; reason: strin
  */
 export async function completeText(
   messages: ChatMessage[],
-  options: { maxTokens: number; temperature: number; deadline: number; images?: string[] },
+  options: { maxTokens: number; temperature: number; deadline: number; images?: string[]; model?: string },
 ): Promise<TextResult> {
   if (aiFake) return { ok: true, text: await fakeCompletion(messages) };
   if (!env.freemodelApiKey) return { ok: false, reason: "no API key" };
@@ -116,7 +116,7 @@ export async function completeText(
       const res = await fetch(`${env.freemodelBaseUrl}/chat/completions`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${env.freemodelApiKey}` },
-        body: JSON.stringify({ model: env.freemodelModel, max_tokens: maxTokens, temperature: options.temperature, messages: wire, stream: true }),
+        body: JSON.stringify({ model: options.model ?? env.freemodelModel, max_tokens: maxTokens, temperature: options.temperature, messages: wire, stream: true }),
         signal: controller.signal,
         cache: "no-store",
       });
@@ -190,5 +190,26 @@ export function extractJson(text: string): unknown {
     return JSON.parse(text.slice(start, end + 1));
   } catch {
     return null;
+  }
+}
+
+/**
+ * The model ids FreeModel offers, for the model lab. Empty when the list
+ * cannot be read (no key, or the service is down).
+ */
+export async function listModels(): Promise<string[]> {
+  if (aiFake) return ["fake-model-a", "fake-model-b"];
+  if (!env.freemodelApiKey) return [];
+  try {
+    const res = await fetch(`${env.freemodelBaseUrl}/models`, {
+      headers: { authorization: `Bearer ${env.freemodelApiKey}` },
+      signal: AbortSignal.timeout(15_000),
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as { data?: { id?: unknown }[] };
+    return (data.data ?? []).map((m) => m.id).filter((id): id is string => typeof id === "string").sort();
+  } catch {
+    return [];
   }
 }

@@ -137,6 +137,23 @@ export const SiteContentSchema = z.object({
   language: z.enum(LANGUAGE_IDS).optional(),
   /** Whether the first draft came from the language model or from the category template. */
   source: z.enum(["ai", "template"]),
+  /**
+   * Set only on test sites made in the model lab (/studio/lab), which are
+   * hidden from the dashboard. Which model built it, how long it took, and
+   * the owner's blind score.
+   */
+  lab: z
+    .object({
+      run: z.string().max(40),
+      benchmark: z.string().max(120),
+      model: z.string().max(80),
+      status: z.enum(["waiting", "built", "failed"]),
+      seconds: z.number().min(0).max(1000).optional(),
+      reason: z.string().max(300).optional(),
+      score: z.number().int().min(1).max(10).optional(),
+      note: z.string().max(500).optional(),
+    })
+    .optional(),
 });
 
 export type SiteContent = z.infer<typeof SiteContentSchema>;
