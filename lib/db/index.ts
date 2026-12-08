@@ -14,6 +14,8 @@ export function getDb(): Db {
     const client = postgres(requireEnv(env.databaseUrl, "DATABASE_URL"), {
       max: env.isProduction ? 5 : 2,
       prepare: false,
+      // Fail fast instead of waiting when the database or its pooler is full.
+      connect_timeout: 10,
     });
     globalForDb.__sgDb = drizzle(client, { schema });
   }
