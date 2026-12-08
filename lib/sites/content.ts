@@ -108,7 +108,8 @@ export const SiteContentSchema = z.object({
    * the page.
    */
   photos: z
-    .array(z.object({ url: z.url().max(500), alt: text(140).optional() }))
+    // `ai`: made by the image model, not a real photo of the business.
+    .array(z.object({ url: z.url().max(500), alt: text(140).optional(), ai: z.boolean().optional() }))
     .max(MAX_OWNER_PHOTOS)
     .optional(),
   /**

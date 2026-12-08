@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
-import { aiCopyEnabled, placesDemoMode } from "@/lib/env";
+import { aiCopyEnabled, aiImagesEnabled, placesDemoMode } from "@/lib/env";
+import { imageSubject, imagesToMake, makeImage, plannedSubjects, wantsImage } from "@/lib/sites/images";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
 import { isAddressOnly } from "@/lib/places/kind";
 import { resolveInput } from "@/lib/places/resolve";
@@ -262,6 +263,7 @@ export type ChatActionResult =
   | { ok: false; message: string };
 
 export async function chatAction(siteId: string, message: string, target?: string, files?: unknown): Promise<ChatActionResult> {
+  const started = Date.now();
   const user = await requireUser();
   const attached = readAttachments(files, String(siteId));
   const typed = typeof message === "string" ? message.trim() : "";
@@ -290,8 +292,22 @@ export async function chatAction(siteId: string, message: string, target?: strin
   const images = attached.filter(isImage).map((a) => a.url);
   const known = new Set((site.content.photos ?? []).map((p) => p.url));
   const fresh = images.filter((url) => !known.has(url));
-  const withPhotos: SiteContent = fresh.length
-    ? { ...site.content, photos: [...fresh.map((url) => ({ url })), ...(site.content.photos ?? [])].slice(0, MAX_OWNER_PHOTOS) }
+  const added: { url: string; alt?: string; ai?: boolean }[] = fresh.map((url) => ({ url }));
+  // "Make a picture of our reception": the image model makes it, within the guardrails.
+  if (aiImagesEnabled && images.length === 0 && wantsImage(typed)) {
+    const subject = imageSubject(typed);
+    // At most a minute, so the page change keeps most of its time.
+    const made = await Promise.race([
+      makeImage(site.id, place, site.category, site.content, subject).catch(() => null),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 60_000)),
+    ]);
+    if (made) {
+      added.unshift(made);
+      fresh.unshift(made.url);
+    }
+  }
+  const withPhotos: SiteContent = added.length
+    ? { ...site.content, photos: [...added, ...(site.content.photos ?? [])].slice(0, MAX_OWNER_PHOTOS) }
     : site.content;
   const documents = (
     await Promise.all(
@@ -315,6 +331,7 @@ export async function chatAction(siteId: string, message: string, target?: strin
       target: typeof target === "string" && target.trim() ? target.slice(0, 800) : undefined,
       documents,
       newPhotos: fresh,
+      deadline: started + 275_000,
     });
     const next = coded.ok ? { ...withPhotos, code: coded.code } : fresh.length ? withPhotos : null;
     if (next) await updateSiteContent(user.id, site.id, next);
@@ -445,4 +462,31 @@ export async function saveBriefAction(siteId: string, answers: Record<string, un
   const next: SiteContent = { ...site.content, brief: { ...parsed.data, ...(website ? { website } : {}) } };
   await updateSiteContent(user.id, site.id, next);
   return { ok: true, content: next, websiteRead: Boolean(website) };
+}
+
+/* ---------- AI pictures ---------- */
+
+/**
+ * Before a first build (or a redesign of a site that has none yet), makes
+ * the pictures the site is missing: always a hero, up to three in all. Runs
+ * as its own request so the design step keeps its full time.
+ */
+export async function prepareImagesAction(siteId: string): Promise<{ ok: true; added: number; content: SiteContent | null } | { ok: false; message: string }> {
+  const user = await requireUser();
+  if (!aiImagesEnabled) return { ok: true, added: 0, content: null };
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "This website could not be found." };
+  const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
+  if (!place) return { ok: true, added: 0, content: null };
+  const count = imagesToMake(site.content, place.photos.length);
+  if (!count) return { ok: true, added: 0, content: null };
+  const subjects = plannedSubjects(site.category, site.content, count);
+  const made = (
+    await Promise.all(subjects.map((subject, i) => makeImage(site.id, place, site.category, site.content, subject, i === 0 ? "1536x1024" : "1024x1024").catch(() => null)))
+  ).filter((m) => m !== null);
+  if (!made.length) return { ok: true, added: 0, content: null };
+  const own = site.content.photos ?? [];
+  const next: SiteContent = { ...site.content, photos: [...own, ...made].slice(0, MAX_OWNER_PHOTOS) };
+  await updateSiteContent(user.id, site.id, next);
+  return { ok: true, added: made.length, content: next };
 }

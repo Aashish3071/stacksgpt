@@ -2,7 +2,7 @@
 
 import { upload } from "@vercel/blob/client";
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
-import { buildDesignAction, chatAction, undoChatAction, type ChatActionResult } from "@/app/studio/actions";
+import { buildDesignAction, chatAction, prepareImagesAction, undoChatAction, type ChatActionResult } from "@/app/studio/actions";
 import { LogoMark } from "@/components/marketing/Illustrations";
 import { Icon } from "@/components/ui/Icon";
 import type { SiteContent } from "@/lib/sites/content";
@@ -205,7 +205,15 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
   useEffect(() => {
     if (!build || build.id === lastBuild.current || !enabled) return;
     lastBuild.current = build.id;
-    void run(build.request || null, () => buildDesignAction(siteId, build.request), t.designing);
+    void run(
+      build.request || null,
+      async () => {
+        // Missing pictures are made first, in their own request.
+        await prepareImagesAction(siteId).catch(() => null);
+        return buildDesignAction(siteId, build.request);
+      },
+      t.designing,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when a new request arrives
   }, [build]);
 
