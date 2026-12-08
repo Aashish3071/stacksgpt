@@ -571,12 +571,15 @@ export async function prepareImagesAction(siteId: string): Promise<{ ok: true; a
   if (!site) return { ok: false, message: "This website could not be found." };
   const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
   if (!place) return { ok: true, added: 0, content: null };
-  // A new site shows only AI-made pictures (and the owner's own), never Google's.
-  const firstBuild = !site.content.code && !(site.content.photos ?? []).some((p) => p.ai);
+  // A build or redesign moves the site to AI-made pictures (and the owner's own), never Google's.
+  const firstBuild = site.content.photoSource !== "ai";
   const planned: SiteContent = firstBuild ? { ...site.content, photoSource: "ai" } : site.content;
-  const kinds = firstBuild ? null : await lookAtPhotos(place, kindOf(place, site.category));
-  const count = imagesToMake(planned, place.photos.length, kinds);
-  if (!count) return { ok: true, added: 0, content: null };
+  const count = imagesToMake(planned, place.photos.length);
+  if (!count) {
+    if (!firstBuild) return { ok: true, added: 0, content: null };
+    await updateSiteContent(user.id, site.id, planned);
+    return { ok: true, added: 0, content: planned };
+  }
   const subjects = plannedSubjects(site.category, site.content, count);
   // A few at a time: the image service turns away bursts (429).
   const made: (MadeImage | null)[] = new Array(subjects.length).fill(null);

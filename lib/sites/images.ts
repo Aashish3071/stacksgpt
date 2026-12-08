@@ -248,10 +248,10 @@ export const AI_SET = 8;
  * building outside do not count, since they cannot lead the page.
  */
 export function imagesToMake(content: SiteContent, googlePhotos: number, googleKinds?: (PhotoKind | null)[] | null): number {
+  // A site that shows no Google photos gets a full set: hero, services and gallery.
+  if (content.photoSource === "ai") return Math.max(0, AI_SET - (content.photos ?? []).length);
   const own = (content.photos ?? []).filter((p) => !p.ai).length;
   if ((content.photos ?? []).some((p) => p.ai)) return 0;
-  // A site that shows no Google photos gets a full set: hero, services and gallery.
-  if (content.photoSource === "ai") return Math.max(0, AI_SET - own);
   if (own >= 4) return 0;
   // Unchecked, assume about half of a listing's photos are of the outside.
   const usable = googleKinds ? googleKinds.slice(0, googlePhotos).filter(isFeatureKind).length : Math.floor(googlePhotos / 2);
