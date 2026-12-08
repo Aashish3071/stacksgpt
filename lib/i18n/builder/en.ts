@@ -184,6 +184,7 @@ export const builderEn = {
     send: "Send",
     off: "AI editing is not switched on yet. Please try again later.",
     designing: "Designing and coding your website. This takes a minute or two…",
+    reconnecting: "Connection lost. Your website is still being built, reconnecting…",
     designingPage: "Designing your {page} page ({n} of {total})…",
     redesign: "Redesign",
     design: "Design with AI",

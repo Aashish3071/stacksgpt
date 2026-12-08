@@ -177,6 +177,7 @@ export const builderPl: Builder = {
     send: "Wyślij",
     off: "Edycja przez AI nie jest jeszcze włączona. Spróbuj później.",
     designing: "Projektuję i koduję Twoją stronę. To potrwa minutę lub dwie…",
+    reconnecting: "Utracono połączenie. Twoja strona nadal się tworzy, łączenie ponownie…",
     designingPage: "Projektuję stronę {page} ({n} z {total})…",
     redesign: "Zaprojektuj od nowa",
     design: "Zaprojektuj z AI",

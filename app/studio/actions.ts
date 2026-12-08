@@ -280,6 +280,21 @@ export type ChatActionResult =
   | { ok: true; messages: MessageRecord[]; content: SiteContent | null }
   | { ok: false; message: string };
 
+/**
+ * What arrived for this site since the editor last heard from the server:
+ * new messages (with an AI reply among them) and the saved content. Lets
+ * the editor recover a reply after its connection dropped mid-request.
+ */
+export async function recoverAction(siteId: string, knownIds: string[]): Promise<ChatActionResult | null> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return null;
+  const known = new Set(Array.isArray(knownIds) ? knownIds.map(String) : []);
+  const fresh = (await listMessages(site.id, 20)).filter((m) => !known.has(m.id));
+  if (!fresh.some((m) => m.role === "assistant")) return null;
+  return { ok: true, messages: fresh, content: site.content };
+}
+
 export async function chatAction(siteId: string, message: string, target?: string, files?: unknown, page?: string): Promise<ChatActionResult> {
   return safely("chatAction", () => chatInner(siteId, message, target, files, page));
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { sql } from "drizzle-orm";
+import { after } from "next/server";
 import { getDb } from "@/lib/db";
 import { serviceUsage } from "@/lib/db/schema";
 
@@ -17,24 +18,60 @@ const defaults = {
 type Service = keyof typeof defaults;
 
 /**
- * Busy services take calls from the database in blocks, so one page with
- * many photos does not open a database query per photo (which exhausted
- * the connection pool and left photo requests hanging until the time limit).
+ * Daily caps on paid services, counted in the service_usage table.
+ *
+ * No request waits for the database: each server instance decides from the
+ * last total the database reported plus the calls it has made since, and
+ * writes its new calls in the background after the response. (Waiting on the
+ * database per call jammed the connection pool and stalled every AI, image
+ * and photo request.) Instances can overshoot a cap by the calls they make
+ * between two writes, a few at most. If the counter cannot be written for
+ * five minutes, calls stop, so a broken database never lifts the caps.
  */
-const BLOCK: Partial<Record<Service, number>> = { places_photo: 25, places_details: 5 };
 
-/** A database answer slower than this counts as "no", so a request never hangs on the counter. */
-const DB_WAIT_MS = 8_000;
+type Tally = {
+  day: string;
+  /** The day's total across all instances, as the database last reported it. */
+  known: number;
+  /** Calls made here and not yet written. */
+  pending: number;
+  /** Calls being written right now. */
+  writing: number;
+  busy: boolean;
+  /** When writes started failing, if they are failing. */
+  failingSince: number | null;
+};
 
-const local = new Map<Service, { day: string; left: number }>();
-const pending = new Map<Service, Promise<boolean>>();
+const FAIL_CLOSED_AFTER_MS = 5 * 60_000;
+const tallies = new Map<Service, Tally>();
 
 function limitOf(service: Service): number {
   const value = process.env[`STACKS_DAILY_${service.toUpperCase()}_LIMIT`];
   return value === undefined ? defaults[service] : Number(value);
 }
 
-async function reserveInDb(service: Service, count: number, limit: number): Promise<boolean> {
+function today(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function tallyOf(service: Service): Tally {
+  const day = today();
+  let tally = tallies.get(service);
+  if (!tally || tally.day !== day) {
+    tally = { day, known: 0, pending: 0, writing: 0, busy: false, failingSince: tally?.failingSince ?? null };
+    tallies.set(service, tally);
+  }
+  return tally;
+}
+
+/** Writes this instance's new calls and learns the day's total. */
+async function flush(service: Service, probe = false): Promise<void> {
+  const tally = tallyOf(service);
+  if (tally.busy || (!tally.pending && !probe)) return;
+  tally.busy = true;
+  const count = tally.pending;
+  tally.pending = 0;
+  tally.writing = count;
   const day = sql<string>`(now() AT TIME ZONE 'UTC')::date`;
   try {
     const rows = await getDb()
@@ -46,59 +83,49 @@ async function reserveInDb(service: Service, count: number, limit: number): Prom
           day,
           used: sql`CASE WHEN ${serviceUsage.day} < ${day} THEN ${count} ELSE ${serviceUsage.used} + ${count} END`,
         },
-        setWhere: sql`${serviceUsage.day} < ${day} OR (${serviceUsage.day} = ${day} AND ${serviceUsage.used} + ${count} <= ${limit})`,
       })
-      .returning({ service: serviceUsage.service });
-    return rows.length === 1;
+      .returning({ used: serviceUsage.used });
+    tally.known = Math.max(tally.known, rows[0]?.used ?? 0);
+    tally.failingSince = null;
   } catch {
-    // A missing migration or unavailable database must never bypass a cap.
+    // Keep the calls to write next time.
+    tally.pending += count;
+    tally.failingSince ??= Date.now();
     console.error("Service usage counter unavailable", service);
-    return false;
+  } finally {
+    tally.writing = 0;
+    tally.busy = false;
   }
+  if (tally.pending) await flush(service);
 }
 
-function withTimeout(promise: Promise<boolean>, ms: number, service: Service): Promise<boolean> {
-  return Promise.race([
-    promise,
-    new Promise<boolean>((resolve) =>
-      setTimeout(() => {
-        console.error("Service usage counter too slow", service);
-        resolve(false);
-      }, ms),
-    ),
-  ]);
+function flushLater(service: Service, probe = false): void {
+  try {
+    // After the response, so the request never waits; Vercel keeps the function alive for it.
+    after(() => flush(service, probe));
+  } catch {
+    // Outside a request (scripts, tests): write now, without waiting.
+    void flush(service, probe);
+  }
 }
 
 /** Reserve one provider attempt before dispatch, including retries. */
 export async function reserveServiceCall(service: Service): Promise<boolean> {
   const limit = limitOf(service);
   if (!Number.isSafeInteger(limit) || limit < 1) return false;
-  const block = Math.min(BLOCK[service] ?? 1, limit);
-  if (block === 1) return withTimeout(reserveInDb(service, 1, limit), DB_WAIT_MS, service);
-
-  const today = new Date().toISOString().slice(0, 10);
-  for (let tries = 0; tries < 3; tries++) {
-    const held = local.get(service);
-    if (held && held.day === today && held.left > 0) {
-      held.left--;
-      return true;
-    }
-    // One block request at a time per service; others wait for it.
-    let request = pending.get(service);
-    if (!request) {
-      request = withTimeout(reserveInDb(service, block, limit), DB_WAIT_MS, service)
-        .then(async (ok) => {
-          // Near the cap a whole block may not fit: fall back to single calls.
-          if (!ok) return false;
-          local.set(service, { day: today, left: block });
-          return true;
-        })
-        .finally(() => pending.delete(service));
-      pending.set(service, request);
-    }
-    if (!(await request)) {
-      return withTimeout(reserveInDb(service, 1, limit), DB_WAIT_MS, service);
-    }
+  const tally = tallyOf(service);
+  if (tally.failingSince !== null && Date.now() - tally.failingSince > FAIL_CLOSED_AFTER_MS) {
+    // Try again in the background, so the counter comes back by itself.
+    flushLater(service, true);
+    return false;
   }
-  return false;
+  if (tally.known + tally.writing + tally.pending >= limit) return false;
+  tally.pending++;
+  flushLater(service);
+  return true;
+}
+
+/** For tests: writes everything still pending. */
+export async function flushServiceUsage(): Promise<void> {
+  await Promise.all([...tallies.keys()].map((s) => flush(s)));
 }
