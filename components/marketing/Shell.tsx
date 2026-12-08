@@ -45,6 +45,18 @@ export function MarketingHeader({
           {t.getStarted}
         </Link>
       </nav>
+      <details className="mobile-menu">
+        <summary aria-label="Open navigation menu"><span /><span /><span /></summary>
+        <nav className="mobile-menu-panel" aria-label="Mobile navigation">
+          <p>{t.resources}</p>
+          <Link href="/resources/quickstart">Quick Start Guide</Link>
+          <Link href={blogPath(locale)}>Blog</Link>
+          <Link href={pricing ? "/pricing" : `/pricing?${LOCALE_PARAM}=${locale}`}>{PRICING[locale].title}</Link>
+          <LanguageMenu locale={locale} landing={!pricing} localeHref={localeHref} />
+          <Link href="/studio">{t.signIn}</Link>
+          <Link href="/studio/new" className="mobile-menu-cta">{t.getStarted}</Link>
+        </nav>
+      </details>
     </header>
   );
 }

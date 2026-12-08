@@ -161,6 +161,7 @@
 .builder-landing .resources-menu:hover .resources-dropdown, .builder-landing .resources-menu:focus-within .resources-dropdown { display: block; }
 .builder-landing .resources-dropdown a { display: block; padding: 10px 12px; border-radius: 7px; color: #fff; font-size: 14px; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .builder-landing .resources-dropdown a:hover, .builder-landing .resources-dropdown a:focus-visible { background: rgba(255,255,255,.14); outline: none; }
+.builder-landing .mobile-menu { display: none; }
 @media (max-width: 480px) {
   .builder-landing .nav-actions { gap: 2px }
   .builder-landing .nav-link, .builder-landing .nav-cta { padding: 0 10px; font-size: 15px }
@@ -179,10 +180,28 @@
 }
 @media (max-width: 560px) {
   .builder-landing { --marketing-nav-height: 104px }
-  .builder-landing .nav { flex-direction: column; justify-content: center; height: var(--marketing-nav-height) }
-  .builder-landing .nav-actions { max-width: 100% }
-  .builder-landing .nav-link, .builder-landing .nav-cta { padding-inline: 7px; font-size: 14px }
-  .builder-landing .nav-actions .resources-menu > summary { display: inline-flex; height: 38px; padding-inline: 7px; font-size: 14px }
+}
+@media (max-width: 680px) {
+  .builder-landing { --marketing-nav-height: 72px }
+  .builder-landing .nav { position: relative; z-index: 40; flex-direction: row; justify-content: space-between; height: var(--marketing-nav-height); min-height: var(--marketing-nav-height); gap: 12px; }
+  .builder-landing .nav .brand { gap: 8px; font-size: 20px; }
+  .builder-landing .nav .brand svg { width: 27px; height: 27px; }
+  .builder-landing .nav-actions { display: none; }
+  .builder-landing .mobile-menu { position: relative; display: block; flex: 0 0 auto; }
+  .builder-landing .mobile-menu > summary { display: flex; width: 44px; height: 44px; flex-direction: column; justify-content: center; align-items: center; gap: 5px; border: 1px solid rgba(255,255,255,.25); border-radius: 10px; background: rgba(255,255,255,.08); color: #fff; list-style: none; cursor: pointer; }
+  .builder-landing .mobile-menu > summary::-webkit-details-marker { display: none; }
+  .builder-landing .mobile-menu > summary span { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
+  .builder-landing .mobile-menu-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; display: flex; width: min(290px, calc(100vw - 36px)); flex-direction: column; gap: 4px; padding: 10px; border: 1px solid #ffffff2e; border-radius: 14px; background: #30216f; box-shadow: 0 18px 42px #10092970; }
+  .builder-landing .mobile-menu-panel > p { margin: 4px 10px 2px; color: #b9f6cf; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .builder-landing .mobile-menu-panel > a { display: flex; min-height: 44px; align-items: center; padding: 8px 10px; border-radius: 8px; color: #fff; font-size: 15px; font-weight: 650; text-decoration: none; }
+  .builder-landing .mobile-menu-panel > a:hover, .builder-landing .mobile-menu-panel > a:focus-visible { background: rgba(255,255,255,.12); outline: none; }
+  .builder-landing .mobile-menu-panel .mobile-menu-cta { justify-content: center; margin-top: 4px; background: #fff; color: #30216f; }
+  .builder-landing .mobile-menu-panel .lang-menu { margin: 2px 0; border-top: 1px solid #ffffff2e; border-bottom: 1px solid #ffffff2e; }
+  .builder-landing .mobile-menu-panel .lang-menu summary { min-height: 42px; color: #fff; }
+  .builder-landing .mobile-menu-panel .lang-menu ul { top: auto; right: 0; bottom: calc(100% + 4px); }
+}
+@media (min-width: 561px) and (max-width: 680px) {
+  .builder-landing .nav .brand { font-size: 21px; }
 }
 
 /* ---------- Hero motion: cursors editing a page ---------- */
