@@ -108,6 +108,31 @@ text and chat editing is off. After changing
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
+## Provider usage limits
+
+Apply the database migration before deploying this version. The app reserves
+each provider attempt in Postgres before dispatch, including AI retries. Limits
+are shared across instances and reset at midnight UTC. Set a limit to 0 to
+pause the corresponding service. The app refuses provider calls when it
+cannot reserve capacity.
+
+| Environment variable | Default daily limit |
+| --- | ---: |
+| `STACKS_DAILY_AI_LIMIT` | 300 completion attempts |
+| `STACKS_DAILY_IMAGES_LIMIT` | 100 image generation attempts |
+| `STACKS_DAILY_WEBSITE_FETCH_LIMIT` | 500 outbound page and image downloads |
+| `STACKS_DAILY_PLACES_SEARCH_LIMIT` | 500 searches |
+| `STACKS_DAILY_PLACES_DETAILS_LIMIT` | 2,000 detail requests |
+| `STACKS_DAILY_PLACES_PHOTO_LIMIT` | 5,000 photo requests |
+| `STACKS_DAILY_EMAIL_LIMIT` | 300 send attempts |
+| `STACKS_DAILY_UPLOAD_LIMIT` | 300 upload tokens |
+
+Size limits using provider prices and expected traffic. These counters measure
+requests or tokens issued for uploads. AI billing can vary by model and token
+use. Hosting, storage and bandwidth are billed separately. Configure provider
+quotas and billing controls independently. Hitting the Places detail limit
+can temporarily make published sites unavailable.
+
 The previous news site, newsroom admin and website-builder prototype were
 removed on 2026-12-04. They remain in git history (last commit before removal:
 `fa4bcf3`) if anything needs to be referenced.

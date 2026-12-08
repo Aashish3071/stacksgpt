@@ -11,7 +11,7 @@ import { env } from "@/lib/env";
 
 export function canUseLab(user: CurrentUser): boolean {
   if (!env.isProduction) return true;
-  return env.labEmails.includes(user.email.toLowerCase());
+  return user.emailVerified && env.labEmails.includes(user.email.toLowerCase());
 }
 
 /**

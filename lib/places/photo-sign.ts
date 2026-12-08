@@ -11,6 +11,7 @@ export function signPhotoRef(ref: string): string {
 }
 
 export function verifyPhotoRef(ref: string, sig: string): boolean {
+  if (env.isProduction && !env.authSecret) return false;
   const expected = Buffer.from(signPhotoRef(ref));
   const given = Buffer.from(sig);
   return expected.length === given.length && timingSafeEqual(expected, given);

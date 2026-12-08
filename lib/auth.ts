@@ -93,7 +93,7 @@ export function getAuth(): Auth {
   return globalForAuth.__sgAuth;
 }
 
-export type CurrentUser = { id: string; name: string; email: string; image?: string | null };
+export type CurrentUser = { id: string; name: string; email: string; emailVerified: boolean; image?: string | null };
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   const result = await getAuth().api.getSession({ headers: await headers() });

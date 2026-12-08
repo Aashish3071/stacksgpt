@@ -1,6 +1,9 @@
 import "server-only";
 import { lookup } from "node:dns/promises";
+import { get as httpGet } from "node:http";
+import { get as httpsGet } from "node:https";
 import net from "node:net";
+import { reserveServiceCall } from "@/lib/usage";
 
 /**
  * Reads the owner's current website (their own words, not Google's) so the
@@ -32,10 +35,8 @@ export function isPublicIp(ip: string): boolean {
   }
   if (net.isIPv6(ip)) {
     const v = ip.toLowerCase();
-    if (v === "::1" || v === "::") return false;
-    if (v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80")) return false;
     const mapped = v.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    return mapped ? isPublicIp(mapped[1]) : true;
+    return mapped ? isPublicIp(mapped[1]) : /^[23][a-f\d]{3}:/.test(v) && !v.startsWith("2002:") && !v.startsWith("2001:db8:");
   }
   return false;
 }
@@ -57,12 +58,50 @@ export function parseWebsiteUrl(raw: string): URL | null {
   return url;
 }
 
-async function resolvesPublic(host: string): Promise<boolean> {
+/** Connect to a checked DNS result while keeping the original Host and TLS name. */
+export async function downloadPublic(url: URL, maxBytes: number, timeout: number, accept: string) {
+  if (!parseWebsiteUrl(url.href) || !(await reserveServiceCall("website_fetch"))) return null;
   try {
-    const addresses = await lookup(host, { all: true });
-    return addresses.length > 0 && addresses.every((a) => isPublicIp(a.address));
+    const addresses = await lookup(url.hostname, { all: true });
+    if (!addresses.length || !addresses.every((a) => isPublicIp(a.address))) return null;
+    const pinned = addresses[0];
+    const get = url.protocol === "https:" ? httpsGet : httpGet;
+    return await new Promise<{ status: number; location?: string; type: string; body: Buffer } | null>((resolve) => {
+      const req = get(url, {
+        family: pinned.family,
+        agent: false,
+        lookup: (_host, _options, callback) => callback(null, pinned.address, pinned.family),
+        signal: AbortSignal.timeout(timeout),
+        headers: { "user-agent": "Mozilla/5.0 (compatible; StacksGPT site reader)", accept },
+      }, async (res) => {
+        const status = res.statusCode ?? 0;
+        const location = res.headers.location;
+        const type = res.headers["content-type"] ?? "";
+        if (status !== 200 || !type.startsWith(accept === "text/html" ? "text/html" : "image/")) {
+          res.destroy();
+          resolve({ status, location, type, body: Buffer.alloc(0) });
+          return;
+        }
+        const chunks: Buffer[] = [];
+        let size = 0;
+        try {
+          for await (const chunk of res) {
+            size += chunk.length;
+            if (size > maxBytes) {
+              res.destroy();
+              return resolve(null);
+            }
+            chunks.push(chunk);
+          }
+          resolve({ status, location, type, body: Buffer.concat(chunks, size) });
+        } catch {
+          resolve(null);
+        }
+      });
+      req.on("error", () => resolve(null));
+    });
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -70,36 +109,16 @@ async function resolvesPublic(host: string): Promise<boolean> {
 async function fetchPage(start: URL): Promise<{ url: URL; html: string } | null> {
   let url = start;
   for (let hop = 0; hop < 4; hop++) {
-    if (!(await resolvesPublic(url.hostname))) return null;
-    const res = await fetch(url, {
-      redirect: "manual",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { "user-agent": "Mozilla/5.0 (compatible; StacksGPT site reader)", accept: "text/html" },
-      cache: "no-store",
-    }).catch(() => null);
+    const res = await downloadPublic(url, MAX_BYTES, TIMEOUT_MS, "text/html");
     if (!res) return null;
     if (res.status >= 300 && res.status < 400) {
-      const next = res.headers.get("location");
+      const next = res.location;
       const target = next ? parseWebsiteUrl(new URL(next, url).toString()) : null;
       if (!target) return null;
       url = target;
       continue;
     }
-    if (!res.ok || !(res.headers.get("content-type") ?? "").includes("html") || !res.body) return null;
-    const reader = res.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      size += value.length;
-      if (size > MAX_BYTES) {
-        await reader.cancel();
-        break;
-      }
-    }
-    return { url, html: new TextDecoder().decode(Buffer.concat(chunks)) };
+    return res.body.length ? { url, html: res.body.toString("utf8") } : null;
   }
   return null;
 }

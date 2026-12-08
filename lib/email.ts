@@ -1,5 +1,6 @@
 import "server-only";
 import { env } from "@/lib/env";
+import { reserveServiceCall } from "@/lib/usage";
 import type { UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES } from "@/lib/i18n/messages";
 
@@ -60,11 +61,13 @@ async function send(to: string, url: string, { subject, html, text }: { subject:
     console.info(`[${label} for ${to}] ${url}`);
     return;
   }
+  if (!(await reserveServiceCall("email"))) throw new Error("Email temporarily unavailable.");
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.resendApiKey}`, "content-type": "application/json" },
     body: JSON.stringify({ from: env.emailFrom, to: [to], subject, html, text }),
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) throw new Error(`Resend failed with ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) throw new Error(`Email provider returned ${res.status}.`);
 }

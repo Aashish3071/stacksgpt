@@ -2,6 +2,8 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { put } from "@vercel/blob";
 import { aiFake, env } from "@/lib/env";
+import { reserveServiceCall } from "@/lib/usage";
+import { downloadPublic, parseWebsiteUrl } from "./website";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "./categories";
 import type { CategoryId, SiteContent } from "./content";
@@ -103,26 +105,34 @@ export function wantsImage(message: string): boolean {
 type ImageResponse = { data?: { url?: string; b64_json?: string }[] };
 
 async function requestImage(prompt: string, size: Size): Promise<Buffer | null> {
-  const call = (body: Record<string, unknown>) =>
-    fetch(`${env.freemodelBaseUrl}/images/generations`, {
+  const maxBytes = 10_000_000;
+  const call = async (body: Record<string, unknown>) => {
+    if (!(await reserveServiceCall("images"))) return new Response(null, { status: 429 });
+    return fetch(`${env.freemodelBaseUrl}/images/generations`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${env.freemodelApiKey}` },
       body: JSON.stringify({ model: env.freemodelImageModel, prompt, n: 1, ...body }),
       signal: AbortSignal.timeout(90_000),
       cache: "no-store",
     });
+  };
   let res = await call({ size });
   // Some models take no size, or other sizes.
   if (res.status === 400) res = await call({});
   if (!res.ok) {
-    console.error(`Image model request failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+    console.error(`Image model request failed (${res.status})`);
     return null;
   }
   const item = ((await res.json()) as ImageResponse).data?.[0];
-  if (item?.b64_json) return Buffer.from(item.b64_json, "base64");
+  if (item?.b64_json) {
+    if (item.b64_json.length > Math.ceil(maxBytes / 3) * 4) return null;
+    const bytes = Buffer.from(item.b64_json, "base64");
+    return bytes.length <= maxBytes ? bytes : null;
+  }
   if (item?.url) {
-    const img = await fetch(item.url, { signal: AbortSignal.timeout(30_000) });
-    return img.ok ? Buffer.from(await img.arrayBuffer()) : null;
+    const url = parseWebsiteUrl(item.url);
+    const img = url?.protocol === "https:" ? await downloadPublic(url, maxBytes, 30_000, "image/*") : null;
+    return img?.status === 200 && img.body.length ? img.body : null;
   }
   return null;
 }
@@ -139,6 +149,7 @@ function imageType(bytes: Buffer): { type: string; ext: string } {
  */
 async function looksRight(url: string, business: string, subject: string): Promise<boolean | null> {
   try {
+    if (!(await reserveServiceCall("ai"))) return null;
     const res = await fetch(`${env.freemodelBaseUrl}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${env.freemodelApiKey}` },
@@ -187,6 +198,7 @@ export async function makeImage(
     return { url: `${env.appUrl}/demo/${demo}.svg`, alt, ai: true };
   }
   const prompt = imagePrompt(place, category, content, subject);
+  if (!env.freemodelApiKey || !env.blobToken) return null;
   for (let attempt = 0; attempt < 2; attempt++) {
     const bytes = await requestImage(attempt ? `${prompt} Keep it simple and clearly about this business.` : prompt, size).catch(() => null);
     if (!bytes || bytes.length < 1000) continue;
