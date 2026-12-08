@@ -253,7 +253,7 @@ a.k-tile:hover{border-color:var(--k-accent);transform:translateX(4px)}
 .k-footer p{color:var(--k-muted);max-width:36ch}
 .k-footer .k-brand{margin-bottom:18px}
 .k-footer-bar{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:clamp(48px,6vw,80px);padding-block:26px;border-top:1px solid var(--k-line);font-size:14px;color:var(--k-muted)}
-.k-footer + .sg-credits{background:var(--k-dark);color:var(--k-dark-ink)}
+.k-footer ~ .sg-credits{background:var(--k-dark);color:var(--k-dark-ink)}
 
 /* Floating call button on phones */
 .k-float{display:none}

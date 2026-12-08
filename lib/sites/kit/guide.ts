@@ -9,8 +9,8 @@ import { KIT_THEMES, themeCss } from "./themes";
 export const KIT_GUIDE = `THE SECTION KIT (use it: it is how every page is built)
 A professional design system is already loaded on the page: type scale, spacing, grids, buttons, cards, hover states, motion and the phone layout are done. You compose each page from the sections below, using their exact class names, and write every word. Your CSS only sets the theme and adds small touches; never restyle the kit's classes wholesale and never write a page from scratch.
 
-THEMES. Start the CSS with one of these :root blocks (the one that best suits the business), and put its fonts in ===FONTS===. You may shift --k-brand, --k-accent and --k-tint towards the business's own colours if the facts or photos suggest them; keep contrast high.
-${KIT_THEMES.map((t) => `- ${t.id} (${t.mood})\n  FONTS: ${t.fonts.join(" | ")}\n  ${themeCss(t)}`).join("\n")}
+THEMES. Start the CSS with one of these :root blocks (the one whose fonts and feel best suit the business), and put its fonts in ===FONTS===. Then recolour it: set --k-brand, --k-accent, --k-tint, --k-dark (and --k-bg for a tinted page) to the colour direction in the facts, so no two sites look alike; keep text contrast high. The owner's requests about colours, fonts or style always win: when they ask for a colour (magenta, say), change these values everywhere it shows, including buttons, bands, the footer and accents.
+${KIT_THEMES.map((t) => `- ${t.id} (${t.mood})\n  fonts (one per line in ===FONTS===): ${t.fonts.join(" and ")}\n  ${themeCss(t)}`).join("\n")}
 
 BUILDING BLOCKS
 - Containers: <div class="k-wrap"> centres content. Sections: <section class="k-section" data-part="..."> (add is-tint, is-dark or is-brand for a coloured band; alternate bands so the page has rhythm).

@@ -236,7 +236,8 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
           null,
           async () => {
             const result = await buildSubpageAction(siteId, p);
-            built = result.ok && result.content !== null;
+            // No content and no messages: the page was already there, so go on to the next.
+            built = result.ok && (result.content !== null || result.messages.length === 0);
             return result;
           },
           t.designingPage
