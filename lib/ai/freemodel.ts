@@ -91,45 +91,94 @@ export async function completeJson(
   }
 }
 
+export type TextResult = { ok: true; text: string } | { ok: false; reason: string };
+
 /**
  * Asks for a long free-form reply (the AI-coded pages), without JSON mode.
- * Pages take a while to write, so this waits longer. Null on failure or
- * truncation.
+ * The reply is streamed, so a slow model keeps the connection alive, and it
+ * stops at `deadline` (a time in ms) so the request finishes inside the
+ * function's time limit. On failure, says why, for the owner and the logs.
  */
 export async function completeText(
   messages: ChatMessage[],
-  maxTokens = 16000,
-  temperature = 0.7,
-  images: string[] = [],
-): Promise<string | null> {
-  if (aiFake) return fakeCompletion(messages);
-  if (!env.freemodelApiKey) return null;
-  const timeout = 240_000;
-  try {
-    let res: Response | null = null;
-    if (images.length > 0) {
-      res = await post(withImages(messages, images), maxTokens, false, temperature, timeout);
-      if (!res.ok) {
-        console.error(`FreeModel rejected the photos (${res.status}); retrying without them`);
-        res = null;
+  options: { maxTokens: number; temperature: number; deadline: number; images?: string[] },
+): Promise<TextResult> {
+  if (aiFake) return { ok: true, text: await fakeCompletion(messages) };
+  if (!env.freemodelApiKey) return { ok: false, reason: "no API key" };
+  const attempt = async (wire: WireMessage[], maxTokens: number): Promise<TextResult & { status?: number }> => {
+    const left = options.deadline - Date.now();
+    if (left < 15_000) return { ok: false, reason: "out of time" };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), left);
+    let text = "";
+    let finish: string | undefined;
+    try {
+      const res = await fetch(`${env.freemodelBaseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${env.freemodelApiKey}` },
+        body: JSON.stringify({ model: env.freemodelModel, max_tokens: maxTokens, temperature: options.temperature, messages: wire, stream: true }),
+        signal: controller.signal,
+        cache: "no-store",
+      });
+      if (!res.ok || !res.body) {
+        const detail = (await res.text()).slice(0, 300);
+        console.error(`FreeModel request failed (${res.status}): ${detail}`);
+        return { ok: false, reason: `the AI service answered ${res.status}: ${detail.slice(0, 140)}`, status: res.status };
       }
+      // Some providers ignore stream: true and send one JSON body.
+      if (!(res.headers.get("content-type") ?? "").includes("event-stream")) {
+        const data = (await res.json()) as ChatResponse;
+        text = data.choices?.[0]?.message?.content ?? "";
+        finish = data.choices?.[0]?.finish_reason;
+      } else {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            const data = line.replace(/^data:\s*/, "").trim();
+            if (!line.startsWith("data:") || !data || data === "[DONE]") continue;
+            try {
+              const chunk = JSON.parse(data) as { choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[] };
+              text += chunk.choices?.[0]?.delta?.content ?? "";
+              finish = chunk.choices?.[0]?.finish_reason ?? finish;
+            } catch {
+              // A partial or keep-alive line.
+            }
+          }
+        }
+      }
+      if (finish === "length") {
+        console.error(`FreeModel reply was cut off at ${maxTokens} tokens`);
+        return { ok: false, reason: "the AI's reply was too long and was cut off" };
+      }
+      if (!text.trim()) return { ok: false, reason: "the AI sent an empty reply" };
+      return { ok: true, text };
+    } catch (error) {
+      if (controller.signal.aborted) {
+        console.error(`FreeModel reply took too long (${text.length} characters received)`);
+        return { ok: false, reason: "the AI took too long to write the page" };
+      }
+      console.error("FreeModel request failed:", error);
+      return { ok: false, reason: "the AI service could not be reached" };
+    } finally {
+      clearTimeout(timer);
     }
-    res ??= await post(messages, maxTokens, false, temperature, timeout);
-    if (!res.ok) {
-      console.error(`FreeModel request failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
-      return null;
-    }
-    const data = (await res.json()) as ChatResponse;
-    const choice = data.choices?.[0];
-    if (choice?.finish_reason === "length") {
-      console.error("FreeModel reply was cut off at the token limit");
-      return null;
-    }
-    return choice?.message?.content ?? null;
-  } catch (error) {
-    console.error("FreeModel request failed:", error);
-    return null;
-  }
+  };
+
+  const images = options.images ?? [];
+  let result = images.length ? await attempt(withImages(messages, images), options.maxTokens) : null;
+  // Not every model can see pictures; without vision, ask again with text only.
+  if (result && !result.ok && result.status) result = null;
+  result ??= await attempt(messages, options.maxTokens);
+  // A model with a smaller output limit rejects a large max_tokens.
+  if (!result.ok && result.status === 400 && /token/i.test(result.reason)) result = await attempt(messages, 8000);
+  return result.ok ? { ok: true, text: result.text } : { ok: false, reason: result.reason };
 }
 
 /** Pulls the first JSON object out of a reply, tolerating code fences or stray text. */
