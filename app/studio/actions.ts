@@ -334,7 +334,7 @@ export async function chatAction(siteId: string, message: string, target?: strin
       documents,
       newPhotos: fresh,
       photoKinds: await lookAtPhotos(place, kindOf(place, site.category)),
-      deadline: started + 275_000,
+      deadline: started + 265_000,
       page: isPageKey(page) ? page : "home",
     });
     const next = coded.ok ? { ...withPhotos, code: coded.code } : fresh.length ? withPhotos : null;
@@ -405,6 +405,7 @@ export async function undoChatAction(siteId: string, messageId: string): Promise
  * redesign). Takes a minute or two; the editor shows progress meanwhile.
  */
 export async function buildDesignAction(siteId: string, request?: string): Promise<ChatActionResult> {
+  const started = Date.now();
   const user = await requireUser();
   if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
   const site = await getOwnedSite(user.id, String(siteId));
@@ -425,7 +426,7 @@ export async function buildDesignAction(siteId: string, request?: string): Promi
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   const ownerTexts = [...history.filter((m) => m.role === "user").map((m) => m.text), message];
   const photoKinds = await lookAtPhotos(place, kindOf(place, site.category));
-  const built = await buildPage({ place, category: site.category, content: site.content, ownerTexts, message, photoKinds });
+  const built = await buildPage({ place, category: site.category, content: site.content, ownerTexts, message, photoKinds, deadline: started + 265_000 });
   const next = built.ok ? { ...site.content, code: built.code } : null;
   if (next) await updateSiteContent(user.id, site.id, next);
   const messages = await addMessages(site.id, [
@@ -446,6 +447,7 @@ export async function buildDesignAction(siteId: string, request?: string): Promi
  * after the home page is built, each in its own request.
  */
 export async function buildSubpageAction(siteId: string, page: string): Promise<ChatActionResult> {
+  const started = Date.now();
   const user = await requireUser();
   if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
   if (!isPageId(page)) return { ok: false, message: "That page could not be found." };
@@ -468,7 +470,7 @@ export async function buildSubpageAction(siteId: string, page: string): Promise<
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   const ownerTexts = history.filter((m) => m.role === "user").map((m) => m.text);
   const photoKinds = await lookAtPhotos(place, kindOf(place, site.category));
-  const built = await buildSubpage({ place, category: site.category, content: site.content, ownerTexts, page, photoKinds });
+  const built = await buildSubpage({ place, category: site.category, content: site.content, ownerTexts, page, photoKinds, deadline: started + 265_000 });
   const next = built.ok ? { ...site.content, code: built.code } : null;
   if (next) await updateSiteContent(user.id, site.id, next);
   const messages = await addMessages(site.id, [
@@ -519,6 +521,7 @@ export async function saveBriefAction(siteId: string, answers: Record<string, un
  * as its own request so the design step keeps its full time.
  */
 export async function prepareImagesAction(siteId: string): Promise<{ ok: true; added: number; content: SiteContent | null } | { ok: false; message: string }> {
+  const started = Date.now();
   const user = await requireUser();
   if (!aiImagesEnabled) return { ok: true, added: 0, content: null };
   const site = await getOwnedSite(user.id, String(siteId));
@@ -530,7 +533,15 @@ export async function prepareImagesAction(siteId: string): Promise<{ ok: true; a
   if (!count) return { ok: true, added: 0, content: null };
   const subjects = plannedSubjects(site.category, site.content, count);
   const made = (
-    await Promise.all(subjects.map((subject, i) => makeImage(site.id, place, site.category, site.content, subject, i === 0 ? "1536x1024" : "1024x1024").catch(() => null)))
+    await Promise.all(
+      subjects.map((subject, i) =>
+        // Pictures still unfinished near the time limit are dropped, so the request ends in time.
+        Promise.race([
+          makeImage(site.id, place, site.category, site.content, subject, i === 0 ? "1536x1024" : "1024x1024").catch(() => null),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), Math.max(0, started + 250_000 - Date.now()))),
+        ]),
+      ),
+    )
   ).filter((m) => m !== null);
   if (!made.length) return { ok: true, added: 0, content: null };
   const own = site.content.photos ?? [];
