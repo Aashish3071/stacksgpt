@@ -3391,6 +3391,45 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .chat-files button:hover:not(:disabled) { color: var(--st-ink); background: #e4e0ec }
 .chat-user { white-space: pre-wrap }
 
+/* ---------- AI-coded pages: sandboxed preview, redesign button ---------- */
+
+.ed-code {
+  display: block;
+  width: 100%;
+  height: max(560px, calc(100dvh - 230px));
+  border: 0;
+  background: #fff;
+}
+
+.ed-frame.is-phone .ed-code { height: max(560px, calc(100dvh - 260px)) }
+
+.st-thumb-frame {
+  display: block;
+  width: 100%;
+  height: 1000px;
+  border: 0;
+  pointer-events: none;
+}
+
+.ed-redesign {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 6px 12px;
+  font: 600 13px/1 "Inter Variable", system-ui, sans-serif;
+  color: #fff;
+  background: linear-gradient(135deg, #4c32b0, #6a3fd0);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px -6px rgba(76, 50, 176, 0.6);
+}
+
+.ed-redesign:hover:not(:disabled) { filter: brightness(1.08) }
+.ed-redesign:disabled { opacity: 0.5; cursor: default }
+.ed-panel-bar .ed-redesign + .st-icon-btn { margin-left: 4px }
+
 /* ---------- Phones and small tablets ---------- */
 
 @media (max-width: 900px) {

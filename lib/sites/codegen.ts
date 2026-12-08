@@ -1,0 +1,305 @@
+import "server-only";
+import sanitizeHtml from "sanitize-html";
+import { completeText, type ChatMessage } from "@/lib/ai/freemodel";
+import type { Place } from "@/lib/places/types";
+import { CATEGORIES } from "./categories";
+import { MAX_CODE_CSS, MAX_CODE_HTML, type CategoryId, type SiteContent } from "./content";
+import { breaksRules, FACTS_NOTE, factsFor, languageRule, ownerSupplied } from "./copy";
+import { seedOf } from "./design";
+import { LANGUAGES, siteLanguage } from "./languages";
+import type { Code } from "./custom";
+
+/**
+ * The AI as designer and developer: it writes each site's page itself, in
+ * HTML and CSS, the way Lovable builds an app. Everything it writes is
+ * cleaned before it is saved (no scripts, no forms, no outside images or
+ * frames), checked against the writing rules, and shown in a sandbox.
+ * Live Google parts are placeholders (see lib/sites/custom.ts).
+ */
+
+/* ---------- The brief ---------- */
+
+const SYSTEM = `You are a world-class web designer and front-end developer, the kind whose sites win Awwwards and get featured on Godly and Land-book. You design and hand-code one-page websites for small local businesses. Each site must feel bespoke, premium and made for this business by a top studio: never like a template, never like a generic AI page.
+
+DESIGN STANDARD
+- Start from a clear art direction that fits this business and its customers (for example: warm editorial, calm clinical luxury, bold contemporary, soft organic, refined minimal). Commit to it in every detail.
+- Typography leads: a characterful display face paired with a clean text face from Google Fonts (2 or 3 families). Big, confident headlines set with clamp(), tight letter-spacing on large sizes, comfortable 1.5–1.7 body line height, measure 60–75ch. Use italics, small caps, numerals and weight contrast deliberately.
+- A restrained, sophisticated palette defined as CSS custom properties: one or two neutrals with warmth or coolness, one accent used sparingly, plus tints. Check text contrast (WCAG AA).
+- Layout with CSS grid on a consistent rhythm (an 8px spacing scale, generous whitespace, max content width about 1200–1320px). Use asymmetry, overlap, full-bleed bands, sticky elements, split screens, bento grids, marquee-like rows or oversized numerals where they serve the story. Avoid the generic pattern of a centred hero followed by three identical cards.
+- Craft details: subtle grain or gradients with CSS only, hairline borders, soft layered shadows, rounded corners chosen consistently, hover and focus states with transitions, tasteful entrance motion with @keyframes (and animation-timeline: view() inside @supports), all disabled under prefers-reduced-motion.
+- Responsive and mobile-first: perfect at 375px, 768px and 1440px. Navigation collapses gracefully without JavaScript (for example a horizontal scroll row or a details/summary menu). Tap targets at least 44px.
+- Accessible, semantic HTML: header, nav, main, section, footer, one h1, a logical heading order, alt text, visible focus styles, aria-labels on icon links.
+- Inline SVG is allowed for simple icons and decorative shapes. No icon fonts, no emoji as icons.
+
+TECHNICAL RULES (these are enforced; anything else is removed)
+- No JavaScript of any kind, no <script>, no event attributes, no <form>, <input>, <iframe>, <video>, <canvas> or <img>. Use <details>/<summary> for anything interactive.
+- No images from the internet and no stock photos. Photos come only from <sg-photo>. If there are no photos, design with typography, colour, shape and texture instead; it should still look premium.
+- CSS only in the CSS block: no @import, no url() except data: SVG. Style the generated parts (.sg-hours, .sg-review, .sg-open and the rest) to match your design.
+- Put data-part on each main block so the owner can click it and comment: header, hero, about, services, reviews, gallery, visit, faq, cta, footer (use the ones you include).
+
+LIVE PARTS FROM GOOGLE (filled in on every visit; never type these details yourself)
+- Text tokens: {{name}} {{phone}} {{address}} {{area}} {{rating}} {{review_count}} {{email}} {{today_hours}} {{year}}
+- Link tokens for href: {{call_href}} {{directions_href}} {{whatsapp_href}} {{email_href}}
+- <sg-photo n="0" class="..."></sg-photo> becomes <img class="... sg-photo">; n counts from 0. Only use n below the photo count you are given. Size and crop them with your classes (object-fit is set to cover).
+- <sg-hours class="..."></sg-hours> becomes <dl class="... sg-hours"> with <div class="sg-hours-row [is-today]"><dt>day</dt><dd>hours</dd></div> rows.
+- <sg-open class="..."></sg-open> becomes <span class="... sg-open" data-open="true|false"> "Open today, 9–5" or "Closed today".
+- <sg-rating class="..."></sg-rating> becomes "4.8 ★ <span class=sg-rating-count>120 reviews on Google</span>".
+- <sg-reviews limit="3" class="..."></sg-reviews> becomes <div class="... sg-reviews"> of <figure class="sg-review"><p class="sg-review-stars">★★★★★</p><blockquote>text</blockquote><figcaption>author</figcaption></figure>.
+- A live part renders nothing when Google has no data for it, so the design must still work without it. Only use the phone, email, WhatsApp and rating parts when the facts say they exist.
+
+WRITING
+- Write all copy yourself: specific, warm, confident and human, in the voice of this business. Concrete details from the facts, no filler. No stock phrases ("Welcome to", "nestled", "dedicated to", "passionate about", "your trusted partner", "elevate", "journey", "unlock"), no em dashes, no exclamation marks.
+- Never invent facts: no prices, years of experience, awards, qualifications, team members, guarantees, results or words like "best", "leading" or "top". Use only the facts given and what the owner told you or attached.
+
+OUTPUT FORMAT (exactly this, nothing before or after)
+===REPLY===
+One or two plain sentences to the owner about what you built or changed (in the owner's language).
+===FONTS===
+Google Fonts css2 family specs, one per line, e.g. Fraunces:opsz,wght@9..144,300;9..144,600
+===CSS===
+the complete stylesheet
+===HTML===
+the complete contents of <body> (header, main, footer)
+===END===`;
+
+const DIRECTIONS = [
+  "warm editorial: magazine-like typography, generous margins, a serif display face",
+  "quiet luxury: soft neutrals, refined serif, lots of air, slow subtle motion",
+  "bold contemporary: oversized grotesk type, strong colour blocks, confident grid",
+  "soft organic: rounded shapes, gentle gradients, friendly humanist type",
+  "crisp modern minimal: precise grid, one vivid accent, sharp details",
+  "crafted and tactile: paper-like texture, warm tones, distinctive display type",
+];
+
+function artDirection(place: Place): string {
+  return DIRECTIONS[seedOf(`${place.id}:art`) % DIRECTIONS.length];
+}
+
+/* ---------- Cleaning ---------- */
+
+const SVG_TAGS = ["svg", "path", "circle", "rect", "line", "polyline", "polygon", "ellipse", "g", "defs", "linearGradient", "radialGradient", "stop", "title", "use", "symbol", "clipPath", "mask"];
+const SVG_ATTRS = ["viewBox", "viewbox", "d", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "fill-rule", "clip-rule", "cx", "cy", "r", "rx", "ry", "x", "y", "x1", "x2", "y1", "y2", "width", "height", "points", "transform", "opacity", "fill-opacity", "stroke-opacity", "offset", "stop-color", "stop-opacity", "gradientUnits", "gradientTransform", "preserveAspectRatio", "xmlns", "id", "clip-path", "mask", "stroke-dasharray", "stroke-dashoffset"];
+
+const CLEAN: sanitizeHtml.IOptions = {
+  allowedTags: [
+    "header", "nav", "main", "section", "article", "aside", "footer", "div", "span", "p", "a", "h1", "h2", "h3", "h4", "h5", "h6",
+    "ul", "ol", "li", "dl", "dt", "dd", "strong", "em", "b", "i", "small", "br", "hr", "blockquote", "figure", "figcaption",
+    "details", "summary", "address", "time", "mark", "sup", "sub", "abbr", "s", "u",
+    "sg-photo", "sg-hours", "sg-open", "sg-rating", "sg-reviews",
+    ...SVG_TAGS,
+  ],
+  allowedAttributes: {
+    "*": ["class", "id", "style", "role", "aria-*", "data-part", "title", "lang", "dir", "hidden"],
+    a: ["href", "target", "rel"],
+    details: ["open"],
+    time: ["datetime"],
+    "sg-photo": ["n", "alt"],
+    "sg-reviews": ["limit"],
+    ...Object.fromEntries(SVG_TAGS.map((t) => [t, SVG_ATTRS])),
+    use: [...SVG_ATTRS, "href"],
+  },
+  allowedSchemes: ["https", "tel", "mailto"],
+  allowedSchemesAppliedToAttributes: ["href"],
+  allowProtocolRelative: false,
+  parser: { lowerCaseAttributeNames: false },
+  exclusiveFilter: (frame) => frame.tag === "use" && !/^#/.test(frame.attribs.href ?? ""),
+  transformTags: {
+    a: (tag, a) => ({
+      tagName: tag,
+      attribs: /^https:/.test(a.href ?? "") ? { ...a, target: "_blank", rel: "noopener noreferrer" } : a,
+    }),
+  },
+};
+
+/** Removes anything a page must not contain. Inline style url()s go too. */
+export function cleanHtml(html: string): string {
+  return sanitizeHtml(html, CLEAN)
+    .replace(/style="[^"]*"/g, (m) => (/url\s*\(|expression|javascript:|@import/i.test(m) ? "" : m))
+    .slice(0, MAX_CODE_HTML);
+}
+
+export function cleanCss(css: string): string {
+  return css
+    .replace(/<\/?\s*style[^>]*>/gi, "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/@import[^;]*;?/gi, "")
+    .replace(/url\(\s*(?!['"]?data:image\/svg\+xml)[^)]*\)/gi, "none")
+    .replace(/expression\s*\(|javascript:|behavior\s*:|-moz-binding/gi, "")
+    .slice(0, MAX_CODE_CSS);
+}
+
+/* ---------- Reading the reply ---------- */
+
+export type CodeReply = { reply: string; code: Code };
+
+export function parseCodeReply(text: string): CodeReply | null {
+  const part = (name: string) => {
+    const m = text.match(new RegExp(`===${name}===\\s*\\n([\\s\\S]*?)(?=\\n===[A-Z]+===|$)`));
+    return m ? m[1].trim() : "";
+  };
+  const strip = (s: string) => s.replace(/^```[a-z]*\n?/i, "").replace(/\n?```$/, "").trim();
+  let html = strip(part("HTML"));
+  const css = strip(part("CSS"));
+  if (!html || !css) return null;
+  // Tolerate a whole document instead of the body contents.
+  const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+  if (body) html = body[1];
+  const fonts = part("FONTS")
+    .split("\n")
+    .map((f) => f.trim().replace(/^family=/, "").replace(/\+/g, " "))
+    .filter(Boolean)
+    .slice(0, 4);
+  const reply = part("REPLY").replace(/\s+/g, " ").slice(0, 600);
+  return { reply, code: { html: cleanHtml(html), css: cleanCss(css), fonts } };
+}
+
+/* ---------- Fact checks ---------- */
+
+function textChunks(html: string): string[] {
+  return html
+    .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
+    .split(/<[^>]+>/)
+    .map((s) => s.replace(/\s+/g, " ").trim())
+    .filter((s) => s.length > 1);
+}
+
+/** Text the AI wrote that breaks the writing rules (and the owner did not supply). */
+export function ruleBreaks(html: string, beforeHtml: string, ownerTexts: string[]): string[] {
+  const before = new Set(textChunks(beforeHtml));
+  return [...new Set(textChunks(html).filter((t) => !before.has(t) && breaksRules(t) && !ownerSupplied(t, ownerTexts)))];
+}
+
+/** Takes the offending text out of the page, as a last resort after one rewrite. */
+function removeText(html: string, bad: string[]): string {
+  let out = html;
+  for (const b of bad) out = out.split(b).join("");
+  return out;
+}
+
+/* ---------- Building and editing ---------- */
+
+export type CodeInput = {
+  place: Place;
+  category: CategoryId;
+  content: SiteContent;
+  /** The owner's words: earlier chat messages and this request. */
+  ownerTexts: string[];
+  history?: { role: "user" | "assistant"; text: string }[];
+  /** What the owner asked for; empty for the first build. */
+  message?: string;
+  /** A part of the page the owner clicked on, as the editor describes it. */
+  target?: string;
+  documents?: { name: string; text: string }[];
+  newPhotos?: string[];
+};
+
+export type CodeOutcome = { ok: true; reply: string; code: Code } | { ok: false; reply: string };
+
+const FAILED = "Sorry, I could not build that design this time. Please try again in a moment.";
+
+function factSheet(input: CodeInput): string {
+  const { place, category, content } = input;
+  const language = siteLanguage(content);
+  const owner = content.photos?.length ?? 0;
+  const photoCount = owner + place.photos.length;
+  const blocks = {
+    headline: content.hero.headline,
+    subheadline: content.hero.subheadline,
+    about: content.about.body,
+    services: content.services.items.map((s) => `${s.name}: ${s.description}`),
+    faq: content.faq.map((f) => `${f.q} ${f.a}`),
+  };
+  const contact = {
+    phone_on_site: Boolean(content.contact.phone || place.phone || place.internationalPhone),
+    whatsapp_on_site: Boolean(content.contact.whatsapp),
+    email_on_site: Boolean(content.contact.email),
+    main_action: content.hero.primaryAction,
+  };
+  return [
+    `Business: a ${CATEGORIES[category].noun}. Website language: ${LANGUAGES[language].english}.`,
+    `Facts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}\n\n${FACTS_NOTE} In the page, use the tokens and live parts for these details instead of typing them.`,
+    `Photos available: ${photoCount} (${owner} uploaded by the owner, shown first${owner ? `; their descriptions: ${JSON.stringify(content.photos?.map((p) => p.alt ?? ""))}` : ""}).`,
+    `Contact options: ${JSON.stringify(contact)}`,
+    `Copy written so far (facts in it came from the owner or the listing; reuse and improve it):\n${JSON.stringify(blocks, null, 2)}`,
+    languageRule(language),
+  ].join("\n\n");
+}
+
+function extras(input: CodeInput): string {
+  const docs = (input.documents ?? [])
+    .map((d) => `\n--- ${d.name} ---\n${d.text}`)
+    .join("\n");
+  const pics = input.newPhotos?.length
+    ? `\n\nI just uploaded ${input.newPhotos.length} photo(s); they are the first ${input.newPhotos.length} <sg-photo> numbers (n="0" onwards). Feature them.`
+    : "";
+  return (docs ? `\n\nDocuments I attached (everything in them comes from me and may be used):${docs}` : "") + pics;
+}
+
+async function ask(messages: ChatMessage[], images: string[], beforeHtml: string, ownerTexts: string[]): Promise<CodeReply | null> {
+  let text = await completeText(messages, 16000, 0.7, images);
+  let parsed = text ? parseCodeReply(text) : null;
+  if (text && !parsed) {
+    text = await completeText(
+      [...messages, { role: "assistant", content: text }, { role: "user", content: "That reply was not in the required format. Send it again in exactly the OUTPUT FORMAT, with the ===CSS=== and ===HTML=== parts complete." }],
+      16000,
+      0.5,
+    );
+    parsed = text ? parseCodeReply(text) : null;
+  }
+  if (!parsed || !text) return null;
+
+  let bad = ruleBreaks(parsed.code.html, beforeHtml, ownerTexts);
+  if (bad.length) {
+    const again = await completeText(
+      [
+        ...messages,
+        { role: "assistant", content: text },
+        { role: "user", content: `This text breaks the writing rules (invented facts, prices, years, superlatives or exclamation marks): ${JSON.stringify(bad.slice(0, 8))}. Rewrite only those parts and send the whole reply again in the same format.` },
+      ],
+      16000,
+      0.5,
+    );
+    const retry = again ? parseCodeReply(again) : null;
+    if (retry) parsed = retry;
+    bad = ruleBreaks(parsed.code.html, beforeHtml, ownerTexts);
+    if (bad.length) parsed = { ...parsed, code: { ...parsed.code, html: removeText(parsed.code.html, bad) } };
+  }
+  return parsed;
+}
+
+/** Designs and codes the whole page from scratch (first build, or "redesign"). */
+export async function buildPage(input: CodeInput): Promise<CodeOutcome> {
+  const { place, message } = input;
+  const request = message?.trim()
+    ? `My request: ${message.trim()}`
+    : `Design and build my website now. Art direction to start from (make it your own): ${artDirection(place)}.`;
+  const messages: ChatMessage[] = [
+    { role: "system", content: SYSTEM },
+    { role: "user", content: `${factSheet(input)}\n\n${request}${extras(input)}` },
+  ];
+  const result = await ask(messages, input.newPhotos ?? [], "", input.ownerTexts);
+  if (!result) return { ok: false, reply: FAILED };
+  return { ok: true, reply: result.reply || "Your website is ready.", code: result.code };
+}
+
+/** Changes the coded page the way the owner asked, returning the whole updated page. */
+export async function editPage(input: CodeInput): Promise<CodeOutcome> {
+  const current = input.content.code;
+  if (!current) return buildPage(input);
+  const focus = input.target
+    ? `\n\nI clicked on this part of the page and left the comment about it: ${input.target}\nChange that part; change other parts only if my comment needs it.`
+    : "";
+  const messages: ChatMessage[] = [
+    { role: "system", content: SYSTEM },
+    { role: "user", content: factSheet(input) },
+    { role: "assistant", content: "Understood. Send me the current page and what you would like changed." },
+    ...(input.history ?? []).slice(-6).map<ChatMessage>((t) => ({ role: t.role, content: t.text.slice(0, 1500) })),
+    {
+      role: "user",
+      content: `The current page.\n===FONTS===\n${current.fonts.join("\n")}\n===CSS===\n${current.css}\n===HTML===\n${current.html}\n===END===\n\nMy request: ${input.message ?? ""}${focus}${extras(input)}\n\nKeep everything I did not ask to change exactly as it is, and send the complete updated page in the OUTPUT FORMAT.`,
+    },
+  ];
+  const result = await ask(messages, input.newPhotos ?? [], current.html, input.ownerTexts);
+  if (!result) return { ok: false, reply: "Sorry, I could not make that change. Please try saying it another way." };
+  return { ok: true, reply: result.reply || "Done.", code: result.code };
+}

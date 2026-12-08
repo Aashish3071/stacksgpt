@@ -107,5 +107,51 @@ function chatReply(messages: ChatMessage[]): string {
 export async function fakeCompletion(messages: ChatMessage[]): Promise<string> {
   await new Promise((r) => setTimeout(r, 400));
   const system = messages[0]?.content ?? "";
+  if (system.includes("===HTML===")) return pageReply(messages);
   return system.includes('"reply"') ? chatReply(messages) : draftReply(messages);
+}
+
+/** A fixed AI-coded page, so the sandboxed preview can be tested without tokens. */
+function pageReply(messages: ChatMessage[]): string {
+  const last = messages[messages.length - 1]?.content ?? "";
+  const request = last.split("My request:")[1]?.split("\n")[0] ?? "";
+  const dark = /dark|night|black/i.test(request);
+  const bg = dark ? "#14110f" : "#f6f1ea";
+  const ink = dark ? "#f3ece2" : "#1d1a17";
+  return `===REPLY===
+${request ? "I changed the page as you asked." : "I designed a warm editorial page around your listing."}
+===FONTS===
+Fraunces:opsz,wght@9..144,300;9..144,600
+Inter:wght@400;500;600
+===CSS===
+:root{--bg:${bg};--ink:${ink};--muted:color-mix(in srgb,var(--ink) 62%,transparent);--accent:#b4532a;--line:color-mix(in srgb,var(--ink) 14%,transparent)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 Inter,system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font:600 20px/1 Fraunces,serif;letter-spacing:-.01em}
+.top a.cta{background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:500}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,5vw,72px);align-items:end;padding:clamp(48px,9vw,120px) 0}
+.hero h1{font:300 clamp(44px,7vw,104px)/.95 Fraunces,serif;letter-spacing:-.035em;margin:0 0 28px}
+.hero h1 em{color:var(--accent)}
+.hero p{color:var(--muted);max-width:46ch;font-size:19px}
+.hero .pic{aspect-ratio:4/5;width:100%;border-radius:220px 220px 24px 24px}
+.meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:28px;font-size:14px}
+.meta>*{border:1px solid var(--line);padding:8px 14px;border-radius:999px}
+.sg-open[data-open=true]{color:#2f7a4f}
+.band{border-top:1px solid var(--line);padding:clamp(56px,8vw,112px) 0;display:grid;grid-template-columns:240px 1fr;gap:48px}
+.band h2{font:600 13px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0}
+.band .big{font:300 clamp(28px,3.4vw,44px)/1.2 Fraunces,serif;margin:0;letter-spacing:-.02em}
+.sg-reviews{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.sg-review blockquote{font:300 20px/1.45 Fraunces,serif}
+footer{padding:40px 0;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media (max-width:760px){.hero,.band{grid-template-columns:1fr}.hero .pic{aspect-ratio:1}}
+===HTML===
+<header class="wrap top" data-part="header"><span class="brand">{{name}}</span><a class="cta" href="{{call_href}}">Call {{phone}}</a></header>
+<main>
+<section class="wrap hero" data-part="hero"><div><h1>Care that feels <em>personal</em></h1><p>{{name}} in {{area}}. Come in, ask anything, and leave knowing exactly what happens next.</p><div class="meta"><sg-open></sg-open><sg-rating></sg-rating></div></div><sg-photo n="0" class="pic"></sg-photo></section>
+<section class="wrap band" data-part="reviews"><h2>In their words</h2><sg-reviews limit="2"></sg-reviews></section>
+<section class="wrap band" data-part="visit"><h2>Visit</h2><div><p class="big">{{address}}</p><sg-hours></sg-hours><p><a href="{{directions_href}}">Get directions</a></p></div></section>
+</main>
+<footer class="wrap" data-part="footer">© {{year}} {{name}}</footer>
+===END===`;
 }

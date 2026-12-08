@@ -128,6 +128,7 @@ export const builderEs: Builder = {
     settings: "Ajustes",
     close: "Cerrar",
     areas: {
+      page: "Página",
       header: "Barra superior",
       hero: "Sección de apertura",
       headline: "Titular",
@@ -164,6 +165,10 @@ export const builderEs: Builder = {
     newLine: "Mayús + Intro para una nueva línea",
     send: "Enviar",
     off: "La edición con IA aún no está activada. Inténtelo más tarde.",
+    designing: "Diseñando y programando su sitio web. Tarda uno o dos minutos…",
+    redesign: "Rediseñar",
+    design: "Diseñar con IA",
+    redesignHint: "La IA diseña y programa una versión nueva de toda su página",
     attach: "Adjuntar fotos o archivos",
     attachHint: "Fotos, archivos PDF, Word o de texto, hasta 10 MB cada uno",
     uploading: "Subiendo…",
@@ -183,6 +188,7 @@ export const builderEs: Builder = {
     "Sections shown": "secciones visibles",
     "Contact details": "datos de contacto",
     Photos: "fotos",
+    Design: "diseño",
     Language: "idioma",
   },
   manual: {

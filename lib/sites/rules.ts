@@ -50,7 +50,8 @@ export function enforceRules(
 
   for (const [path, value] of strings(after)) {
     // Photo URLs are checked against the owner's uploads in chatEdit.
-    if (path[0] === "photos") continue;
+    // Code is checked as a whole in codegen.ts.
+    if (path[0] === "photos" || path[0] === "code") continue;
     const old = getAt(before, path);
     if (old === value) continue;
 
@@ -95,6 +96,7 @@ const PART_LABELS: [keyof SiteContent, string][] = [
   ["order", "Sections shown"],
   ["contact", "Contact details"],
   ["photos", "Photos"],
+  ["code", "Design"],
 ];
 
 /** Plain labels for the parts of the site that differ. */

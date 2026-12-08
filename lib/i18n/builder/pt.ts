@@ -128,6 +128,7 @@ export const builderPt: Builder = {
     settings: "Definições",
     close: "Fechar",
     areas: {
+      page: "Página",
       header: "Barra superior",
       hero: "Secção de abertura",
       headline: "Título",
@@ -164,6 +165,10 @@ export const builderPt: Builder = {
     newLine: "Shift + Enter para nova linha",
     send: "Enviar",
     off: "A edição com IA ainda não está ativa. Tente mais tarde.",
+    designing: "A desenhar e programar o seu site. Demora um ou dois minutos…",
+    redesign: "Redesenhar",
+    design: "Desenhar com IA",
+    redesignHint: "A IA desenha e programa uma nova versão de toda a sua página",
     attach: "Anexar fotos ou ficheiros",
     attachHint: "Fotos, ficheiros PDF, Word ou de texto, até 10 MB cada",
     uploading: "A enviar…",
@@ -183,6 +188,7 @@ export const builderPt: Builder = {
     "Sections shown": "secções visíveis",
     "Contact details": "contactos",
     Photos: "fotos",
+    Design: "design",
     Language: "idioma",
   },
   manual: {

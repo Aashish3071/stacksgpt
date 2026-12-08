@@ -71,6 +71,8 @@ export const SECTION_IDS = ["about", "services", "reviews", "gallery", "hours", 
 export type SectionId = (typeof SECTION_IDS)[number];
 
 export const MAX_OWNER_PHOTOS = 12;
+export const MAX_CODE_HTML = 150_000;
+export const MAX_CODE_CSS = 80_000;
 
 /** Sections whose order the AI can change. Header, hero, closing call and footer stay fixed. */
 export const ORDER_IDS = ["about", "services", "reviews", "gallery", "visit", "faq"] as const;
@@ -108,6 +110,19 @@ export const SiteContentSchema = z.object({
   photos: z
     .array(z.object({ url: z.url().max(500), alt: text(140).optional() }))
     .max(MAX_OWNER_PHOTOS)
+    .optional(),
+  /**
+   * The page the AI designed and coded itself (HTML and CSS, sanitised on
+   * save; see lib/sites/codegen.ts). When set, it is shown instead of the
+   * building-block layout. Live Google parts are placeholders filled in on
+   * each view (lib/sites/custom.ts), so no listing content is stored.
+   */
+  code: z
+    .object({
+      html: z.string().max(MAX_CODE_HTML),
+      css: z.string().max(MAX_CODE_CSS),
+      fonts: z.array(z.string().max(80)).max(4),
+    })
     .optional(),
   /** The order of the page's middle sections, as the AI arranged them. Missing means the default. */
   order: z.array(z.enum(ORDER_IDS)).max(ORDER_IDS.length).optional(),
