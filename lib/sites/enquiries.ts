@@ -58,12 +58,18 @@ export async function markEnquiriesRead(siteId: string): Promise<void> {
 export async function unreadCounts(siteIds: string[]): Promise<Map<string, number>> {
   const out = new Map<string, number>();
   if (!siteIds.length) return out;
-  const rows = await getDb()
-    .select({ siteId: schema.enquiry.siteId, n: count() })
-    .from(schema.enquiry)
-    .where(and(inArray(schema.enquiry.siteId, siteIds), isNull(schema.enquiry.readAt)))
-    .groupBy(schema.enquiry.siteId);
-  for (const r of rows) out.set(r.siteId, r.n);
+  // The counts are extra: the dashboard must still load if they fail (for
+  // example before the enquiry table's migration has run).
+  try {
+    const rows = await getDb()
+      .select({ siteId: schema.enquiry.siteId, n: count() })
+      .from(schema.enquiry)
+      .where(and(inArray(schema.enquiry.siteId, siteIds), isNull(schema.enquiry.readAt)))
+      .groupBy(schema.enquiry.siteId);
+    for (const r of rows) out.set(r.siteId, r.n);
+  } catch (error) {
+    console.error("Could not count new enquiries:", error);
+  }
   return out;
 }
 
