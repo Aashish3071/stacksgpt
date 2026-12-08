@@ -22,6 +22,8 @@ export const env = {
   // dashboard shows different values.
   freemodelBaseUrl: (read("FREEMODEL_BASE_URL") ?? "https://freemodel.in/v1").replace(/\/+$/, ""),
   freemodelModel: read("FREEMODEL_MODEL") ?? "gpt-6-luna",
+  // FreeModel's image model (paid per image from the FreeModel balance).
+  freemodelImageModel: read("FREEMODEL_IMAGE_MODEL") ?? "sunburst-2.5",
   // Sign-in emails are sent through Resend (resend.com).
   resendApiKey: read("RESEND_API_KEY"),
   emailFrom: read("EMAIL_FROM") ?? "StacksGPT <support@stacksgpt.com>",
@@ -67,3 +69,10 @@ export function requireEnv(value: string | undefined, name: string): string {
   if (!value) throw new Error(`${name} is not set. See .env.example.`);
   return value;
 }
+
+/**
+ * AI images need the FreeModel key and somewhere to keep the images (the
+ * Blob store), since the image service's own links expire. FREEMODEL_IMAGES=off
+ * switches them off.
+ */
+export const aiImagesEnabled = aiFake || Boolean(read("FREEMODEL_API_KEY") && read("BLOB_READ_WRITE_TOKEN")) && read("FREEMODEL_IMAGES") !== "off";

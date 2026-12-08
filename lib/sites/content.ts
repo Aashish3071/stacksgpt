@@ -108,7 +108,8 @@ export const SiteContentSchema = z.object({
    * the page.
    */
   photos: z
-    .array(z.object({ url: z.url().max(500), alt: text(140).optional() }))
+    // `ai`: made by the image model, not a real photo of the business.
+    .array(z.object({ url: z.url().max(500), alt: text(140).optional(), ai: z.boolean().optional() }))
     .max(MAX_OWNER_PHOTOS)
     .optional(),
   /**
@@ -137,6 +138,22 @@ export const SiteContentSchema = z.object({
   language: z.enum(LANGUAGE_IDS).optional(),
   /** Whether the first draft came from the language model or from the category template. */
   source: z.enum(["ai", "template"]),
+  /**
+   * What the owner told us before the first build (all optional), and the
+   * text of their current website. These are the owner's own facts, so
+   * prices, years and team names from here may appear on the site.
+   */
+  brief: z
+    .object({
+      services: text(1500),
+      years: text(120),
+      team: text(800),
+      different: text(800),
+      booking: text(300),
+      tone: text(160),
+      website: z.object({ url: z.string().max(500), title: text(200), text: z.string().max(8000) }).optional(),
+    })
+    .optional(),
   /**
    * Set only on test sites made in the model lab (/studio/lab), which are
    * hidden from the dashboard. Which model built it, how long it took, and

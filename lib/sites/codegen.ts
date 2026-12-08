@@ -4,6 +4,7 @@ import { completeText, type ChatMessage } from "@/lib/ai/freemodel";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "./categories";
 import { MAX_CODE_CSS, MAX_CODE_HTML, type CategoryId, type SiteContent } from "./content";
+import { briefForPrompt, briefTexts } from "./brief";
 import { breaksRules, FACTS_NOTE, factsFor, languageRule, ownerSupplied } from "./copy";
 import { seedOf } from "./design";
 import { LANGUAGES, siteLanguage } from "./languages";
@@ -196,16 +197,29 @@ export type CodeInput = {
   newPhotos?: string[];
   /** A FreeModel model id to use instead of the default (the model lab). */
   model?: string;
+  /** When the request must be done by (ms since 1970), if earlier than the usual budget allows. */
+  deadline?: number;
 };
 
 export type CodeOutcome = { ok: true; reply: string; code: Code } | { ok: false; reply: string };
 
 
+/** Which <sg-photo> numbers are which: the owner's photos, AI-made pictures, then Google's. */
+export function photoNote(content: SiteContent, googleCount: number): string {
+  const ours = content.photos ?? [];
+  const total = ours.length + googleCount;
+  if (!total) return "Photos available: 0.";
+  const lines = ours.map((p, n) => `n=${n}: ${p.ai ? "AI-made picture" : "the owner's own photo"}${p.alt ? ` (${p.alt})` : ""}`);
+  if (googleCount) lines.push(`n=${ours.length} to n=${total - 1}: real photos from the Google listing`);
+  const ai = ours.some((p) => p.ai)
+    ? " AI-made pictures suit the hero and mood sections; never present them as real work, real results, the team or before-and-after."
+    : "";
+  return `Photos available: ${total}.\n${lines.join("\n")}${ai}`;
+}
+
 function factSheet(input: CodeInput): string {
   const { place, category, content } = input;
   const language = siteLanguage(content);
-  const owner = content.photos?.length ?? 0;
-  const photoCount = owner + place.photos.length;
   const blocks = {
     headline: content.hero.headline,
     subheadline: content.hero.subheadline,
@@ -222,11 +236,14 @@ function factSheet(input: CodeInput): string {
   return [
     `Business: a ${CATEGORIES[category].noun}. Website language: ${LANGUAGES[language].english}.`,
     `Facts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}\n\n${FACTS_NOTE} In the page, use the tokens and live parts for these details instead of typing them.`,
-    `Photos available: ${photoCount} (${owner} uploaded by the owner, shown first${owner ? `; their descriptions: ${JSON.stringify(content.photos?.map((p) => p.alt ?? ""))}` : ""}).`,
+    photoNote(content, place.photos.length),
     `Contact options: ${JSON.stringify(contact)}`,
     `Copy written so far (facts in it came from the owner or the listing; reuse and improve it):\n${JSON.stringify(blocks, null, 2)}`,
+    briefForPrompt(content.brief),
     languageRule(language),
-  ].join("\n\n");
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 function extras(input: CodeInput): string {
@@ -249,9 +266,10 @@ async function ask(
   beforeHtml: string,
   ownerTexts: string[],
   model?: string,
+  until?: number,
 ): Promise<{ ok: true; parsed: CodeReply } | { ok: false; reason: string }> {
   const started = Date.now();
-  const deadline = started + BUDGET_MS;
+  const deadline = Math.min(started + BUDGET_MS, until ?? Infinity);
   const first = await completeText(messages, { maxTokens: MAX_TOKENS, temperature: 0.7, deadline, images, model });
   if (!first.ok) return first;
   let text = first.text;
@@ -300,7 +318,7 @@ export async function buildPage(input: CodeInput): Promise<CodeOutcome> {
     { role: "system", content: SYSTEM },
     { role: "user", content: `${factSheet(input)}\n\n${request}${extras(input)}` },
   ];
-  const result = await ask(messages, input.newPhotos ?? [], "", input.ownerTexts, input.model);
+  const result = await ask(messages, input.newPhotos ?? [], "", [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline);
   if (!result.ok) return { ok: false, reply: failed(result.reason) };
   return { ok: true, reply: result.parsed.reply || "Your website is ready.", code: result.parsed.code };
 }
@@ -322,7 +340,7 @@ export async function editPage(input: CodeInput): Promise<CodeOutcome> {
       content: `The current page.\n===FONTS===\n${current.fonts.join("\n")}\n===CSS===\n${current.css}\n===HTML===\n${current.html}\n===END===\n\nMy request: ${input.message ?? ""}${focus}${extras(input)}\n\nKeep everything I did not ask to change exactly as it is, and send the complete updated page in the OUTPUT FORMAT.`,
     },
   ];
-  const result = await ask(messages, input.newPhotos ?? [], current.html, input.ownerTexts, input.model);
+  const result = await ask(messages, input.newPhotos ?? [], current.html, [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline);
   if (!result.ok) return { ok: false, reply: `Sorry, I could not make that change: ${result.reason}. Please try again.` };
   return { ok: true, reply: result.parsed.reply || "Done.", code: result.parsed.code };
 }

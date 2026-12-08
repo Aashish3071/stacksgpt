@@ -3,6 +3,7 @@ import { completeJson, extractJson, type ChatMessage } from "@/lib/ai/freemodel"
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "./categories";
 import { ACTIONS, FONT_IDS, LAYOUT_IDS, ORDER_IDS, PALETTE_IDS, PALETTES, SECTION_IDS, SiteContentSchema, type CategoryId, type SiteContent } from "./content";
+import { briefForPrompt, briefTexts } from "./brief";
 import { FACTS_NOTE, factsFor } from "./copy";
 import { FONT_NOTES, LAYOUT_NOTES } from "./design";
 import { LANGUAGE_IDS, LANGUAGES, siteLanguage } from "./languages";
@@ -136,7 +137,7 @@ export async function chatEdit(input: {
     { role: "system", content: SYSTEM },
     {
       role: "user",
-      content: `This is a ${CATEGORIES[category].noun}. The website is written in ${LANGUAGES[siteLanguage(content)].english}.\n\nFacts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}\n\n${FACTS_NOTE}`,
+      content: `This is a ${CATEGORIES[category].noun}. The website is written in ${LANGUAGES[siteLanguage(content)].english}.\n\nFacts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}\n\n${FACTS_NOTE}${content.brief ? `\n\n${briefForPrompt(content.brief)}` : ""}`,
     },
     { role: "assistant", content: '{"reply": "Thank you. What would you like to change?", "site": null}' },
     ...history.map<ChatMessage>((t) => ({ role: t.role, content: t.text })),
@@ -165,7 +166,7 @@ export async function chatEdit(input: {
   if (!reply.site) return { ok: true, reply: reply.reply, content: null, changed: [] };
   if (!parsed?.success) return { ok: false, reply: FAILED };
 
-  const ownerTexts = [...history.filter((t) => t.role === "user").map((t) => t.text), message, ...documents.map((d) => d.text)];
+  const ownerTexts = [...history.filter((t) => t.role === "user").map((t) => t.text), message, ...documents.map((d) => d.text), ...briefTexts(content.brief)];
   const checked = enforceRules(content, keepOwnPhotos(content, parsed.data), ownerTexts);
   const changed = changedParts(content, checked.content);
   const note = checked.blocked ? BLOCKED_NOTE : "";
