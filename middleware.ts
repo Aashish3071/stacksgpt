@@ -35,7 +35,7 @@ function isAppHost(host: string): boolean {
   return host === APP_HOST || host.startsWith("app.");
 }
 
-const SHARED_PAGES = /^\/(?:privacy|terms|report|no-listing|pricing|resources(?:\/.*)?|blog(?:\/.*)?)\/?$/;
+const SHARED_PAGES = /^\/(?:privacy|terms|report|contact|no-listing|pricing|resources(?:\/.*)?|blog(?:\/.*)?)\/?$/;
 
 /** Files every published site serves for itself. */
 const SITE_FILES = /^\/(?:robots\.txt|sitemap\.xml|og\.png)$/;
@@ -89,6 +89,21 @@ export function middleware(request: NextRequest) {
   }
 
   const onApp = isAppHost(host);
+
+  // Retire URLs from the former AI-news and blueprint site without keeping
+  // those articles or templates available. Customer domains are routed above.
+  if (isOwnHost(hostname) && !onSite && !isCustom) {
+    let destination: string | undefined;
+    if (/^\/article(?:\/.*)?\/?$/.test(pathname) || /^\/category(?:\/.*)?\/?$/.test(pathname)) destination = "/blog";
+    else if (/^\/blueprints(?:\/.*)?\/?$/.test(pathname)) destination = "/resources";
+    else if (pathname === "/corrections" || pathname === "/corrections/") destination = "/contact";
+    else if (pathname === "/partners" || pathname === "/partners/") destination = "/contact";
+    if (destination) {
+      const url = request.nextUrl.clone();
+      url.pathname = destination;
+      return NextResponse.redirect(url, 308);
+    }
+  }
 
   // The language of our own pages (landing, sign-in, new website).
   const saved = request.cookies.get(LOCALE_COOKIE)?.value;

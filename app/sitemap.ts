@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: siteUrl("/resources/quickstart"), changeFrequency: "monthly", priority: 0.8 },
     { url: siteUrl("/blog"), changeFrequency: "weekly", priority: 0.7 },
     { url: siteUrl("/blog/google-business-profile-vs-website"), changeFrequency: "monthly", priority: 0.8 },
+    { url: siteUrl("/contact"), changeFrequency: "yearly", priority: 0.4 },
     { url: siteUrl("/no-listing"), changeFrequency: "monthly", priority: 0.6 },
     { url: siteUrl("/privacy"), changeFrequency: "yearly", priority: 0.2 },
     { url: siteUrl("/terms"), changeFrequency: "yearly", priority: 0.2 },

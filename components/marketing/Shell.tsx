@@ -89,6 +89,7 @@ export function MarketingFooter({ locale = "en", pricing = false }: { locale?: U
         </Link>
         <Link href="/resources">{t.resources}</Link>
         <Link href="/blog">Blog</Link>
+        <Link href="/contact">Contact</Link>
         <Link href="/no-listing">{t.noListing}</Link>
         <Link href="/privacy">{t.privacy}</Link>
         <Link href="/terms">{t.terms}</Link>
