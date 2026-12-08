@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { landingPath, LOCALE_NAMES, LOCALE_PARAM, UI_LOCALES, type UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES } from "@/lib/i18n/messages";
 import { PRICING } from "@/lib/i18n/pricing";
+import { blogPath } from "@/lib/blog/articles";
 import { LogoMark } from "./Illustrations";
 
 /** Header and footer shared by the marketing pages. */
@@ -26,9 +27,13 @@ export function MarketingHeader({
         <span>StacksGPT</span>
       </Link>
       <nav className="nav-actions">
-        <Link href="/resources" className="nav-link">
-          {t.resources}
-        </Link>
+        <details className="resources-menu">
+          <summary className="nav-link">{t.resources}<span className="resources-chevron" aria-hidden="true">⌄</span></summary>
+          <ul className="resources-dropdown">
+            <li><Link href="/resources/quickstart">Quick Start Guide</Link></li>
+            <li><Link href={blogPath(locale)}>Blog</Link></li>
+          </ul>
+        </details>
         <Link href={pricing ? "/pricing" : `/pricing?${LOCALE_PARAM}=${locale}`} className="nav-link" aria-current={pricing ? "page" : undefined}>
           {PRICING[locale].title}
         </Link>

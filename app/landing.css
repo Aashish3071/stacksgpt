@@ -151,6 +151,16 @@
 .builder-landing:not(:has(.hero)) { background: linear-gradient(120deg,#2b1d6b,#4c32b0 60%,#6a3fd0) top/100% var(--marketing-nav-height, 80px) no-repeat, var(--bg) }
 .builder-landing .nav-link, .builder-landing .nav-cta { white-space: nowrap }
 .builder-landing .nav-link[aria-current="page"] { background: rgba(255,255,255,.14) }
+.builder-landing .resources-menu { position: relative; }
+.builder-landing .resources-menu > summary { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 16px; border-radius: 10px; list-style: none; cursor: pointer; font-family: var(--display); font-size: 15px; font-weight: 700; white-space: nowrap; }
+.builder-landing .resources-menu > summary::-webkit-details-marker { display: none; }
+.builder-landing .resources-chevron { font-size: 16px; transition: transform .16s ease; }
+.builder-landing .resources-menu[open] .resources-chevron { transform: rotate(180deg); }
+.builder-landing .resources-menu > summary:hover, .builder-landing .resources-menu[open] > summary { background: rgba(255,255,255,.14); }
+.builder-landing .resources-dropdown { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; min-width: 190px; margin: 0; padding: 6px; list-style: none; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: #30216f; box-shadow: 0 14px 35px #130b3640; }
+.builder-landing .resources-menu:hover .resources-dropdown, .builder-landing .resources-menu:focus-within .resources-dropdown { display: block; }
+.builder-landing .resources-dropdown a { display: block; padding: 10px 12px; border-radius: 7px; color: #fff; font-size: 14px; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.builder-landing .resources-dropdown a:hover, .builder-landing .resources-dropdown a:focus-visible { background: rgba(255,255,255,.14); outline: none; }
 @media (max-width: 480px) {
   .builder-landing .nav-actions { gap: 2px }
   .builder-landing .nav-link, .builder-landing .nav-cta { padding: 0 10px; font-size: 15px }
@@ -172,6 +182,7 @@
   .builder-landing .nav { flex-direction: column; justify-content: center; height: var(--marketing-nav-height) }
   .builder-landing .nav-actions { max-width: 100% }
   .builder-landing .nav-link, .builder-landing .nav-cta { padding-inline: 7px; font-size: 14px }
+  .builder-landing .nav-actions .resources-menu > summary { display: inline-flex; height: 38px; padding-inline: 7px; font-size: 14px }
 }
 
 /* ---------- Hero motion: cursors editing a page ---------- */
