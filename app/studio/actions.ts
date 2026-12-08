@@ -18,7 +18,8 @@ import { isLanguage, siteLanguage } from "@/lib/sites/languages";
 import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit, isTarget } from "@/lib/sites/chat";
-import { buildPage, editPage } from "@/lib/sites/codegen";
+import { buildPage, buildSubpage, editPage } from "@/lib/sites/codegen";
+import { isPageId, isPageKey, pageHtml } from "@/lib/sites/pages";
 import { BRIEF_FIELDS } from "@/lib/sites/brief";
 import { readWebsite } from "@/lib/sites/website";
 import { changedParts } from "@/lib/sites/rules";
@@ -262,7 +263,7 @@ export type ChatActionResult =
   | { ok: true; messages: MessageRecord[]; content: SiteContent | null }
   | { ok: false; message: string };
 
-export async function chatAction(siteId: string, message: string, target?: string, files?: unknown): Promise<ChatActionResult> {
+export async function chatAction(siteId: string, message: string, target?: string, files?: unknown, page?: string): Promise<ChatActionResult> {
   const started = Date.now();
   const user = await requireUser();
   const attached = readAttachments(files, String(siteId));
@@ -332,6 +333,7 @@ export async function chatAction(siteId: string, message: string, target?: strin
       documents,
       newPhotos: fresh,
       deadline: started + 275_000,
+      page: isPageKey(page) ? page : "home",
     });
     const next = coded.ok ? { ...withPhotos, code: coded.code } : fresh.length ? withPhotos : null;
     if (next) await updateSiteContent(user.id, site.id, next);
@@ -425,6 +427,47 @@ export async function buildDesignAction(siteId: string, request?: string): Promi
   if (next) await updateSiteContent(user.id, site.id, next);
   const messages = await addMessages(site.id, [
     ...(message ? [{ role: "user" as const, text: message }] : []),
+    {
+      role: "assistant",
+      text: built.reply,
+      changed: next ? changedParts(site.content, next) : [],
+      contentBefore: next ? site.content : null,
+    },
+  ]);
+  return { ok: true, messages, content: next };
+}
+
+/**
+ * The AI designs and codes one of the other pages (services, about,
+ * contact) to match the home page. The editor asks for them one at a time
+ * after the home page is built, each in its own request.
+ */
+export async function buildSubpageAction(siteId: string, page: string): Promise<ChatActionResult> {
+  const user = await requireUser();
+  if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
+  if (!isPageId(page)) return { ok: false, message: "That page could not be found." };
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "This website could not be found." };
+  if (!site.content.code) return { ok: false, message: "Build the home page first." };
+  if (pageHtml(site.content.code, page) !== null) return { ok: true, messages: [], content: null };
+  if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
+    return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
+  }
+  let place;
+  try {
+    place = await getPlace(site.placeId, siteLanguage(site.content));
+  } catch (error) {
+    if (error instanceof PlacesUnavailableError) return { ok: false, message: UNAVAILABLE };
+    throw error;
+  }
+  if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
+
+  const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
+  const ownerTexts = history.filter((m) => m.role === "user").map((m) => m.text);
+  const built = await buildSubpage({ place, category: site.category, content: site.content, ownerTexts, page });
+  const next = built.ok ? { ...site.content, code: built.code } : null;
+  if (next) await updateSiteContent(user.id, site.id, next);
+  const messages = await addMessages(site.id, [
     {
       role: "assistant",
       text: built.reply,

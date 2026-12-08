@@ -3,12 +3,13 @@ import sanitizeHtml from "sanitize-html";
 import { completeText, type ChatMessage } from "@/lib/ai/freemodel";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "./categories";
-import { MAX_CODE_CSS, MAX_CODE_HTML, type CategoryId, type SiteContent } from "./content";
+import { MAX_CODE_CSS, MAX_CODE_HTML, type CategoryId, type PageId, type SiteContent } from "./content";
 import { briefForPrompt, briefTexts } from "./brief";
 import { breaksRules, FACTS_NOTE, factsFor, languageRule, ownerSupplied } from "./copy";
 import { seedOf } from "./design";
 import { LANGUAGES, siteLanguage } from "./languages";
 import type { Code } from "./custom";
+import { applyChrome, chromeOf, pageHtml, syncChrome, withPage, type PageKey } from "./pages";
 
 /**
  * The AI as designer and developer: it writes each site's page itself, in
@@ -20,7 +21,7 @@ import type { Code } from "./custom";
 
 /* ---------- The brief ---------- */
 
-const SYSTEM = `You are a world-class web designer and front-end developer, the kind whose sites win Awwwards and get featured on Godly and Land-book. You design and hand-code one-page websites for small local businesses. Each site must feel bespoke, premium and made for this business by a top studio: never like a template, never like a generic AI page.
+const SYSTEM = `You are a world-class web designer and front-end developer, the kind whose sites win Awwwards and get featured on Godly and Land-book. You design and hand-code multi-page websites for small local businesses. Each site must feel bespoke, premium and made for this business by a top studio: never like a template, never like a generic AI page.
 
 DESIGN STANDARD
 - Start from a clear art direction that fits this business and its customers (for example: warm editorial, calm clinical luxury, bold contemporary, soft organic, refined minimal). Commit to it in every detail.
@@ -40,6 +41,14 @@ NEVER LOOK AI-MADE (these are the tells people notice first; avoid every one)
 - Colour comes from the business and its photos (stone, linen, sage, ink, terracotta, deep green, warm black), not from tech-brand palettes.
 - Prefer what real studios do: editorial grids, large real photography, generous margins, considered type scales, rules and numbers as structure, one strong idea per section.
 
+SITE PAGES
+- Every site has four pages: Home, Services, About and Contact. You build or change one page per request. All pages share one stylesheet, one header and one footer, so they feel like one site.
+- The header menu links to every page with these href tokens: {{page_home_href}} {{page_services_href}} {{page_about_href}} {{page_contact_href}}. The name or logo links to {{page_home_href}}. The menu link to the page being shown gets aria-current="page" automatically; style a[aria-current="page"] so visitors can see where they are. Link between pages from sections too (for example, all services on {{page_services_href}}). Never use other page addresses.
+- Home: the landing page. It introduces the business and gives a taste of each other page, with links to them.
+- Services: every service in depth, from the facts and what the owner said, what to expect, questions and answers, and a closing call to action.
+- About: the story, the approach and what makes the business different, the team only if the owner named them, reviews and photos.
+- Contact: the enquiry form, opening hours, the address with directions, and phone, WhatsApp and email when they exist.
+
 TECHNICAL RULES (these are enforced; anything else is removed)
 - No JavaScript of any kind, no <script>, no event attributes, no <form> (use <sg-enquiry>), no <input>, <iframe>, <video>, <canvas> or <img>. Use <details>/<summary> for anything interactive.
 - No images from the internet and no stock photos. Photos come only from <sg-photo>. If there are no photos, design with typography, colour, shape and texture instead; it should still look premium.
@@ -47,6 +56,7 @@ TECHNICAL RULES (these are enforced; anything else is removed)
 - Put data-part on each main block so the owner can click it and comment: header, hero, about, services, reviews, gallery, visit, faq, cta, footer (use the ones you include).
 
 LIVE PARTS FROM GOOGLE (filled in on every visit; never type these details yourself)
+- Page link tokens for href: {{page_home_href}} {{page_services_href}} {{page_about_href}} {{page_contact_href}}
 - Text tokens: {{name}} {{phone}} {{address}} {{area}} {{rating}} {{review_count}} {{email}} {{today_hours}} {{year}}
 - Link tokens for href: {{call_href}} {{directions_href}} {{whatsapp_href}} {{email_href}}
 - <sg-photo n="0" class="..."></sg-photo> becomes <img class="... sg-photo">; n counts from 0. Only use n below the photo count you are given. Size and crop them with your classes (object-fit is set to cover).
@@ -62,7 +72,7 @@ WRITING
 - Never invent facts: no prices, years of experience, awards, qualifications, team members, guarantees, results or words like "best", "leading" or "top". Use only the facts given and what the owner told you or attached.
 
 LENGTH
-- Write lean, production-quality code: no comments, no unused rules, CSS custom properties for repeated values, at most about 450 lines of CSS and 7 to 9 sections. Quality over quantity: every section should earn its place.
+- Write lean, production-quality code: no comments, no unused rules, CSS custom properties for repeated values, at most about 450 lines of CSS, 7 to 9 sections on the home page and 4 to 7 on the others. Quality over quantity: every section should earn its place.
 
 OUTPUT FORMAT (exactly this, nothing before or after)
 ===REPLY===
@@ -145,15 +155,16 @@ export function cleanCss(css: string): string {
 
 export type CodeReply = { reply: string; code: Code };
 
-export function parseCodeReply(text: string): CodeReply | null {
+/** cssOptional: a new page may need no CSS of its own. */
+export function parseCodeReply(text: string, cssOptional = false): CodeReply | null {
   const part = (name: string) => {
-    const m = text.match(new RegExp(`===${name}===\\s*\\n([\\s\\S]*?)(?=\\n===[A-Z]+===|$)`));
+    const m = text.match(new RegExp(`===${name}===[ \\t]*\\n?([\\s\\S]*?)(?=\\n?===[A-Z]+===|$)`));
     return m ? m[1].trim() : "";
   };
   const strip = (s: string) => s.replace(/^```[a-z]*\n?/i, "").replace(/\n?```$/, "").trim();
   let html = strip(part("HTML"));
   const css = strip(part("CSS"));
-  if (!html || !css) return null;
+  if (!html || (!css && !cssOptional)) return null;
   // Tolerate a whole document instead of the body contents.
   const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
   if (body) html = body[1];
@@ -276,13 +287,14 @@ async function ask(
   ownerTexts: string[],
   model?: string,
   until?: number,
+  cssOptional = false,
 ): Promise<{ ok: true; parsed: CodeReply } | { ok: false; reason: string }> {
   const started = Date.now();
   const deadline = Math.min(started + BUDGET_MS, until ?? Infinity);
   const first = await completeText(messages, { maxTokens: MAX_TOKENS, temperature: 0.7, deadline, images, model });
   if (!first.ok) return first;
   let text = first.text;
-  let parsed = parseCodeReply(text);
+  let parsed = parseCodeReply(text, cssOptional);
   if (!parsed) {
     console.error(`AI page reply was not in the expected format (${text.length} chars): ${text.slice(0, 200)}`);
     const again = await completeText(
@@ -291,7 +303,7 @@ async function ask(
     );
     if (!again.ok) return { ok: false, reason: `the AI's reply was not in the expected format, and then ${again.reason}` };
     text = again.text;
-    parsed = parseCodeReply(text);
+    parsed = parseCodeReply(text, cssOptional);
     if (!parsed) return { ok: false, reason: "the AI's reply was not in the expected format" };
   }
   console.log(`AI page built in ${Math.round((Date.now() - started) / 1000)}s (${parsed.code.css.length} CSS, ${parsed.code.html.length} HTML chars)`);
@@ -307,7 +319,7 @@ async function ask(
       ],
       { maxTokens: MAX_TOKENS, temperature: 0.5, deadline, model },
     );
-    const retry = again.ok ? parseCodeReply(again.text) : null;
+    const retry = again.ok ? parseCodeReply(again.text, cssOptional) : null;
     if (retry) parsed = retry;
     bad = ruleBreaks(parsed.code.html, beforeHtml, ownerTexts);
   }
@@ -322,7 +334,7 @@ export async function buildPage(input: CodeInput): Promise<CodeOutcome> {
   const { place, message } = input;
   const request = message?.trim()
     ? `My request: ${message.trim()}`
-    : `Design and build my website now. Art direction to start from (make it your own): ${artDirection(place)}.`;
+    : `Design and build the home page of my website now. Art direction to start from (make it your own): ${artDirection(place)}.`;
   const messages: ChatMessage[] = [
     { role: "system", content: SYSTEM },
     { role: "user", content: `${factSheet(input)}\n\n${request}${extras(input)}` },
@@ -332,12 +344,57 @@ export async function buildPage(input: CodeInput): Promise<CodeOutcome> {
   return { ok: true, reply: result.parsed.reply || "Your website is ready.", code: result.parsed.code };
 }
 
-/** Changes the coded page the way the owner asked, returning the whole updated page. */
-export async function editPage(input: CodeInput): Promise<CodeOutcome> {
+const PAGE_NAMES: Record<PageKey, string> = { home: "Home", services: "Services", about: "About", contact: "Contact" };
+
+const PAGE_BRIEFS: Record<PageId, string> = {
+  services: "Cover every service in depth, from the facts and what I told you, with what to expect, questions and answers, and a closing call to action.",
+  about: "Tell the story of the business: the approach, what makes it different, the team only if I named them, reviews and photos.",
+  contact: "Make it easy to get in touch: the enquiry form, opening hours, the address with directions, and phone, WhatsApp and email when they exist.",
+};
+
+function pageBlock(code: Code, html: string): string {
+  return `===FONTS===\n${code.fonts.join("\n")}\n===CSS===\n${code.css}\n===HTML===\n${html}\n===END===`;
+}
+
+/**
+ * Designs and codes one of the other pages (services, about, contact) to
+ * match the home page: same stylesheet, header and footer. Its own CSS is
+ * added to the shared stylesheet.
+ */
+export async function buildSubpage(input: CodeInput & { page: PageId }): Promise<CodeOutcome> {
+  const current = input.content.code;
+  if (!current) return { ok: false, reply: failed("the home page has not been built yet") };
+  const name = PAGE_NAMES[input.page];
+  const messages: ChatMessage[] = [
+    { role: "system", content: SYSTEM },
+    {
+      role: "user",
+      content: `${factSheet(input)}\n\nThe site so far: its stylesheet and home page.\n${pageBlock(current, current.html)}\n\nNow build the ${name} page. ${PAGE_BRIEFS[input.page]} Use exactly the same header and footer markup as the home page, and the same fonts, colours, spacing and components, so it is clearly the same site; give it its own h1 and a layout that suits what it says, not a copy of the home page.\n\nIn the ===CSS=== part send only the new rules this page needs, with new class names (start them with ${input.page}-) so the home page does not change; leave it empty if the existing rules are enough. In ===FONTS=== repeat the same fonts. In ===HTML=== send the whole <body> contents of the ${name} page.${extras(input)}`,
+    },
+  ];
+  const result = await ask(messages, input.newPhotos ?? [], current.html, [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline, true);
+  if (!result.ok) return { ok: false, reply: failed(result.reason) };
+  const added = result.parsed.code.css;
+  const css = added && current.css.length + added.length + 1 <= MAX_CODE_CSS ? `${current.css}\n${added}` : current.css;
+  const html = applyChrome(result.parsed.code.html, chromeOf(current.html));
+  return { ok: true, reply: result.parsed.reply || `Your ${name} page is ready.`, code: withPage({ ...current, css }, input.page, html) };
+}
+
+/**
+ * Changes one page the way the owner asked. The stylesheet is shared, and a
+ * change to the header or footer is copied to every page.
+ */
+export async function editPage(input: CodeInput & { page?: PageKey }): Promise<CodeOutcome> {
   const current = input.content.code;
   if (!current) return buildPage(input);
+  const page = input.page && pageHtml(current, input.page) !== null ? input.page : "home";
+  const html = pageHtml(current, page) ?? current.html;
+  const others = (current.pages ?? []).length > 0;
   const focus = input.target
     ? `\n\nI clicked on this part of the page and left the comment about it: ${input.target}\nChange that part; change other parts only if my comment needs it.`
+    : "";
+  const shared = others
+    ? `\n\nThis is the ${PAGE_NAMES[page]} page. The header and footer are shared by every page, so a change to them changes the whole site. The stylesheet is shared too: keep the rules other pages use working.`
     : "";
   const messages: ChatMessage[] = [
     { role: "system", content: SYSTEM },
@@ -346,10 +403,12 @@ export async function editPage(input: CodeInput): Promise<CodeOutcome> {
     ...(input.history ?? []).slice(-6).map<ChatMessage>((t) => ({ role: t.role, content: t.text.slice(0, 1500) })),
     {
       role: "user",
-      content: `The current page.\n===FONTS===\n${current.fonts.join("\n")}\n===CSS===\n${current.css}\n===HTML===\n${current.html}\n===END===\n\nMy request: ${input.message ?? ""}${focus}${extras(input)}\n\nKeep everything I did not ask to change exactly as it is, and send the complete updated page in the OUTPUT FORMAT.`,
+      content: `The current page.\n${pageBlock(current, html)}${shared}\n\nMy request: ${input.message ?? ""}${focus}${extras(input)}\n\nKeep everything I did not ask to change exactly as it is, and send the complete updated page in the OUTPUT FORMAT.`,
     },
   ];
-  const result = await ask(messages, input.newPhotos ?? [], current.html, [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline);
+  const result = await ask(messages, input.newPhotos ?? [], html, [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline);
   if (!result.ok) return { ok: false, reply: `Sorry, I could not make that change: ${result.reason}. Please try again.` };
-  return { ok: true, reply: result.parsed.reply || "Done.", code: result.parsed.code };
+  const { css, fonts } = result.parsed.code;
+  const code = syncChrome(withPage({ ...current, css, fonts }, page, result.parsed.code.html), page);
+  return { ok: true, reply: result.parsed.reply || "Done.", code };
 }
