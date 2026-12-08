@@ -166,7 +166,7 @@ export async function slugTaken(slug: string, exceptSiteId?: string): Promise<bo
 }
 
 /** The live version of a site, for the public page. */
-export type PublishedSite = { placeId: string; slug: string; published: Published; domain: string | null };
+export type PublishedSite = { id: string; placeId: string; slug: string; published: Published; domain: string | null };
 
 /** A published site by its StacksGPT address, or by its verified own domain. */
 export async function getPublishedSite(key: { slug: string } | { domain: string }): Promise<PublishedSite | null> {
@@ -183,6 +183,7 @@ export async function getPublishedSite(key: { slug: string } | { domain: string 
   const record = toRecord(row);
   if (!record.published || !record.slug) return null;
   return {
+    id: record.id,
     placeId: record.placeId,
     slug: record.slug,
     published: record.published,

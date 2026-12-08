@@ -158,3 +158,26 @@ export const siteStat = pgTable(
   },
   (t) => [primaryKey({ columns: [t.siteId, t.day] })],
 );
+
+/**
+ * Messages visitors send through the enquiry form on a published site,
+ * shown to the site's owner (and emailed, unless they switched that off).
+ * The sender's IP is not kept, only a salted hash, to limit spam.
+ */
+export const enquiry = pgTable(
+  "enquiry",
+  {
+    id: text("id").primaryKey(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** An email address or phone number, as the visitor typed it. */
+    contact: text("contact").notNull(),
+    message: text("message").notNull(),
+    ipHash: text("ip_hash").notNull(),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("enquiry_site_idx").on(t.siteId, t.createdAt), index("enquiry_ip_idx").on(t.ipHash, t.createdAt)],
+);

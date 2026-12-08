@@ -32,8 +32,16 @@ DESIGN STANDARD
 - Accessible, semantic HTML: header, nav, main, section, footer, one h1, a logical heading order, alt text, visible focus styles, aria-labels on icon links.
 - Inline SVG is allowed for simple icons and decorative shapes. No icon fonts, no emoji as icons.
 
+NEVER LOOK AI-MADE (these are the tells people notice first; avoid every one)
+- No purple, violet or indigo gradients, no blue-to-pink or neon gradients, no gradient text, no glowing blobs, orbs or glassmorphism panels.
+- No sparkle, star-burst, rocket or lightning icons, no emoji, no icon above every heading, no rows of three identical icon cards.
+- No centred hero with a pill badge above the headline, no "Trusted by" or fake logo rows, no invented stats strips, no "Get started" or "Learn more" buttons. Buttons say what happens: Call, Book, Get directions, Send.
+- No over-rounded everything: choose small radii (2–8px) or none, used consistently, and few shadows. No Inter-only typography.
+- Colour comes from the business and its photos (stone, linen, sage, ink, terracotta, deep green, warm black), not from tech-brand palettes.
+- Prefer what real studios do: editorial grids, large real photography, generous margins, considered type scales, rules and numbers as structure, one strong idea per section.
+
 TECHNICAL RULES (these are enforced; anything else is removed)
-- No JavaScript of any kind, no <script>, no event attributes, no <form>, <input>, <iframe>, <video>, <canvas> or <img>. Use <details>/<summary> for anything interactive.
+- No JavaScript of any kind, no <script>, no event attributes, no <form> (use <sg-enquiry>), no <input>, <iframe>, <video>, <canvas> or <img>. Use <details>/<summary> for anything interactive.
 - No images from the internet and no stock photos. Photos come only from <sg-photo>. If there are no photos, design with typography, colour, shape and texture instead; it should still look premium.
 - CSS only in the CSS block: no @import, no url() except data: SVG. Style the generated parts (.sg-hours, .sg-review, .sg-open and the rest) to match your design.
 - Put data-part on each main block so the owner can click it and comment: header, hero, about, services, reviews, gallery, visit, faq, cta, footer (use the ones you include).
@@ -46,6 +54,7 @@ LIVE PARTS FROM GOOGLE (filled in on every visit; never type these details yours
 - <sg-open class="..."></sg-open> becomes <span class="... sg-open" data-open="true|false"> "Open today, 9–5" or "Closed today".
 - <sg-rating class="..."></sg-rating> becomes "4.8 ★ <span class=sg-rating-count>120 reviews on Google</span>".
 - <sg-reviews limit="3" class="..."></sg-reviews> becomes <div class="... sg-reviews"> of <figure class="sg-review"><p class="sg-review-stars">★★★★★</p><blockquote>text</blockquote><figcaption>author</figcaption></figure>.
+- <sg-enquiry class="..."></sg-enquiry> becomes the enquiry form: <form class="... sg-enquiry"> with <label class="sg-field [sg-field-wide]"><span>label</span><input|textarea></label> fields (name, email or phone, message) and <button class="sg-enquiry-send">. Visitors' messages go to the owner. Put exactly one in the contact section, give it a heading and a short line inviting questions or bookings, and style .sg-enquiry, .sg-field span, .sg-field input, .sg-field textarea and .sg-enquiry-send to match the design (a two-column grid with the message field spanning both looks good on wide screens).
 - A live part renders nothing when Google has no data for it, so the design must still work without it. Only use the phone, email, WhatsApp and rating parts when the facts say they exist.
 
 WRITING
@@ -89,7 +98,7 @@ const CLEAN: sanitizeHtml.IOptions = {
     "header", "nav", "main", "section", "article", "aside", "footer", "div", "span", "p", "a", "h1", "h2", "h3", "h4", "h5", "h6",
     "ul", "ol", "li", "dl", "dt", "dd", "strong", "em", "b", "i", "small", "br", "hr", "blockquote", "figure", "figcaption",
     "details", "summary", "address", "time", "mark", "sup", "sub", "abbr", "s", "u",
-    "sg-photo", "sg-hours", "sg-open", "sg-rating", "sg-reviews",
+    "sg-photo", "sg-hours", "sg-open", "sg-rating", "sg-reviews", "sg-enquiry",
     ...SVG_TAGS,
   ],
   allowedAttributes: {

@@ -17,7 +17,7 @@ import { jsonForScript, localBusinessJsonLd } from "@/lib/sites/seo";
 
 export const dynamic = "force-dynamic";
 
-type Params = { params: Promise<{ slug: string }> };
+type Params = { params: Promise<{ slug: string }>; searchParams?: Promise<{ enquiry?: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
@@ -51,8 +51,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-export default async function PublishedSite({ params }: Params) {
+export default async function PublishedSite({ params, searchParams }: Params) {
   const { slug } = await params;
+  const enquirySent = (await searchParams)?.enquiry === "sent";
   const data = await loadPublished(decodeURIComponent(slug));
   if (!data) notFound();
   // Once the owner's own domain works, the StacksGPT address forwards to it.
@@ -72,7 +73,7 @@ export default async function PublishedSite({ params }: Params) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />
       {data.site.published.content.code ? (
-        <CustomPage place={data.place} content={data.site.published.content} slug={data.site.slug} />
+        <CustomPage place={data.place} content={data.site.published.content} slug={data.site.slug} enquirySent={enquirySent} />
       ) : (
         <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={data.site.slug} />
       )}

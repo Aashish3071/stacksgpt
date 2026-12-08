@@ -9,6 +9,7 @@ import { siteLanguage } from "@/lib/sites/languages";
 import { siteAddressLabel } from "@/lib/sites/address";
 import { listSites } from "@/lib/sites/store";
 import { EMPTY_TOTALS, totalsFor, type Totals } from "@/lib/sites/stats";
+import { unreadCounts } from "@/lib/sites/enquiries";
 import type { Metadata } from "next";
 import type { Builder } from "@/lib/i18n/builder";
 import { getBuilder } from "@/lib/i18n/builder/server";
@@ -70,7 +71,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // Names and photos are read live from Google; they are not stored.
   const places = await Promise.all(sites.map((s) => getPlace(s.placeId, siteLanguage(s.content)).catch(() => null)));
   const liveCount = sites.filter((site) => site.published).length;
-  const stats = await totalsFor(sites.filter((site) => site.published).map((site) => site.id));
+  const [stats, unread] = await Promise.all([
+    totalsFor(sites.filter((site) => site.published).map((site) => site.id)),
+    unreadCounts(sites.map((site) => site.id)),
+  ]);
   const { locale, b, base, count } = await getBuilder();
   const t = b.dashboard;
 
@@ -162,6 +166,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   </p>
                   {s.published && s.slug && <p className="st-site-address">{siteAddressLabel(s.slug)}</p>}
                   {s.published && <StatLine totals={stats.get(s.id) ?? EMPTY_TOTALS} t={t} count={count} />}
+                  {(s.published || unread.get(s.id)) && (
+                    <Link href={`/studio/sites/${s.id}/enquiries`} className={`st-site-enquiries ${unread.get(s.id) ? "is-new" : ""}`}>
+                      <Icon name="mail" size={14} />
+                      {unread.get(s.id) ? count(unread.get(s.id)!, b.enquiries.newCount) : b.enquiries.view}
+                    </Link>
+                  )}
                 </div>
               </li>
             );

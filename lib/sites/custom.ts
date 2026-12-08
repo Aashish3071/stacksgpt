@@ -36,6 +36,13 @@ export const BASE_CSS = `
 *,*::before,*::after{box-sizing:border-box}
 img{max-width:100%;display:block}
 .sg-photo{object-fit:cover}
+.sg-enquiry{display:grid;gap:1em}
+.sg-field{display:grid;gap:.35em}
+.sg-field input,.sg-field textarea{font:inherit;width:100%;padding:.75em .9em;border:1px solid rgba(0,0,0,.18);border-radius:.6em;background:#fff;color:#1b1b1b}
+.sg-field textarea{resize:vertical}
+.sg-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sg-enquiry-send{font:inherit;cursor:pointer;justify-self:start;padding:.85em 1.7em;border:0;border-radius:999px;background:#1b1b1b;color:#fff}
+.sg-enquiry-sent{margin:0;padding:1em 1.2em;border-radius:.6em;background:rgba(15,118,110,.1)}
 .sg-photo-empty{background:linear-gradient(135deg,rgba(0,0,0,.06),rgba(0,0,0,.14))}
 .sg-hours{margin:0;display:grid;gap:.35em}
 .sg-hours-row{display:flex;justify-content:space-between;gap:1.5em}
@@ -52,7 +59,9 @@ img{max-width:100%;display:block}
 const MAIN_SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://stacksgpt.com").replace(/\/+$/, "");
 
 /** slug is set on the published site, where visitors get a "Report this website" link. */
-export function renderCustom(place: Place, content: SiteContent, slug?: string): { fonts: string | null; css: string; body: string } {
+export type RenderOptions = { /** After a visitor sent the enquiry form. */ enquirySent?: boolean };
+
+export function renderCustom(place: Place, content: SiteContent, slug?: string, options: RenderOptions = {}): { fonts: string | null; css: string; body: string } {
   const code = content.code;
   if (!code) return { fonts: null, css: "", body: "" };
   const lang = siteLanguage(content);
@@ -117,6 +126,14 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string):
       if (place.rating == null) return "";
       return `<span class="${cls(a, "sg-rating")}">${place.rating.toFixed(1)} ★ <span class="sg-rating-count">${esc(fill(t.reviewsOnGoogle, { count: place.ratingCount ?? 0 }))}</span></span>`;
     },
+    enquiry: (a) => {
+      if (options.enquirySent) {
+        return `<div class="${cls(a, "sg-enquiry")}" id="enquiry"><p class="sg-enquiry-sent" role="status">${esc(t.formSent)}</p></div>`;
+      }
+      // In the editor's preview the form cannot be sent (the frame does not allow forms).
+      const site = slug ? `<input type="hidden" name="s" value="${esc(slug)}">` : "";
+      return `<form class="${cls(a, "sg-enquiry")}" id="enquiry" method="post" action="/api/enquiry">${site}<label class="sg-field"><span>${esc(t.formName)}</span><input name="name" required maxlength="80" autocomplete="name"></label><label class="sg-field"><span>${esc(t.formContact)}</span><input name="contact" required maxlength="120" autocomplete="email"></label><label class="sg-field sg-field-wide"><span>${esc(t.formMessage)}</span><textarea name="message" required maxlength="2000" rows="4"></textarea></label><div class="sg-hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div><button type="submit" class="sg-enquiry-send">${esc(t.formSend)}</button></form>`;
+    },
     reviews: (a) => {
       const limit = Math.max(1, Math.min(6, Number.parseInt(a.limit ?? "3", 10) || 3));
       const list = place.reviews.filter((r) => r.text.trim()).slice(0, limit);
@@ -131,7 +148,7 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string):
     },
   };
 
-  let body = code.html.replace(/<sg-(photo|hours|open|rating|reviews)\b([^>]*)>(?:\s*<\/sg-\1>)?/g, (_, kind: string, raw: string) =>
+  let body = code.html.replace(/<sg-(photo|hours|open|rating|reviews|enquiry)\b([^>]*)>(?:\s*<\/sg-\1>)?/g, (_, kind: string, raw: string) =>
     parts[kind](attrs(raw)),
   );
   body = body.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (m, key: string) => tokens[key] ?? "");
@@ -161,8 +178,8 @@ export function shadowCss(css: string): string {
 }
 
 /** The published page: its own shadow root, so neither its CSS nor ours leaks into the other. */
-export function shadowMarkup(place: Place, content: SiteContent, slug?: string): { fonts: string | null; html: string } {
-  const { fonts, css, body } = renderCustom(place, content, slug);
+export function shadowMarkup(place: Place, content: SiteContent, slug?: string, options: RenderOptions = {}): { fonts: string | null; html: string } {
+  const { fonts, css, body } = renderCustom(place, content, slug, options);
   return { fonts, html: `<template shadowrootmode="open"><style>${shadowCss(css)}</style>${body}</template>` };
 }
 
