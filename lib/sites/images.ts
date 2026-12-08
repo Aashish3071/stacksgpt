@@ -7,6 +7,7 @@ import { downloadPublic, parseWebsiteUrl } from "./website";
 import type { Place } from "@/lib/places/types";
 import { CATEGORIES } from "./categories";
 import type { CategoryId, SiteContent } from "./content";
+import { isFeatureKind, type PhotoKind } from "./photo-kinds";
 
 /**
  * AI-made pictures for a site (FreeModel's image model). Guardrails keep
@@ -50,7 +51,7 @@ function mood(content: SiteContent): string {
   return tone ? `${tone.toLowerCase()} mood` : "calm, premium mood";
 }
 
-function kindOf(place: Place, category: CategoryId): string {
+export function kindOf(place: Place, category: CategoryId): string {
   const label = CATEGORIES[category].label.toLowerCase();
   return place.primaryTypeLabel && category !== "other" ? `${place.primaryTypeLabel.toLowerCase()} (${label})` : place.primaryTypeLabel?.toLowerCase() ?? label;
 }
@@ -222,11 +223,16 @@ export async function makeImage(
   return null;
 }
 
-/** How many pictures a first build makes: always a hero, and enough to show four pictures in all. */
-export function imagesToMake(content: SiteContent, googlePhotos: number): number {
+/**
+ * How many pictures a first build makes: always a hero, and enough to show
+ * about six good pictures in all. Google photos of the street or the
+ * building outside do not count, since they cannot lead the page.
+ */
+export function imagesToMake(content: SiteContent, googlePhotos: number, googleKinds?: (PhotoKind | null)[] | null): number {
   const own = (content.photos ?? []).filter((p) => !p.ai).length;
   if ((content.photos ?? []).some((p) => p.ai)) return 0;
-  // Kit pages look best with about six pictures (hero, about, three cards, gallery).
   if (own >= 4) return 0;
-  return Math.min(5, Math.max(1, 6 - own - googlePhotos));
+  // Unchecked, assume about half of a listing's photos are of the outside.
+  const usable = googleKinds ? googleKinds.slice(0, googlePhotos).filter(isFeatureKind).length : Math.floor(googlePhotos / 2);
+  return Math.min(5, Math.max(1, 6 - own - usable));
 }

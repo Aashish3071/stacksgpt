@@ -11,6 +11,7 @@ import { LANGUAGES, siteLanguage } from "./languages";
 import type { Code } from "./custom";
 import { KIT_GUIDE } from "./kit/guide";
 import { applyChrome, chromeOf, pageHtml, syncChrome, withPage, type PageKey } from "./pages";
+import { placement, type PhotoKind } from "./photo-kinds";
 
 /**
  * The AI as designer and developer: it writes each site's page itself, in
@@ -267,6 +268,8 @@ export type CodeInput = {
   target?: string;
   documents?: { name: string; text: string }[];
   newPhotos?: string[];
+  /** What each Google photo shows, when the vision model could tell. */
+  photoKinds?: (PhotoKind | null)[] | null;
   /** A FreeModel model id to use instead of the default (the model lab). */
   model?: string;
   /** When the request must be done by (ms since 1970), if earlier than the usual budget allows. */
@@ -276,17 +279,29 @@ export type CodeInput = {
 export type CodeOutcome = { ok: true; reply: string; code: Code } | { ok: false; reply: string };
 
 
-/** Which <sg-photo> numbers are which: the owner's photos, AI-made pictures, then Google's. */
-export function photoNote(content: SiteContent, googleCount: number): string {
+/** Which <sg-photo> numbers are which: the owner's photos, AI-made pictures, then Google's (with what each shows, when known). */
+export function photoNote(content: SiteContent, googleCount: number, googleKinds?: (PhotoKind | null)[] | null): string {
   const ours = content.photos ?? [];
   const total = ours.length + googleCount;
   if (!total) return "Photos available: 0.";
   const lines = ours.map((p, n) => `n=${n}: ${p.ai ? "AI-made picture" : "the owner's own photo"}${p.alt ? ` (${p.alt})` : ""}`);
-  if (googleCount) lines.push(`n=${ours.length} to n=${total - 1}: real photos from the Google listing`);
-  const ai = ours.some((p) => p.ai)
-    ? " AI-made pictures suit the hero and mood sections; never present them as real work, real results, the team or before-and-after."
-    : "";
-  return `Photos available: ${total}.\n${lines.join("\n")}${ai}`;
+  if (googleCount && googleKinds) {
+    for (let i = 0; i < googleCount; i++) lines.push(`n=${ours.length + i}: Google listing photo, ${placement(googleKinds[i] ?? null)}`);
+  } else if (googleCount) {
+    lines.push(`n=${ours.length} to n=${total - 1}: real photos from the Google listing, not checked`);
+  }
+  const notes: string[] = [];
+  if (googleCount) {
+    notes.push(
+      googleKinds
+        ? "Put each photo only where its note allows. If too few photos fit the hero or the service cards, use the typographic hero or icon cards instead of a photo that does not fit."
+        : "Google listing photos are often of the building outside, the street, the door or a sign. The hero and service cards should show the inside, the service or the people; prefer the owner's photos and AI-made pictures there, and keep Google photos for the gallery and the visit section.",
+    );
+  }
+  if (ours.some((p) => p.ai)) {
+    notes.push("AI-made pictures suit the hero, service cards and mood sections; never present them as real work, real results, the team or before-and-after.");
+  }
+  return [`Photos available: ${total}.`, lines.join("\n"), ...notes].join("\n");
 }
 
 /** A colour direction per site, so sites differ when the owner has not asked for colours. */
@@ -328,7 +343,7 @@ function factSheet(input: CodeInput): string {
   return [
     `Business: a ${CATEGORIES[category].noun}. Website language: ${LANGUAGES[language].english}.`,
     `Facts from the Google listing:\n${JSON.stringify(factsFor(place, category), null, 2)}\n\n${FACTS_NOTE} In the page, use the tokens and live parts for these details instead of typing them.`,
-    photoNote(content, place.photos.length),
+    photoNote(content, place.photos.length, input.photoKinds),
     `Contact options: ${JSON.stringify(contact)}`,
     `Copy written so far (facts in it came from the owner or the listing; reuse and improve it):\n${JSON.stringify(blocks, null, 2)}`,
     briefForPrompt(content.brief),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { photoNote } from "@/lib/sites/codegen";
+import { parseKinds } from "@/lib/sites/photo-kinds";
 import type { SiteContent } from "@/lib/sites/content";
 import { imagePrompt, imageSubject, imagesToMake, plannedSubjects, wantsImage } from "@/lib/sites/images";
 import type { Place } from "@/lib/places/types";
@@ -28,8 +29,11 @@ describe("AI pictures", () => {
 
   it("makes pictures only when the site needs them", () => {
     expect(imagesToMake({} as SiteContent, 0)).toBe(5);
-    expect(imagesToMake({} as SiteContent, 2)).toBe(4);
-    expect(imagesToMake({} as SiteContent, 8)).toBe(1); // always a hero
+    expect(imagesToMake({} as SiteContent, 2)).toBe(5); // unchecked: about half are of the outside
+    expect(imagesToMake({} as SiteContent, 10)).toBe(1); // always a hero
+    // Checked: street and building shots do not count.
+    expect(imagesToMake({} as SiteContent, 4, ["street", "exterior", "entrance", "interior"])).toBe(5);
+    expect(imagesToMake({} as SiteContent, 6, ["interior", "treatment", "interior", "product", "team", "interior"])).toBe(1);
     expect(imagesToMake({ photos: [{ url: "https://x/1" }, { url: "https://x/2" }, { url: "https://x/3" }] } as SiteContent, 0)).toBe(3);
     expect(imagesToMake({ photos: [{ url: "https://x/1" }, { url: "https://x/2" }, { url: "https://x/3" }, { url: "https://x/4" }] } as SiteContent, 0)).toBe(0);
     expect(imagesToMake({ photos: [{ url: "https://x/1", ai: true }] } as SiteContent, 0)).toBe(0);
@@ -54,8 +58,22 @@ describe("AI pictures", () => {
     expect(note).toContain("Photos available: 5.");
     expect(note).toContain("n=0: the owner's own photo (Our reception)");
     expect(note).toContain("n=1: AI-made picture (Treatment room)");
-    expect(note).toContain("n=2 to n=4: real photos from the Google listing");
+    expect(note).toContain("n=2 to n=4: real photos from the Google listing, not checked");
+    expect(note).toMatch(/keep Google photos for the gallery and the visit section/);
     expect(note).toMatch(/never present them as real work/);
     expect(photoNote({} as SiteContent, 0)).toBe("Photos available: 0.");
+  });
+
+  it("says where each checked Google photo may go", () => {
+    const note = photoNote({} as SiteContent, 3, ["street", "interior", null]);
+    expect(note).toMatch(/n=0: Google listing photo, a street.*never the hero or a service card/);
+    expect(note).toMatch(/n=1: Google listing photo, inside the business.*fine for the hero/);
+    expect(note).toMatch(/n=2: Google listing photo, not checked/);
+  });
+
+  it("reads the photo labels from the vision model", () => {
+    expect(parseKinds('```json\n{"0":"Exterior","1":"treatment","2":"selfie"}\n```', 3)).toEqual(["exterior", "treatment", null]);
+    expect(parseKinds("I cannot see images.", 2)).toBeNull();
+    expect(parseKinds('{"0":"nonsense"}', 1)).toBeNull();
   });
 });
