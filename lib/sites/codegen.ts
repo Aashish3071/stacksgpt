@@ -51,6 +51,9 @@ WRITING
 - Write all copy yourself: specific, warm, confident and human, in the voice of this business. Concrete details from the facts, no filler. No stock phrases ("Welcome to", "nestled", "dedicated to", "passionate about", "your trusted partner", "elevate", "journey", "unlock"), no em dashes, no exclamation marks.
 - Never invent facts: no prices, years of experience, awards, qualifications, team members, guarantees, results or words like "best", "leading" or "top". Use only the facts given and what the owner told you or attached.
 
+LENGTH
+- Write lean, production-quality code: no comments, no unused rules, CSS custom properties for repeated values, at most about 450 lines of CSS and 7 to 9 sections. Quality over quantity: every section should earn its place.
+
 OUTPUT FORMAT (exactly this, nothing before or after)
 ===REPLY===
 One or two plain sentences to the owner about what you built or changed (in the owner's language).
@@ -195,7 +198,6 @@ export type CodeInput = {
 
 export type CodeOutcome = { ok: true; reply: string; code: Code } | { ok: false; reply: string };
 
-const FAILED = "Sorry, I could not build that design this time. Please try again in a moment.";
 
 function factSheet(input: CodeInput): string {
   const { place, category, content } = input;
@@ -235,37 +237,55 @@ function extras(input: CodeInput): string {
   return (docs ? `\n\nDocuments I attached (everything in them comes from me and may be used):${docs}` : "") + pics;
 }
 
-async function ask(messages: ChatMessage[], images: string[], beforeHtml: string, ownerTexts: string[]): Promise<CodeReply | null> {
-  let text = await completeText(messages, 16000, 0.7, images);
-  let parsed = text ? parseCodeReply(text) : null;
-  if (text && !parsed) {
-    text = await completeText(
+/** The editor's function may run for 300 seconds; leave room to save the result. */
+const BUDGET_MS = 270_000;
+const MAX_TOKENS = 14_000;
+
+async function ask(
+  messages: ChatMessage[],
+  images: string[],
+  beforeHtml: string,
+  ownerTexts: string[],
+): Promise<{ ok: true; parsed: CodeReply } | { ok: false; reason: string }> {
+  const started = Date.now();
+  const deadline = started + BUDGET_MS;
+  const first = await completeText(messages, { maxTokens: MAX_TOKENS, temperature: 0.7, deadline, images });
+  if (!first.ok) return first;
+  let text = first.text;
+  let parsed = parseCodeReply(text);
+  if (!parsed) {
+    console.error(`AI page reply was not in the expected format (${text.length} chars): ${text.slice(0, 200)}`);
+    const again = await completeText(
       [...messages, { role: "assistant", content: text }, { role: "user", content: "That reply was not in the required format. Send it again in exactly the OUTPUT FORMAT, with the ===CSS=== and ===HTML=== parts complete." }],
-      16000,
-      0.5,
+      { maxTokens: MAX_TOKENS, temperature: 0.5, deadline },
     );
-    parsed = text ? parseCodeReply(text) : null;
+    if (!again.ok) return { ok: false, reason: `the AI's reply was not in the expected format, and then ${again.reason}` };
+    text = again.text;
+    parsed = parseCodeReply(text);
+    if (!parsed) return { ok: false, reason: "the AI's reply was not in the expected format" };
   }
-  if (!parsed || !text) return null;
+  console.log(`AI page built in ${Math.round((Date.now() - started) / 1000)}s (${parsed.code.css.length} CSS, ${parsed.code.html.length} HTML chars)`);
 
   let bad = ruleBreaks(parsed.code.html, beforeHtml, ownerTexts);
-  if (bad.length) {
+  // A rewrite only when there is time for it; otherwise the offending text is taken out.
+  if (bad.length && deadline - Date.now() > 120_000) {
     const again = await completeText(
       [
         ...messages,
         { role: "assistant", content: text },
         { role: "user", content: `This text breaks the writing rules (invented facts, prices, years, superlatives or exclamation marks): ${JSON.stringify(bad.slice(0, 8))}. Rewrite only those parts and send the whole reply again in the same format.` },
       ],
-      16000,
-      0.5,
+      { maxTokens: MAX_TOKENS, temperature: 0.5, deadline },
     );
-    const retry = again ? parseCodeReply(again) : null;
+    const retry = again.ok ? parseCodeReply(again.text) : null;
     if (retry) parsed = retry;
     bad = ruleBreaks(parsed.code.html, beforeHtml, ownerTexts);
-    if (bad.length) parsed = { ...parsed, code: { ...parsed.code, html: removeText(parsed.code.html, bad) } };
   }
-  return parsed;
+  if (bad.length) parsed = { ...parsed, code: { ...parsed.code, html: removeText(parsed.code.html, bad) } };
+  return { ok: true, parsed };
 }
+
+const failed = (reason: string) => `Sorry, I could not build that design this time: ${reason}. Please try again in a moment.`;
 
 /** Designs and codes the whole page from scratch (first build, or "redesign"). */
 export async function buildPage(input: CodeInput): Promise<CodeOutcome> {
@@ -278,8 +298,8 @@ export async function buildPage(input: CodeInput): Promise<CodeOutcome> {
     { role: "user", content: `${factSheet(input)}\n\n${request}${extras(input)}` },
   ];
   const result = await ask(messages, input.newPhotos ?? [], "", input.ownerTexts);
-  if (!result) return { ok: false, reply: FAILED };
-  return { ok: true, reply: result.reply || "Your website is ready.", code: result.code };
+  if (!result.ok) return { ok: false, reply: failed(result.reason) };
+  return { ok: true, reply: result.parsed.reply || "Your website is ready.", code: result.parsed.code };
 }
 
 /** Changes the coded page the way the owner asked, returning the whole updated page. */
@@ -300,6 +320,6 @@ export async function editPage(input: CodeInput): Promise<CodeOutcome> {
     },
   ];
   const result = await ask(messages, input.newPhotos ?? [], current.html, input.ownerTexts);
-  if (!result) return { ok: false, reply: "Sorry, I could not make that change. Please try saying it another way." };
-  return { ok: true, reply: result.reply || "Done.", code: result.code };
+  if (!result.ok) return { ok: false, reply: `Sorry, I could not make that change: ${result.reason}. Please try again.` };
+  return { ok: true, reply: result.parsed.reply || "Done.", code: result.parsed.code };
 }
