@@ -150,7 +150,7 @@ export function CommentLayer({ disabled, onSend, frame: codeFrame, onImage }: Pr
       codeFrame.removeEventListener("load", attach);
       cleanup();
     };
-  }, [codeFrame]);
+  }, [codeFrame, onImage]);
 
   useEffect(() => {
     const frame = ref.current?.parentElement;

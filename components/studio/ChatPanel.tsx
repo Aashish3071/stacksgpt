@@ -2,10 +2,10 @@
 
 import { upload, uploadPresigned } from "@vercel/blob/client";
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
-import { buildDesignAction, buildSubpageAction, chatAction, prepareImagesAction, recoverAction, undoChatAction, type ChatActionResult } from "@/app/studio/actions";
+import { buildStatusAction, chatAction, recoverAction, startBuildAction, undoChatAction, type BuildState, type ChatActionResult } from "@/app/studio/actions";
 import { LogoMark } from "@/components/marketing/Illustrations";
 import { Icon } from "@/components/ui/Icon";
-import { PAGE_IDS, type PageId, type SiteContent } from "@/lib/sites/content";
+import { type PageId, type SiteContent } from "@/lib/sites/content";
 import type { PageKey } from "@/lib/sites/pages";
 import type { MessageRecord } from "@/lib/sites/store";
 import { IMAGE_TYPES, MAX_FILES_PER_MESSAGE, MAX_UPLOAD_BYTES, uploadType, type Attachment } from "@/lib/upload-types";
@@ -247,54 +247,92 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when a new comment arrives
   }, [queued]);
 
-  // The AI designs and codes the page: the first build, or a fresh redesign.
+  /** What the editor shows while the server builds: which step, out of how many. */
+  function buildText(state: BuildState): string {
+    const step = state.steps[state.next];
+    const pages = state.steps.filter((s) => s !== "images");
+    if (!step || step === "images" || step === "home") return t.designing;
+    const name = (all.editor.pages as Record<string, string>)[step] ?? step;
+    return t.designingPage
+      .replace("{page}", name)
+      .replace("{n}", String(pages.indexOf(step) + 1))
+      .replace("{total}", String(pages.length));
+  }
+
+  /**
+   * Follows a build running on the server until it ends, showing each page
+   * as it arrives. Only short requests: a phone that locks, or a dropped
+   * connection, just means a few missed checks; the build carries on.
+   */
+  const following = useRef(false);
+  async function follow() {
+    if (following.current) return;
+    following.current = true;
+    setError(null);
+    setPending("");
+    onWorking(true);
+    setStatus(t.designing);
+    let misses = 0;
+    try {
+      for (;;) {
+        await new Promise((resolve) => setTimeout(resolve, 5_000));
+        let result;
+        try {
+          result = await buildStatusAction(siteId, knownIds.current);
+          misses = 0;
+        } catch {
+          // Offline for a moment: keep checking, for up to about ten minutes.
+          if (++misses > 120) break;
+          setStatus(t.reconnecting);
+          continue;
+        }
+        if (!result.ok) {
+          setError(msg(result.message));
+          break;
+        }
+        if (result.messages.length) {
+          setMessages((prev) => [...prev, ...result.messages.filter((m) => !prev.some((p) => p.id === m.id))]);
+          onContent(result.content);
+        }
+        if (!result.build?.running) {
+          onContent(result.content);
+          break;
+        }
+        setStatus(buildText(result.build));
+      }
+    } finally {
+      following.current = false;
+      setPending(null);
+      setStatus(null);
+      onWorking(false);
+    }
+  }
+
+  // A build may already be running (the page was reloaded, or opened on another device).
+  useEffect(() => {
+    if (!enabled) return;
+    void (async () => {
+      const result = await buildStatusAction(siteId, knownIds.current).catch(() => null);
+      if (result?.ok && result.build?.running) void follow();
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on open
+  }, []);
+
+  // The AI designs and codes the site on the server: the first build, a redesign, or one missing page.
   const lastBuild = useRef<number | null>(null);
   useEffect(() => {
     if (!build || build.id === lastBuild.current || !enabled) return;
     lastBuild.current = build.id;
     void (async () => {
-      let content: SiteContent | null = null;
-      if (!build.page) {
-        const ok = await run(
-          build.request || null,
-          async () => {
-            // Missing pictures are made first, in their own request.
-            await prepareImagesAction(siteId).catch(() => null);
-            return buildDesignAction(siteId, build.request);
-          },
-          t.designing,
-          (result) => {
-            content = result.content;
-          },
-        );
-        if (!ok || !content) return;
+      if (!(await beforeSend())) return setError(t.saveFirstFailed);
+      if (build.request) {
+        // Shown at once; the server adds the request to the conversation with its reply.
+        setStatus(t.designing);
       }
-      // Then the other pages, one request each, so each has the full time.
-      const pages = build.page ? [build.page] : PAGE_IDS;
-      const offset = build.page ? 0 : 1;
-      for (const [i, p] of pages.entries()) {
-        // A slow AI reply can miss the time limit: try each page twice, and
-        // if it still fails, go on to the next page (the page tab offers a
-        // button to build it later) instead of leaving the rest unbuilt.
-        for (let attempt = 0; attempt < 2; attempt++) {
-          let built = false;
-          const ok = await run(
-            null,
-            () => buildSubpageAction(siteId, p),
-            t.designingPage
-              .replace("{page}", all.editor.pages[p])
-              .replace("{n}", String(i + 1 + offset))
-              .replace("{total}", String(pages.length + offset)),
-            (result) => {
-              // No content and no messages: the page was already there.
-              built = result.content !== null || result.messages.length === 0;
-            },
-          );
-          if (built) break;
-          // Signed out, daily limit and the like: the next request would fail too.
-          if (!ok) return;
-        }
-      }
+      const started = await startBuildAction(siteId, build.request, build.page).catch(() => null);
+      if (!started) return setError(t.failed);
+      if (!started.ok) return setError(msg(started.message));
+      await follow();
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when a new request arrives
   }, [build]);

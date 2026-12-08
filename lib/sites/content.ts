@@ -123,6 +123,22 @@ export const SiteContentSchema = z.object({
    * Google photos after their own.
    */
   photoSource: z.literal("ai").optional(),
+  /**
+   * The build running on the server (app/api/build): its steps in order,
+   * the next one to run, and when it last moved. The editor follows it, so
+   * a phone that locks or loses its connection does not stop the build.
+   */
+  job: z
+    .object({
+      id: z.string().max(40),
+      steps: z.array(z.string().max(20)).max(8),
+      next: z.number().int().min(0).max(8),
+      attempt: z.number().int().min(0).max(3),
+      at: z.number(),
+      done: z.boolean().optional(),
+      request: z.string().max(1000).optional(),
+    })
+    .optional(),
   /** The owner's own logo (our Blob store). Without one, the site shows the name only, never a made-up mark. */
   logo: z.object({ url: z.url().max(500) }).optional(),
   /**

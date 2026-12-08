@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, aiImagesEnabled, placesDemoMode } from "@/lib/env";
-import { imageSubject, imagesToMake, kindOf, makeImage, plannedSubjects, wantsImage, type MadeImage } from "@/lib/sites/images";
+import { imageSubject, kindOf, makeImage, wantsImage } from "@/lib/sites/images";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
 import { isAddressOnly } from "@/lib/places/kind";
@@ -19,12 +19,14 @@ import { isLanguage, siteLanguage } from "@/lib/sites/languages";
 import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit, isTarget } from "@/lib/sites/chat";
-import { buildPage, buildSubpage, editPage } from "@/lib/sites/codegen";
-import { isPageId, isPageKey, pageHtml } from "@/lib/sites/pages";
+import { editPage } from "@/lib/sites/codegen";
+import { isPageId, isPageKey } from "@/lib/sites/pages";
+import { dispatch, isRunning, newJob, stepsFor } from "@/lib/sites/build-job";
 import { BRIEF_FIELDS } from "@/lib/sites/brief";
 import { readWebsite } from "@/lib/sites/website";
 import { changedParts } from "@/lib/sites/rules";
 import { documentText, isImage, isOwnUpload, readAttachments } from "@/lib/uploads";
+import { buildHome, buildOnePage, DAILY_CHAT_LIMIT, prepareImages, type ChatActionResult } from "@/lib/sites/build-steps";
 import {
   addMessages,
   chatMessagesToday,
@@ -190,7 +192,8 @@ export async function saveSiteAction(id: string, content: unknown, category?: st
   // uploads, where they are checked; the browser's copy of them is ignored.
   const current = await getOwnedSite(user.id, String(id));
   if (!current) return { ok: false, message: "This website could not be found." };
-  const next: SiteContent = { ...parsed.data, code: current.content.code, photos: current.content.photos };
+  const { code, photos, photoSource, logo, job } = current.content;
+  const next: SiteContent = { ...parsed.data, code, photos, photoSource, logo, job };
   const saved = await updateSiteContent(user.id, id, next, cat);
   if (!saved) return { ok: false, message: "This website could not be found." };
   return { ok: true, savedAt: new Date().toISOString() };
@@ -272,13 +275,10 @@ export async function unpublishAction(siteId: string): Promise<{ ok: true }> {
 
 /* ---------- Chat with the AI editor ---------- */
 
-const DAILY_CHAT_LIMIT = 150;
 const UNREADABLE = "I could not read one of the documents. Please try a PDF, Word or text file with selectable text.";
 const MAX_MESSAGE = 1000;
 
-export type ChatActionResult =
-  | { ok: true; messages: MessageRecord[]; content: SiteContent | null }
-  | { ok: false; message: string };
+export type { ChatActionResult };
 
 /**
  * What arrived for this site since the editor last heard from the server:
@@ -423,16 +423,18 @@ export async function undoChatAction(siteId: string, messageId: string): Promise
   const snapshot = await getMessageSnapshot(site.id, String(messageId));
   if (!snapshot) return { ok: false, message: "That change can no longer be undone." };
 
-  await updateSiteContent(user.id, site.id, snapshot);
+  // The build's progress is not part of the change being undone.
+  const restored: SiteContent = { ...snapshot, job: site.content.job };
+  await updateSiteContent(user.id, site.id, restored);
   const messages = await addMessages(site.id, [
     {
       role: "assistant",
       text: "Done. I have put your website back to how it was before that change.",
-      changed: changedParts(site.content, snapshot),
+      changed: changedParts(site.content, restored),
       contentBefore: site.content,
     },
   ]);
-  return { ok: true, messages, content: snapshot };
+  return { ok: true, messages, content: restored };
 }
 
 /**
@@ -440,44 +442,7 @@ export async function undoChatAction(siteId: string, messageId: string): Promise
  * redesign). Takes a minute or two; the editor shows progress meanwhile.
  */
 export async function buildDesignAction(siteId: string, request?: string): Promise<ChatActionResult> {
-  return safely("buildDesignAction", () => buildDesignInner(siteId, request));
-}
-
-async function buildDesignInner(siteId: string, request?: string): Promise<ChatActionResult> {
-  const started = Date.now();
-  const user = await requireUser();
-  if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
-  const site = await getOwnedSite(user.id, String(siteId));
-  if (!site) return { ok: false, message: "This website could not be found." };
-  if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
-    return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
-  }
-  let place;
-  try {
-    place = await getPlace(site.placeId, siteLanguage(site.content));
-  } catch (error) {
-    if (error instanceof PlacesUnavailableError) return { ok: false, message: UNAVAILABLE };
-    throw error;
-  }
-  if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
-
-  const message = typeof request === "string" ? request.trim().slice(0, MAX_MESSAGE) : "";
-  const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
-  const ownerTexts = [...history.filter((m) => m.role === "user").map((m) => m.text), message];
-  const photoKinds = site.content.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category));
-  const built = await buildPage({ place, category: site.category, content: site.content, ownerTexts, message, photoKinds, deadline: started + 265_000 });
-  const next = built.ok ? { ...site.content, code: built.code } : null;
-  if (next) await updateSiteContent(user.id, site.id, next);
-  const messages = await addMessages(site.id, [
-    ...(message ? [{ role: "user" as const, text: message }] : []),
-    {
-      role: "assistant",
-      text: built.reply,
-      changed: next ? changedParts(site.content, next) : [],
-      contentBefore: next ? site.content : null,
-    },
-  ]);
-  return { ok: true, messages, content: next };
+  return safely("buildDesignAction", async () => buildHome((await requireUser()).id, String(siteId), request));
 }
 
 /**
@@ -486,45 +451,64 @@ async function buildDesignInner(siteId: string, request?: string): Promise<ChatA
  * after the home page is built, each in its own request.
  */
 export async function buildSubpageAction(siteId: string, page: string): Promise<ChatActionResult> {
-  return safely("buildSubpageAction", () => buildSubpageInner(siteId, page));
+  return safely("buildSubpageAction", async () => buildOnePage((await requireUser()).id, String(siteId), page));
 }
 
-async function buildSubpageInner(siteId: string, page: string): Promise<ChatActionResult> {
-  const started = Date.now();
+/* ---------- Building on the server ---------- */
+
+export type BuildState = { steps: string[]; next: number; running: boolean };
+export type BuildStatus = { ok: true; build: BuildState | null; messages: MessageRecord[]; content: SiteContent } | { ok: false; message: string };
+
+function stateOf(job: SiteContent["job"]): BuildState | null {
+  return job ? { steps: job.steps, next: job.next, running: isRunning(job) } : null;
+}
+
+/**
+ * Starts building the site on the server: pictures, the home page and the
+ * other pages (or one page, `page`). The editor then follows the build with
+ * buildStatusAction; closing it or losing the connection does not stop it.
+ */
+export async function startBuildAction(siteId: string, request?: string, page?: string): Promise<{ ok: true } | { ok: false; message: string }> {
   const user = await requireUser();
   if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
-  if (!isPageId(page)) return { ok: false, message: "That page could not be found." };
   const site = await getOwnedSite(user.id, String(siteId));
   if (!site) return { ok: false, message: "This website could not be found." };
-  if (!site.content.code) return { ok: false, message: "Build the home page first." };
-  if (pageHtml(site.content.code, page) !== null) return { ok: true, messages: [], content: null };
+  if (isRunning(site.content.job)) return { ok: true };
   if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
     return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
   }
-  let place;
-  try {
-    place = await getPlace(site.placeId, siteLanguage(site.content));
-  } catch (error) {
-    if (error instanceof PlacesUnavailableError) return { ok: false, message: UNAVAILABLE };
-    throw error;
+  const one = typeof page === "string" && isPageId(page) ? page : undefined;
+  if (one && !site.content.code) return { ok: false, message: "Build the home page first." };
+  const message = typeof request === "string" ? request.trim().slice(0, MAX_MESSAGE) : "";
+  const job = newJob(stepsFor(one), message || undefined);
+  await updateSiteContent(user.id, site.id, { ...site.content, job });
+  const started = await dispatch({ userId: user.id, siteId: site.id, jobId: job.id, index: 0, attempt: 0 });
+  if (!started) {
+    await updateSiteContent(user.id, site.id, { ...site.content, job: { ...job, done: true } });
+    return { ok: false, message: "The build could not be started. Please try again in a moment." };
   }
-  if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
+  return { ok: true };
+}
 
-  const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
-  const ownerTexts = history.filter((m) => m.role === "user").map((m) => m.text);
-  const photoKinds = site.content.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category));
-  const built = await buildSubpage({ place, category: site.category, content: site.content, ownerTexts, page, photoKinds, deadline: started + 265_000 });
-  const next = built.ok ? { ...site.content, code: built.code } : null;
-  if (next) await updateSiteContent(user.id, site.id, next);
-  const messages = await addMessages(site.id, [
-    {
-      role: "assistant",
-      text: built.reply,
-      changed: next ? changedParts(site.content, next) : [],
-      contentBefore: next ? site.content : null,
-    },
-  ]);
-  return { ok: true, messages, content: next };
+/**
+ * Where the build is, with the messages and content the editor has not
+ * seen yet. A build that stopped moving (a lost step) is started again from
+ * the step it was on, at most twice.
+ */
+export async function buildStatusAction(siteId: string, knownIds: string[]): Promise<BuildStatus> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "This website could not be found." };
+  let job = site.content.job;
+  if (job && !job.done && !isRunning(job) && Date.now() - job.at < 30 * 60_000) {
+    const attempt = job.attempt + 1;
+    job = attempt > 2 ? { ...job, done: true, at: Date.now() } : { ...job, attempt, at: Date.now() };
+    await updateSiteContent(user.id, site.id, { ...site.content, job });
+    if (!job.done) await dispatch({ userId: user.id, siteId: site.id, jobId: job.id, index: job.next, attempt: job.attempt });
+  }
+  const known = new Set(Array.isArray(knownIds) ? knownIds.map(String) : []);
+  const messages = (await listMessages(site.id, 20)).filter((m) => !known.has(m.id));
+  return { ok: true, build: stateOf(job), messages, content: { ...site.content, job } };
 }
 
 /* ---------- Business brief ---------- */
@@ -564,44 +548,8 @@ export async function saveBriefAction(siteId: string, answers: Record<string, un
  * as its own request so the design step keeps its full time.
  */
 export async function prepareImagesAction(siteId: string): Promise<{ ok: true; added: number; content: SiteContent | null } | { ok: false; message: string }> {
-  const started = Date.now();
   const user = await requireUser();
-  if (!aiImagesEnabled) return { ok: true, added: 0, content: null };
-  const site = await getOwnedSite(user.id, String(siteId));
-  if (!site) return { ok: false, message: "This website could not be found." };
-  const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
-  if (!place) return { ok: true, added: 0, content: null };
-  // A build or redesign moves the site to AI-made pictures (and the owner's own), never Google's.
-  const firstBuild = site.content.photoSource !== "ai";
-  const planned: SiteContent = firstBuild ? { ...site.content, photoSource: "ai" } : site.content;
-  const count = imagesToMake(planned, place.photos.length);
-  if (!count) {
-    if (!firstBuild) return { ok: true, added: 0, content: null };
-    await updateSiteContent(user.id, site.id, planned);
-    return { ok: true, added: 0, content: planned };
-  }
-  const subjects = plannedSubjects(site.category, site.content, count);
-  // A few at a time: the image service turns away bursts (429).
-  const made: (MadeImage | null)[] = new Array(subjects.length).fill(null);
-  let nextIndex = 0;
-  const worker = async () => {
-    while (nextIndex < subjects.length && Date.now() - started < 200_000) {
-      const i = nextIndex++;
-      // Pictures still unfinished near the time limit are dropped, so the request ends in time.
-      made[i] = await Promise.race([
-        makeImage(site.id, place, site.category, site.content, subjects[i], i === 0 ? "1536x1024" : "1024x1024").catch(() => null),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), Math.max(0, started + 250_000 - Date.now()))),
-      ]);
-    }
-  };
-  await Promise.all([worker(), worker(), worker()]);
-  const pictures = made.filter((m): m is MadeImage => m !== null);
-  // With no pictures at all, the site falls back to the Google listing's photos.
-  if (!pictures.length) return { ok: true, added: 0, content: null };
-  const own = site.content.photos ?? [];
-  const next: SiteContent = { ...planned, photos: [...own, ...pictures].slice(0, MAX_OWNER_PHOTOS) };
-  await updateSiteContent(user.id, site.id, next);
-  return { ok: true, added: pictures.length, content: next };
+  return prepareImages(user.id, String(siteId));
 }
 
 /* ---------- Swapping one picture, or the logo ---------- */
