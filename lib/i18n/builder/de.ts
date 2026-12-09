@@ -129,6 +129,7 @@ export const builderDe: Builder = {
   },
   comment: {
     hint: "Klicken Sie auf einen Teil Ihrer Website, um ihn zu kommentieren. Die KI ändert ihn.",
+    hintTap: "Tippen Sie auf einen Teil Ihrer Website, um ihn zu kommentieren. Die KI ändert ihn.",
     placeholder: "Was soll sich hier ändern?",
     send: "Senden",
     cancel: "Abbrechen",

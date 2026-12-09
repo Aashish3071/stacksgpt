@@ -82,6 +82,10 @@ export function Editor(props: Props) {
   const [save, setSave] = useState<SaveState>({ kind: "saved" });
   const [live, setLive] = useState<PublishState | null>(props.initialLive);
   const [view, setView] = useState<"edit" | "preview">("edit");
+  // Phones and narrow tablets show the chat or the preview, not both, so
+  // comments are made on the preview itself (see CommentLayer below).
+  const narrow = useNarrow();
+  const commenting = view === "edit" || narrow;
   const [publishOpen, setPublishOpen] = useState(false);
   const [aiWorking, setAiWorking] = useState(false);
   const [flash, setFlash] = useState(0);
@@ -194,9 +198,10 @@ export function Editor(props: Props) {
   );
 
   // Preview only: the site's own menu links switch pages here, like on the
-  // live site, and no other link opens a copy of the page in a new tab.
+  // live site, and no other link goes anywhere (never a new tab). While
+  // comments are on, CommentLayer takes every tap instead.
   useEffect(() => {
-    if (!codeFrame || view !== "preview") return;
+    if (!codeFrame || commenting) return;
     let cleanup = () => {};
     const attach = () => {
       cleanup();
@@ -204,9 +209,9 @@ export function Editor(props: Props) {
       if (!doc) return;
       const onClick = (e: MouseEvent) => {
         const a = (e.target as Element | null)?.closest?.("a");
-        const href = a?.getAttribute("href") ?? "";
-        if (!a || !href.startsWith("#")) return;
+        if (!a) return;
         e.preventDefault();
+        const href = a.getAttribute("href") ?? "";
         const p = href.match(/^#sg-page-(\w+)$/)?.[1];
         if (p && isPageKey(p)) setPage(p);
       };
@@ -219,7 +224,7 @@ export function Editor(props: Props) {
       codeFrame.removeEventListener("load", attach);
       cleanup();
     };
-  }, [codeFrame, view]);
+  }, [codeFrame, commenting]);
 
   const closePublish = useCallback(() => setPublishOpen(false), []);
   const closeCelebration = useCallback(() => setCelebrate(false), []);
@@ -458,14 +463,17 @@ export function Editor(props: Props) {
             ) : (
               <SiteView place={place} content={content} category={category} editable={aiEnabled} />
             )}
-            {aiEnabled && !pageMissing && view === "edit" && (
+            {aiEnabled && !pageMissing && commenting && (
               <CommentLayer
                 key={content.code ? "code" : "blocks"}
+                touch={narrow}
                 frame={content.code ? codeFrame : undefined}
                 onImage={content.code && props.uploadsEnabled ? swapImage : undefined}
                 disabled={aiWorking}
                 onSend={(target, label, text) => {
                   setQueued((q) => ({ id: (q?.id ?? 0) + 1, target, label, text }));
+                  // On a phone the chat is a separate view: go there to see the AI's reply.
+                  if (narrow) setView("edit");
                 }}
               />
             )}
@@ -490,4 +498,17 @@ export function Editor(props: Props) {
       {celebrate && live && <LiveCelebration siteId={siteId} name={place.name} url={live.url} onClose={closeCelebration} />}
     </div>
   );
+}
+
+/** True at the width where the editor shows the chat or the preview, not both (studio.css, max-width 900px). */
+function useNarrow(): boolean {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 900px)");
+    const update = () => setNarrow(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return narrow;
 }

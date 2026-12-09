@@ -3532,6 +3532,8 @@ a.st-brand-tag:hover { background:#e4dff6 }
 /* Disabled gradient buttons keep readable text. */
 .st-btn:disabled { color: rgba(255, 255, 255, .85) }
 @media (max-width: 900px) { .cmt-hint { top: auto; bottom: 12px; left: 12px; right: 12px; justify-content: center } }
+/* Safari on iPhone sends a tap's click to the comment layer's listener only on parts that look clickable. */
+.ed-frame:has(> .cmt) [data-edit] { cursor: pointer; -webkit-tap-highlight-color: transparent }
 
 /* ---------- Model lab (internal) ---------- */
 .lab h1 { margin-bottom: 0.25rem; }

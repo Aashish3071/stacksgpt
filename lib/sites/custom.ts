@@ -224,8 +224,10 @@ export function customDocument(place: Place, content: SiteContent, page: PageKey
   const { fonts, css, body } = renderCustom(place, content, undefined, { page, link: (p) => `#sg-page-${p}` });
   const head = `${fonts ? `<link rel="stylesheet" href="${esc(fonts)}">` : ""}<style>${css}</style>`;
   const lang = siteLanguage(content);
-  // No scripts can run: the frame has no allow-scripts, and the policy says so too.
+  // No script of the page can run: the policy forbids them (the frame allows
+  // scripts only so the editor's own listeners work in Safari). Links stay in
+  // the frame; the editor catches them, and the sandbox allows no popups.
   const csp =
     "default-src 'none'; img-src 'self' https: data: blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:";
-  return `<!doctype html><html lang="${lang}" dir="${LANGUAGES[lang].dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${csp}"><base target="_blank">${head}</head><body>${body}</body></html>`;
+  return `<!doctype html><html lang="${lang}" dir="${LANGUAGES[lang].dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${csp}"><base target="_self">${head}</head><body>${body}</body></html>`;
 }

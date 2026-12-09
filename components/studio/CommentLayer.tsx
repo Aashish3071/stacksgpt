@@ -27,6 +27,8 @@ type Props = {
   frame?: HTMLIFrameElement | null;
   /** Swaps a picture (by its address) or the logo; resolves to an error message, or null when done. */
   onImage?: (target: string, change: { file?: File; describe?: string }) => Promise<string | null>;
+  /** A touch screen: the hint says tap instead of click. */
+  touch?: boolean;
 };
 
 /** A picture or the brand (logo) in an AI-coded page, if that is what was clicked. */
@@ -53,7 +55,7 @@ function boxOf(el: Element, frame: Element): Box {
   return { top: r.top - f.top, left: r.left - f.left, width: r.width, height: r.height };
 }
 
-export function CommentLayer({ disabled, onSend, frame: codeFrame, onImage }: Props) {
+export function CommentLayer({ disabled, onSend, frame: codeFrame, onImage, touch }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [swapping, setSwapping] = useState(false);
   const [swapError, setSwapError] = useState<string | null>(null);
@@ -133,11 +135,17 @@ export function CommentLayer({ disabled, onSend, frame: codeFrame, onImage }: Pr
         setHover(null);
         if (picked) setPicked((p) => (p && picked ? { ...p, box: box(picked) } : p));
       };
+      // Safari on iPhone only sends a tap's click to a listener higher up the
+      // page when the tapped element looks clickable, so make every part so.
+      const style = doc.createElement("style");
+      style.textContent = "*{cursor:pointer!important;-webkit-tap-highlight-color:transparent}";
+      doc.head.appendChild(style);
       doc.addEventListener("mousemove", onMove);
       doc.addEventListener("mouseleave", onLeave);
       doc.addEventListener("click", onClick, true);
       win.addEventListener("scroll", onScroll, { passive: true });
       cleanup = () => {
+        style.remove();
         doc.removeEventListener("mousemove", onMove);
         doc.removeEventListener("mouseleave", onLeave);
         doc.removeEventListener("click", onClick, true);
@@ -229,7 +237,7 @@ export function CommentLayer({ disabled, onSend, frame: codeFrame, onImage }: Pr
     <div ref={ref} className="cmt" aria-live="polite">
       <p className="cmt-hint">
         <Icon name="chat" size={14} />
-        {t.hint}
+        {touch ? t.hintTap : t.hint}
       </p>
       {hover && hover.target !== picked?.target && (
         <div className="cmt-box is-hover" style={hover.box} aria-hidden>
