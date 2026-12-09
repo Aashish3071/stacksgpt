@@ -662,7 +662,14 @@ export const builderPt: Builder = {
     change: "Mudar de plano",
     note: "Os pagamentos são processados pela Paddle, o nosso revendedor. Ao cancelar, mantém o plano até ao fim do período pago.",
   },
+  guest: {
+    title: "A sua pré-visualização gratuita",
+    text: "Ainda nada está online. Guardamos esta pré-visualização durante {days} dias. Guarde o seu site para o publicar, ligar o seu domínio e continuar a editá-lo com IA.",
+    save: "Guardar o seu site",
+  },
+
   errors: {
+    guestChat: "Essa foi a última edição com IA da sua pré-visualização gratuita. Guarde o seu site para continuar a editar. É grátis.",
     notFoundSite: "Não foi possível encontrar este site.",
     slugTaken: "Esse endereço já está a ser usado. Experimente acrescentar a sua zona.",
     slugJustTaken: "Esse endereço acabou de ser ocupado. Escolha outro.",

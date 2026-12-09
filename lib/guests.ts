@@ -1,0 +1,142 @@
+import "server-only";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { and, count, eq, gt, inArray, lt } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
+import { env } from "@/lib/env";
+
+/**
+ * Visitors can build a website before signing up. They get a guest account
+ * (better-auth's anonymous plugin, `user.is_anonymous`), which can build and
+ * preview one site and make a few AI edits, but not publish or pay. Signing
+ * up or signing in moves the guest's site to the real account
+ * (`claimGuestSites`), and guests nobody claimed are deleted after
+ * GUEST_DAYS, their sites with them.
+ */
+
+/** Days an unclaimed guest site is kept. */
+export const GUEST_DAYS = 7;
+/** Sites one guest can build. */
+export const GUEST_SITE_LIMIT = 1;
+/** AI requests (chat messages, redesigns) a guest can make before saving. */
+export const GUEST_CHAT_LIMIT = 3;
+/** Guest accounts one IP address can start a day. */
+export const GUEST_PER_IP_DAILY = 4;
+
+/** Guest accounts started across the whole service a day (STACKS_DAILY_GUESTS_LIMIT). */
+function dailyGuestLimit(): number {
+  const value = Number(process.env.STACKS_DAILY_GUESTS_LIMIT);
+  return Number.isSafeInteger(value) && value > 0 ? value : 500;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The visitor's IP address as better-auth records it on the session (first x-forwarded-for entry). */
+export function clientIp(headers: Headers): string | null {
+  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || headers.get("x-real-ip")?.trim() || null;
+}
+
+export type GuestBlock = "ip" | "busy";
+
+/** Why a new guest account may not be started now, or null when it may. */
+export async function guestBlocked(ip: string | null): Promise<GuestBlock | null> {
+  const db = getDb();
+  const since = new Date(Date.now() - DAY_MS);
+  const [all] = await db
+    .select({ n: count() })
+    .from(schema.user)
+    .where(and(eq(schema.user.isAnonymous, true), gt(schema.user.createdAt, since)));
+  if ((all?.n ?? 0) >= dailyGuestLimit()) return "busy";
+  // Without an address (local development) only the overall limit applies.
+  if (!ip) return null;
+  const [fromIp] = await db
+    .select({ n: count() })
+    .from(schema.session)
+    .innerJoin(schema.user, eq(schema.user.id, schema.session.userId))
+    .where(and(eq(schema.user.isAnonymous, true), eq(schema.session.ipAddress, ip), gt(schema.session.createdAt, since)));
+  return (fromIp?.n ?? 0) >= GUEST_PER_IP_DAILY ? "ip" : null;
+}
+
+/** Moves every site of a guest account to `userId`. Returns how many moved. */
+export async function claimGuestSites(guestId: string, userId: string): Promise<number> {
+  if (!guestId || guestId === userId) return 0;
+  const db = getDb();
+  const [guest] = await db.select({ isAnonymous: schema.user.isAnonymous }).from(schema.user).where(eq(schema.user.id, guestId));
+  if (!guest?.isAnonymous) return 0;
+  const moved = await db
+    .update(schema.site)
+    .set({ userId, updatedAt: new Date() })
+    .where(eq(schema.site.userId, guestId))
+    .returning({ id: schema.site.id, content: schema.site.content });
+  await resumeBuilds(userId, moved).catch((error) => console.error("Resuming a claimed build failed:", error));
+  return moved.length;
+}
+
+/**
+ * A build still running for the guest (often: they signed up while the AI
+ * was designing) runs its steps as the guest, which can no longer write to
+ * the site. Its current step is started again for the new owner.
+ */
+async function resumeBuilds(userId: string, sites: { id: string; content: unknown }[]): Promise<void> {
+  const { dispatch, isRunning } = await import("@/lib/sites/build-job");
+  const { updateSiteContent } = await import("@/lib/sites/store");
+  for (const site of sites) {
+    const content = site.content as import("@/lib/sites/content").SiteContent;
+    const job = content?.job;
+    if (!job || !isRunning(job)) continue;
+    const fresh = { ...job, at: Date.now() };
+    await updateSiteContent(userId, site.id, { ...content, job: fresh });
+    await dispatch({ userId, siteId: site.id, jobId: fresh.id, index: fresh.next, attempt: fresh.attempt });
+  }
+}
+
+/** Deletes a guest account (its sessions and any sites still on it go too). */
+export async function deleteGuest(guestId: string): Promise<void> {
+  await getDb()
+    .delete(schema.user)
+    .where(and(eq(schema.user.id, guestId), eq(schema.user.isAnonymous, true)));
+}
+
+/**
+ * Deletes guests older than GUEST_DAYS, a batch at a time. Runs when a new
+ * guest starts, so no scheduled job is needed.
+ */
+export async function removeOldGuests(batch = 50): Promise<number> {
+  const db = getDb();
+  const before = new Date(Date.now() - GUEST_DAYS * DAY_MS);
+  const old = await db
+    .select({ id: schema.user.id })
+    .from(schema.user)
+    .where(and(eq(schema.user.isAnonymous, true), lt(schema.user.createdAt, before)))
+    .limit(batch);
+  if (!old.length) return 0;
+  await db.delete(schema.user).where(and(eq(schema.user.isAnonymous, true), inArray(schema.user.id, old.map((u) => u.id))));
+  return old.length;
+}
+
+/* ---------- Claim links ---------- */
+
+/**
+ * A guest who signs up with email confirms the address from a link, maybe
+ * in another browser where the guest cookie is missing. The link's return
+ * address carries this signed token, so /studio/claim can still move the
+ * guest's site to the new account.
+ */
+function sign(guestId: string): string {
+  return createHmac("sha256", env.authSecret ?? "dev-only-secret-change-me-0123456789").update(`guest-claim.${guestId}`).digest("base64url").slice(0, 32);
+}
+
+export function claimToken(guestId: string): string {
+  return `${guestId}.${sign(guestId)}`;
+}
+
+/** The guest id in a valid claim token, or null. */
+export function readClaimToken(token: unknown): string | null {
+  if (typeof token !== "string" || token.length > 200) return null;
+  const dot = token.lastIndexOf(".");
+  if (dot < 1) return null;
+  const id = token.slice(0, dot);
+  const want = Buffer.from(sign(id));
+  const got = Buffer.from(token.slice(dot + 1));
+  return want.length === got.length && timingSafeEqual(want, got) ? id : null;
+}

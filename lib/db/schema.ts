@@ -8,9 +8,15 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  /**
+   * A visitor trying StacksGPT before signing up (better-auth anonymous
+   * plugin). Their site moves to the real account when they sign up or
+   * sign in; unclaimed guests are deleted after a few days (lib/guests.ts).
+   */
+  isAnonymous: boolean("is_anonymous").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("user_guest_idx").on(t.isAnonymous, t.createdAt)]);
 
 export const session = pgTable(
   "session",
@@ -26,7 +32,7 @@ export const session = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
   },
-  (t) => [index("session_user_idx").on(t.userId)],
+  (t) => [index("session_user_idx").on(t.userId), index("session_ip_idx").on(t.ipAddress, t.createdAt)],
 );
 
 export const account = pgTable(

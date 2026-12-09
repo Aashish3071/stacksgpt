@@ -662,7 +662,14 @@ export const builderEs: Builder = {
     change: "Cambiar plan",
     note: "Los pagos los gestiona Paddle, nuestro revendedor. Si cancela, conserva su plan hasta el final del periodo pagado.",
   },
+  guest: {
+    title: "Su vista previa gratuita",
+    text: "Todavía no hay nada publicado. Guardamos esta vista previa durante {days} días. Guarde su sitio para publicarlo, conectar su dominio y seguir editándolo con IA.",
+    save: "Guardar su sitio",
+  },
+
   errors: {
+    guestChat: "Esa fue la última edición con IA de su vista previa gratuita. Guarde su sitio para seguir editando. Es gratis.",
     notFoundSite: "No se ha encontrado este sitio web.",
     slugTaken: "Esa dirección ya está en uso. Pruebe a añadir su zona.",
     slugJustTaken: "Esa dirección se acaba de ocupar. Elija otra.",

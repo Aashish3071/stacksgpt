@@ -157,6 +157,8 @@ export const en = {
     legalAfter: ".",
     continueTitle: "One step to your website",
     continueLead: "Sign in to continue. We keep the listing you pasted and build your website straight after.",
+    saveTitle: "Save your website",
+    saveLead: "Create a free account to keep the site you just built. Then publish it, connect your own domain and see every enquiry in one place.",
     pastedLabel: "Your listing",
     journeyLabel: "Steps to your website",
     journey: ["Paste your listing", "Sign in", "Check and publish"],
@@ -239,6 +241,7 @@ export const en = {
     ignore: "If you did not create a StacksGPT account, you can ignore this email.",
   },
   newSite: {
+    signUpFree: "Create a free account",
     metaTitle: "Create a website",
     progress: "Progress",
     stepFind: "Find your listing",
@@ -313,6 +316,9 @@ export const en = {
 
   /** Messages the server sends back during sign-up and the new-website flow. */
   errors: {
+    guestLimit: "You have tried a few websites today. Create a free account to build yours.",
+    guestBusy: "Lots of people are trying StacksGPT right now. Create a free account to build your website.",
+    guestOneSite: "Save your first website to build another one. It is free.",
     pasteLink: "Please paste a link.",
     notFound: "We could not find that business on Google. Try typing its name and area.",
     noMatch: "No matching business found. Try adding the area or city to the name.",

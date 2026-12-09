@@ -662,7 +662,14 @@ export const builderIt: Builder = {
     change: "Cambia piano",
     note: "I pagamenti sono gestiti da Paddle, nostro rivenditore. Dopo la disdetta il piano resta attivo fino alla fine del periodo pagato.",
   },
+  guest: {
+    title: "La Sua anteprima gratuita",
+    text: "Non è ancora online. Conserviamo questa anteprima per {days} giorni. Salvi il Suo sito per pubblicarlo, collegare il Suo dominio e continuare a modificarlo con l’IA.",
+    save: "Salvi il Suo sito",
+  },
+
   errors: {
+    guestChat: "Era l’ultima modifica IA della Sua anteprima gratuita. Salvi il Suo sito per continuare a modificarlo. È gratis.",
     notFoundSite: "Questo sito non è stato trovato.",
     slugTaken: "Questo indirizzo è già in uso. Provi ad aggiungere la Sua zona.",
     slugJustTaken: "Questo indirizzo è appena stato preso. Ne scelga un altro.",

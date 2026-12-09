@@ -659,7 +659,14 @@ export const builderDe: Builder = {
     change: "Tarif ändern",
     note: "Zahlungen wickelt Paddle ab, unser Wiederverkäufer. Nach einer Kündigung bleibt Ihr Tarif bis zum Ende des bezahlten Zeitraums aktiv.",
   },
+  guest: {
+    title: "Ihre kostenlose Vorschau",
+    text: "Noch ist nichts online. Wir bewahren diese Vorschau {days} Tage auf. Speichern Sie Ihre Website, um sie zu veröffentlichen, Ihre Domain zu verbinden und weiter mit KI zu bearbeiten.",
+    save: "Website speichern",
+  },
+
   errors: {
+    guestChat: "Das war die letzte KI-Änderung Ihrer kostenlosen Vorschau. Speichern Sie Ihre Website, um weiter zu bearbeiten. Das ist kostenlos.",
     notFoundSite: "Diese Website wurde nicht gefunden.",
     slugTaken: "Diese Adresse ist bereits vergeben. Ergänzen Sie zum Beispiel Ihren Ort.",
     slugJustTaken: "Diese Adresse wurde gerade vergeben. Bitte wählen Sie eine andere.",

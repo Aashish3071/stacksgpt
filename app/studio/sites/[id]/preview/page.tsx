@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CustomPage } from "@/components/site/CustomPage";
 import { SiteView } from "@/components/site/SiteView";
 import { Icon } from "@/components/ui/Icon";
-import { requireUser } from "@/lib/auth";
+import { requireOwner } from "@/lib/auth";
 import { getPlace } from "@/lib/places/client";
 import { siteLanguage } from "@/lib/sites/languages";
 import { isPageKey } from "@/lib/sites/pages";
@@ -23,7 +23,7 @@ export default async function PreviewPage({ params, searchParams }: Props) {
   const { id } = await params;
   const wanted = (await searchParams)?.page;
   const page = isPageKey(wanted) ? wanted : "home";
-  const user = await requireUser();
+  const user = await requireOwner();
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
   const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);

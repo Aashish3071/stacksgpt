@@ -150,6 +150,8 @@ export const nl: Messages = {
     legalAfter: ".",
     continueTitle: "Nog één stap naar uw website",
     continueLead: "Log in om verder te gaan. We onthouden de vermelding die u hebt geplakt en maken direct daarna uw website.",
+    saveTitle: "Sla uw website op",
+    saveLead: "Maak een gratis account om de website te bewaren die u net hebt gemaakt. Publiceer hem daarna, koppel uw eigen domein en zie elke aanvraag op één plek.",
     pastedLabel: "Uw vermelding",
     journeyLabel: "Stappen naar uw website",
     journey: ["Vermelding plakken", "Inloggen", "Controleren en publiceren"],
@@ -232,6 +234,7 @@ export const nl: Messages = {
     ignore: "Hebt u geen StacksGPT-account gemaakt, dan kunt u deze e-mail negeren.",
   },
   newSite: {
+    signUpFree: "Gratis account maken",
     metaTitle: "Website maken",
     progress: "Voortgang",
     stepFind: "Vermelding zoeken",
@@ -305,6 +308,9 @@ export const nl: Messages = {
   },
 
   errors: {
+    guestLimit: "U hebt vandaag al een paar websites geprobeerd. Maak een gratis account om de uwe te bouwen.",
+    guestBusy: "Veel mensen proberen StacksGPT op dit moment. Maak een gratis account om uw website te bouwen.",
+    guestOneSite: "Sla uw eerste website op om er nog een te bouwen. Het is gratis.",
     pasteLink: "Plak een link.",
     notFound: "We konden dit bedrijf niet vinden op Google. Typ de naam en plaats.",
     noMatch: "Geen passend bedrijf gevonden. Voeg de wijk of plaats toe aan de naam.",

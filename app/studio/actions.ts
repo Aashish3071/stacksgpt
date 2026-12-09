@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { ownerOrNewGuest, requireOwner, requireUser, type CurrentUser } from "@/lib/auth";
+import { GUEST_CHAT_LIMIT, GUEST_SITE_LIMIT } from "@/lib/guests";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, aiImagesEnabled, listingVerificationRequired, placesDemoMode } from "@/lib/env";
@@ -72,7 +73,23 @@ export type FoundPlace = {
 export type LookupResult =
   | { ok: true; demo: boolean; place: FoundPlace }
   | { ok: true; demo: boolean; candidates: PlaceCandidate[] }
-  | { ok: false; message: string };
+  | { ok: false; message: string; signUp?: true };
+
+const GUEST_LIMIT = "You have tried a few websites today. Create a free account to build yours.";
+const GUEST_BUSY = "Lots of people are trying StacksGPT right now. Create a free account to build your website.";
+const GUEST_ONE_SITE = "Save your first website to build another one. It is free.";
+const GUEST_CHAT = "That was the last AI edit in your free preview. Save your site to keep editing. It is free.";
+
+/**
+ * Visitors start without an account: the first lookup makes them a guest
+ * (lib/guests.ts), unless too many guests started from their address or
+ * overall today, when they are asked to sign up.
+ */
+async function owner(): Promise<{ user: CurrentUser } | { ok: false; message: string; signUp: true }> {
+  const result = await ownerOrNewGuest();
+  if ("user" in result) return result;
+  return { ok: false, message: result.blocked === "ip" ? GUEST_LIMIT : GUEST_BUSY, signUp: true };
+}
 
 const UNAVAILABLE = "Google Maps lookups are not available right now. Please try again in a few minutes.";
 
@@ -108,7 +125,8 @@ export async function lookupAction(input: string): Promise<LookupResult> {
 }
 
 async function lookup(input: string): Promise<LookupResult> {
-  await requireUser();
+  const who = await owner();
+  if (!("user" in who)) return who;
   if (typeof input !== "string") return { ok: false, message: "Please paste a link." };
 
   try {
@@ -149,7 +167,8 @@ export async function choosePlaceAction(placeId: string): Promise<LookupResult> 
 }
 
 async function choosePlace(placeId: string): Promise<LookupResult> {
-  await requireUser();
+  const who = await owner();
+  if (!("user" in who)) return who;
   if (typeof placeId !== "string" || placeId.length > 300) return { ok: false, message: "Please choose again." };
   try {
     const place = await describe(placeId);
@@ -162,14 +181,19 @@ async function choosePlace(placeId: string): Promise<LookupResult> {
 }
 
 /** Step 2: build the first draft and open the editor. */
-export async function createSiteAction(placeId: string, category: string, language: string = "en"): Promise<{ ok: false; message: string }> {
+export async function createSiteAction(placeId: string, category: string, language: string = "en"): Promise<{ ok: false; message: string; signUp?: true }> {
   return localized(await createSite(placeId, category, language));
 }
 
-async function createSite(placeId: string, category: string, language: string): Promise<{ ok: false; message: string }> {
-  const user = await requireUser();
+async function createSite(placeId: string, category: string, language: string): Promise<{ ok: false; message: string; signUp?: true }> {
+  const who = await owner();
+  if (!("user" in who)) return who;
+  const { user } = who;
   if (!CATEGORY_IDS.includes(category as CategoryId)) return { ok: false, message: "Please choose a type of business." };
   if (!isLanguage(language)) return { ok: false, message: "Please choose a language." };
+  if (user.isAnonymous && (await sitesCreatedToday(user.id)) >= GUEST_SITE_LIMIT) {
+    return { ok: false, message: GUEST_ONE_SITE, signUp: true };
+  }
   if ((await sitesCreatedToday(user.id)) >= DAILY_SITE_LIMIT) {
     return { ok: false, message: "You have created several websites today. Please try again tomorrow." };
   }
@@ -193,7 +217,7 @@ async function createSite(placeId: string, category: string, language: string): 
 export type SaveResult = { ok: true; savedAt: string } | { ok: false; message: string };
 
 export async function saveSiteAction(id: string, content: unknown, category?: string): Promise<SaveResult> {
-  const user = await requireUser();
+  const user = await requireOwner();
   const parsed = SiteContentSchema.safeParse(content);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
@@ -379,7 +403,7 @@ export type { ChatActionResult };
  * the editor recover a reply after its connection dropped mid-request.
  */
 export async function recoverAction(siteId: string, knownIds: string[]): Promise<ChatActionResult | null> {
-  const user = await requireUser();
+  const user = await requireOwner();
   const site = await getOwnedSite(user.id, String(siteId));
   if (!site) return null;
   const known = new Set(Array.isArray(knownIds) ? knownIds.map(String) : []);
@@ -394,7 +418,7 @@ export async function chatAction(siteId: string, message: string, target?: strin
 
 async function chatInner(siteId: string, message: string, target?: string, files?: unknown, page?: string): Promise<ChatActionResult> {
   const started = Date.now();
-  const user = await requireUser();
+  const user = await requireOwner();
   const attached = readAttachments(files, String(siteId));
   const typed = typeof message === "string" ? message.trim() : "";
   // A message with only files still asks the AI to use them.
@@ -405,6 +429,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
 
   const site = await getOwnedSite(user.id, siteId);
   if (!site) return { ok: false, message: "This website could not be found." };
+  if (user.isAnonymous && (await chatMessagesToday(user.id)) >= GUEST_CHAT_LIMIT) return { ok: false, message: GUEST_CHAT };
   if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
     return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
   }
@@ -562,7 +587,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
 
 /** Puts the site back to how it was before an AI change. */
 export async function undoChatAction(siteId: string, messageId: string): Promise<ChatActionResult> {
-  const user = await requireUser();
+  const user = await requireOwner();
   const site = await getOwnedSite(user.id, siteId);
   if (!site) return { ok: false, message: "This website could not be found." };
   const snapshot = await getMessageSnapshot(site.id, String(messageId));
@@ -587,7 +612,7 @@ export async function undoChatAction(siteId: string, messageId: string): Promise
  * redesign). Takes a minute or two; the editor shows progress meanwhile.
  */
 export async function buildDesignAction(siteId: string, request?: string): Promise<ChatActionResult> {
-  return safely("buildDesignAction", async () => buildHome((await requireUser()).id, String(siteId), request));
+  return safely("buildDesignAction", async () => buildHome((await requireOwner()).id, String(siteId), request));
 }
 
 /**
@@ -596,7 +621,7 @@ export async function buildDesignAction(siteId: string, request?: string): Promi
  * after the home page is built, each in its own request.
  */
 export async function buildSubpageAction(siteId: string, page: string): Promise<ChatActionResult> {
-  return safely("buildSubpageAction", async () => buildOnePage((await requireUser()).id, String(siteId), page));
+  return safely("buildSubpageAction", async () => buildOnePage((await requireOwner()).id, String(siteId), page));
 }
 
 /* ---------- Building on the server ---------- */
@@ -614,11 +639,13 @@ function stateOf(job: SiteContent["job"]): BuildState | null {
  * buildStatusAction; closing it or losing the connection does not stop it.
  */
 export async function startBuildAction(siteId: string, request?: string, page?: string): Promise<{ ok: true } | { ok: false; message: string }> {
-  const user = await requireUser();
+  const user = await requireOwner();
   if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
   const site = await getOwnedSite(user.id, String(siteId));
   if (!site) return { ok: false, message: "This website could not be found." };
   if (isRunning(site.content.job)) return { ok: true };
+  // A guest's first build is free; a redesign counts as one of their AI edits.
+  if (user.isAnonymous && site.content.code && (await chatMessagesToday(user.id)) >= GUEST_CHAT_LIMIT) return { ok: false, message: GUEST_CHAT };
   if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
     return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
   }
@@ -641,7 +668,7 @@ export async function startBuildAction(siteId: string, request?: string, page?: 
  * the step it was on, at most twice.
  */
 export async function buildStatusAction(siteId: string, knownIds: string[]): Promise<BuildStatus> {
-  const user = await requireUser();
+  const user = await requireOwner();
   const site = await getOwnedSite(user.id, String(siteId));
   if (!site) return { ok: false, message: "This website could not be found." };
   let job = site.content.job;
@@ -666,7 +693,7 @@ export type BriefResult = { ok: true; content: SiteContent; websiteRead: boolean
  * Google) so the AI can use the facts on it. All answers are optional.
  */
 export async function saveBriefAction(siteId: string, answers: Record<string, unknown>, websiteUrl?: string): Promise<BriefResult> {
-  const user = await requireUser();
+  const user = await requireOwner();
   const site = await getOwnedSite(user.id, String(siteId));
   if (!site) return { ok: false, message: "This website could not be found." };
   const fields = Object.fromEntries(BRIEF_FIELDS.map((f) => [f, typeof answers?.[f] === "string" ? answers[f] : ""]));
@@ -693,7 +720,7 @@ export async function saveBriefAction(siteId: string, answers: Record<string, un
  * as its own request so the design step keeps its full time.
  */
 export async function prepareImagesAction(siteId: string): Promise<{ ok: true; added: number; content: SiteContent | null } | { ok: false; message: string }> {
-  const user = await requireUser();
+  const user = await requireOwner();
   return prepareImages(user.id, String(siteId));
 }
 
@@ -709,7 +736,7 @@ export type ImageSwapResult = { ok: true; content: SiteContent } | { ok: false; 
  * it, the AI makes a new picture, from `describe` when given.
  */
 export async function swapImageAction(siteId: string, target: string, change: { upload?: string; describe?: string; context?: string }): Promise<ImageSwapResult> {
-  const user = await requireUser();
+  const user = await requireOwner();
   const site = await getOwnedSite(user.id, String(siteId));
   if (!site) return { ok: false, message: "This website could not be found." };
   const upload = change?.upload;

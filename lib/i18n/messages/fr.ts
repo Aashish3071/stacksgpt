@@ -157,6 +157,8 @@ export const fr: Messages = {
     legalAfter: ".",
     continueTitle: "Plus qu’une étape avant votre site",
     continueLead: "Connectez-vous pour continuer. Nous gardons la fiche que vous avez collée et créons votre site juste après.",
+    saveTitle: "Enregistrez votre site",
+    saveLead: "Créez un compte gratuit pour garder le site que vous venez de créer. Ensuite, publiez-le, connectez votre propre domaine et retrouvez chaque demande au même endroit.",
     pastedLabel: "Votre fiche",
     journeyLabel: "Étapes vers votre site",
     journey: ["Coller votre fiche", "Se connecter", "Vérifier et publier"],
@@ -239,6 +241,7 @@ export const fr: Messages = {
     ignore: "Si vous n’avez pas créé de compte StacksGPT, vous pouvez ignorer cet e-mail.",
   },
   newSite: {
+    signUpFree: "Créer un compte gratuit",
     metaTitle: "Créer un site",
     progress: "Progression",
     stepFind: "Trouver votre fiche",
@@ -316,6 +319,9 @@ export const fr: Messages = {
   },
 
   errors: {
+    guestLimit: "Vous avez déjà essayé plusieurs sites aujourd’hui. Créez un compte gratuit pour créer le vôtre.",
+    guestBusy: "Beaucoup de personnes essaient StacksGPT en ce moment. Créez un compte gratuit pour créer votre site.",
+    guestOneSite: "Enregistrez votre premier site pour en créer un autre. C’est gratuit.",
     pasteLink: "Veuillez coller un lien.",
     notFound: "Nous n’avons pas trouvé cette entreprise sur Google. Essayez de saisir son nom et sa ville.",
     noMatch: "Aucune entreprise correspondante. Essayez d’ajouter le quartier ou la ville au nom.",
