@@ -43,6 +43,19 @@ export const env = {
   // made there instead of FreeModel (about $0.039 a picture for 2.5 Flash Image).
   geminiApiKey: read("GEMINI_API_KEY"),
   geminiImageModel: read("GEMINI_IMAGE_MODEL") ?? "gemini-2.5-flash-image",
+  // AI visibility check (lib/visibility). ChatGPT is asked through OpenAI's
+  // Responses API with live web search, Google's AI through Gemini with
+  // Google Search grounding. Without a key, the question goes to a FreeModel
+  // model instead and the answer is marked as not searched live.
+  openaiApiKey: read("OPENAI_API_KEY"),
+  openaiVisibilityModel: read("OPENAI_VISIBILITY_MODEL") ?? "gpt-6.2-astra",
+  geminiVisibilityModel: read("GEMINI_VISIBILITY_MODEL") ?? "gemini-3.8-flash",
+  // FreeModel stand-ins when there is no OpenAI or Gemini key. Unset: ChatGPT
+  // uses FREEMODEL_MODEL and Google AI is skipped.
+  visibilityChatgptModel: read("VISIBILITY_CHATGPT_MODEL"),
+  visibilityGoogleModel: read("VISIBILITY_GOOGLE_MODEL"),
+  // Vercel sends this as a Bearer token to the scheduled jobs (vercel.json crons).
+  cronSecret: read("CRON_SECRET"),
   // Sign-in emails are sent through Resend (resend.com).
   resendApiKey: read("RESEND_API_KEY"),
   emailFrom: read("EMAIL_FROM") ?? "StacksGPT <support@stacksgpt.com>",

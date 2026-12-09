@@ -26,12 +26,22 @@ export type Plan = {
   stats: boolean;
   /** Help requests are answered first. */
   prioritySupport: boolean;
+  /**
+   * The AI visibility check (lib/visibility): what ChatGPT and Google's AI
+   * answer when people ask for a business like this one. "once": one check
+   * the owner runs themselves; "monthly": checked again every month.
+   */
+  visibility: "once" | "monthly";
+  /** Days after a check before the owner may run another one themselves; null: only the monthly check. */
+  visibilityRecheckDays: number | null;
+  /** The weekly email report: visitors, enquiries and AI visibility. */
+  weeklyReport: boolean;
 };
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false },
-  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false },
-  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true },
+  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false, visibility: "once", visibilityRecheckDays: null, weeklyReport: false },
+  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false, visibility: "monthly", visibilityRecheckDays: null, weeklyReport: false },
+  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true, visibility: "monthly", visibilityRecheckDays: 7, weeklyReport: true },
 };
 
 export const CURRENCIES = ["USD", "EUR", "GBP"] as const;

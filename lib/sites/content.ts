@@ -225,7 +225,7 @@ export const SiteContentSchema = z.object({
     })
     .optional(),
   /** Emails to the owner. Missing means on. */
-  alerts: z.object({ enquiryEmails: z.boolean() }).optional(),
+  alerts: z.object({ enquiryEmails: z.boolean().optional(), weeklyReport: z.boolean().optional() }).optional(),
   /**
    * Set only on test sites made in the model lab (/studio/lab), which are
    * hidden from the dashboard. Which model built it, how long it took, and

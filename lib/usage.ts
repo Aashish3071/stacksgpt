@@ -15,6 +15,8 @@ const defaults = {
   // Ownership codes by text or call (Twilio Verify, paid per code).
   phone_verify: 100,
   upload: 300,
+  // AI visibility questions (OpenAI web search, Gemini grounding), 6 per check.
+  visibility: 600,
 };
 
 type Service = keyof typeof defaults;

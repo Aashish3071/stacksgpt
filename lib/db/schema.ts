@@ -99,6 +99,8 @@ export const site = pgTable(
     paddleCustomerId: text("paddle_customer_id"),
     /** occurred_at of the last Paddle event applied, so older events arriving late are ignored. */
     billingEventAt: timestamp("billing_event_at", { withTimezone: true }),
+    /** When the last weekly email report was sent (Pro), so each site gets one a week. */
+    weeklyReportAt: timestamp("weekly_report_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -265,4 +267,34 @@ export const listingClaim = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("listing_claim_user_place_idx").on(t.userId, t.placeId), index("listing_claim_place_idx").on(t.placeId)],
+);
+
+/**
+ * One AI visibility check of a site (lib/visibility): the questions asked,
+ * what ChatGPT and Google's AI answered word for word, which businesses
+ * they named, and the next moves we suggest. Answers are the AI services'
+ * own text, not Google Places content.
+ */
+export const visibilityReport = pgTable(
+  "visibility_report",
+  {
+    id: text("id").primaryKey(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "cascade" }),
+    /** "running" | "done" | "failed". */
+    status: text("status").notNull().default("running"),
+    /** "owner" (run from the Studio) | "monthly" (the scheduled check). */
+    trigger: text("trigger").notNull().default("owner"),
+    /** VisibilityAnswer[] (lib/visibility/types.ts). */
+    answers: jsonb("answers").notNull().default([]),
+    /** NextMove[]. */
+    moves: jsonb("moves").notNull().default([]),
+    /** Answers that named this business, out of `total`. */
+    mentioned: integer("mentioned").notNull().default(0),
+    total: integer("total").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [index("visibility_report_site_idx").on(t.siteId, t.createdAt)],
 );

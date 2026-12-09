@@ -755,5 +755,5 @@ export async function setEnquiryEmailsAction(siteId: string, on: boolean): Promi
   const user = await requireUser();
   const site = await getOwnedSite(user.id, String(siteId));
   if (!site || !site.plan.alerts) return false;
-  return updateSiteContent(user.id, site.id, { ...site.content, alerts: { enquiryEmails: Boolean(on) } });
+  return updateSiteContent(user.id, site.id, { ...site.content, alerts: { ...site.content.alerts, enquiryEmails: Boolean(on) } });
 }
