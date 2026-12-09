@@ -16,6 +16,7 @@ import { ChatPanel, type BuildRequest, type QueuedComment } from "./ChatPanel";
 import { CommentLayer } from "./CommentLayer";
 import { useI18n } from "./I18n";
 import { GettingStarted, LiveCelebration, useGuideProgress } from "./Onboarding";
+import { PlanIntentNudge } from "./PlanIntent";
 import { PublishPanel } from "./PublishPanel";
 import { SettingsPanel } from "./SettingsPanel";
 
@@ -503,6 +504,7 @@ export function Editor(props: Props) {
           }}
         />
       )}
+      <PlanIntentNudge siteId={siteId} ready={Boolean(content.code) && !aiWorking && !brief} />
       {celebrate && live && <LiveCelebration siteId={siteId} name={place.name} url={live.url} onClose={closeCelebration} />}
     </div>
   );

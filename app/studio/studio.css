@@ -3719,3 +3719,34 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .st-dir-toggle input { width: 18px; height: 18px; accent-color: var(--st-accent, #5740b3) }
 .st-dir-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
 @media (max-width: 600px) { .st-dir-row { grid-template-columns: 1fr } }
+
+/* Website picker for a plan chosen on the pricing page (/studio/upgrade). */
+.st-upgrade-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+.st-upgrade-site { display: flex; align-items: center; gap: 12px; padding: 16px 18px; color: var(--st-ink); text-decoration: none; }
+.st-upgrade-site:hover, .st-upgrade-site:focus-visible { border-color: var(--st-accent); background: var(--st-hover); }
+.st-upgrade-site.is-current { opacity: 0.8; }
+.st-upgrade-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.st-upgrade-text b { font-size: 1rem; overflow-wrap: anywhere; }
+.st-upgrade-text small { color: var(--st-muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+.st-upgrade-site > svg { flex: none; color: var(--st-accent); }
+@media (max-width: 560px) {
+  .st-upgrade-site { flex-wrap: wrap; }
+  .st-upgrade-text { flex-basis: calc(100% - 30px); }
+  .st-upgrade-site .st-plan-chip { order: 3; }
+}
+
+/* Editor: continue to the checkout for the plan chosen before the first website existed. */
+.st-intent {
+  position: fixed; z-index: 60; left: 50%; bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%); width: min(560px, calc(100vw - 24px));
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  background: var(--st-panel); border: 1px solid var(--st-accent); border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(38, 34, 56, 0.18); color: var(--st-ink);
+}
+.st-intent p { margin: 0; flex: 1; display: grid; gap: 2px; font-size: 0.92rem; }
+.st-intent p span { color: var(--st-muted); }
+.st-intent-actions { display: flex; gap: 8px; flex: none; }
+@media (max-width: 560px) {
+  .st-intent { flex-direction: column; align-items: stretch; bottom: max(76px, env(safe-area-inset-bottom)); }
+  .st-intent-actions > * { flex: 1; justify-content: center; text-align: center; }
+}

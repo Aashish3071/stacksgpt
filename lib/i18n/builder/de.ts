@@ -596,6 +596,17 @@ export const builderDe: Builder = {
     tooShort: "Bitte schreiben Sie etwas mehr, damit wir helfen können.",
     tooMany: "Sie haben in der letzten Stunde mehrere Nachrichten gesendet. Bitte warten Sie etwas oder schreiben Sie an {email}.",
   },
+  upgrade: {
+    title: "Website für {plan} auswählen",
+    lead: "Tarife gelten pro Website. Wählen Sie die Website, die {plan} erhalten soll.",
+    current: "Aktuell {plan}",
+    already: "Bereits {plan}",
+    untitled: "Website ohne Namen",
+    readyTitle: "Ihre Website ist fertig",
+    readyText: "Weiter zur Kasse, um sie auf {plan} umzustellen.",
+    readyButton: "Weiter zur Kasse",
+    later: "Später",
+  },
   billing: {
     metaTitle: "Abo verwalten",
     title: "Abo verwalten",

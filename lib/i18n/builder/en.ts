@@ -631,6 +631,17 @@ export const builderEn = {
     tooShort: "Please write a little more so we can help.",
     tooMany: "You have sent several messages in the last hour. Please wait a little or email {email}.",
   },
+  upgrade: {
+    title: "Choose a website for {plan}",
+    lead: "Plans are per website. Pick the website you want on {plan}.",
+    current: "Now on {plan}",
+    already: "Already on {plan}",
+    untitled: "Untitled website",
+    readyTitle: "Your website is ready",
+    readyText: "Continue to checkout to put it on {plan}.",
+    readyButton: "Continue to checkout",
+    later: "Later",
+  },
   billing: {
     metaTitle: "Manage subscription",
     title: "Manage subscription",
