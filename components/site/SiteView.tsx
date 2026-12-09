@@ -25,6 +25,8 @@ type Props = {
   editable?: boolean;
   /** "Made with StacksGPT" in the footer; paid plans remove it. */
   badge?: boolean;
+  /** Where the badge links (the business's directory page when listed). */
+  badgeHref?: string;
 };
 
 const MAIN_SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://stacksgpt.com").replace(/\/+$/, "");
@@ -55,7 +57,7 @@ function ActionA({ a, className }: { a: ActionLink; className: string }) {
   );
 }
 
-export function SiteView({ place, content, category, slug, editable, badge = true }: Props) {
+export function SiteView({ place, content, category, slug, editable, badge = true, badgeHref }: Props) {
   const ed = (id: string) => (editable ? { "data-edit": id } : {});
   const palette = content.theme.accent ? paletteFromAccent(content.theme.accent) : PALETTES[content.theme.palette];
   const cat = CATEGORIES[category];
@@ -565,7 +567,7 @@ export function SiteView({ place, content, category, slug, editable, badge = tru
             <p className="sg-foot-links">
               <span>{fill(t.detailsFrom, { source: "Google Maps" })}</span>
               {badge && (
-                <a href={MAIN_SITE} target="_blank" rel="noopener">
+                <a href={badgeHref ?? MAIN_SITE} target="_blank" rel="noopener">
                   {fill(t.madeWith, { brand: "StacksGPT" })}
                 </a>
               )}

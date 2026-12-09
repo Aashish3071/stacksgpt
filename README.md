@@ -79,6 +79,25 @@ Not built yet: verifying that the person signing in owns
 the listing. Until verification exists, anyone signed in can publish a site
 for any listing.
 
+## Business directory
+
+`stacksgpt.com/directory` lists published sites by country, city and type of
+business (`lib/directory`, `components/directory/DirectoryPage.tsx`), with a
+copy per language at `/{locale}/directory/…` and the same automatic language
+redirect as the landing page.
+
+- A site shows only while it is published and its owner left "listed" on
+  (ticked by default when publishing; changed at
+  `/studio/sites/{id}/directory`).
+- The profile (name, town, country, one line) is stored in
+  `directory_listing`. It is suggested from the live Google listing and saved
+  as the owner's own; no Google content is stored. Phone, hours and rating on
+  a business page are read live from Google, like on the site itself.
+- City, category and country pages are `noindex` and left out of the sitemap
+  until they list `MIN_INDEXED` (3) businesses.
+- Enquiries from a business page go to that site's Enquiries inbox. Free
+  sites' "Made with StacksGPT" badge links to their directory page.
+
 ## Develop
 
 ```bash

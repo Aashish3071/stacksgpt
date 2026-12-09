@@ -22,6 +22,10 @@ export type Place = {
   name: string;
   address: string;
   area?: string;
+  /** Town or city, e.g. "London". */
+  city?: string;
+  /** ISO 3166-1 alpha-2 country code, lower case: "gb". */
+  country?: string;
   phone?: string;
   timeZone?: string;
   utcOffsetMinutes?: number;
