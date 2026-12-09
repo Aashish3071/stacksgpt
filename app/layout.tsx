@@ -27,7 +27,10 @@ export const metadata: Metadata = {
     description: SEO_DESCRIPTION,
     images: ["/logo.jpg"],
   },
-  icons: { icon: "/logo.jpg", apple: "/logo.jpg" },
+  icons: {
+    icon: { url: "/images/stacksgpt-tab-icon.png", type: "image/png", sizes: "64x64" },
+    apple: { url: "/images/stacksgpt-touch-icon.png", sizes: "180x180" },
+  },
 };
 
 export const viewport: Viewport = {
