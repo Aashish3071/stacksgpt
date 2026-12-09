@@ -187,7 +187,10 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     setStatus(statusText ?? null);
     setPending(label ?? "");
     onWorking(true);
+    let followAfter = false;
     const done = (result: Extract<ChatActionResult, { ok: true }>) => {
+      // Parts of the request for other pages run on the server next: follow them.
+      if (result.followBuild) followAfter = true;
       setMessages((prev) => [...prev, ...result.messages.filter((m) => !prev.some((p) => p.id === m.id))]);
       if (result.content) onContent(result.content);
       after?.(result);
@@ -216,6 +219,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       setPending(null);
       setStatus(null);
       onWorking(false);
+      if (followAfter) void follow();
     }
   }
 
@@ -249,14 +253,16 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
 
   /** What the editor shows while the server builds: which step, out of how many. */
   function buildText(state: BuildState): string {
-    const step = state.steps[state.next];
-    const pages = state.steps.filter((s) => s !== "images");
+    const raw = state.steps[state.next];
+    // "edit:about": the owner's request being carried out on that page.
+    const step = raw?.startsWith("edit:") ? raw.slice(5) : raw;
+    const pages = state.steps.filter((s) => s !== "images" && s !== "check").map((s) => (s.startsWith("edit:") ? s.slice(5) : s));
     if (step?.startsWith("tr:")) {
       const tr = state.steps.filter((s) => s.startsWith("tr:"));
       const name = (all.editor.pages as Record<string, string>)[step.slice(3)] ?? step.slice(3);
       return t.translatingPage.replace("{page}", name).replace("{n}", String(tr.indexOf(step) + 1)).replace("{total}", String(tr.length));
     }
-    if (!step || step === "images" || step === "home") return t.designing;
+    if (!step || step === "images" || step === "check" || (step === "home" && raw === "home")) return t.designing;
     const name = (all.editor.pages as Record<string, string>)[step] ?? step;
     return t.designingPage
       .replace("{page}", name)
