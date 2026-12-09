@@ -4,7 +4,7 @@ import { env } from "@/lib/env";
 import { isPageId, pageHtml, PAGE_KEYS, type PageKey } from "./pages";
 import { PAGE_IDS, type PageId } from "./content";
 import type { SiteContent } from "./content";
-import { buildHome, buildOnePage, prepareImages, translateOne } from "./build-steps";
+import { buildHome, buildOnePage, editOnePage, prepareImages, translateOne } from "./build-steps";
 import { addMessages, getOwnedSite, updateSiteContent } from "./store";
 
 /**
@@ -16,8 +16,11 @@ import { addMessages, getOwnedSite, updateSiteContent } from "./store";
  * (its tab offers to build it later).
  */
 
-/** "tr:home", "tr:services"…: translate that page into the site's second language (Pro). */
-export type Step = "images" | "home" | PageId | `tr:${PageKey}`;
+/**
+ * "tr:home", "tr:services"…: translate that page into the site's second language (Pro).
+ * "edit:about"…: carry out the owner's request (job.tasks) on that page, building it if missing.
+ */
+export type Step = "images" | "home" | PageId | `tr:${PageKey}` | `edit:${PageKey}`;
 export type BuildJob = NonNullable<SiteContent["job"]>;
 export type StepCall = { userId: string; siteId: string; jobId: string; index: number; attempt: number };
 
@@ -38,8 +41,19 @@ function translateTarget(step: string): PageKey | null {
   return (PAGE_KEYS as string[]).includes(page) ? (page as PageKey) : null;
 }
 
-export function newJob(steps: Step[], request?: string): BuildJob {
-  return { id: randomBytes(8).toString("hex"), steps, next: 0, attempt: 0, at: Date.now(), ...(request ? { request } : {}) };
+function editTarget(step: string): PageKey | null {
+  const page = step.startsWith("edit:") ? step.slice(5) : "";
+  return (PAGE_KEYS as string[]).includes(page) ? (page as PageKey) : null;
+}
+
+export function newJob(steps: Step[], request?: string, tasks?: string[]): BuildJob {
+  return { id: randomBytes(8).toString("hex"), steps, next: 0, attempt: 0, at: Date.now(), ...(request ? { request } : {}), ...(tasks ? { tasks } : {}) };
+}
+
+/** A job that carries out the parts of a chat message meant for other pages. */
+export function pageTasksJob(tasks: { page: PageKey; task: string }[]): BuildJob {
+  const list = tasks.slice(0, 4);
+  return newJob(list.map((t) => `edit:${t.page}` as const), undefined, list.map((t) => t.task.slice(0, 1000)));
 }
 
 export function isRunning(job: BuildJob | undefined, now = Date.now()): boolean {
@@ -103,6 +117,10 @@ export async function runStep(call: StepCall): Promise<void> {
         ok = result.content !== null;
         if (!ok && lastTry) stop = true;
       }
+    } else if (editTarget(step)) {
+      const result = await editOnePage(userId, siteId, editTarget(step)!, job.tasks?.[index] ?? "", !lastTry);
+      ok = result.ok && result.content !== null;
+      if (!result.ok) stop = true;
     } else if (translateTarget(step)) {
       const result = await translateOne(userId, siteId, translateTarget(step)!);
       ok = result === "done";

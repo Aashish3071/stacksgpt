@@ -20,8 +20,11 @@ import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit, isTarget } from "@/lib/sites/chat";
 import { editPage } from "@/lib/sites/codegen";
-import { isPageId, isPageKey } from "@/lib/sites/pages";
-import { dispatch, isRunning, newJob, stepsFor } from "@/lib/sites/build-job";
+import { isPageId, isPageKey, type PageKey } from "@/lib/sites/pages";
+
+const PAGE_LABELS: Record<PageKey, string> = { home: "Home", services: "Services", about: "About", contact: "Contact" };
+import { dispatch, isRunning, newJob, pageTasksJob, stepsFor } from "@/lib/sites/build-job";
+import { splitRequest } from "@/lib/sites/requests";
 import { BRIEF_FIELDS } from "@/lib/sites/brief";
 import { readWebsite } from "@/lib/sites/website";
 import { changedParts } from "@/lib/sites/rules";
@@ -338,12 +341,17 @@ async function chatInner(siteId: string, message: string, target?: string, files
   const fresh = images.filter((url) => !known.has(url));
   const added: { url: string; alt?: string; ai?: boolean }[] = fresh.map((url) => ({ url }));
   const clicked = typeof target === "string" && target.trim() ? target.slice(0, 800) : undefined;
+  const current: PageKey = isPageKey(page) ? page : "home";
+  // A message with work for other pages too: this page's part now, the rest
+  // in a background job (one page after another), so nothing asked is dropped.
+  const split = site.content.code && typed && !isRunning(site.content.job) ? await splitRequest(typed, current) : { here: typed, others: [] };
+  const hereText = split.others.length ? split.here : typed;
   // "Make a picture of our reception": the image model makes it, within the guardrails.
   let imageNote = "";
-  if (aiImagesEnabled && images.length === 0 && wantsImage(typed)) {
+  if (aiImagesEnabled && images.length === 0 && hereText && wantsImage(hereText)) {
     // At most 80 seconds, so the page change keeps most of its time.
     const made = await Promise.race([
-      imageBrief({ place, category: site.category, request: typed, context: clicked })
+      imageBrief({ place, category: site.category, request: hereText, context: clicked })
         .then((subject) => makeImage(site.id, place, site.category, site.content, subject))
         .catch(() => null),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), 80_000)),
@@ -375,35 +383,51 @@ async function chatInner(siteId: string, message: string, target?: string, files
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   if (withPhotos.code) {
     const ownerTexts = [...history.filter((m) => m.role === "user").map((m) => m.text), text, ...documents.map((d) => d.text)];
-    const coded = await editPage({
+    const job = split.others.length ? pageTasksJob(split.others) : null;
+    const otherNames = split.others.map((o) => PAGE_LABELS[o.page]).join(" and ");
+    const laterNote = job
+      ? `\n\n(The rest of my message, for the ${otherNames} page${split.others.length > 1 ? "s" : ""}, is being done right after this, page by page. Do only the part for this page, and do not tell me the other pages need separate requests.)`
+      : "";
+    // Nothing for this page: only the other pages change.
+    const onlyOthers = job !== null && !split.here.trim() && !fresh.length && !documents.length;
+    const coded = onlyOthers
+      ? null
+      : await editPage({
       place,
       category: site.category,
       content: withPhotos,
       ownerTexts,
       history,
-      message: text + imageNote,
+      message: (split.others.length ? split.here || text : text) + imageNote + laterNote,
       target: clicked,
       documents,
       newPhotos: fresh,
       newPhotoNumbers: placed?.numbers,
       photoKinds: site.content.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category)),
       deadline: started + 265_000,
-      page: isPageKey(page) ? page : "home",
+      page: current,
     });
-    const next = coded.ok ? { ...withPhotos, code: coded.code } : fresh.length ? withPhotos : null;
+    const changedPage = coded?.ok ? { ...withPhotos, code: coded.code } : fresh.length ? withPhotos : null;
+    // The job is saved with this page's change and started after it, so the two never overwrite each other.
+    const next = job ? { ...(changedPage ?? site.content), job } : changedPage;
     if (next) await updateSiteContent(user.id, site.id, next);
+    const queued = job ? await dispatch({ userId: user.id, siteId: site.id, jobId: job.id, index: 0, attempt: 0 }) : false;
+    if (job && !queued && next) await updateSiteContent(user.id, site.id, { ...next, job: { ...job, done: true } });
+    const pagesWord = `the ${otherNames} page${split.others.length > 1 ? "s" : ""}`;
+    const later = !job ? "" : queued ? `Next I am working on ${pagesWord}; you will see ${split.others.length > 1 ? "each one" : "it"} here when ready.` : `I could not start on ${pagesWord}. Please ask for ${split.others.length > 1 ? "them" : "it"} again in a moment.`;
+    const reply = [coded?.reply, later].filter(Boolean).join("\n\n");
     const names = attached.map((a) => a.name).join(", ");
     const unread = attached.filter((a) => !isImage(a)).length - documents.length;
     const messages = await addMessages(site.id, [
       { role: "user", text: names ? `${text}\n\n📎 ${names}` : text },
       {
         role: "assistant",
-        text: coded.reply + (unread > 0 ? `\n\n${UNREADABLE}` : ""),
-        changed: next ? changedParts(site.content, next) : [],
-        contentBefore: next ? site.content : null,
+        text: reply + (unread > 0 ? `\n\n${UNREADABLE}` : ""),
+        changed: changedPage ? changedParts(site.content, changedPage) : [],
+        contentBefore: changedPage ? site.content : null,
       },
     ]);
-    return { ok: true, messages, content: next };
+    return { ok: true, messages, content: next, ...(queued ? { followBuild: true } : {}) };
   }
   const outcome = await chatEdit({
     place,

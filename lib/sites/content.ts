@@ -137,6 +137,8 @@ export const SiteContentSchema = z.object({
       at: z.number(),
       done: z.boolean().optional(),
       request: z.string().max(1000).optional(),
+      /** For "edit:<page>" steps: the owner's request for that page, in step order. */
+      tasks: z.array(z.string().max(1000)).max(8).optional(),
     })
     .optional(),
   /** The owner's own logo (our Blob store). Without one, the site shows the name only, never a made-up mark. */
