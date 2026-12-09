@@ -3,6 +3,7 @@ import { env } from "@/lib/env";
 import { reserveServiceCall } from "@/lib/usage";
 import type { UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES } from "@/lib/i18n/messages";
+import { BUILDER } from "@/lib/i18n/builder";
 
 function escape(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -70,4 +71,26 @@ async function send(to: string, url: string, { subject, html, text }: { subject:
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`Email provider returned ${res.status}.`);
+}
+
+/** The email with the code that proves the owner reads mail at their business's domain. Exported for tests. */
+export function ownershipCodeEmail(code: string, businessName: string, locale: UiLocale) {
+  const t = BUILDER[locale].verify.email;
+  const fill = (text: string) => text.replace(/\{name\}/g, businessName).replace(/\{code\}/g, code);
+  const html = `<!doctype html><html lang="${locale}"><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
+<table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border:1px solid #dedbe7;border-radius:12px" cellspacing="0" cellpadding="0"><tr><td style="padding:32px 28px">
+<p style="margin:0 0 20px;font-weight:700;font-size:16px">StacksGPT</p>
+<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">${escape(fill(t.heading))}</h1>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#474257">${escape(fill(t.intro))}</p>
+<p style="margin:0 0 24px;font-size:32px;letter-spacing:6px;font-weight:700;color:#5740b3">${escape(code)}</p>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#666071">${escape(fill(t.ignore))}</p>
+</td></tr></table></td></tr></table></body></html>`;
+  const text = `${fill(t.heading)}\n\n${fill(t.intro)}\n\n${code}\n\n${fill(t.ignore)}\n`;
+  return { subject: fill(t.subject), html, text };
+}
+
+/** Sends the ownership code to an address at the business's website domain. */
+export async function sendOwnershipCodeEmail(to: string, code: string, businessName: string, locale: UiLocale): Promise<void> {
+  await send(to, code, ownershipCodeEmail(code, businessName, locale), "ownership code");
 }

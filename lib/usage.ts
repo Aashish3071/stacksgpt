@@ -12,6 +12,8 @@ const defaults = {
   places_details: 2_000,
   places_photo: 5_000,
   email: 300,
+  // Ownership codes by text or call (Twilio Verify, paid per code).
+  phone_verify: 100,
   upload: 300,
 };
 
