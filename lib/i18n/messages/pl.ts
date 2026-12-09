@@ -134,6 +134,8 @@ export const pl: Messages = {
     yourWebsites: "Twoje strony",
     menu: "Menu konta",
     editProfile: "Edytuj profil",
+    help: "Uzyskaj pomoc",
+    subscription: "Zarządzaj subskrypcją",
   },
 
   signIn: {

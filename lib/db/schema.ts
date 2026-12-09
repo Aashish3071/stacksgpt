@@ -94,10 +94,15 @@ export const site = pgTable(
     plan: text("plan").notNull().default("free"),
     /** When a paid plan runs out; null for free sites and plans that renew on their own. */
     planUntil: timestamp("plan_until", { withTimezone: true }),
+    /** Paddle subscription and customer paying for this site's plan (lib/billing). */
+    paddleSubscriptionId: text("paddle_subscription_id"),
+    paddleCustomerId: text("paddle_customer_id"),
+    /** occurred_at of the last Paddle event applied, so older events arriving late are ignored. */
+    billingEventAt: timestamp("billing_event_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("site_user_idx").on(t.userId), uniqueIndex("site_slug_idx").on(t.slug), uniqueIndex("site_domain_idx").on(t.customDomain)],
+  (t) => [index("site_user_idx").on(t.userId), uniqueIndex("site_slug_idx").on(t.slug), uniqueIndex("site_domain_idx").on(t.customDomain), index("site_paddle_sub_idx").on(t.paddleSubscriptionId)],
 );
 
 export type SiteRow = typeof site.$inferSelect;

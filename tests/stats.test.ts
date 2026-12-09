@@ -12,3 +12,14 @@ describe("visit counting", () => {
     }
   });
 });
+
+import { fillDays, sumDays } from "@/lib/sites/stats";
+
+describe("daily stats", () => {
+  it("fills empty days and keeps them in order", () => {
+    const days = fillDays([{ day: "2026-12-08", views: 4, calls: 1, directions: 0, whatsapp: 0, emails: 0 }], 3, "2026-12-09");
+    expect(days.map((d) => d.day)).toEqual(["2026-12-07", "2026-12-08", "2026-12-09"]);
+    expect(days.map((d) => d.views)).toEqual([0, 4, 0]);
+    expect(sumDays(days)).toMatchObject({ views: 4, calls: 1 });
+  });
+});

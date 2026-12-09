@@ -99,6 +99,31 @@ so the key is used only by real owners. Without either, drafts use template
 text and chat editing is off. After changing
 `lib/db/schema.ts`, run `npm run db:generate` and commit the new migration.
 
+## Billing (Paddle)
+
+Plans are per website (`lib/plans.ts`). Paddle Billing is the merchant of
+record. Checkout appears on `/studio/sites/{id}/plan` once these are set;
+without them the page falls back to an upgrade email.
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_PADDLE_ENV` | `sandbox` (default) or `production` |
+| `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | Developer tools > Authentication > client-side token (`test_…` in sandbox) |
+| `PADDLE_API_KEY` | API key with subscription write and customer portal access (plan switches and the billing portal) |
+| `PADDLE_WEBHOOK_SECRET` | Secret of the notification destination below (`pdl_ntfset_…`) |
+| `PADDLE_PRICE_STARTER_MONTHLY`, `PADDLE_PRICE_STARTER_YEARLY`, `PADDLE_PRICE_PRO_MONTHLY`, `PADDLE_PRICE_PRO_YEARLY` | Price ids (`pri_…`) |
+| `PADDLE_FOUNDING_DISCOUNT_ID`, `PADDLE_FOUNDING_DISCOUNT_ID_YEARLY` | Optional: discounts (`dsc_…`) for the founding offer on monthly and yearly prices, applied while fewer than 10 sites are on a paid plan |
+| `PADDLE_CHECKOUT_TESTERS` | Optional: comma-separated emails. While set, only these accounts see checkout (for a live test before launch) and the pricing page still says coming soon |
+
+Setup in the Paddle dashboard (sandbox first, then the same in live):
+
+1. Catalog: product "StacksGPT Starter" with a monthly price (USD 15, overrides EUR 15 and GBP 13) and a yearly price (150 / 150 / 130); product "StacksGPT Pro" with 29 / 29 / 25 monthly and 290 / 290 / 250 yearly. Tax category "Standard digital goods", prices tax-inclusive where Paddle allows.
+2. Founding offer, two discounts (a recurring limit counts billing periods): 50%, recurring for 12 periods, restricted to the two monthly prices; and 50%, recurring for 1 period, restricted to the two yearly prices.
+3. Notifications: a destination at `https://app.stacksgpt.com/api/paddle/webhook` for the `subscription.*` events.
+4. Checkout settings: default payment link `https://app.stacksgpt.com/studio`, and `app.stacksgpt.com` approved as a domain (live accounts).
+
+The webhook sets `site.plan`, `plan_until` (end of the paid period plus 3 days' grace, moved on by each renewal) and the Paddle ids; plans can still be set by hand in SQL for testing.
+
 ## Monitoring
 
 - **Errors:** set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` to a Sentry (or

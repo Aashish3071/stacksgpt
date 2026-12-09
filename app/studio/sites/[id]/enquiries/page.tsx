@@ -49,7 +49,17 @@ export default async function EnquiriesPage({ params }: { params: Promise<{ id: 
             </h1>
             <p className="st-lead">{t.lead}</p>
           </div>
-          <EnquiryAlerts siteId={site.id} on={site.content.alerts?.enquiryEmails !== false} email={user.email} />
+          {site.plan.alerts ? (
+            <EnquiryAlerts siteId={site.id} on={site.content.alerts?.enquiryEmails !== false} email={user.email} />
+          ) : (
+            <Link href={`/studio/sites/${site.id}/plan`} className="enq-alerts is-locked">
+              <Icon name="lock" size={16} />
+              <span>
+                <b>{t.emailToggle}</b>
+                <small>{t.alertsLocked}</small>
+              </span>
+            </Link>
+          )}
         </header>
 
         {!site.published && <p className="enq-note">{t.notLive}</p>}

@@ -138,6 +138,8 @@ export const en = {
     yourWebsites: "Your websites",
     menu: "Account menu",
     editProfile: "Edit profile",
+    help: "Get help",
+    subscription: "Manage subscription",
   },
 
   signIn: {

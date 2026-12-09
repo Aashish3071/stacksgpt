@@ -1,8 +1,8 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, count, desc, eq, gt, isNotNull, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
-import { activePlan, monthStart, type Plan } from "@/lib/plans";
+import { activePlan, monthStart, type Plan, type PlanId } from "@/lib/plans";
 import { SiteContentSchema, type CategoryId, type SiteContent } from "./content";
 
 export type Published = { content: SiteContent; category: CategoryId; at: Date };
@@ -19,6 +19,11 @@ export type SiteRecord = {
   customDomainVerified: boolean;
   /** The plan in force now (an expired paid plan counts as Free). */
   plan: Plan;
+  /** When a paid plan ends, if it has an end date. */
+  planUntil: Date | null;
+  /** The Paddle subscription paying for the plan, if any. */
+  paddleSubscriptionId: string | null;
+  paddleCustomerId: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -43,6 +48,9 @@ function toRecord(row: typeof schema.site.$inferSelect): SiteRecord {
     customDomain: row.customDomain,
     customDomainVerified: Boolean(row.customDomainVerifiedAt),
     plan: activePlan(row),
+    planUntil: row.planUntil,
+    paddleSubscriptionId: row.paddleSubscriptionId,
+    paddleCustomerId: row.paddleCustomerId,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -316,6 +324,53 @@ export async function editsThisMonth(siteId: string): Promise<number> {
     .from(schema.siteMessage)
     .where(and(eq(schema.siteMessage.siteId, siteId), eq(schema.siteMessage.role, "user"), gt(schema.siteMessage.createdAt, monthStart())));
   return row?.n ?? 0;
+}
+
+/** AI edits this month, per site, for the dashboard. */
+export async function editsThisMonthFor(siteIds: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (siteIds.length === 0) return out;
+  const rows = await getDb()
+    .select({ siteId: schema.siteMessage.siteId, n: count() })
+    .from(schema.siteMessage)
+    .where(and(inArray(schema.siteMessage.siteId, siteIds), eq(schema.siteMessage.role, "user"), gt(schema.siteMessage.createdAt, monthStart())))
+    .groupBy(schema.siteMessage.siteId);
+  for (const r of rows) out.set(r.siteId, r.n);
+  return out;
+}
+
+/**
+ * Applies a Paddle subscription event to the site it pays for. Events can
+ * arrive late or out of order: one older than the last applied is skipped,
+ * and an ending subscription never downgrades a site that has since moved to
+ * another subscription. Returns false when no site matched.
+ */
+export async function applyPlanUpdate(
+  update: { siteId: string | null; subscriptionId: string; customerId: string | null; plan: PlanId; planUntil: Date | null },
+  occurredAt: Date,
+): Promise<boolean> {
+  const db = getDb();
+  const [row] = await db
+    .select({ id: schema.site.id, sub: schema.site.paddleSubscriptionId, at: schema.site.billingEventAt })
+    .from(schema.site)
+    .where(update.siteId ? eq(schema.site.id, update.siteId) : eq(schema.site.paddleSubscriptionId, update.subscriptionId))
+    .limit(1);
+  if (!row) return false;
+  const sameSub = !row.sub || row.sub === update.subscriptionId;
+  if (sameSub && row.at && row.at.getTime() > occurredAt.getTime()) return true;
+  if (!sameSub && update.plan === "free") return true;
+  if (!sameSub && row.at && row.at.getTime() > occurredAt.getTime()) return true;
+  await db
+    .update(schema.site)
+    .set({
+      plan: update.plan,
+      planUntil: update.planUntil,
+      paddleSubscriptionId: update.plan === "free" ? null : update.subscriptionId,
+      paddleCustomerId: update.customerId ?? undefined,
+      billingEventAt: occurredAt,
+    })
+    .where(eq(schema.site.id, row.id));
+  return true;
 }
 
 /** Sites on a paid plan, for the founding offer's spots left. */

@@ -1,0 +1,36 @@
+"use server";
+
+import { requireUser } from "@/lib/auth";
+import { paddle } from "@/lib/billing/config";
+import { changeSubscription, portalUrl } from "@/lib/billing/paddle";
+import { getOwnedSite } from "@/lib/sites/store";
+
+export type BillingResult = { ok: true; url?: string } | { ok: false };
+
+/** Moves this site's Paddle subscription to another plan or interval. The webhook then updates the plan. */
+export async function changePlanAction(siteId: string, plan: string, interval: string): Promise<BillingResult> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site?.paddleSubscriptionId) return { ok: false };
+  if ((plan !== "starter" && plan !== "pro") || (interval !== "monthly" && interval !== "yearly")) return { ok: false };
+  try {
+    await changeSubscription(site.paddleSubscriptionId, plan, interval);
+    return { ok: true };
+  } catch (error) {
+    console.error("changePlanAction", error);
+    return { ok: false };
+  }
+}
+
+/** A one-time link to Paddle's portal for invoices, card details and cancelling. */
+export async function billingPortalAction(siteId: string): Promise<BillingResult> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site?.paddleCustomerId || !paddle.apiKey) return { ok: false };
+  try {
+    return { ok: true, url: await portalUrl(site.paddleCustomerId, site.paddleSubscriptionId) };
+  } catch (error) {
+    console.error("billingPortalAction", error);
+    return { ok: false };
+  }
+}

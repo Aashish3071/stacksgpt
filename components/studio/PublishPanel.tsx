@@ -195,6 +195,16 @@ export function PublishPanel(props: Props) {
               {all.languages.link}
               <Icon name="chevronRight" size={14} />
             </a>
+            <a className="pub-domain" href={`/studio/sites/${siteId}/stats`}>
+              <Icon name="layout" size={16} />
+              {all.stats.link}
+              <Icon name="chevronRight" size={14} />
+            </a>
+            <a className="pub-domain" href={`/studio/sites/${siteId}/plan`}>
+              <Icon name="sliders" size={16} />
+              {all.plan.link}
+              <Icon name="chevronRight" size={14} />
+            </a>
           </div>
           <div className="pub-foot">
             <span>{t.publishedOn.replace("{date}", new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(live.publishedAt)))}</span>
