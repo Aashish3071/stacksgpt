@@ -7,7 +7,7 @@ import { StudioHeader } from "@/components/studio/StudioHeader";
 import { Icon } from "@/components/ui/Icon";
 import { CONTACT_EMAIL } from "@/app/site";
 import { requireUser } from "@/lib/auth";
-import { checkoutEnabled, paddle } from "@/lib/billing/config";
+import { checkoutFor, checkoutTesting, paddle } from "@/lib/billing/config";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { currencyFor, FOUNDING_SPOTS, monthStart, PLANS, PRICES, type Plan, type PlanId } from "@/lib/plans";
 import { siteAddress } from "@/lib/sites/address";
@@ -53,10 +53,11 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const currency = currencyFor((await headers()).get("x-vercel-ip-country"), locale);
   const money = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
   const subscribed = Boolean(site.paddleSubscriptionId);
+  const checkoutEnabled = checkoutFor(user.email);
   // With a subscription the owner can switch to the other paid plan (or interval); otherwise only upgrades show.
   const offers = (["starter", "pro"] as const).filter((p) => (subscribed ? true : PLANS[p].editsPerMonth > plan.editsPerMonth));
   const higher = offers.filter((p) => PLANS[p].editsPerMonth > plan.editsPerMonth);
-  const foundingOpen = checkoutEnabled && !subscribed && (paddle.foundingDiscountIds.monthly || paddle.foundingDiscountIds.yearly)
+  const foundingOpen = checkoutEnabled && !checkoutTesting && !subscribed && (paddle.foundingDiscountIds.monthly || paddle.foundingDiscountIds.yearly)
     ? await paidSiteCount().then((n) => n < FOUNDING_SPOTS).catch(() => false)
     : false;
   const address = site.slug ? siteAddress(site.slug) : null;

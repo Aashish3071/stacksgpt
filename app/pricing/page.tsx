@@ -6,7 +6,7 @@ import { PRICING } from "@/lib/i18n/pricing";
 import { getLocale } from "@/lib/i18n/server";
 import { currencyFor, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
 import { paidSiteCount } from "@/lib/sites/store";
-import { checkoutEnabled } from "@/lib/billing/config";
+import { checkoutOpen } from "@/lib/billing/config";
 import { env } from "@/lib/env";
 import { CONTACT_EMAIL, SITE_NAME, siteUrl } from "../site";
 import "./pricing.css";
@@ -42,7 +42,7 @@ export default async function PricingPage() {
   const left = await foundingLeft();
   // With checkout on, a paid plan is chosen per website from the Studio (sign-in first if needed).
   const ask = (name: string) =>
-    checkoutEnabled ? (
+    checkoutOpen ? (
       <a className="pricing-action" href={`${env.appUrl}/studio`}>{copy.choose.replace("{plan}", name)}</a>
     ) : (
       <a className="pricing-action" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`StacksGPT ${name}`)}`}>{copy.ask}</a>
@@ -109,7 +109,7 @@ export default async function PricingPage() {
               </article>
             ))}
           </div>
-          <p className="pricing-note">{currency} · {checkoutEnabled ? copy.vat : copy.forthcoming}</p>
+          <p className="pricing-note">{currency} · {checkoutOpen ? copy.vat : copy.forthcoming}</p>
         </section>
       </main>
       <MarketingFooter locale={locale} pricing />

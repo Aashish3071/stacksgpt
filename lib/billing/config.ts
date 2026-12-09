@@ -41,6 +41,22 @@ export const checkoutEnabled = Boolean(
   paddle.clientToken && paddle.prices.starter.monthly && paddle.prices.starter.yearly && paddle.prices.pro.monthly && paddle.prices.pro.yearly,
 );
 
+/**
+ * Test mode before opening to customers: when PADDLE_CHECKOUT_TESTERS lists
+ * emails (comma-separated), only those accounts see checkout, the founding
+ * discount is not pre-applied (so a test code can be entered) and the
+ * pricing page keeps its "coming soon" wording. Empty: checkout for everyone.
+ */
+const testers = (read("PADDLE_CHECKOUT_TESTERS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+export const checkoutTesting = testers.length > 0;
+/** Checkout is open to every visitor (pricing page). */
+export const checkoutOpen = checkoutEnabled && !checkoutTesting;
+/** Whether this signed-in account may use checkout. */
+export function checkoutFor(email: string | null | undefined): boolean {
+  if (!checkoutEnabled) return false;
+  return !checkoutTesting || testers.includes((email ?? "").toLowerCase());
+}
+
 /** Paddle price id to plan, for webhooks. */
 export function priceMap(): PriceMap {
   const out: PriceMap = {};

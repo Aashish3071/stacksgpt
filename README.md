@@ -113,6 +113,7 @@ without them the page falls back to an upgrade email.
 | `PADDLE_WEBHOOK_SECRET` | Secret of the notification destination below (`pdl_ntfset_…`) |
 | `PADDLE_PRICE_STARTER_MONTHLY`, `PADDLE_PRICE_STARTER_YEARLY`, `PADDLE_PRICE_PRO_MONTHLY`, `PADDLE_PRICE_PRO_YEARLY` | Price ids (`pri_…`) |
 | `PADDLE_FOUNDING_DISCOUNT_ID`, `PADDLE_FOUNDING_DISCOUNT_ID_YEARLY` | Optional: discounts (`dsc_…`) for the founding offer on monthly and yearly prices, applied while fewer than 10 sites are on a paid plan |
+| `PADDLE_CHECKOUT_TESTERS` | Optional: comma-separated emails. While set, only these accounts see checkout (for a live test before launch) and the pricing page still says coming soon |
 
 Setup in the Paddle dashboard (sandbox first, then the same in live):
 
