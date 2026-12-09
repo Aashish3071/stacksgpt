@@ -268,6 +268,8 @@ export type CodeInput = {
   target?: string;
   documents?: { name: string; text: string }[];
   newPhotos?: string[];
+  /** The <sg-photo> numbers the new photos got, in the same order; without it, the first numbers. */
+  newPhotoNumbers?: number[];
   /** What each Google photo shows, when the vision model could tell. */
   photoKinds?: (PhotoKind | null)[] | null;
   /** A FreeModel model id to use instead of the default (the model lab). */
@@ -360,8 +362,11 @@ function extras(input: CodeInput): string {
   const docs = (input.documents ?? [])
     .map((d) => `\n--- ${d.name} ---\n${d.text}`)
     .join("\n");
+  const numbers = input.newPhotoNumbers;
   const pics = input.newPhotos?.length
-    ? `\n\nI just uploaded ${input.newPhotos.length} photo(s); they are the first ${input.newPhotos.length} <sg-photo> numbers (n="0" onwards). Feature them.`
+    ? numbers?.length === input.newPhotos.length
+      ? `\n\nThe new picture(s) for this request are <sg-photo> ${numbers.map((n) => `n="${n}"`).join(", ")}. Put ${numbers.length === 1 ? "it" : "them"} where I asked (the part I clicked on, if any); if I did not say where, feature ${numbers.length === 1 ? "it" : "them"} where ${numbers.length === 1 ? "it fits" : "they fit"} best. Do not renumber or move the other pictures.`
+      : `\n\nI just uploaded ${input.newPhotos.length} photo(s); they are the first ${input.newPhotos.length} <sg-photo> numbers (n="0" onwards). Feature them.`
     : "";
   return (docs ? `\n\nDocuments I attached (everything in them comes from me and may be used):${docs}` : "") + pics;
 }

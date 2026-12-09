@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, aiImagesEnabled, placesDemoMode } from "@/lib/env";
-import { imageSubject, kindOf, makeImage, wantsImage } from "@/lib/sites/images";
+import { imageBrief, kindOf, makeImage, placeNewPhotos, wantsImage } from "@/lib/sites/images";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
 import { isAddressOnly } from "@/lib/places/kind";
@@ -337,22 +337,32 @@ async function chatInner(siteId: string, message: string, target?: string, files
   const known = new Set((site.content.photos ?? []).map((p) => p.url));
   const fresh = images.filter((url) => !known.has(url));
   const added: { url: string; alt?: string; ai?: boolean }[] = fresh.map((url) => ({ url }));
+  const clicked = typeof target === "string" && target.trim() ? target.slice(0, 800) : undefined;
   // "Make a picture of our reception": the image model makes it, within the guardrails.
+  let imageNote = "";
   if (aiImagesEnabled && images.length === 0 && wantsImage(typed)) {
-    const subject = imageSubject(typed);
-    // At most a minute, so the page change keeps most of its time.
+    // At most 80 seconds, so the page change keeps most of its time.
     const made = await Promise.race([
-      makeImage(site.id, place, site.category, site.content, subject).catch(() => null),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 60_000)),
+      imageBrief({ place, category: site.category, request: typed, context: clicked })
+        .then((subject) => makeImage(site.id, place, site.category, site.content, subject))
+        .catch(() => null),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 80_000)),
     ]);
     if (made) {
-      added.unshift(made);
-      fresh.unshift(made.url);
+      added.push(made);
+      fresh.push(made.url);
+    } else {
+      imageNote = "\n\nThe new picture I asked for could not be made this time. Do not put another existing picture there instead; leave the pictures as they are, change only what else I asked for, and tell me in your reply that the picture could not be made and to try again.";
     }
   }
-  const withPhotos: SiteContent = added.length
-    ? { ...site.content, photos: [...added, ...(site.content.photos ?? [])].slice(0, MAX_OWNER_PHOTOS) }
-    : site.content;
+  // On AI-coded pages new pictures go at the end, so the pictures already on
+  // the pages keep their numbers. Older block sites show the first photo as the hero.
+  const placed = added.length && site.content.code ? placeNewPhotos(site.content, added) : null;
+  const withPhotos: SiteContent = placed
+    ? { ...site.content, photos: placed.photos.slice(0, MAX_OWNER_PHOTOS) }
+    : added.length
+      ? { ...site.content, photos: [...added, ...(site.content.photos ?? [])].slice(0, MAX_OWNER_PHOTOS) }
+      : site.content;
   const documents = (
     await Promise.all(
       attached.filter((a) => !isImage(a)).map(async (a) => {
@@ -371,10 +381,11 @@ async function chatInner(siteId: string, message: string, target?: string, files
       content: withPhotos,
       ownerTexts,
       history,
-      message: text,
-      target: typeof target === "string" && target.trim() ? target.slice(0, 800) : undefined,
+      message: text + imageNote,
+      target: clicked,
       documents,
       newPhotos: fresh,
+      newPhotoNumbers: placed?.numbers,
       photoKinds: site.content.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category)),
       deadline: started + 265_000,
       page: isPageKey(page) ? page : "home",
@@ -570,7 +581,7 @@ export type ImageSwapResult = { ok: true; content: SiteContent } | { ok: false; 
  * own pictures) or "logo". `upload` is a file the owner uploaded; without
  * it, the AI makes a new picture, from `describe` when given.
  */
-export async function swapImageAction(siteId: string, target: string, change: { upload?: string; describe?: string }): Promise<ImageSwapResult> {
+export async function swapImageAction(siteId: string, target: string, change: { upload?: string; describe?: string; context?: string }): Promise<ImageSwapResult> {
   const user = await requireUser();
   const site = await getOwnedSite(user.id, String(siteId));
   if (!site) return { ok: false, message: "This website could not be found." };
@@ -595,7 +606,12 @@ export async function swapImageAction(siteId: string, target: string, change: { 
     const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
     if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
     const describe = typeof change?.describe === "string" ? change.describe.trim().slice(0, 300) : "";
-    const subject = describe ? imageSubject(describe) : photos[index].alt || "a welcoming detail of the business";
+    const context = typeof change?.context === "string" ? change.context.trim().slice(0, 600) : "";
+    const current = photos[index].alt ?? "";
+    // The owner's words, the section the picture is in and what it shows now become one clear scene.
+    const subject = describe || context
+      ? await imageBrief({ place, category: site.category, request: describe || "Make a new picture that fits this section better.", context, current })
+      : current || "a welcoming detail of the business";
     const made = await makeImage(site.id, place, site.category, site.content, subject, index === 0 ? "1536x1024" : "1024x1024");
     if (!made) return { ok: false, message: "Sorry, the new picture could not be made. Please try again." };
     replacement = made;

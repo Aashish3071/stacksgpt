@@ -162,7 +162,7 @@ export function Editor(props: Props) {
 
   /** Swaps one picture or sets the logo, from a file the owner picks or a new AI picture. */
   const swapImage = useCallback(
-    async (target: string, change: { file?: File; describe?: string }): Promise<string | null> => {
+    async (target: string, change: { file?: File; describe?: string; context?: string }): Promise<string | null> => {
       if (!(await saveNow())) return all.chat.saveFirstFailed;
       let uploaded: string | undefined;
       if (change.file) {
@@ -181,7 +181,7 @@ export function Editor(props: Props) {
       }
       setAiWorking(true);
       try {
-        const result = await swapImageAction(siteId, target, { upload: uploaded, describe: change.describe });
+        const result = await swapImageAction(siteId, target, { upload: uploaded, describe: change.describe, context: change.context });
         if (!result.ok) return result.message;
         applyAiContent(result.content);
         return null;
