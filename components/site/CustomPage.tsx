@@ -1,6 +1,6 @@
 import type { Place } from "@/lib/places/types";
 import type { SiteContent } from "@/lib/sites/content";
-import { shadowMarkup } from "@/lib/sites/custom";
+import { shadowMarkup, type RenderOptions } from "@/lib/sites/custom";
 import type { PageKey } from "@/lib/sites/pages";
 import { LANGUAGES, siteLanguage } from "@/lib/sites/languages";
 
@@ -19,10 +19,14 @@ type Props = {
   page?: PageKey;
   /** The address of each page, for the menu links. */
   link: (page: PageKey) => string;
+  /** "Made with StacksGPT" in the footer. */
+  badge?: boolean;
+  /** Pro plan: the switch between the site's two languages. */
+  languages?: RenderOptions["languages"];
 };
 
-export function CustomPage({ place, content, slug, enquirySent, page, link }: Props) {
-  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link });
+export function CustomPage({ place, content, slug, enquirySent, page, link, badge = true, languages }: Props) {
+  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link, badge, languages });
   const lang = siteLanguage(content);
   return (
     <>

@@ -41,7 +41,7 @@ export default async function EditSitePage({ params }: { params: Promise<{ id: s
     site.published && site.slug
       ? {
           slug: site.slug,
-          url: site.customDomainVerified && site.customDomain ? `https://${site.customDomain}` : siteAddress(site.slug),
+          url: site.customDomainVerified && site.customDomain && site.plan.customDomain ? `https://${site.customDomain}` : siteAddress(site.slug),
           publishedAt: site.published.at.toISOString(),
           content: site.published.content,
           category: site.published.category,

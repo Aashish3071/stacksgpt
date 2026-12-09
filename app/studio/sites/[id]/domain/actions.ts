@@ -44,6 +44,7 @@ export async function connectDomainAction(siteId: string, input: string): Promis
   if (!domainsEnabled() && !simulate()) return { ok: false, message: "Own domains are not available yet." };
   const site = await getOwnedSite(user.id, siteId);
   if (!site) return { ok: false, message: "This website could not be found." };
+  if (!site.plan.customDomain) return { ok: false, message: "Your own domain comes with the Starter and Pro plans." };
 
   const parsed = normalizeDomain(String(input ?? ""));
   if (!parsed.ok) return parsed;

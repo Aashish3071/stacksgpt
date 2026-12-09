@@ -74,6 +74,10 @@ export type RenderOptions = {
    * pages with its own tabs.
    */
   link?: (page: PageKey) => string;
+  /** "Made with StacksGPT" in the footer: on unless the site's plan removes it. */
+  badge?: boolean;
+  /** Pro plan: links to the site in its main and second language, shown in the footer. */
+  languages?: { label: string; href: string; current: boolean; lang: string }[];
 };
 
 export function renderCustom(place: Place, content: SiteContent, slug?: string, options: RenderOptions = {}): { fonts: string | null; css: string; body: string } {
@@ -183,12 +187,18 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
     .map((n) => photos[n].attribution)
     .filter((a): a is NonNullable<PlacePhoto["attribution"]> => Boolean(a))
     .map((a) => (a.uri ? `<a href="${esc(a.uri)}" rel="noopener noreferrer">${esc(a.name)}</a>` : esc(a.name)));
+  const switcher = options.languages?.length
+    ? `<span class="sg-langs">${options.languages
+        .map((l) => (l.current ? `<strong lang="${esc(l.lang)}">${esc(l.label)}</strong>` : `<a href="${esc(l.href)}" hreflang="${esc(l.lang)}" lang="${esc(l.lang)}">${esc(l.label)}</a>`))
+        .join(" | ")}</span>`
+    : "";
   const notes = [
+    switcher,
     credits.length ? `${esc(t.photos)}: ${[...new Set(credits)].join(", ")}` : "",
-    `<a href="${MAIN_SITE}" rel="noopener">${esc(fill(t.madeWith, { brand: "StacksGPT" }))}</a>`,
+    options.badge === false ? "" : `<a href="${MAIN_SITE}" rel="noopener">${esc(fill(t.madeWith, { brand: "StacksGPT" }))}</a>`,
     slug ? `<a href="${MAIN_SITE}/report?site=${encodeURIComponent(slug)}" rel="noopener nofollow">${esc(t.report)}</a>` : "",
   ].filter(Boolean);
-  body += `<p class="sg-credits">${notes.join(" · ")}</p>`;
+  if (notes.length) body += `<p class="sg-credits">${notes.join(" · ")}</p>`;
 
   if (code.kit) return { fonts: fontsHref(code.fonts), css: BASE_CSS + KIT_CSS + code.css, body: ICON_SPRITE + body };
   return { fonts: fontsHref(code.fonts), css: BASE_CSS + code.css, body };

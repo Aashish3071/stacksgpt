@@ -4,9 +4,10 @@ import { getPlace, PlacesUnavailableError } from "@/lib/places/client";
 import { imagesToMake, kindOf, makeImage, plannedSubjects, type MadeImage } from "@/lib/sites/images";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { MAX_OWNER_PHOTOS, type SiteContent } from "@/lib/sites/content";
-import { siteLanguage } from "@/lib/sites/languages";
+import { LANGUAGES, siteLanguage } from "@/lib/sites/languages";
 import { buildPage, buildSubpage } from "@/lib/sites/codegen";
-import { isPageId, pageHtml } from "@/lib/sites/pages";
+import { isPageId, pageHtml, type PageKey } from "@/lib/sites/pages";
+import { pagesToTranslate, translatePage } from "@/lib/sites/translate";
 import { changedParts } from "@/lib/sites/rules";
 import { addMessages, chatMessagesToday, getOwnedSite, listMessages, updateSiteContent, type MessageRecord } from "@/lib/sites/store";
 
@@ -145,3 +146,44 @@ export async function prepareImages(userId: string, siteId: string): Promise<{ o
   return { ok: true, added: pictures.length, content: next };
 }
 
+
+/**
+ * Translates one page into the site's second language (Pro plan) and saves
+ * it. "stop" when translating cannot go on (no second language, plan
+ * lapsed, AI off); "failed" when this try did not work (it is retried).
+ */
+export async function translateOne(userId: string, siteId: string, page: PageKey): Promise<"done" | "failed" | "stop"> {
+  const started = Date.now();
+  if (!aiCopyEnabled) return "stop";
+  const site = await getOwnedSite(userId, siteId);
+  const second = site?.content.second;
+  if (!site || !second || site.plan.languages < 2) return "stop";
+  const html = site.content.code ? pageHtml(site.content.code, page) : null;
+  if (html === null) return "done";
+  const result = await translatePage(html, siteLanguage(site.content), second.language, started + 265_000);
+  if (!result.ok) {
+    console.error(`Translating ${page} failed: ${result.reason}`);
+    return "failed";
+  }
+  // Read again: the owner may have changed or removed the language meanwhile.
+  const now = await getOwnedSite(userId, siteId);
+  if (!now?.content.second || now.content.second.language !== second.language) return "stop";
+  const pages = [...now.content.second.pages.filter((p) => p.id !== page), { id: page, html: result.html }];
+  await updateSiteContent(userId, siteId, { ...now.content, second: { ...now.content.second, pages } });
+  const all = pagesToTranslate(now.content);
+  if (all[all.length - 1] === page) {
+    const done = all.filter((p) => pages.some((x) => x.id === p)).length;
+    const name = LANGUAGES[second.language].english;
+    await addMessages(siteId, [
+      {
+        role: "assistant",
+        text: done === all.length
+          ? `Your website is now also in ${name}. Visitors can switch language at the bottom of each page.`
+          : `${done} of ${all.length} pages are now in ${name}. The others stay in the main language for now; choose "Update translation" to try them again.`,
+        changed: [],
+        contentBefore: null,
+      },
+    ]);
+  }
+  return "done";
+}

@@ -5,8 +5,10 @@ import { CustomPage } from "@/components/site/CustomPage";
 import { SiteStats } from "@/components/site/SiteStats";
 import { SiteView } from "@/components/site/SiteView";
 import { OWN_ADDRESS_HEADER } from "@/lib/sites/address";
-import type { PageId } from "@/lib/sites/content";
-import { SITE_TEXT, siteLanguage, type SiteText } from "@/lib/sites/languages";
+import { getPlace } from "@/lib/places/client";
+import type { PageId, SiteContent } from "@/lib/sites/content";
+import { isLanguage, LANGUAGES, SITE_TEXT, siteLanguage, type LanguageId, type SiteText } from "@/lib/sites/languages";
+import { inSecondLanguage } from "@/lib/sites/translate";
 import { pageHtml, pagePath, type PageKey } from "@/lib/sites/pages";
 import { loadPublished, publicUrl } from "@/lib/sites/published";
 import { jsonForScript, localBusinessJsonLd } from "@/lib/sites/seo";
@@ -21,32 +23,61 @@ import { jsonForScript, localBusinessJsonLd } from "@/lib/sites/seo";
 
 const pageName = (t: SiteText, page: PageId) => ({ services: t.pageServices, about: t.pageAbout, contact: t.pageContact })[page];
 
-/** Loads the site, or null when it or the page does not exist. */
-async function load(slug: string, page: PageKey) {
+/**
+ * Loads the site, or null when it or the page does not exist. With `lang`
+ * (the Pro plan's second language), the translated pages and the listing
+ * in that language.
+ */
+async function load(slug: string, page: PageKey, lang?: LanguageId) {
   const data = await loadPublished(decodeURIComponent(slug));
   if (!data) return null;
   const code = data.site.published.content.code;
   if (page !== "home" && (!code || pageHtml(code, page) === null)) return null;
-  return data;
+  if (!lang) return { ...data, content: data.site.published.content };
+  if (data.site.plan.languages < 2 || data.site.published.content.second?.language !== lang) return null;
+  const content = inSecondLanguage(data.site.published.content);
+  if (!content) return null;
+  const place = data.place ? await getPlace(data.site.placeId, lang).catch(() => data.place) : null;
+  return { ...data, place, content };
 }
 
-export async function publishedMetadata(slug: string, page: PageKey): Promise<Metadata> {
-  const data = await load(slug, page);
+/** The switch between the main and second language, for the footer. Null without a second language. */
+function languageLinks(content: SiteContent, base: string, page: PageKey, lang?: LanguageId) {
+  const second = content.second?.language;
+  if (!second) return undefined;
+  const main = siteLanguage(content);
+  return [
+    { label: LANGUAGES[main].native, href: pagePath(base, page), current: !lang, lang: main },
+    { label: LANGUAGES[second].native, href: pagePath(`${base}/${second}`, page), current: lang === second, lang: second },
+  ];
+}
+
+/** True when the site shows this language as its second one (Pro). */
+export async function isSecondLanguage(slug: string, value: string): Promise<LanguageId | null> {
+  if (!isLanguage(value)) return null;
+  const data = await loadPublished(decodeURIComponent(slug));
+  return data && data.site.plan.languages >= 2 && data.site.published.content.second?.language === value ? value : null;
+}
+
+export async function publishedMetadata(slug: string, page: PageKey, lang?: LanguageId): Promise<Metadata> {
+  const data = await load(slug, page, lang);
   if (!data?.place) return { title: "Website", robots: { index: false } };
 
-  const { place, site } = data;
-  const content = site.published.content;
+  const { place, site, content } = data;
   const name = [place.name, place.area].filter(Boolean).join(", ");
   const title = (page === "home" ? name : `${pageName(SITE_TEXT[siteLanguage(content)], page)} · ${name}`).slice(0, 70);
   const description = (content.hero.subheadline || content.about.body || content.hero.headline).slice(0, 160);
   const url = publicUrl(site);
-  const pageUrl = page === "home" ? url : `${url}/${page}`;
+  const at = (l?: LanguageId) => pagePath(l ? `${url}/${l}` : url, page);
+  const pageUrl = at(lang);
+  const second = site.plan.languages >= 2 ? site.published.content.second?.language : undefined;
+  const languages = second ? { [siteLanguage(site.published.content)]: at(), [second]: at(second) } : undefined;
   const image = `${url}/og.png?v=${site.published.at.getTime()}`;
   return {
     title: { absolute: title },
     description,
     applicationName: place.name,
-    alternates: { canonical: pageUrl },
+    alternates: { canonical: pageUrl, ...(languages ? { languages } : {}) },
     // Demo listings are not real businesses.
     robots: { index: !place.demo, follow: !place.demo },
     openGraph: {
@@ -63,11 +94,11 @@ export async function publishedMetadata(slug: string, page: PageKey): Promise<Me
   };
 }
 
-export async function PublishedPage({ slug, page, enquirySent }: { slug: string; page: PageKey; enquirySent: boolean }) {
-  const data = await load(slug, page);
+export async function PublishedPage({ slug, page, enquirySent, lang }: { slug: string; page: PageKey; enquirySent: boolean; lang?: LanguageId }) {
+  const data = await load(slug, page, lang);
   if (!data) notFound();
   // Once the owner's own domain works, the StacksGPT address forwards to it.
-  if (data.site.domain && !slug.includes(".")) permanentRedirect(page === "home" ? publicUrl(data.site) : `${publicUrl(data.site)}/${page}`);
+  if (data.site.domain && !slug.includes(".")) permanentRedirect(pagePath(lang ? `${publicUrl(data.site)}/${lang}` : publicUrl(data.site), page));
 
   if (!data.place) {
     return (
@@ -81,20 +112,24 @@ export async function PublishedPage({ slug, page, enquirySent }: { slug: string;
   const own = (await headers()).get(OWN_ADDRESS_HEADER) === "1";
   const base = own ? "" : `/s/${slug}`;
   const jsonLd = localBusinessJsonLd(publicUrl(data.site), { site: data.site, place: data.place });
+  const languages = data.site.plan.languages >= 2 ? languageLinks(data.site.published.content, base, page, lang) : undefined;
+  const pageBase = lang ? `${base}/${lang}` : base;
   return (
     <>
       {page === "home" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />}
-      {data.site.published.content.code ? (
+      {data.content.code ? (
         <CustomPage
           place={data.place}
-          content={data.site.published.content}
+          content={data.content}
           slug={data.site.slug}
           enquirySent={enquirySent}
           page={page}
-          link={(p) => pagePath(base, p)}
+          link={(p) => pagePath(pageBase, p)}
+          badge={data.site.plan.badge}
+          languages={languages}
         />
       ) : (
-        <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={data.site.slug} />
+        <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={data.site.slug} badge={data.site.plan.badge} />
       )}
       <SiteStats slug={data.site.slug} />
     </>

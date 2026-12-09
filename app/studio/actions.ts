@@ -30,6 +30,7 @@ import { buildHome, buildOnePage, DAILY_CHAT_LIMIT, prepareImages, type ChatActi
 import {
   addMessages,
   chatMessagesToday,
+  editsThisMonth,
   deleteSite,
   domainsOf,
   getMessageSnapshot,
@@ -314,6 +315,12 @@ async function chatInner(siteId: string, message: string, target?: string, files
   if (!site) return { ok: false, message: "This website could not be found." };
   if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
     return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
+  }
+  if ((await editsThisMonth(site.id)) >= site.plan.editsPerMonth) {
+    return {
+      ok: false,
+      message: `You have used this month's ${site.plan.editsPerMonth} AI edits on the ${site.plan.name} plan. They reset on the 1st, or see the plans at stacksgpt.com/pricing for more.`,
+    };
   }
 
   let place;

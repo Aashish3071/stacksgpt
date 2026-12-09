@@ -10,8 +10,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   if (!data || data.place?.demo) return new Response("Not found", { status: 404 });
   const url = publicUrl(data.site);
   const pages = builtPages(data.site.published.content.code);
-  const urls = (pages.length ? pages : ["home"])
-    .map((p) => `  <url>\n    <loc>${url}/${p === "home" ? "" : p}</loc>\n    <lastmod>${data.site.published.at.toISOString()}</lastmod>\n  </url>`)
+  // Pro: the same pages in the second language, at /{language}/….
+  const second = data.site.plan.languages >= 2 ? data.site.published.content.second?.language : undefined;
+  const bases = second ? [url, `${url}/${second}`] : [url];
+  const urls = bases
+    .flatMap((base) => (pages.length ? pages : ["home"]).map((p) => (p === "home" ? `${base}/` : `${base}/${p}`)))
+    .map((loc) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${data.site.published.at.toISOString()}</lastmod>\n  </url>`)
     .join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

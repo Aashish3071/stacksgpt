@@ -42,7 +42,14 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
         {!domainsEnabled() && !env.isProduction && (
           <p className="st-note">Development mode: domains are not sent to Vercel, and every domain counts as working straight away.</p>
         )}
-        {available ? (
+        {!site.plan.customDomain ? (
+          <div className="st-card st-dom-card">
+            <p>{t.needsPlan}</p>
+            <p>
+              <Link className="st-btn" href="/pricing">{t.seePlans}</Link>
+            </p>
+          </div>
+        ) : available ? (
           <DomainManager siteId={id} initial={initial?.ok ? initial.view : null} published={Boolean(site.published)} />
         ) : (
           <p className="st-card st-dom-card">{t.unavailable}</p>

@@ -90,6 +90,10 @@ export const site = pgTable(
     /** The owner's own domain, e.g. www.smilepark.co.uk. Served only once verified. */
     customDomain: text("custom_domain"),
     customDomainVerifiedAt: timestamp("custom_domain_verified_at", { withTimezone: true }),
+    /** "free" | "starter" | "pro" (lib/plans.ts). Paid plans are set by checkout. */
+    plan: text("plan").notNull().default("free"),
+    /** When a paid plan runs out; null for free sites and plans that renew on their own. */
+    planUntil: timestamp("plan_until", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

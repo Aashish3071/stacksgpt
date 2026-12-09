@@ -81,10 +81,10 @@ export function middleware(request: NextRequest) {
   }
 
   // /s/{slug} on any other host: the real address once subdomains are set up.
-  const sitePath = pathname.match(/^\/s\/([a-z0-9-]+)(\/[^/]*)?\/?$/);
+  const sitePath = pathname.match(/^\/s\/([a-z0-9-]+)((?:\/[^/]+){0,2})\/?$/);
   if (sitePath) {
     return SITES_DOMAIN
-      ? NextResponse.redirect(`https://${sitePath[1]}.${SITES_DOMAIN}${sitePath[2] ?? "/"}${search}`, 308)
+      ? NextResponse.redirect(`https://${sitePath[1]}.${SITES_DOMAIN}${sitePath[2] || "/"}${search}`, 308)
       : NextResponse.next();
   }
 
