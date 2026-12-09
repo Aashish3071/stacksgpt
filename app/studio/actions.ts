@@ -611,6 +611,6 @@ export async function swapImageAction(siteId: string, target: string, change: { 
 export async function setEnquiryEmailsAction(siteId: string, on: boolean): Promise<boolean> {
   const user = await requireUser();
   const site = await getOwnedSite(user.id, String(siteId));
-  if (!site) return false;
+  if (!site || !site.plan.alerts) return false;
   return updateSiteContent(user.id, site.id, { ...site.content, alerts: { enquiryEmails: Boolean(on) } });
 }

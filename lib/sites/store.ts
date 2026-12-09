@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, count, desc, eq, gt, isNotNull, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { activePlan, monthStart, type Plan } from "@/lib/plans";
 import { SiteContentSchema, type CategoryId, type SiteContent } from "./content";
@@ -19,6 +19,8 @@ export type SiteRecord = {
   customDomainVerified: boolean;
   /** The plan in force now (an expired paid plan counts as Free). */
   plan: Plan;
+  /** When a paid plan ends, if it has an end date. */
+  planUntil: Date | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -43,6 +45,7 @@ function toRecord(row: typeof schema.site.$inferSelect): SiteRecord {
     customDomain: row.customDomain,
     customDomainVerified: Boolean(row.customDomainVerifiedAt),
     plan: activePlan(row),
+    planUntil: row.planUntil,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -316,6 +319,19 @@ export async function editsThisMonth(siteId: string): Promise<number> {
     .from(schema.siteMessage)
     .where(and(eq(schema.siteMessage.siteId, siteId), eq(schema.siteMessage.role, "user"), gt(schema.siteMessage.createdAt, monthStart())));
   return row?.n ?? 0;
+}
+
+/** AI edits this month, per site, for the dashboard. */
+export async function editsThisMonthFor(siteIds: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (siteIds.length === 0) return out;
+  const rows = await getDb()
+    .select({ siteId: schema.siteMessage.siteId, n: count() })
+    .from(schema.siteMessage)
+    .where(and(inArray(schema.siteMessage.siteId, siteIds), eq(schema.siteMessage.role, "user"), gt(schema.siteMessage.createdAt, monthStart())))
+    .groupBy(schema.siteMessage.siteId);
+  for (const r of rows) out.set(r.siteId, r.n);
+  return out;
 }
 
 /** Sites on a paid plan, for the founding offer's spots left. */

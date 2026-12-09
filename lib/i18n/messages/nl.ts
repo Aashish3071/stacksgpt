@@ -131,6 +131,7 @@ export const nl: Messages = {
     yourWebsites: "Uw websites",
     menu: "Accountmenu",
     editProfile: "Profiel bewerken",
+    help: "Hulp vragen",
   },
 
   signIn: {

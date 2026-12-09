@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { authClient } from "@/lib/auth-client";
 
-type Labels = { menu: string; yourWebsites: string; editProfile: string; accountSettings: string; signOut: string };
+type Labels = { menu: string; yourWebsites: string; editProfile: string; accountSettings: string; signOut: string; help: string };
 
 /** The signed-in owner's menu in the Studio header: websites, profile and account, sign out. */
 export function UserMenu({ name, email, t }: { name: string; email: string; t: Labels }) {
@@ -57,6 +57,10 @@ export function UserMenu({ name, email, t }: { name: string; email: string; t: L
           <Link href="/studio/account" role="menuitem" onClick={() => setOpen(false)}>
             <Icon name="sliders" size={16} />
             {t.editProfile}
+          </Link>
+          <Link href="/studio/help" role="menuitem" onClick={() => setOpen(false)}>
+            <Icon name="mail" size={16} />
+            {t.help}
           </Link>
           <button type="button" role="menuitem" onClick={() => void signOut()} disabled={busy}>
             <Icon name="logout" size={16} />

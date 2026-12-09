@@ -134,6 +134,7 @@ export const it: Messages = {
     yourWebsites: "I Suoi siti",
     menu: "Menu account",
     editProfile: "Modifica profilo",
+    help: "Chiedi aiuto",
   },
 
   signIn: {
