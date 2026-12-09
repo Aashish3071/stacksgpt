@@ -8,7 +8,7 @@ const { isRunning, newJob, stepsFor, JOB_STALE_MS } = await import("@/lib/sites/
 
 describe("build jobs", () => {
   it("plan the whole site, or one page", () => {
-    expect(stepsFor()).toEqual(["images", "home", "services", "about", "contact"]);
+    expect(stepsFor()).toEqual(["images", "home", "pages"]);
     expect(stepsFor("about")).toEqual(["about"]);
   });
   it("count as running until done or stalled", () => {

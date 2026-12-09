@@ -20,7 +20,7 @@ import { addMessages, getOwnedSite, updateSiteContent } from "./store";
  * "tr:home", "tr:services"…: translate that page into the site's second language (Pro).
  * "edit:about"…: carry out the owner's request (job.tasks) on that page, building it if missing.
  */
-export type Step = "images" | "home" | PageId | `tr:${PageKey}` | `edit:${PageKey}` | "check";
+export type Step = "images" | "home" | "pages" | PageId | `tr:${PageKey}` | `edit:${PageKey}` | "check";
 export type BuildJob = NonNullable<SiteContent["job"]>;
 export type StepCall = { userId: string; siteId: string; jobId: string; index: number; attempt: number };
 
@@ -28,7 +28,8 @@ export type StepCall = { userId: string; siteId: string; jobId: string; index: n
 export const JOB_STALE_MS = 6 * 60_000;
 
 export function stepsFor(page?: PageId): Step[] {
-  return page ? [page] : ["images", "home", ...PAGE_IDS];
+  // "pages": the other pages, built side by side in one call once home is done.
+  return page ? [page] : ["images", "home", "pages"];
 }
 
 /** Steps that translate these pages into the second language. */
@@ -149,6 +150,16 @@ export async function runStep(call: StepCall): Promise<void> {
         ok = result.content !== null;
         if (!ok && lastTry) stop = true;
       }
+    } else if (step === "pages") {
+      // Side by side: each page is its own AI call, so this takes about as long as one page.
+      const results = await Promise.all(PAGE_IDS.map((p) => buildOnePage(userId, siteId, p, !lastTry).catch((error) => {
+        console.error(`Building the ${p} page failed:`, error);
+        return null;
+      })));
+      const fresh = await getOwnedSite(userId, siteId);
+      const missing = PAGE_IDS.filter((p) => !(fresh?.content.code && pageHtml(fresh.content.code, p) !== null));
+      ok = missing.length === 0;
+      if (results.some((r) => r && !r.ok)) stop = true;
     } else if (step === "check") {
       const report = taskReport(job, site.content.code);
       if (report) await addMessages(siteId, [{ role: "assistant", text: report, changed: [], contentBefore: null }]);

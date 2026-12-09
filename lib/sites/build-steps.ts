@@ -4,10 +4,11 @@ import { getPlace, PlacesUnavailableError } from "@/lib/places/client";
 import { imageBrief, imagesToMake, kindOf, makeImage, placeNewPhotos, plannedSubjects, wantsImage, type MadeImage } from "@/lib/sites/images";
 import type { Place } from "@/lib/places/types";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
-import { MAX_OWNER_PHOTOS, type SiteContent } from "@/lib/sites/content";
+import { MAX_CODE_CSS, MAX_OWNER_PHOTOS, type PageId, type SiteContent } from "@/lib/sites/content";
+import type { Code } from "@/lib/sites/custom";
 import { LANGUAGES, siteLanguage } from "@/lib/sites/languages";
 import { buildPage, buildSubpage, editPage } from "@/lib/sites/codegen";
-import { isPageId, pageHtml, type PageKey } from "@/lib/sites/pages";
+import { isPageId, pageHtml, withPage, type PageKey } from "@/lib/sites/pages";
 import { pagesToTranslate, translatePage } from "@/lib/sites/translate";
 import { changedParts } from "@/lib/sites/rules";
 import { addMessages, chatMessagesToday, getOwnedSite, listMessages, updateSiteContent, type MessageRecord } from "@/lib/sites/store";
@@ -66,6 +67,33 @@ export async function buildHome(userId: string, siteId: string, request?: string
 }
 
 
+const pageWrites = new Map<string, Promise<unknown>>();
+
+/**
+ * Saves one built page into the site as stored now (another page may have
+ * been saved meanwhile): its HTML, plus the CSS rules it added to `before`.
+ */
+async function savePage(userId: string, siteId: string, before: SiteContent, built: Code, page: PageId): Promise<SiteContent | null> {
+  const run = (pageWrites.get(siteId) ?? Promise.resolve()).catch(() => undefined).then(async () => {
+    const fresh = await getOwnedSite(userId, siteId);
+    const base = fresh?.content.code ?? before.code;
+    const html = pageHtml(built, page);
+    if (!fresh || !base || html === null) return null;
+    const oldCss = before.code?.css ?? "";
+    const added = built.css.startsWith(oldCss) ? built.css.slice(oldCss.length) : "";
+    const css = added && base.css.length + added.length <= MAX_CODE_CSS ? base.css + added : base.css;
+    const next: SiteContent = { ...fresh.content, code: withPage({ ...base, css }, page, html) };
+    await updateSiteContent(userId, siteId, next);
+    return next;
+  });
+  pageWrites.set(siteId, run);
+  try {
+    return await run;
+  } finally {
+    if (pageWrites.get(siteId) === run) pageWrites.delete(siteId);
+  }
+}
+
 /** Designs and codes one of the other pages to match the home page. */
 export async function buildOnePage(userId: string, siteId: string, page: string, quiet = false, request?: string): Promise<ChatActionResult> {
   const started = Date.now();
@@ -106,8 +134,9 @@ export async function buildOnePage(userId: string, siteId: string, page: string,
     newPhotos: picture?.newPhotos,
     newPhotoNumbers: picture?.numbers,
   });
-  const next = built.ok ? { ...content, code: built.code } : null;
-  if (next) await updateSiteContent(userId, site.id, next);
+  // Pages can be built side by side ("pages" build step): merge this page into
+  // the site as it is now, one write at a time, so they don't overwrite each other.
+  const next = built.ok ? await savePage(userId, site.id, content, built.code, page) : null;
   if (!next && quiet) return { ok: true, messages: [], content: null };
   const messages = await addMessages(site.id, [
     {
