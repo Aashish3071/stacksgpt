@@ -143,6 +143,7 @@ export const builderFr: Builder = {
     picturePending: "Image en cours…",
     pictureDescribe: "Décrivez l'image souhaitée (facultatif)",
     areas: {
+      pictureIn: "Image dans {section}",
       page: "Page",
       header: "Barre du haut",
       hero: "Section d’ouverture",

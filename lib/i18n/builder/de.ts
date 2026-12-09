@@ -141,6 +141,7 @@ export const builderDe: Builder = {
     picturePending: "Das Bild wird bearbeitet…",
     pictureDescribe: "Beschreiben Sie das gewünschte Bild (optional)",
     areas: {
+      pictureIn: "Bild in {section}",
       page: "Seite",
       header: "Kopfzeile",
       hero: "Einstiegsbereich",

@@ -141,6 +141,7 @@ export const builderNl: Builder = {
     picturePending: "Bezig met de afbeelding…",
     pictureDescribe: "Beschrijf de afbeelding die u wilt (optioneel)",
     areas: {
+      pictureIn: "Afbeelding in {section}",
       page: "Pagina",
       header: "Bovenbalk",
       hero: "Openingsdeel",
