@@ -85,6 +85,33 @@ export const DEFAULT_ORDER: OrderId[] = [...ORDER_IDS];
 
 const text = (max: number) => z.string().trim().max(max);
 
+/**
+ * One SEO page: a service, or a town or neighbourhood the business serves.
+ * The owner gives the name; the AI writes the summary (also the page's
+ * search description) and the body (paragraphs split by blank lines).
+ * Empty text means "not written yet", and such a page is not shown.
+ */
+export const SeoPageSchema = z.object({
+  name: text(60).min(1),
+  slug: z.string().max(70),
+  summary: text(200),
+  body: text(2400),
+});
+export type SeoPage = z.infer<typeof SeoPageSchema>;
+
+export const SeoSchema = z.object({
+  /** The home page's title and description in search results. Missing: made from the listing. */
+  title: text(70).optional(),
+  description: text(170).optional(),
+  services: z.array(SeoPageSchema).max(12).optional(),
+  areas: z.array(SeoPageSchema).max(10).optional(),
+  /** When the AI last wrote the pages (ISO time). */
+  written: z.string().max(30).optional(),
+  /** How many times the AI wrote them today ("2026-12-09"), for the daily limit. */
+  runs: z.object({ day: z.string().max(10), n: z.number().int().min(0).max(1000) }).optional(),
+});
+export type SeoSettings = z.infer<typeof SeoSchema>;
+
 export const SiteContentSchema = z.object({
   version: z.literal(1),
   theme: z.object({
@@ -224,6 +251,12 @@ export const SiteContentSchema = z.object({
       website: z.object({ url: z.string().max(500), title: text(200), text: z.string().max(8000) }).optional(),
     })
     .optional(),
+  /**
+   * Search set-up: titles, descriptions, and the service and area pages
+   * (lib/sites/seo.ts). Saved to the draft and the live site at once, since
+   * it is not a design change the owner needs to review first.
+   */
+  seo: SeoSchema.optional(),
   /** Emails to the owner. Missing means on. */
   alerts: z.object({ enquiryEmails: z.boolean() }).optional(),
   /**

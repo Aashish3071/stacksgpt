@@ -26,12 +26,23 @@ export type Plan = {
   stats: boolean;
   /** Help requests are answered first. */
   prioritySupport: boolean;
+  /**
+   * SEO pages the AI writes for the site: one page per service (up to
+   * MAX_SERVICE_PAGES). Every plan, Free included, gets the SEO basics
+   * (titles, descriptions, schema, sitemap, Google profile check).
+   */
+  servicePages: boolean;
+  /** Pages for nearby towns or neighbourhoods the business serves. */
+  areaPages: number;
 };
 
+/** The most service pages one site can have (one per service on the site). */
+export const MAX_SERVICE_PAGES = 12;
+
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false },
-  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false },
-  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true },
+  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false, servicePages: false, areaPages: 0 },
+  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false, servicePages: true, areaPages: 3 },
+  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true, servicePages: true, areaPages: 10 },
 };
 
 export const CURRENCIES = ["USD", "EUR", "GBP"] as const;

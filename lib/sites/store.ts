@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { and, count, desc, eq, gt, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { activePlan, monthStart, type Plan, type PlanId } from "@/lib/plans";
-import { SiteContentSchema, type CategoryId, type SiteContent } from "./content";
+import { SeoSchema, SiteContentSchema, type CategoryId, type SeoSettings, type SiteContent } from "./content";
 
 export type Published = { content: SiteContent; category: CategoryId; at: Date };
 
@@ -110,9 +110,13 @@ export async function updateSiteContent(
   content: SiteContent,
   category?: CategoryId,
 ): Promise<boolean> {
+  // The search set-up is saved on its own (saveSeo); an editor holding an
+  // older copy of the content must not undo it.
+  const { seo: _seo, ...rest } = content;
+  const kept = sql`(${JSON.stringify(rest)}::jsonb || case when ${schema.site.content} ? 'seo' then jsonb_build_object('seo', ${schema.site.content}->'seo') else '{}'::jsonb end)`;
   const result = await getDb()
     .update(schema.site)
-    .set({ content, updatedAt: new Date(), ...(category ? { category } : {}) })
+    .set({ content: kept, updatedAt: new Date(), ...(category ? { category } : {}) })
     .where(and(eq(schema.site.id, id), eq(schema.site.userId, userId)))
     .returning({ id: schema.site.id });
   return result.length > 0;
@@ -134,6 +138,24 @@ export async function renameSite(userId: string, id: string, label: string | nul
   const result = await getDb()
     .update(schema.site)
     .set({ content })
+    .where(and(eq(schema.site.id, id), eq(schema.site.userId, userId)))
+    .returning({ id: schema.site.id });
+  return result.length > 0;
+}
+
+/**
+ * Saves the search set-up (content.seo) to the draft and, when the site is
+ * live, to the live site too: SEO pages and titles are not a design change
+ * the owner reviews in the editor first. The "edited" time is left alone.
+ */
+export async function saveSeo(userId: string, id: string, seo: SeoSettings): Promise<boolean> {
+  const value = JSON.stringify(SeoSchema.parse(seo));
+  const result = await getDb()
+    .update(schema.site)
+    .set({
+      content: sql`jsonb_set(${schema.site.content}, '{seo}', ${value}::jsonb)`,
+      publishedContent: sql`case when ${schema.site.publishedContent} is null then null else jsonb_set(${schema.site.publishedContent}, '{seo}', ${value}::jsonb) end`,
+    })
     .where(and(eq(schema.site.id, id), eq(schema.site.userId, userId)))
     .returning({ id: schema.site.id });
   return result.length > 0;

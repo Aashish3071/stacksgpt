@@ -58,6 +58,10 @@ img{max-width:100%;display:block}
 .sg-credits{margin:0;padding:12px 16px;font:12px/1.4 system-ui,sans-serif;opacity:.6;text-align:center}
 .sg-credits a{color:inherit}
 .sg-source{margin:12px 0 0;font-size:12px;opacity:.65}
+.sg-seo-body{max-width:68ch}
+.sg-seo-body p{line-height:1.65}
+.sg-seo-grid{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.sg-seo-links ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 `;
 
 const MAIN_SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://stacksgpt.com").replace(/\/+$/, "");
@@ -80,6 +84,8 @@ export type RenderOptions = {
   badgeHref?: string;
   /** Pro plan: links to the site in its main and second language, shown in the footer. */
   languages?: { label: string; href: string; current: boolean; lang: string }[];
+  /** The menu link to mark as the current page, when it is not `page` (null: none, as on an area page). */
+  current?: PageKey | null;
 };
 
 export function renderCustom(place: Place, content: SiteContent, slug?: string, options: RenderOptions = {}): { fonts: string | null; css: string; body: string } {
@@ -176,7 +182,8 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
 
   const page = options.page ?? "home";
   const html = pageHtml(code, page) ?? code.html;
-  let body = markCurrent(html, pageHtml(code, page) === null ? "home" : page).replace(/<sg-(photo|hours|open|rating|reviews|enquiry)\b([^>]*)>(?:\s*<\/sg-\1>)?/g, (_, kind: string, raw: string) =>
+  const current = options.current === undefined ? (pageHtml(code, page) === null ? "home" : page) : options.current;
+  let body = (current ? markCurrent(html, current) : html).replace(/<sg-(photo|hours|open|rating|reviews|enquiry)\b([^>]*)>(?:\s*<\/sg-\1>)?/g, (_, kind: string, raw: string) =>
     parts[kind](attrs(raw)),
   );
   body = body.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (m, key: string) => tokens[key] ?? "");

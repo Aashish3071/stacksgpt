@@ -25,10 +25,12 @@ type Props = {
   badgeHref?: string;
   /** Pro plan: the switch between the site's two languages. */
   languages?: RenderOptions["languages"];
+  /** The menu link to mark as current, when it is not `page` (see RenderOptions). */
+  current?: RenderOptions["current"];
 };
 
-export function CustomPage({ place, content, slug, enquirySent, page, link, badge = true, badgeHref, languages }: Props) {
-  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link, badge, badgeHref, languages });
+export function CustomPage({ place, content, slug, enquirySent, page, link, badge = true, badgeHref, languages, current }: Props) {
+  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link, badge, badgeHref, languages, current });
   const lang = siteLanguage(content);
   return (
     <>

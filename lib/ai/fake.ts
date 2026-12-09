@@ -108,6 +108,7 @@ function chatReply(messages: ChatMessage[]): string {
 export async function fakeCompletion(messages: ChatMessage[]): Promise<string> {
   await new Promise((r) => setTimeout(r, 400));
   const system = messages[0]?.content ?? "";
+  if (system.includes("LOCAL SEO PAGES")) return seoReply(messages[messages.length - 1]?.content ?? "");
   if (system.includes("THE SECTION KIT")) return kitReply(messages[messages.length - 1]?.content ?? "", messages.filter((m) => m.role === "user").map((m) => m.content).join("\n"));
   if (system.includes("===HTML===")) return pageReply(messages);
   return system.includes('"reply"') ? chatReply(messages) : draftReply(messages);
@@ -197,4 +198,30 @@ ${body[name]}
 </main>
 ${homeReply("").match(/<footer[\s\S]*?<\/footer>/)![0]}
 ===END===`;
+}
+
+/** The SEO writer's reply (lib/sites/seo-copy.ts): plain, rule-keeping text for each page asked for. */
+function seoReply(last: string): string {
+  const facts = (readJsonAfter(last, "Facts from the Google listing:") ?? {}) as Facts;
+  const name = facts.business_name ?? "Our business";
+  const where = last.match(/The business is in: (.+)/)?.[1]?.trim() ?? "the area";
+  const list = last.match(/Write these pages:\n(\[.*\])/)?.[1];
+  const jobs = (list ? JSON.parse(list) : []) as { kind: "service" | "area"; name: string }[];
+  const home = /Write the home page's title and description/.test(last);
+  return JSON.stringify({
+    title: home ? `${name} | ${facts.kind_of_business ?? "Local business"} in ${where}`.slice(0, 60) : "",
+    description: home ? `${name} in ${where}. See our services, read what customers say on Google, and call or send an enquiry to arrange a visit.` : "",
+    pages: jobs.map((j) => ({
+      kind: j.kind,
+      name: j.name,
+      summary:
+        j.kind === "service"
+          ? `${j.name} at ${name} in ${where}. Read how it works, see what customers say, and call or send an enquiry to arrange a time.`
+          : `${name} sees people from ${j.name}. See how to reach us from ${j.name}, what we offer, and how to book a visit.`,
+      body:
+        j.kind === "service"
+          ? `${j.name} is one of the services ${name} offers in ${where}. We start by listening to what you need, then explain the options in plain words before anything begins.\n\nEvery visit is arranged at a time that suits you. If you are not sure whether ${j.name.toLowerCase()} is right for you, call us and ask; we are happy to talk it through.\n\nYou can read what other customers say about us on Google further down this page, and send us an enquiry at any time.`
+          : `${name} is in ${where} and sees people from ${j.name} and the streets around it. The trip is short, and the directions button on this page opens the route in Google Maps.\n\nWhatever you need, we explain the options clearly and arrange a time that suits you. Call us or send an enquiry, and we will get back to you.\n\nYou can read what customers say about us on Google further down this page.`,
+    })),
+  });
 }

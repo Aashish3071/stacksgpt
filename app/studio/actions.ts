@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
+import { after } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
@@ -21,6 +22,7 @@ import { subscriptionRenews } from "@/lib/billing/events";
 import { getSubscription } from "@/lib/billing/paddle";
 import { isLanguage, siteLanguage } from "@/lib/sites/languages";
 import { draftContent } from "@/lib/sites/copy";
+import { autoSeo } from "@/lib/sites/seo-run";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit, isTarget } from "@/lib/sites/chat";
 import { editPage } from "@/lib/sites/codegen";
@@ -325,6 +327,9 @@ export async function publishAction(siteId: string, slug: string, directory?: bo
   if (!site?.published) return { ok: false, message: "This website could not be found." };
   // First publish: the owner ticked (or unticked) "List my business in the directory".
   if (directory !== undefined) await listOnFirstPublish(site, directory).catch((e) => console.error("Directory listing failed:", e));
+  // Search set-up is done for the owner once the site is live (titles,
+  // descriptions, and service pages on paid plans), after the reply is sent.
+  after(() => autoSeo(user.id, siteId).catch((e) => console.error("Automatic SEO set-up failed:", e)));
   revalidatePath("/studio");
   return {
     ok: true,
