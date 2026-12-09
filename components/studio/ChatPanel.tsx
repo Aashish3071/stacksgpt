@@ -263,6 +263,10 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       return t.translatingPage.replace("{page}", name).replace("{n}", String(tr.indexOf(step) + 1)).replace("{total}", String(tr.length));
     }
     if (!step || step === "images" || step === "check" || (step === "home" && raw === "home")) return t.designing;
+    if (step === "pages") {
+      const names = ["services", "about", "contact"].map((p) => (all.editor.pages as Record<string, string>)[p] ?? p).join(", ");
+      return t.designingPage.replace("{page}", names).replace("{n}", String(pages.indexOf(step) + 1)).replace("{total}", String(pages.length));
+    }
     const name = (all.editor.pages as Record<string, string>)[step] ?? step;
     return t.designingPage
       .replace("{page}", name)

@@ -403,21 +403,9 @@ async function ask(
   }
   console.log(`AI page built in ${Math.round((Date.now() - started) / 1000)}s (${parsed.code.css.length} CSS, ${parsed.code.html.length} HTML chars)`);
 
-  let bad = ruleBreaks(parsed.code.html, beforeHtml, ownerTexts);
-  // A rewrite only when there is time for it; otherwise the offending text is taken out.
-  if (bad.length && deadline - Date.now() > 120_000) {
-    const again = await completeText(
-      [
-        ...messages,
-        { role: "assistant", content: text },
-        { role: "user", content: `This text breaks the writing rules (invented facts, prices, years, superlatives or exclamation marks): ${JSON.stringify(bad.slice(0, 8))}. Rewrite only those parts and send the whole reply again in the same format.` },
-      ],
-      { maxTokens: MAX_TOKENS, temperature: 0.5, deadline, model },
-    );
-    const retry = again.ok ? parseCodeReply(again.text, cssOptional) : null;
-    if (retry) parsed = retry;
-    bad = ruleBreaks(parsed.code.html, beforeHtml, ownerTexts);
-  }
+  // Text that breaks the writing rules is taken out rather than sent back for a
+  // rewrite: a second full page from the AI took minutes, too long for a first build.
+  const bad = ruleBreaks(parsed.code.html, beforeHtml, ownerTexts);
   if (bad.length) parsed = { ...parsed, code: { ...parsed.code, html: removeText(parsed.code.html, bad) } };
   return { ok: true, parsed };
 }

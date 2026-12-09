@@ -19,12 +19,27 @@ function absolute(url: string, width = 640): string {
   return full.replace(/([?&]w=)\d+/, `$1${width}`);
 }
 
+/** Looks in progress, so pages built side by side share one call. */
+const inFlight = new Map<string, Promise<(PhotoKind | null)[] | null>>();
+
 export async function lookAtPhotos(place: Place, business: string): Promise<(PhotoKind | null)[] | null> {
   const photos = place.photos.slice(0, 10);
   if (!photos.length || aiFake || !env.freemodelApiKey) return null;
   const key = `${place.id}:${photos.length}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < (hit.kinds ? TTL_MS : 10 * 60 * 1000)) return hit.kinds;
+  const running = inFlight.get(key);
+  if (running) return running;
+  const look = askAboutPhotos(place, business, photos, key);
+  inFlight.set(key, look);
+  try {
+    return await look;
+  } finally {
+    inFlight.delete(key);
+  }
+}
+
+async function askAboutPhotos(place: Place, business: string, photos: Place["photos"], key: string): Promise<(PhotoKind | null)[] | null> {
   let kinds: (PhotoKind | null)[] | null = null;
   try {
     if (await reserveServiceCall("ai")) {
