@@ -16,7 +16,7 @@ import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
 import { landingPath, type UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES, type Messages } from "@/lib/i18n/messages";
 import { SITE_NAME, siteUrl } from "@/app/site";
-import { OFFER, type Industry } from "@/lib/marketing/industries";
+import { OFFER } from "@/lib/marketing/offer";
 
 /** The parts of each example website that are not words. */
 const SITES = [
@@ -43,7 +43,7 @@ const SITES = [
 const VIGNETTE_ORDER = ["reviews", "hours", "photos", "phone", "address", "services"] as const;
 
 /** The hero's paste box. Opens the builder with the link already filled in. */
-function PasteForm({ t, placeholder }: { t: Messages["landing"]; placeholder?: string }) {
+function PasteForm({ t }: { t: Messages["landing"] }) {
   return (
     <form className="paste paste-form" action="/studio/new" method="get">
       <span className="paste-icon" aria-hidden>
@@ -58,7 +58,7 @@ function PasteForm({ t, placeholder }: { t: Messages["landing"]; placeholder?: s
         type="text"
         required
         maxLength={2000}
-        placeholder={placeholder ?? t.pastePlaceholder}
+        placeholder={t.pastePlaceholder}
         aria-label={t.pasteLabel}
       />
       <button type="submit" className="paste-btn">
@@ -115,7 +115,7 @@ function HeroMotion() {
 }
 
 /** The landing page in one language: stacksgpt.com, stacksgpt.com/de, /fr, /es. */
-export function Landing({ locale, industry }: { locale: UiLocale; industry?: Industry }) {
+export function Landing({ locale }: { locale: UiLocale }) {
   const m = MESSAGES[locale];
   const t = m.landing;
   const v = vignettes(m.art);
@@ -137,14 +137,14 @@ export function Landing({ locale, industry }: { locale: UiLocale; industry?: Ind
         <section className="hero">
           <HeroMotion />
           <div className="wrap hero-head">
-            <p className="kicker">{industry?.kicker ?? t.kicker}</p>
+            <p className="kicker">{t.kicker}</p>
             <h1>
-              {industry?.titleLine1 ?? t.titleLine1}
+              {t.titleLine1}
               <br />
-              <span className="blue">{industry?.titleLine2 ?? t.titleLine2}</span>
+              <span className="blue">{t.titleLine2}</span>
             </h1>
-            <p className="lead">{industry?.lead ?? t.lead}</p>
-            <PasteForm t={t} placeholder={industry?.placeholder} />
+            <p className="lead">{t.lead}</p>
+            <PasteForm t={t} />
           </div>
 
           <div className="wrap stage">
@@ -157,23 +157,6 @@ export function Landing({ locale, industry }: { locale: UiLocale; industry?: Ind
           </div>
           <p className="wrap stage-note">{t.stageNote}</p>
         </section>
-
-        {industry && (
-          <section className="wrap section">
-            <div className="section-head">
-              <p className="kicker">Sound familiar?</p>
-              <h2>{industry.problemsTitle}</h2>
-            </div>
-            <div className="mapping">
-              {industry.problems.map((p) => (
-                <div key={p.title} className="map-card">
-                  <p className="map-from">{p.title}</p>
-                  <p className="map-to">{p.text}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
 
         {locale === "en" && (
           <section className="wrap section">
