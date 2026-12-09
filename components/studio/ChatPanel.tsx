@@ -256,13 +256,13 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     const raw = state.steps[state.next];
     // "edit:about": the owner's request being carried out on that page.
     const step = raw?.startsWith("edit:") ? raw.slice(5) : raw;
-    const pages = state.steps.filter((s) => s !== "images").map((s) => (s.startsWith("edit:") ? s.slice(5) : s));
+    const pages = state.steps.filter((s) => s !== "images" && s !== "check").map((s) => (s.startsWith("edit:") ? s.slice(5) : s));
     if (step?.startsWith("tr:")) {
       const tr = state.steps.filter((s) => s.startsWith("tr:"));
       const name = (all.editor.pages as Record<string, string>)[step.slice(3)] ?? step.slice(3);
       return t.translatingPage.replace("{page}", name).replace("{n}", String(tr.indexOf(step) + 1)).replace("{total}", String(tr.length));
     }
-    if (!step || step === "images" || (step === "home" && raw === "home")) return t.designing;
+    if (!step || step === "images" || step === "check" || (step === "home" && raw === "home")) return t.designing;
     const name = (all.editor.pages as Record<string, string>)[step] ?? step;
     return t.designingPage
       .replace("{page}", name)

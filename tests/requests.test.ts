@@ -21,3 +21,9 @@ describe("requests for several pages", () => {
     expect(await splitRequest("On the about page, add our story", "about")).toEqual({ here: "On the about page, add our story", others: [] });
   });
 });
+
+describe("the owner's page requests", () => {
+  it("reads 'about us and contact us page' as two pages", () => {
+    expect(namedPages("Now create an about us and contact us page").sort()).toEqual(["about", "contact"]);
+  });
+});

@@ -20,7 +20,7 @@ import { addMessages, getOwnedSite, updateSiteContent } from "./store";
  * "tr:home", "tr:services"…: translate that page into the site's second language (Pro).
  * "edit:about"…: carry out the owner's request (job.tasks) on that page, building it if missing.
  */
-export type Step = "images" | "home" | PageId | `tr:${PageKey}` | `edit:${PageKey}`;
+export type Step = "images" | "home" | PageId | `tr:${PageKey}` | `edit:${PageKey}` | "check";
 export type BuildJob = NonNullable<SiteContent["job"]>;
 export type StepCall = { userId: string; siteId: string; jobId: string; index: number; attempt: number };
 
@@ -50,10 +50,41 @@ export function newJob(steps: Step[], request?: string, tasks?: string[]): Build
   return { id: randomBytes(8).toString("hex"), steps, next: 0, attempt: 0, at: Date.now(), ...(request ? { request } : {}), ...(tasks ? { tasks } : {}) };
 }
 
-/** A job that carries out the parts of a chat message meant for other pages. */
+/**
+ * A job that carries out the parts of a chat message meant for other pages,
+ * then checks what was done ("check") and tells the owner, so nothing asked
+ * for is claimed without being there.
+ */
 export function pageTasksJob(tasks: { page: PageKey; task: string }[]): BuildJob {
   const list = tasks.slice(0, 4);
-  return newJob(list.map((t) => `edit:${t.page}` as const), undefined, list.map((t) => t.task.slice(0, 1000)));
+  return newJob([...list.map((t) => `edit:${t.page}` as const), "check"], undefined, list.map((t) => t.task.slice(0, 1000)));
+}
+
+/** Tries per page task before it is reported as not done. */
+export const TASK_TRIES = 3;
+
+const PAGE_LABELS: Record<PageKey, string> = { home: "Home", services: "Services", about: "About", contact: "Contact" };
+
+/** What the owner is told once the page tasks have run, from what is really on the site now. */
+export function taskReport(job: BuildJob, code: SiteContent["code"]): string {
+  const lines: string[] = [];
+  let missed = 0;
+  job.steps.forEach((step, i) => {
+    const page = editTarget(step);
+    if (!page) return;
+    const there = page === "home" || (code ? pageHtml(code, page) !== null : false);
+    const done = Boolean(job.results?.[i]) && there;
+    if (!done) missed++;
+    lines.push(
+      done
+        ? `✓ ${PAGE_LABELS[page]} page: done.`
+        : there
+          ? `✗ ${PAGE_LABELS[page]} page: I could not make this change after ${TASK_TRIES} tries. Please open that page and ask again.`
+          : `✗ ${PAGE_LABELS[page]} page: I could not build it after ${TASK_TRIES} tries. Open its tab to build it, or ask again.`,
+    );
+  });
+  if (!lines.length) return "";
+  return `${missed ? "Here is what I could and could not do:" : "All done. I checked each page:"}\n${lines.join("\n")}`;
 }
 
 export function isRunning(job: BuildJob | undefined, now = Date.now()): boolean {
@@ -100,7 +131,8 @@ export async function runStep(call: StepCall): Promise<void> {
   if (!site || !job || job.id !== jobId || job.next !== index || job.attempt !== attempt || job.done) return;
   const step = job.steps[index] as Step | undefined;
   if (!step) return;
-  const lastTry = attempt >= 1;
+  // Page tasks the owner asked for get more tries before they are reported as not done.
+  const lastTry = attempt >= (editTarget(step) ? TASK_TRIES - 1 : 1);
 
   let ok = true;
   let stop = false;
@@ -117,9 +149,18 @@ export async function runStep(call: StepCall): Promise<void> {
         ok = result.content !== null;
         if (!ok && lastTry) stop = true;
       }
+    } else if (step === "check") {
+      const report = taskReport(job, site.content.code);
+      if (report) await addMessages(siteId, [{ role: "assistant", text: report, changed: [], contentBefore: null }]);
     } else if (editTarget(step)) {
-      const result = await editOnePage(userId, siteId, editTarget(step)!, job.tasks?.[index] ?? "", !lastTry);
-      ok = result.ok && result.content !== null;
+      const page = editTarget(step)!;
+      const result = await editOnePage(userId, siteId, page, job.tasks?.[index] ?? "", !lastTry);
+      // Done only when the page is really there and changed.
+      const fresh = await getOwnedSite(userId, siteId);
+      const html = fresh?.content.code ? pageHtml(fresh.content.code, page) : null;
+      const before = site.content.code ? pageHtml(site.content.code, page) : null;
+      ok = result.ok && result.content !== null && html !== null && html !== before;
+      // A limit was reached (daily requests, listing unavailable): the next steps would fail too.
       if (!result.ok) stop = true;
     } else if (translateTarget(step)) {
       const result = await translateOne(userId, siteId, translateTarget(step)!);
@@ -141,7 +182,14 @@ export async function runStep(call: StepCall): Promise<void> {
   const done = stop || next >= job.steps.length;
   const now = await getOwnedSite(userId, siteId);
   if (!now || now.content.job?.id !== jobId) return;
-  const moved: BuildJob = { ...job, next, attempt: retry ? attempt + 1 : 0, at: Date.now(), ...(done ? { done: true } : {}) };
+  const results = job.tasks && !retry ? Object.assign([...(job.results ?? [])], { [index]: ok }) : job.results;
+  // A stopped job still checks and reports what it did.
+  const checkAt = job.steps.indexOf("check");
+  if (stop && checkAt > index && job.tasks) {
+    const report = taskReport({ ...job, results }, now.content.code);
+    if (report) await addMessages(siteId, [{ role: "assistant", text: report, changed: [], contentBefore: null }]);
+  }
+  const moved: BuildJob = { ...job, next, attempt: retry ? attempt + 1 : 0, at: Date.now(), ...(results ? { results: Array.from(results, (r) => Boolean(r)) } : {}), ...(done ? { done: true } : {}) };
   await updateSiteContent(userId, siteId, { ...now.content, job: moved });
   if (!done) await dispatch({ userId, siteId, jobId, index: moved.next, attempt: moved.attempt });
 }
