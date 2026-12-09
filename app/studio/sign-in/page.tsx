@@ -131,7 +131,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
             next={next}
             linkError={params.link === "expired"}
             resetDone={params.reset === "done"}
-            initialMode={params.mode === "login" ? "login" : params.mode === "signup" || next.startsWith("/studio/new") ? "signup" : "login"}
+            initialMode={params.mode === "login" ? "login" : params.mode === "signup" || next.startsWith("/studio/new") || next.startsWith("/studio/upgrade") ? "signup" : "login"}
             t={t.signIn}
           />
         </section>

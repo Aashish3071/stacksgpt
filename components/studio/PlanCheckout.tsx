@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { billingPortalAction, changePlanAction } from "@/app/studio/sites/[id]/plan/actions";
 import { useI18n } from "./I18n";
 
@@ -66,6 +66,8 @@ export function PlanCheckout({
   clientToken,
   discountIds,
   customerId,
+  initialInterval = "monthly",
+  autoOpen = null,
 }: {
   siteId: string;
   userId: string;
@@ -80,10 +82,14 @@ export function PlanCheckout({
   discountIds: Record<Interval, string | null>;
   /** The site's Paddle customer id (ctm_…), once it has paid. */
   customerId: string | null;
+  /** The billing period chosen on the pricing page. */
+  initialInterval?: Interval;
+  /** A plan chosen on the pricing page: its checkout opens straight away. */
+  autoOpen?: PaidPlan | null;
 }) {
   const { t: all, locale } = useI18n();
   const t = all.plan;
-  const [interval, setInterval] = useState<Interval>("monthly");
+  const [interval, setInterval] = useState<Interval>(initialInterval);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -115,6 +121,17 @@ export function PlanCheckout({
       setBusy(null);
     }
   }
+
+  // Opens once, then drops the query so a reload or Back does not reopen it.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || !autoOpen) return;
+    opened.current = true;
+    window.history.replaceState(null, "", window.location.pathname);
+    // A subscribed site switches plans in place, which charges at once: that stays a tap.
+    if (!subscribed && offers.some((o) => o.plan === autoOpen)) void choose(autoOpen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function portal() {
     setBusy("portal");

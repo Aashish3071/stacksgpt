@@ -538,6 +538,17 @@ export const builderPl: Builder = {
     tooShort: "Napisz trochę więcej, abyśmy mogli pomóc.",
     tooMany: "W ciągu ostatniej godziny wysłałeś kilka wiadomości. Poczekaj chwilę lub napisz na {email}.",
   },
+  upgrade: {
+    title: "Wybierz stronę dla planu {plan}",
+    lead: "Plany dotyczą pojedynczej strony. Wybierz stronę, którą chcesz przenieść na {plan}.",
+    current: "Teraz {plan}",
+    already: "Już na planie {plan}",
+    untitled: "Strona bez nazwy",
+    readyTitle: "Twoja strona jest gotowa",
+    readyText: "Przejdź do płatności, aby przenieść ją na {plan}.",
+    readyButton: "Przejdź do płatności",
+    later: "Później",
+  },
   billing: {
     metaTitle: "Zarządzaj subskrypcją",
     title: "Zarządzaj subskrypcją",

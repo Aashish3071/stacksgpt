@@ -535,6 +535,17 @@ export const builderEs: Builder = {
     tooShort: "Escriba un poco más para que podamos ayudarle.",
     tooMany: "Ha enviado varios mensajes en la última hora. Espere un poco o escriba a {email}.",
   },
+  upgrade: {
+    title: "Elija un sitio para {plan}",
+    lead: "Los planes son por sitio. Elija el sitio que quiere pasar a {plan}.",
+    current: "Ahora en {plan}",
+    already: "Ya está en {plan}",
+    untitled: "Sitio sin nombre",
+    readyTitle: "Su sitio está listo",
+    readyText: "Continúe al pago para pasarlo a {plan}.",
+    readyButton: "Continuar al pago",
+    later: "Más tarde",
+  },
   billing: {
     metaTitle: "Gestionar suscripción",
     title: "Gestionar suscripción",

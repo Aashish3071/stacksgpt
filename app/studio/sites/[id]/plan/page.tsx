@@ -7,6 +7,7 @@ import { StudioHeader } from "@/components/studio/StudioHeader";
 import { Icon } from "@/components/ui/Icon";
 import { CONTACT_EMAIL } from "@/app/site";
 import { requireUser } from "@/lib/auth";
+import { intentQuery, parseIntent } from "@/lib/billing/intent";
 import { checkoutFor, checkoutTesting, paddle } from "@/lib/billing/config";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { currencyFor, FOUNDING_SPOTS, monthStart, PLANS, PRICES, type Plan, type PlanId } from "@/lib/plans";
@@ -36,10 +37,13 @@ function features(plan: Plan): [Feature, boolean][] {
   ];
 }
 
-export default async function PlanPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ paid?: string }> }) {
+export default async function PlanPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ paid?: string; plan?: string; interval?: string; checkout?: string }> }) {
   const { id } = await params;
-  const { paid } = await searchParams;
-  const user = await requireUser(`/studio/sites/${id}/plan`);
+  const query = await searchParams;
+  const { paid } = query;
+  // From the pricing page: open the checkout for the plan chosen there.
+  const intent = parseIntent(query.plan, query.interval);
+  const user = await requireUser(`/studio/sites/${id}/plan${intent ? `?${intentQuery(intent)}&checkout=1` : ""}`);
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
   const [{ b, locale }, used] = await Promise.all([getBuilder(), editsThisMonth(site.id)]);
@@ -130,6 +134,8 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
                 yearly: foundingOpen ? paddle.foundingDiscountIds.yearly ?? null : null,
               }}
               customerId={site.paddleCustomerId}
+              initialInterval={intent?.interval ?? "monthly"}
+              autoOpen={intent && query.checkout === "1" && !paid ? intent.plan : null}
             />
             <p>
               <Link href="/pricing">{t.seePlans}</Link>
