@@ -45,3 +45,6 @@ export function priceMap(): PriceMap {
   }
   return out;
 }
+
+/** Where Paddle lists the addresses its webhooks come from. */
+export const ipsUrl = `${apiBase}/ips`;

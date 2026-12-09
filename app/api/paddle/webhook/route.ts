@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { paddle, priceMap } from "@/lib/billing/config";
 import { planUpdate, verifySignature, type SubscriptionData } from "@/lib/billing/events";
+import { callerIp, paddleIps } from "@/lib/billing/ips";
 import { applyPlanUpdate } from "@/lib/sites/store";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,13 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(request: Request) {
   if (!paddle.webhookSecret) return NextResponse.json({ error: "not configured" }, { status: 503 });
+  // Only Paddle's own servers may call this (their list comes from Paddle's /ips endpoint).
+  const allowed = await paddleIps();
+  const ip = callerIp(request.headers);
+  if (allowed && (!ip || !allowed.has(ip))) {
+    console.warn(`Paddle webhook from ${ip ?? "unknown"} rejected: not a Paddle address.`);
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
   const raw = await request.text();
   if (!verifySignature(request.headers.get("paddle-signature"), raw, paddle.webhookSecret)) {
     return NextResponse.json({ error: "bad signature" }, { status: 401 });

@@ -9,7 +9,7 @@ type Interval = "monthly" | "yearly";
 
 type PaddleGlobal = {
   Environment: { set: (env: string) => void };
-  Initialize: (opts: { token: string }) => void;
+  Initialize: (opts: { token: string; pwCustomer?: { id: string } }) => void;
   Checkout: { open: (opts: Record<string, unknown>) => void };
 };
 
@@ -22,14 +22,15 @@ declare global {
 let loading: Promise<PaddleGlobal> | null = null;
 
 /** Loads Paddle.js once and initialises it. */
-function loadPaddle(environment: string, token: string): Promise<PaddleGlobal> {
+function loadPaddle(environment: string, token: string, customerId: string | null): Promise<PaddleGlobal> {
   if (loading) return loading;
   loading = new Promise((resolve, reject) => {
     const ready = () => {
       const P = window.Paddle;
       if (!P) return reject(new Error("Paddle.js missing"));
       if (environment === "sandbox") P.Environment.set("sandbox");
-      P.Initialize({ token });
+      // pwCustomer (the Paddle customer id, ctm_…) lets Paddle Retain recognise the owner.
+      P.Initialize({ token, ...(customerId ? { pwCustomer: { id: customerId } } : {}) });
       resolve(P);
     };
     if (window.Paddle) return ready();
@@ -64,6 +65,7 @@ export function PlanCheckout({
   environment,
   clientToken,
   discountId,
+  customerId,
 }: {
   siteId: string;
   userId: string;
@@ -75,6 +77,8 @@ export function PlanCheckout({
   environment: string;
   clientToken: string;
   discountId: string | null;
+  /** The site's Paddle customer id (ctm_…), once it has paid. */
+  customerId: string | null;
 }) {
   const { t: all, locale } = useI18n();
   const t = all.plan;
@@ -91,7 +95,7 @@ export function PlanCheckout({
         setNote(result.ok ? { ok: true, text: t.changed } : { ok: false, text: t.checkoutFailed });
         return;
       }
-      const P = await loadPaddle(environment, clientToken);
+      const P = await loadPaddle(environment, clientToken, customerId);
       P.Checkout.open({
         items: [{ priceId: prices[plan][interval], quantity: 1 }],
         customer: { email },

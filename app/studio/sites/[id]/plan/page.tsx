@@ -125,6 +125,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
               environment={paddle.environment}
               clientToken={paddle.clientToken!}
               discountId={foundingOpen ? paddle.foundingDiscountId! : null}
+              customerId={site.paddleCustomerId}
             />
             <p>
               <Link href="/pricing">{t.seePlans}</Link>
