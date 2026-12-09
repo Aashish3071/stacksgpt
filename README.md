@@ -112,12 +112,12 @@ without them the page falls back to an upgrade email.
 | `PADDLE_API_KEY` | API key with subscription write and customer portal access (plan switches and the billing portal) |
 | `PADDLE_WEBHOOK_SECRET` | Secret of the notification destination below (`pdl_ntfset_…`) |
 | `PADDLE_PRICE_STARTER_MONTHLY`, `PADDLE_PRICE_STARTER_YEARLY`, `PADDLE_PRICE_PRO_MONTHLY`, `PADDLE_PRICE_PRO_YEARLY` | Price ids (`pri_…`) |
-| `PADDLE_FOUNDING_DISCOUNT_ID` | Optional: discount (`dsc_…`) for the founding offer, applied while fewer than 10 sites are on a paid plan |
+| `PADDLE_FOUNDING_DISCOUNT_ID`, `PADDLE_FOUNDING_DISCOUNT_ID_YEARLY` | Optional: discounts (`dsc_…`) for the founding offer on monthly and yearly prices, applied while fewer than 10 sites are on a paid plan |
 
 Setup in the Paddle dashboard (sandbox first, then the same in live):
 
 1. Catalog: product "StacksGPT Starter" with a monthly price (USD 15, overrides EUR 15 and GBP 13) and a yearly price (150 / 150 / 130); product "StacksGPT Pro" with 29 / 29 / 25 monthly and 290 / 290 / 250 yearly. Tax category "Standard digital goods", prices tax-inclusive where Paddle allows.
-2. Discount for the founding offer: 50%, recurring, limited to 12 billing periods for monthly (1 for yearly) or the closest Paddle allows.
+2. Founding offer, two discounts (a recurring limit counts billing periods): 50%, recurring for 12 periods, restricted to the two monthly prices; and 50%, recurring for 1 period, restricted to the two yearly prices.
 3. Notifications: a destination at `https://app.stacksgpt.com/api/paddle/webhook` for the `subscription.*` events.
 4. Checkout settings: default payment link `https://app.stacksgpt.com/studio`, and `app.stacksgpt.com` approved as a domain (live accounts).
 

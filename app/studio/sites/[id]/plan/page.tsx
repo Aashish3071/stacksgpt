@@ -56,7 +56,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   // With a subscription the owner can switch to the other paid plan (or interval); otherwise only upgrades show.
   const offers = (["starter", "pro"] as const).filter((p) => (subscribed ? true : PLANS[p].editsPerMonth > plan.editsPerMonth));
   const higher = offers.filter((p) => PLANS[p].editsPerMonth > plan.editsPerMonth);
-  const foundingOpen = checkoutEnabled && !subscribed && paddle.foundingDiscountId
+  const foundingOpen = checkoutEnabled && !subscribed && (paddle.foundingDiscountIds.monthly || paddle.foundingDiscountIds.yearly)
     ? await paidSiteCount().then((n) => n < FOUNDING_SPOTS).catch(() => false)
     : false;
   const address = site.slug ? siteAddress(site.slug) : null;
@@ -124,7 +124,10 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
               hasPortal={Boolean(site.paddleCustomerId && paddle.apiKey)}
               environment={paddle.environment}
               clientToken={paddle.clientToken!}
-              discountId={foundingOpen ? paddle.foundingDiscountId! : null}
+              discountIds={{
+                monthly: foundingOpen ? paddle.foundingDiscountIds.monthly ?? null : null,
+                yearly: foundingOpen ? paddle.foundingDiscountIds.yearly ?? null : null,
+              }}
               customerId={site.paddleCustomerId}
             />
             <p>

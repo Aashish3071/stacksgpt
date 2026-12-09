@@ -19,8 +19,15 @@ export const paddle = {
   clientToken: read("NEXT_PUBLIC_PADDLE_CLIENT_TOKEN"),
   apiKey: read("PADDLE_API_KEY"),
   webhookSecret: read("PADDLE_WEBHOOK_SECRET"),
-  /** Discount for the founding offer (50% off the first year), set up in Paddle. */
-  foundingDiscountId: read("PADDLE_FOUNDING_DISCOUNT_ID"),
+  /**
+   * Discounts for the founding offer (50% off the first year), set up in Paddle.
+   * Two, because a discount's recurring limit counts billing periods: 12 for
+   * monthly prices, 1 for yearly ones (12 would mean 12 years).
+   */
+  foundingDiscountIds: {
+    monthly: read("PADDLE_FOUNDING_DISCOUNT_ID"),
+    yearly: read("PADDLE_FOUNDING_DISCOUNT_ID_YEARLY"),
+  } satisfies Record<Interval, string | undefined>,
   prices: {
     starter: { monthly: read("PADDLE_PRICE_STARTER_MONTHLY"), yearly: read("PADDLE_PRICE_STARTER_YEARLY") },
     pro: { monthly: read("PADDLE_PRICE_PRO_MONTHLY"), yearly: read("PADDLE_PRICE_PRO_YEARLY") },

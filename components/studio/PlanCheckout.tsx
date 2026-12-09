@@ -64,7 +64,7 @@ export function PlanCheckout({
   hasPortal,
   environment,
   clientToken,
-  discountId,
+  discountIds,
   customerId,
 }: {
   siteId: string;
@@ -76,7 +76,8 @@ export function PlanCheckout({
   hasPortal: boolean;
   environment: string;
   clientToken: string;
-  discountId: string | null;
+  /** Founding-offer discount per billing interval, when the offer is open. */
+  discountIds: Record<Interval, string | null>;
   /** The site's Paddle customer id (ctm_…), once it has paid. */
   customerId: string | null;
 }) {
@@ -100,7 +101,7 @@ export function PlanCheckout({
         items: [{ priceId: prices[plan][interval], quantity: 1 }],
         customer: { email },
         customData: { siteId, userId },
-        ...(discountId ? { discountId } : {}),
+        ...(discountIds[interval] ? { discountId: discountIds[interval] } : {}),
         settings: {
           displayMode: "overlay",
           theme: "light",
@@ -142,7 +143,7 @@ export function PlanCheckout({
               </button>
             ))}
           </div>
-          {discountId && !subscribed && <p className="st-plan-founding">{t.founding}</p>}
+          {discountIds[interval] && !subscribed && <p className="st-plan-founding">{t.founding}</p>}
         </>
       )}
       {hasPortal && (
