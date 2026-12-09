@@ -48,6 +48,10 @@ export const env = {
   // Newer Blob stores have no token: the app signs in with Vercel's OIDC
   // token (set per request on Vercel) and this store id.
   blobStoreId: read("BLOB_STORE_ID"),
+  // Twilio Verify sends the listing-ownership code by text or phone call.
+  twilioAccountSid: read("TWILIO_ACCOUNT_SID"),
+  twilioAuthToken: read("TWILIO_AUTH_TOKEN"),
+  twilioVerifyServiceSid: read("TWILIO_VERIFY_SERVICE_SID"),
   isProduction: process.env.NODE_ENV === "production",
   // Accounts that may use the model lab (/studio/lab), comma-separated emails.
   labEmails: (read("LAB_EMAILS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean),
@@ -97,3 +101,16 @@ export function requireEnv(value: string | undefined, name: string): string {
  * switches them off.
  */
 export const aiImagesEnabled = aiFake || Boolean(read("FREEMODEL_API_KEY") && (blobToken() || read("BLOB_STORE_ID"))) && read("FREEMODEL_IMAGES") !== "off";
+
+/**
+ * Codes to the listing's phone go through Twilio Verify. In development
+ * without Twilio the code is printed in the server log instead.
+ */
+export const phoneVerifyEnabled = Boolean(env.twilioAccountSid && env.twilioAuthToken && env.twilioVerifyServiceSid);
+
+/**
+ * Publishing needs a verified listing, except for demo listings in
+ * development. SKIP_LISTING_VERIFICATION=1 turns the check off outside
+ * production, for local testing.
+ */
+export const listingVerificationRequired = env.isProduction || read("SKIP_LISTING_VERIFICATION") !== "1";

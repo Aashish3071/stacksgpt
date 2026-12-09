@@ -191,3 +191,42 @@ export const enquiry = pgTable(
   },
   (t) => [index("enquiry_site_idx").on(t.siteId, t.createdAt), index("enquiry_ip_idx").on(t.ipHash, t.createdAt)],
 );
+
+/**
+ * Proof that an account runs the business behind a Google listing. A site
+ * can only be published once its owner has verified its place: by a code
+ * sent to the phone number on the listing, by a code emailed to an address
+ * at the listing's website domain, or by hand (support). One row per
+ * account and place, so a verified owner can build several sites for it.
+ *
+ * The listing's phone number is Places content and is not stored: it is
+ * read live when a code is sent or checked. `target` is the email address
+ * the owner typed, or "phone".
+ */
+export const listingClaim = pgTable(
+  "listing_claim",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    placeId: text("place_id").notNull(),
+    /** How the latest code was sent: "sms" | "call" | "email". */
+    channel: text("channel"),
+    target: text("target"),
+    /** Hash of the latest code we made ourselves (email, or phone in development). Null when Twilio holds the code. */
+    codeHash: text("code_hash"),
+    codeExpiresAt: timestamp("code_expires_at", { withTimezone: true }),
+    /** Wrong guesses against the latest code. */
+    attempts: integer("attempts").notNull().default(0),
+    /** Codes sent on `sentDay` (UTC), to cap cost and abuse. */
+    sentDay: date("sent_day"),
+    sentCount: integer("sent_count").notNull().default(0),
+    /** "sms" | "call" | "email" | "account_email" | "manual". */
+    verifiedMethod: text("verified_method"),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("listing_claim_user_place_idx").on(t.userId, t.placeId), index("listing_claim_place_idx").on(t.placeId)],
+);

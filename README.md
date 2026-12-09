@@ -130,6 +130,7 @@ cannot reserve capacity.
 | `STACKS_DAILY_PLACES_PHOTO_LIMIT` | 5,000 photo requests |
 | `STACKS_DAILY_EMAIL_LIMIT` | 300 send attempts |
 | `STACKS_DAILY_UPLOAD_LIMIT` | 300 upload tokens |
+| `STACKS_DAILY_PHONE_VERIFY_LIMIT` | 100 ownership codes by text or call |
 
 Size limits using provider prices and expected traffic. These counters measure
 requests or tokens issued for uploads. AI billing can vary by model and token

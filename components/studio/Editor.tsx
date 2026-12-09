@@ -83,6 +83,14 @@ export function Editor(props: Props) {
   const [live, setLive] = useState<PublishState | null>(props.initialLive);
   const [view, setView] = useState<"edit" | "preview">("edit");
   const [publishOpen, setPublishOpen] = useState(false);
+  // Back from confirming ownership (?publish=1): reopen publishing.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("publish") !== "1") return;
+    setPublishOpen(true);
+    url.searchParams.delete("publish");
+    window.history.replaceState(null, "", url);
+  }, []);
   const [aiWorking, setAiWorking] = useState(false);
   const [flash, setFlash] = useState(0);
   const { t: all, msg } = useI18n();

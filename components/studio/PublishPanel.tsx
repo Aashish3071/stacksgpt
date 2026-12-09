@@ -32,6 +32,7 @@ export function PublishPanel(props: Props) {
   const [check, setCheck] = useState<Check>({ kind: "idle" });
   const [busy, setBusy] = useState<"publish" | "offline" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [needsVerify, setNeedsVerify] = useState(false);
   const [justPublished, setJustPublished] = useState(false);
   const [copied, setCopied] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -80,6 +81,10 @@ export function PublishPanel(props: Props) {
       }
       const result = await publishAction(siteId, address);
       if (!result.ok) {
+        if (result.needsVerification) {
+          setNeedsVerify(true);
+          return;
+        }
         setError(msg(result.message));
         return;
       }
@@ -165,6 +170,15 @@ export function PublishPanel(props: Props) {
               </p>
             )}
 
+            {needsVerify && (
+              <div className="pub-changes" role="alert">
+                <Icon name="info" size={15} />
+                <span>
+                  {t.needsVerify}{" "}
+                  <a href={`/studio/sites/${siteId}/verify`}>{t.verifyButton}</a>
+                </span>
+              </div>
+            )}
             {error && (
               <p className="pub-error" role="alert">
                 {error}
@@ -222,6 +236,15 @@ export function PublishPanel(props: Props) {
               )}
               {check.kind === "bad" && check.message}
             </p>
+            {needsVerify && (
+              <div className="pub-changes" role="alert">
+                <Icon name="info" size={15} />
+                <span>
+                  {t.needsVerify}{" "}
+                  <a href={`/studio/sites/${siteId}/verify`}>{t.verifyButton}</a>
+                </span>
+              </div>
+            )}
             {error && (
               <p className="pub-error" role="alert">
                 {error}

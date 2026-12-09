@@ -57,6 +57,13 @@
       "when": 1796751880990,
       "tag": "0007_site_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796813763935,
+      "tag": "0008_listing_claims",
+      "breakpoints": true
     }
   ]
 }
