@@ -135,6 +135,7 @@ export const pt: Messages = {
     menu: "Menu da conta",
     editProfile: "Editar perfil",
     help: "Pedir ajuda",
+    subscription: "Gerir subscrição",
   },
 
   signIn: {

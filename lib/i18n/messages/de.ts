@@ -135,6 +135,7 @@ export const de: Messages = {
     menu: "Kontomenü",
     editProfile: "Profil bearbeiten",
     help: "Hilfe erhalten",
+    subscription: "Abo verwalten",
   },
 
   signIn: {

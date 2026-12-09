@@ -139,6 +139,7 @@ export const en = {
     menu: "Account menu",
     editProfile: "Edit profile",
     help: "Get help",
+    subscription: "Manage subscription",
   },
 
   signIn: {
