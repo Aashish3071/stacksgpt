@@ -26,12 +26,18 @@ export type Plan = {
   stats: boolean;
   /** Help requests are answered first. */
   prioritySupport: boolean;
+  /** Forms the owner designs (any number), on top of the contact form. */
+  forms: boolean;
+  /** Customers book appointments themselves on the website. */
+  bookings: boolean;
+  /** Quotes and invoices, sent by email with a link (any number). */
+  invoices: boolean;
 };
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false },
-  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false },
-  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true },
+  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false, forms: false, bookings: false, invoices: false },
+  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false, forms: true, bookings: true, invoices: true },
+  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true, forms: true, bookings: true, invoices: true },
 };
 
 export const CURRENCIES = ["USD", "EUR", "GBP"] as const;

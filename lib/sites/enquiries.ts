@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
 import { activePlan } from "@/lib/plans";
 import { env } from "@/lib/env";
+import { isLeadStatus, LEAD_SOURCES, type LeadSource, type LeadStatus } from "@/lib/tools/leads";
 
 /**
  * Enquiries visitors send from a published site's form. The owner reads
@@ -21,7 +22,22 @@ export type EnquiryInput = z.infer<typeof EnquirySchema>;
 /** One sender may send this many enquiries to one site in an hour. */
 export const HOURLY_ENQUIRY_LIMIT = 5;
 
-export type EnquiryRecord = { id: string; name: string; contact: string; message: string; read: boolean; createdAt: Date };
+export type EnquiryRecord = {
+  id: string;
+  name: string;
+  contact: string;
+  message: string;
+  read: boolean;
+  createdAt: Date;
+  /** Lead tracking (lib/tools/leads.ts). */
+  status: LeadStatus;
+  note: string;
+  source: LeadSource;
+  formId: string | null;
+  fields: { label: string; value: string }[] | null;
+};
+
+export type LeadExtras = { source?: LeadSource; formId?: string; fields?: { label: string; value: string }[] };
 
 export async function recentEnquiries(siteId: string, ipHash: string): Promise<number> {
   const since = new Date(Date.now() - 60 * 60 * 1000);
@@ -32,10 +48,29 @@ export async function recentEnquiries(siteId: string, ipHash: string): Promise<n
   return row?.n ?? 0;
 }
 
-export async function addEnquiry(siteId: string, input: EnquiryInput, ipHash: string): Promise<void> {
+/** Saves a lead and returns its id. */
+export async function addEnquiry(siteId: string, input: EnquiryInput, ipHash: string, extras: LeadExtras = {}): Promise<string> {
+  const id = `enq_${randomBytes(9).toString("base64url")}`;
   await getDb()
     .insert(schema.enquiry)
-    .values({ id: `enq_${randomBytes(9).toString("base64url")}`, siteId, ...input, ipHash });
+    .values({ id, siteId, ...input, ipHash, source: extras.source ?? "contact", formId: extras.formId ?? null, fields: extras.fields ?? null });
+  return id;
+}
+
+function toLead(r: typeof schema.enquiry.$inferSelect): EnquiryRecord {
+  return {
+    id: r.id,
+    name: r.name,
+    contact: r.contact,
+    message: r.message,
+    read: Boolean(r.readAt),
+    createdAt: r.createdAt,
+    status: isLeadStatus(r.status) ? r.status : "new",
+    note: r.note,
+    source: (LEAD_SOURCES as readonly string[]).includes(r.source) ? (r.source as LeadSource) : "contact",
+    formId: r.formId,
+    fields: Array.isArray(r.fields) ? (r.fields as { label: string; value: string }[]) : null,
+  };
 }
 
 export async function listEnquiries(siteId: string, limit = 200): Promise<EnquiryRecord[]> {
@@ -45,7 +80,33 @@ export async function listEnquiries(siteId: string, limit = 200): Promise<Enquir
     .where(eq(schema.enquiry.siteId, siteId))
     .orderBy(desc(schema.enquiry.createdAt))
     .limit(limit);
-  return rows.map((r) => ({ id: r.id, name: r.name, contact: r.contact, message: r.message, read: Boolean(r.readAt), createdAt: r.createdAt }));
+  return rows.map(toLead);
+}
+
+/** Moves a lead along, or changes the owner's note on it. */
+export async function updateLead(siteId: string, id: string, change: { status?: LeadStatus; note?: string }): Promise<boolean> {
+  const set: Partial<typeof schema.enquiry.$inferInsert> = { updatedAt: new Date() };
+  if (change.status) set.status = change.status;
+  if (change.note !== undefined) set.note = change.note.slice(0, 2000);
+  const rows = await getDb()
+    .update(schema.enquiry)
+    .set(set)
+    .where(and(eq(schema.enquiry.siteId, siteId), eq(schema.enquiry.id, id)))
+    .returning({ id: schema.enquiry.id });
+  return rows.length > 0;
+}
+
+export async function getLead(siteId: string, id: string): Promise<EnquiryRecord | null> {
+  const [row] = await getDb()
+    .select()
+    .from(schema.enquiry)
+    .where(and(eq(schema.enquiry.siteId, siteId), eq(schema.enquiry.id, id)))
+    .limit(1);
+  return row ? toLead(row) : null;
+}
+
+export async function deleteLead(siteId: string, id: string): Promise<void> {
+  await getDb().delete(schema.enquiry).where(and(eq(schema.enquiry.siteId, siteId), eq(schema.enquiry.id, id)));
 }
 
 export async function markEnquiriesRead(siteId: string): Promise<void> {
@@ -97,18 +158,18 @@ function esc(text: string): string {
 }
 
 /** Emails one enquiry to the owner. Logs instead when Resend is not set up. */
-export async function sendEnquiryEmail(to: string, business: string, siteId: string, input: EnquiryInput): Promise<void> {
+export async function sendEnquiryEmail(to: string, business: string, siteId: string, input: EnquiryInput, what = "enquiry"): Promise<void> {
   const link = `${env.appUrl}/studio/sites/${siteId}/enquiries`;
   const replyTo = z.email().safeParse(input.contact).success ? input.contact : undefined;
-  const subject = `New enquiry for ${business} from ${input.name}`.slice(0, 150);
-  const text = `${input.name} (${input.contact}) wrote:\n\n${input.message}\n\nSee all enquiries: ${link}\n\nTo stop these emails, switch them off on that page.`;
+  const subject = `New ${what} for ${business} from ${input.name}`.slice(0, 150);
+  const text = `${input.name} (${input.contact}) wrote:\n\n${input.message}\n\nSee all leads: ${link}\n\nTo stop these emails, switch them off on that page.`;
   const html = `<!doctype html><html><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
 <table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #dedbe7;border-radius:12px"><tr><td style="padding:28px">
 <p style="margin:0 0 16px;font-weight:700">StacksGPT</p>
-<h1 style="margin:0 0 6px;font-size:20px">New enquiry for ${esc(business)}</h1>
+<h1 style="margin:0 0 6px;font-size:20px">New ${esc(what)} for ${esc(business)}</h1>
 <p style="margin:0 0 18px;color:#474257">From <b>${esc(input.name)}</b>, ${esc(input.contact)}</p>
 <p style="margin:0 0 22px;padding:14px 16px;background:#f5f3fb;border-radius:8px;white-space:pre-wrap;line-height:1.5">${esc(input.message)}</p>
-<a href="${esc(link)}" style="display:inline-block;padding:11px 20px;background:#5740b3;color:#fff;text-decoration:none;border-radius:8px;font-weight:600">See all enquiries</a>
+<a href="${esc(link)}" style="display:inline-block;padding:11px 20px;background:#5740b3;color:#fff;text-decoration:none;border-radius:8px;font-weight:600">See all leads</a>
 <p style="margin:20px 0 0;font-size:12px;color:#666071">To stop these emails, switch them off on the enquiries page.</p>
 </td></tr></table></body></html>`;
   if (!env.resendApiKey) {

@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { boolean, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 /* ---------- Authentication (shape required by better-auth) ---------- */
@@ -192,9 +193,134 @@ export const enquiry = pgTable(
     message: text("message").notNull(),
     ipHash: text("ip_hash").notNull(),
     readAt: timestamp("read_at", { withTimezone: true }),
+    /** Lead tracking: "new" | "contacted" | "quoted" | "won" | "lost" (lib/tools/leads.ts). */
+    status: text("status").notNull().default("new"),
+    /** The owner's private note about this lead. */
+    note: text("note").notNull().default(""),
+    /** Where it came from: "contact" (the enquiry form), "form", "booking" or "manual" (added by the owner). */
+    source: text("source").notNull().default("contact"),
+    /** The owner's form it was sent with, when source is "form". */
+    formId: text("form_id"),
+    /** A form's answers, in order: [{ label, value }]. */
+    fields: jsonb("fields"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("enquiry_site_idx").on(t.siteId, t.createdAt), index("enquiry_ip_idx").on(t.ipHash, t.createdAt)],
+);
+
+/* ---------- Business tools: forms, bookings, quotes and invoices ---------- */
+
+/**
+ * A form the owner designed (quote request, booking request, sign-up…).
+ * It shows on the website where the AI placed <sg-form id="…">, and on its
+ * own page at /forms/{id}. Answers arrive as leads (enquiry rows).
+ */
+export const siteForm = pgTable(
+  "site_form",
+  {
+    id: text("id").primaryKey(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    intro: text("intro").notNull().default(""),
+    /** [{ id, label, type, required, options }] (lib/tools/forms.ts). */
+    fields: jsonb("fields").notNull(),
+    button: text("button").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("site_form_site_idx").on(t.siteId)],
+);
+
+/**
+ * Settings of a site's business tools, one row per site: online booking
+ * (services, weekly hours, time zone) and invoicing (currency, tax, payment
+ * details). Each is validated with zod in lib/tools.
+ */
+export const siteTools = pgTable("site_tools", {
+  siteId: text("site_id")
+    .primaryKey()
+    .references(() => site.id, { onDelete: "cascade" }),
+  booking: jsonb("booking"),
+  invoicing: jsonb("invoicing"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** An appointment a customer booked on the website (or the owner added). */
+export const booking = pgTable(
+  "booking",
+  {
+    id: text("id").primaryKey(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "cascade" }),
+    service: text("service").notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    name: text("name").notNull(),
+    contact: text("contact").notNull(),
+    note: text("note").notNull().default(""),
+    /** "confirmed" | "cancelled". */
+    status: text("status").notNull().default("confirmed"),
+    /** The lead this booking made. */
+    leadId: text("lead_id"),
+    ipHash: text("ip_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("booking_site_idx").on(t.siteId, t.startsAt),
+    // Two confirmed bookings can't start at the same time.
+    uniqueIndex("booking_slot_idx").on(t.siteId, t.startsAt).where(sql`status = 'confirmed'`),
+  ],
+);
+
+/**
+ * A quote or an invoice. Customers open it at /doc/{token} on the business's
+ * website, where they can accept a quote. Amounts are in minor units
+ * (cents); `items` is [{ description, quantity, unitCents }].
+ */
+export const businessDoc = pgTable(
+  "business_doc",
+  {
+    id: text("id").primaryKey(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "cascade" }),
+    /** "quote" | "invoice". */
+    kind: text("kind").notNull(),
+    /** Counts up per site and kind: Q-0001, INV-0001. */
+    number: integer("number").notNull(),
+    /** "draft" | "sent" | "accepted" | "declined" | "paid" | "void". */
+    status: text("status").notNull().default("draft"),
+    /** Secret part of the customer's link. */
+    token: text("token").notNull(),
+    customerName: text("customer_name").notNull().default(""),
+    customerEmail: text("customer_email").notNull().default(""),
+    customerAddress: text("customer_address").notNull().default(""),
+    items: jsonb("items").notNull(),
+    /** Tax in basis points: 2000 is 20%. */
+    taxBp: integer("tax_bp").notNull().default(0),
+    currency: text("currency").notNull(),
+    notes: text("notes").notNull().default(""),
+    issuedOn: date("issued_on").notNull(),
+    /** Invoice: pay by. Quote: valid until. */
+    dueOn: date("due_on"),
+    leadId: text("lead_id"),
+    /** The quote an invoice was made from. */
+    fromId: text("from_id"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("business_doc_site_idx").on(t.siteId, t.createdAt),
+    uniqueIndex("business_doc_number_idx").on(t.siteId, t.kind, t.number),
+    uniqueIndex("business_doc_token_idx").on(t.token),
+  ],
 );
 
 /**
