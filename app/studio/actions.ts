@@ -5,7 +5,8 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
-import { aiCopyEnabled, aiImagesEnabled, placesDemoMode } from "@/lib/env";
+import { aiCopyEnabled, aiImagesEnabled, listingVerificationRequired, placesDemoMode } from "@/lib/env";
+import { ERR, isListingVerified, verifyByAccountEmail } from "@/lib/ownership/server";
 import { imageBrief, kindOf, makeImage, placeNewPhotos, wantsImage } from "@/lib/sites/images";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
@@ -268,7 +269,7 @@ export async function renameSiteAction(id: string, name: string): Promise<{ ok: 
 /* ---------- Publishing ---------- */
 
 export type PublishState = { slug: string; url: string; publishedAt: string; content: SiteContent; category: CategoryId };
-export type PublishActionResult = { ok: true; state: PublishState } | { ok: false; message: string };
+export type PublishActionResult = { ok: true; state: PublishState } | { ok: false; message: string; needsVerification?: boolean };
 
 export async function checkSlugAction(siteId: string, slug: string): Promise<{ ok: boolean; message?: string }> {
   await requireUser();
@@ -302,6 +303,16 @@ export async function publishAction(siteId: string, slug: string): Promise<Publi
   const problem = slugProblem(clean);
   if (problem) return { ok: false, message: problem };
   if (await slugTaken(clean, siteId)) return { ok: false, message: "That address is already taken. Try adding your area." };
+
+  // Only someone who runs the business on the listing may put a site for it online.
+  const owned = await getOwnedSite(user.id, siteId);
+  if (!owned) return { ok: false, message: "This website could not be found." };
+  if (listingVerificationRequired && !(await isListingVerified(user.id, owned.placeId))) {
+    const place = await getPlace(owned.placeId).catch(() => null);
+    if (!place || !(await verifyByAccountEmail(user, place))) {
+      return { ok: false, message: ERR.needed, needsVerification: true };
+    }
+  }
 
   const result = await publishSite(user.id, siteId, clean);
   if (!result.ok) {

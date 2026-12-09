@@ -6,8 +6,10 @@ import { PRICING } from "@/lib/i18n/pricing";
 import { getLocale } from "@/lib/i18n/server";
 import { currencyFor, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
 import { paidSiteCount } from "@/lib/sites/store";
-import { checkoutOpen } from "@/lib/billing/config";
+import { getCurrentUser } from "@/lib/auth";
+import { checkoutFor, checkoutOpen, checkoutTesting } from "@/lib/billing/config";
 import { env } from "@/lib/env";
+import { upgradePath, type Interval, type PaidPlan } from "@/lib/billing/intent";
 import { CONTACT_EMAIL, SITE_NAME, siteUrl } from "../site";
 import "./pricing.css";
 
@@ -40,10 +42,16 @@ export default async function PricingPage() {
     style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0,
   });
   const left = await foundingLeft();
-  // With checkout on, a paid plan is chosen per website from the Studio (sign-in first if needed).
-  const ask = (name: string) =>
-    checkoutOpen ? (
-      <a className="pricing-action" href={`${env.appUrl}/studio`}>{copy.choose.replace("{plan}", name)}</a>
+  // While checkout is limited to testers, a signed-in tester sees the real buttons
+  // (on app.stacksgpt.com, where the sign-in cookie is); everyone else keeps the email button.
+  const tester = checkoutTesting && checkoutFor(await getCurrentUser().then((u) => u?.email).catch(() => null));
+  const buyable = checkoutOpen || tester;
+  // With checkout on, the button goes to the Studio's website picker (signing in or up first if
+  // needed), which opens the checkout for this plan; the yearly price links to the yearly checkout.
+  const buyHref = (plan: PaidPlan, interval: Interval) => `${env.appUrl}${upgradePath({ plan, interval })}`;
+  const ask = (plan: PaidPlan, name: string) =>
+    buyable ? (
+      <a className="pricing-action" href={buyHref(plan, "monthly")}>{copy.choose.replace("{plan}", name)}</a>
     ) : (
       <a className="pricing-action" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`StacksGPT ${name}`)}`}>{copy.ask}</a>
     );
@@ -52,6 +60,7 @@ export default async function PricingPage() {
       name: PLANS.free.name,
       monthly: 0,
       yearly: null as number | null,
+      paid: null as PaidPlan | null,
       features: copy.free,
       action: <Link className="pricing-action" href="/studio/new">{copy.start}</Link>,
     },
@@ -60,16 +69,18 @@ export default async function PricingPage() {
       monthly: PRICES.starter[currency].monthly,
       yearly: PRICES.starter[currency].yearly,
       features: copy.starter,
+      paid: "starter" as PaidPlan,
       featured: true,
       status: copy.popular,
-      action: ask(PLANS.starter.name),
+      action: ask("starter", PLANS.starter.name),
     },
     {
       name: PLANS.pro.name,
       monthly: PRICES.pro[currency].monthly,
       yearly: PRICES.pro[currency].yearly,
+      paid: "pro" as PaidPlan,
       features: copy.pro,
-      action: ask(PLANS.pro.name),
+      action: ask("pro", PLANS.pro.name),
     },
   ];
   const founding = left === null
@@ -100,7 +111,15 @@ export default async function PricingPage() {
                 </div>
                 <div className="pricing-rates">
                   <p><strong>{money.format(plan.monthly)}</strong>{plan.yearly !== null && <span> {copy.monthly}</span>}</p>
-                  {plan.yearly !== null && <p className="pricing-year">{copy.yearly.replace("{price}", money.format(plan.yearly))}</p>}
+                  {plan.yearly !== null && (
+                    <p className="pricing-year">
+                      {buyable && plan.paid ? (
+                        <a href={buyHref(plan.paid, "yearly")}>{copy.yearly.replace("{price}", money.format(plan.yearly))}</a>
+                      ) : (
+                        copy.yearly.replace("{price}", money.format(plan.yearly))
+                      )}
+                    </p>
+                  )}
                 </div>
                 <ul>
                   {plan.features.map((feature) => <li key={feature}>{feature}</li>)}
@@ -109,7 +128,7 @@ export default async function PricingPage() {
               </article>
             ))}
           </div>
-          <p className="pricing-note">{currency} · {checkoutOpen ? copy.vat : copy.forthcoming}</p>
+          <p className="pricing-note">{currency} · {buyable ? copy.vat : copy.forthcoming}</p>
         </section>
       </main>
       <MarketingFooter locale={locale} pricing />

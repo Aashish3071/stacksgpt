@@ -153,3 +153,5 @@
   .pricing-card ul { margin-bottom: 18px; }
   .pricing-card:not(:has(.pricing-action)) ul { margin-bottom: 0; }
 }
+.pricing-rates .pricing-year a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.pricing-rates .pricing-year a:hover { color: var(--ink, inherit); }
