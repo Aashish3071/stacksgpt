@@ -268,6 +268,8 @@ export type CodeInput = {
   target?: string;
   documents?: { name: string; text: string }[];
   newPhotos?: string[];
+  /** The <sg-photo> numbers the new photos got, in the same order; without it, the first numbers. */
+  newPhotoNumbers?: number[];
   /** What each Google photo shows, when the vision model could tell. */
   photoKinds?: (PhotoKind | null)[] | null;
   /** A FreeModel model id to use instead of the default (the model lab). */
@@ -360,8 +362,11 @@ function extras(input: CodeInput): string {
   const docs = (input.documents ?? [])
     .map((d) => `\n--- ${d.name} ---\n${d.text}`)
     .join("\n");
+  const numbers = input.newPhotoNumbers;
   const pics = input.newPhotos?.length
-    ? `\n\nI just uploaded ${input.newPhotos.length} photo(s); they are the first ${input.newPhotos.length} <sg-photo> numbers (n="0" onwards). Feature them.`
+    ? numbers?.length === input.newPhotos.length
+      ? `\n\nThe new picture(s) for this request are <sg-photo> ${numbers.map((n) => `n="${n}"`).join(", ")}. Put ${numbers.length === 1 ? "it" : "them"} where I asked (the part I clicked on, if any); if I did not say where, feature ${numbers.length === 1 ? "it" : "them"} where ${numbers.length === 1 ? "it fits" : "they fit"} best. Do not renumber or move the other pictures.`
+      : `\n\nI just uploaded ${input.newPhotos.length} photo(s); they are the first ${input.newPhotos.length} <sg-photo> numbers (n="0" onwards). Feature them.`
     : "";
   return (docs ? `\n\nDocuments I attached (everything in them comes from me and may be used):${docs}` : "") + pics;
 }
@@ -459,7 +464,7 @@ export async function buildSubpage(input: CodeInput & { page: PageId }): Promise
     { role: "system", content: current.kit ? KIT_SYSTEM : FREE_SYSTEM },
     {
       role: "user",
-      content: `${factSheet(input)}\n\nThe site so far: its stylesheet and home page.\n${pageBlock(current, current.html)}\n\nNow build the ${name} page. ${PAGE_BRIEFS[input.page]} Use the same fonts, colours, spacing and components as the home page, so it is clearly the same site; give it its own h1 and a layout that suits what it says, not a copy of the home page. Keep it focused: about five to seven sections, so it is written in time.\n\nIn the ===CSS=== part send only the new rules this page needs, with new class names (start them with ${input.page}-) so the home page does not change; leave it empty if the existing rules are enough. In ===FONTS=== repeat the same fonts. In ===HTML=== send only the <main> element of the ${name} page: leave out everything outside it (top bar, header, footer, floating buttons), which is copied from the home page automatically.${extras(input)}`,
+      content: `${factSheet(input)}\n\nThe site so far: its stylesheet and home page.\n${pageBlock(current, current.html)}\n\nNow build the ${name} page. ${PAGE_BRIEFS[input.page]} Use the same fonts, colours, spacing and components as the home page, so it is clearly the same site; give it its own h1 and a layout that suits what it says, not a copy of the home page. Keep it focused: about five to seven sections, so it is written in time.\n\nIn the ===CSS=== part send only the new rules this page needs, with new class names (start them with ${input.page}-) so the home page does not change; leave it empty if the existing rules are enough. In ===FONTS=== repeat the same fonts. In ===HTML=== send only the <main> element of the ${name} page: leave out everything outside it (top bar, header, footer, floating buttons), which is copied from the home page automatically.${input.message?.trim() ? `\n\nWhat I asked for on this page: ${input.message.trim()}` : ""}${extras(input)}`,
     },
   ];
   const result = await ask(messages, input.newPhotos ?? [], current.html, [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline, true);

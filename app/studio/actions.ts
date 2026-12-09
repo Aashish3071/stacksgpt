@@ -6,22 +6,25 @@ import { requireUser } from "@/lib/auth";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, aiImagesEnabled, placesDemoMode } from "@/lib/env";
-import { imageSubject, kindOf, makeImage, wantsImage } from "@/lib/sites/images";
+import { imageBrief, kindOf, makeImage, placeNewPhotos, wantsImage } from "@/lib/sites/images";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
 import { isAddressOnly } from "@/lib/places/kind";
 import { resolveInput } from "@/lib/places/resolve";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
-import { CATEGORY_IDS, MAX_OWNER_PHOTOS, SiteContentSchema, type CategoryId, type SiteContent } from "@/lib/sites/content";
+import { CATEGORY_IDS, extraEdits, MAX_OWNER_PHOTOS, SiteContentSchema, withExtraEdits, type CategoryId, type SiteContent } from "@/lib/sites/content";
 import { removeDomain } from "@/lib/domains/vercel";
 import { isLanguage, siteLanguage } from "@/lib/sites/languages";
 import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit, isTarget } from "@/lib/sites/chat";
 import { editPage } from "@/lib/sites/codegen";
-import { isPageId, isPageKey } from "@/lib/sites/pages";
-import { dispatch, isRunning, newJob, stepsFor } from "@/lib/sites/build-job";
+import { isPageId, isPageKey, type PageKey } from "@/lib/sites/pages";
+
+const PAGE_LABELS: Record<PageKey, string> = { home: "Home", services: "Services", about: "About", contact: "Contact" };
+import { dispatch, isRunning, newJob, pageTasksJob, stepsFor } from "@/lib/sites/build-job";
+import { splitRequest } from "@/lib/sites/requests";
 import { BRIEF_FIELDS } from "@/lib/sites/brief";
 import { readWebsite } from "@/lib/sites/website";
 import { changedParts } from "@/lib/sites/rules";
@@ -193,8 +196,8 @@ export async function saveSiteAction(id: string, content: unknown, category?: st
   // uploads, where they are checked; the browser's copy of them is ignored.
   const current = await getOwnedSite(user.id, String(id));
   if (!current) return { ok: false, message: "This website could not be found." };
-  const { code, photos, photoSource, logo, job } = current.content;
-  const next: SiteContent = { ...parsed.data, code, photos, photoSource, logo, job };
+  const { code, photos, photoSource, logo, job, pageEdits } = current.content;
+  const next: SiteContent = { ...parsed.data, code, photos, photoSource, logo, job, pageEdits };
   const saved = await updateSiteContent(user.id, id, next, cat);
   if (!saved) return { ok: false, message: "This website could not be found." };
   return { ok: true, savedAt: new Date().toISOString() };
@@ -316,7 +319,8 @@ async function chatInner(siteId: string, message: string, target?: string, files
   if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
     return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
   }
-  if ((await editsThisMonth(site.id)) >= site.plan.editsPerMonth) {
+  const editsUsed = (await editsThisMonth(site.id)) + extraEdits(site.content);
+  if (editsUsed >= site.plan.editsPerMonth) {
     return {
       ok: false,
       message: `You have used this month's ${site.plan.editsPerMonth} AI edits on the ${site.plan.name} plan. They reset on the 1st, or see the plans at stacksgpt.com/pricing for more.`,
@@ -337,22 +341,44 @@ async function chatInner(siteId: string, message: string, target?: string, files
   const known = new Set((site.content.photos ?? []).map((p) => p.url));
   const fresh = images.filter((url) => !known.has(url));
   const added: { url: string; alt?: string; ai?: boolean }[] = fresh.map((url) => ({ url }));
+  const clicked = typeof target === "string" && target.trim() ? target.slice(0, 800) : undefined;
+  const current: PageKey = isPageKey(page) ? page : "home";
+  // A message with work for other pages too: this page's part now, the rest
+  // in a background job (one page after another), so nothing asked is dropped.
+  const asked = site.content.code && typed && !isRunning(site.content.job) ? await splitRequest(typed, current) : { here: typed, others: [] };
+  // Each page a message changes uses one edit; this message is one. Pages past the plan's edits are left out.
+  const freeEdits = Math.max(0, site.plan.editsPerMonth - editsUsed - 1);
+  const pagesOnly = asked.others.length > 0 && !asked.here.trim() && images.length === 0;
+  const fits = Math.min(asked.others.length, freeEdits + (pagesOnly ? 1 : 0));
+  const split = { here: asked.here, others: asked.others.slice(0, fits) };
+  const overLimit = asked.others.slice(fits).map((o) => o.page);
+  const charged = Math.max(0, split.others.length - (pagesOnly ? 1 : 0));
+  const hereText = asked.others.length ? asked.here : typed;
   // "Make a picture of our reception": the image model makes it, within the guardrails.
-  if (aiImagesEnabled && images.length === 0 && wantsImage(typed)) {
-    const subject = imageSubject(typed);
-    // At most a minute, so the page change keeps most of its time.
+  let imageNote = "";
+  if (aiImagesEnabled && images.length === 0 && hereText && wantsImage(hereText)) {
+    // At most 80 seconds, so the page change keeps most of its time.
     const made = await Promise.race([
-      makeImage(site.id, place, site.category, site.content, subject).catch(() => null),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 60_000)),
+      imageBrief({ place, category: site.category, request: hereText, context: clicked })
+        .then((subject) => makeImage(site.id, place, site.category, site.content, subject))
+        .catch(() => null),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 80_000)),
     ]);
     if (made) {
-      added.unshift(made);
-      fresh.unshift(made.url);
+      added.push(made);
+      fresh.push(made.url);
+    } else {
+      imageNote = "\n\nThe new picture I asked for could not be made this time. Do not put another existing picture there instead; leave the pictures as they are, change only what else I asked for, and tell me in your reply that the picture could not be made and to try again.";
     }
   }
-  const withPhotos: SiteContent = added.length
-    ? { ...site.content, photos: [...added, ...(site.content.photos ?? [])].slice(0, MAX_OWNER_PHOTOS) }
-    : site.content;
+  // On AI-coded pages new pictures go at the end, so the pictures already on
+  // the pages keep their numbers. Older block sites show the first photo as the hero.
+  const placed = added.length && site.content.code ? placeNewPhotos(site.content, added) : null;
+  const withPhotos: SiteContent = placed
+    ? { ...site.content, photos: placed.photos.slice(0, MAX_OWNER_PHOTOS) }
+    : added.length
+      ? { ...site.content, photos: [...added, ...(site.content.photos ?? [])].slice(0, MAX_OWNER_PHOTOS) }
+      : site.content;
   const documents = (
     await Promise.all(
       attached.filter((a) => !isImage(a)).map(async (a) => {
@@ -365,34 +391,57 @@ async function chatInner(siteId: string, message: string, target?: string, files
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   if (withPhotos.code) {
     const ownerTexts = [...history.filter((m) => m.role === "user").map((m) => m.text), text, ...documents.map((d) => d.text)];
-    const coded = await editPage({
+    const job = split.others.length ? { ...pageTasksJob(split.others), ...(charged ? { charged } : {}) } : null;
+    const otherNames = split.others.map((o) => PAGE_LABELS[o.page]).join(" and ");
+    const laterNote = job
+      ? `\n\n(The rest of my message, for the ${otherNames} page${split.others.length > 1 ? "s" : ""}, is being done right after this, page by page. Do only the part for this page, and do not tell me the other pages need separate requests.)`
+      : overLimit.length
+        ? `\n\n(Do only the part of my message for this page. The part for the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""} will not be done now; do not say it was.)`
+        : "";
+    // Nothing for this page: only the other pages change.
+    const onlyOthers = asked.others.length > 0 && !asked.here.trim() && !fresh.length && !documents.length;
+    const coded = onlyOthers
+      ? null
+      : await editPage({
       place,
       category: site.category,
       content: withPhotos,
       ownerTexts,
       history,
-      message: text,
-      target: typeof target === "string" && target.trim() ? target.slice(0, 800) : undefined,
+      message: (asked.others.length ? asked.here || text : text) + imageNote + laterNote,
+      target: clicked,
       documents,
       newPhotos: fresh,
+      newPhotoNumbers: placed?.numbers,
       photoKinds: site.content.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category)),
       deadline: started + 265_000,
-      page: isPageKey(page) ? page : "home",
+      page: current,
     });
-    const next = coded.ok ? { ...withPhotos, code: coded.code } : fresh.length ? withPhotos : null;
+    const changedPage = coded?.ok ? { ...withPhotos, code: coded.code } : fresh.length ? withPhotos : null;
+    // The job is saved with this page's change and started after it, so the two never overwrite each other.
+    const next = job ? { ...withExtraEdits(changedPage ?? site.content, charged), job } : changedPage;
     if (next) await updateSiteContent(user.id, site.id, next);
+    const queued = job ? await dispatch({ userId: user.id, siteId: site.id, jobId: job.id, index: 0, attempt: 0 }) : false;
+    const pagesWord = `the ${otherNames} page${split.others.length > 1 ? "s" : ""}`;
+    const later = !job ? "" : queued ? `Next I am working on ${pagesWord}; you will see ${split.others.length > 1 ? "each one" : "it"} here when ready.` : `I could not start on ${pagesWord}. Please ask for ${split.others.length > 1 ? "them" : "it"} again in a moment.`;
+    // Page edits for pages that could not be started are not used.
+    if (job && !queued) await updateSiteContent(user.id, site.id, { ...withExtraEdits(next ?? site.content, -charged), job: { ...job, done: true } });
+    const limitNote = overLimit.length
+      ? `I did not change the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""}: each page a message changes uses one AI edit, and this month's ${site.plan.editsPerMonth} edits on the ${site.plan.name} plan are used up. They reset on the 1st, or see the plans at stacksgpt.com/pricing for more.`
+      : "";
+    const reply = [coded?.reply, later, limitNote].filter(Boolean).join("\n\n");
     const names = attached.map((a) => a.name).join(", ");
     const unread = attached.filter((a) => !isImage(a)).length - documents.length;
     const messages = await addMessages(site.id, [
       { role: "user", text: names ? `${text}\n\n📎 ${names}` : text },
       {
         role: "assistant",
-        text: coded.reply + (unread > 0 ? `\n\n${UNREADABLE}` : ""),
-        changed: next ? changedParts(site.content, next) : [],
-        contentBefore: next ? site.content : null,
+        text: reply + (unread > 0 ? `\n\n${UNREADABLE}` : ""),
+        changed: changedPage ? changedParts(site.content, changedPage) : [],
+        contentBefore: changedPage ? site.content : null,
       },
     ]);
-    return { ok: true, messages, content: next };
+    return { ok: true, messages, content: next, ...(queued ? { followBuild: true } : {}) };
   }
   const outcome = await chatEdit({
     place,
@@ -431,7 +480,7 @@ export async function undoChatAction(siteId: string, messageId: string): Promise
   if (!snapshot) return { ok: false, message: "That change can no longer be undone." };
 
   // The build's progress is not part of the change being undone.
-  const restored: SiteContent = { ...snapshot, job: site.content.job };
+  const restored: SiteContent = { ...snapshot, job: site.content.job, pageEdits: site.content.pageEdits };
   await updateSiteContent(user.id, site.id, restored);
   const messages = await addMessages(site.id, [
     {
@@ -570,7 +619,7 @@ export type ImageSwapResult = { ok: true; content: SiteContent } | { ok: false; 
  * own pictures) or "logo". `upload` is a file the owner uploaded; without
  * it, the AI makes a new picture, from `describe` when given.
  */
-export async function swapImageAction(siteId: string, target: string, change: { upload?: string; describe?: string }): Promise<ImageSwapResult> {
+export async function swapImageAction(siteId: string, target: string, change: { upload?: string; describe?: string; context?: string }): Promise<ImageSwapResult> {
   const user = await requireUser();
   const site = await getOwnedSite(user.id, String(siteId));
   if (!site) return { ok: false, message: "This website could not be found." };
@@ -595,7 +644,12 @@ export async function swapImageAction(siteId: string, target: string, change: { 
     const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
     if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
     const describe = typeof change?.describe === "string" ? change.describe.trim().slice(0, 300) : "";
-    const subject = describe ? imageSubject(describe) : photos[index].alt || "a welcoming detail of the business";
+    const context = typeof change?.context === "string" ? change.context.trim().slice(0, 600) : "";
+    const current = photos[index].alt ?? "";
+    // The owner's words, the section the picture is in and what it shows now become one clear scene.
+    const subject = describe || context
+      ? await imageBrief({ place, category: site.category, request: describe || "Make a new picture that fits this section better.", context, current })
+      : current || "a welcoming detail of the business";
     const made = await makeImage(site.id, place, site.category, site.content, subject, index === 0 ? "1536x1024" : "1024x1024");
     if (!made) return { ok: false, message: "Sorry, the new picture could not be made. Please try again." };
     replacement = made;

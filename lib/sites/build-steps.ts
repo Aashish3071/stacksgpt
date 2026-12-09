@@ -1,11 +1,12 @@
 import "server-only";
 import { aiCopyEnabled, aiImagesEnabled } from "@/lib/env";
 import { getPlace, PlacesUnavailableError } from "@/lib/places/client";
-import { imagesToMake, kindOf, makeImage, plannedSubjects, type MadeImage } from "@/lib/sites/images";
+import { imageBrief, imagesToMake, kindOf, makeImage, placeNewPhotos, plannedSubjects, wantsImage, type MadeImage } from "@/lib/sites/images";
+import type { Place } from "@/lib/places/types";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { MAX_OWNER_PHOTOS, type SiteContent } from "@/lib/sites/content";
 import { LANGUAGES, siteLanguage } from "@/lib/sites/languages";
-import { buildPage, buildSubpage } from "@/lib/sites/codegen";
+import { buildPage, buildSubpage, editPage } from "@/lib/sites/codegen";
 import { isPageId, pageHtml, type PageKey } from "@/lib/sites/pages";
 import { pagesToTranslate, translatePage } from "@/lib/sites/translate";
 import { changedParts } from "@/lib/sites/rules";
@@ -19,7 +20,7 @@ import { addMessages, chatMessagesToday, getOwnedSite, listMessages, updateSiteC
  */
 
 export type ChatActionResult =
-  | { ok: true; messages: MessageRecord[]; content: SiteContent | null }
+  | { ok: true; messages: MessageRecord[]; content: SiteContent | null; /** Other pages are being changed in a background job: follow it. */ followBuild?: boolean }
   | { ok: false; message: string };
 
 export const DAILY_CHAT_LIMIT = 150;
@@ -66,7 +67,7 @@ export async function buildHome(userId: string, siteId: string, request?: string
 
 
 /** Designs and codes one of the other pages to match the home page. */
-export async function buildOnePage(userId: string, siteId: string, page: string, quiet = false): Promise<ChatActionResult> {
+export async function buildOnePage(userId: string, siteId: string, page: string, quiet = false, request?: string): Promise<ChatActionResult> {
   const started = Date.now();
   if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
   if (!isPageId(page)) return { ok: false, message: "That page could not be found." };
@@ -89,8 +90,23 @@ export async function buildOnePage(userId: string, siteId: string, page: string,
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   const ownerTexts = history.filter((m) => m.role === "user").map((m) => m.text);
   const photoKinds = site.content.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category));
-  const built = await buildSubpage({ place, category: site.category, content: site.content, ownerTexts, page, photoKinds, deadline: started + 265_000 });
-  const next = built.ok ? { ...site.content, code: built.code } : null;
+  const asked = request?.trim().slice(0, MAX_MESSAGE) || undefined;
+  // A picture the owner asked for on this page is made first, so the page can use it.
+  const picture = asked ? await requestedImage(site.id, place, site.category, site.content, asked) : null;
+  const content = picture?.content ?? site.content;
+  const built = await buildSubpage({
+    place,
+    category: site.category,
+    content,
+    ownerTexts: asked ? [...ownerTexts, asked] : ownerTexts,
+    page,
+    photoKinds,
+    deadline: started + 265_000,
+    message: asked ? asked + (picture?.note ?? "") : undefined,
+    newPhotos: picture?.newPhotos,
+    newPhotoNumbers: picture?.numbers,
+  });
+  const next = built.ok ? { ...content, code: built.code } : null;
   if (next) await updateSiteContent(userId, site.id, next);
   if (!next && quiet) return { ok: true, messages: [], content: null };
   const messages = await addMessages(site.id, [
@@ -104,6 +120,93 @@ export async function buildOnePage(userId: string, siteId: string, page: string,
   return { ok: true, messages, content: next };
 }
 
+
+/**
+ * A picture the owner asked for in chat ("make a picture of our treatment
+ * room"): made within the guardrails and added at the end of the photos, so
+ * pictures already on the pages keep their numbers. Null when the message
+ * asks for no picture. `note` tells the page AI when the picture failed.
+ */
+export async function requestedImage(
+  siteId: string,
+  place: Place,
+  category: Parameters<typeof makeImage>[2],
+  content: SiteContent,
+  message: string,
+  context?: string,
+): Promise<{ content: SiteContent | null; newPhotos: string[]; numbers: number[]; note: string } | null> {
+  if (!aiImagesEnabled || !wantsImage(message)) return null;
+  // At most 80 seconds, so the page change keeps most of its time.
+  const made = await Promise.race([
+    imageBrief({ place, category, request: message, context })
+      .then((subject) => makeImage(siteId, place, category, content, subject))
+      .catch(() => null),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 80_000)),
+  ]);
+  if (!made) {
+    return {
+      content: null,
+      newPhotos: [],
+      numbers: [],
+      note: "\n\nThe new picture I asked for could not be made this time. Do not put another existing picture there instead; leave the pictures as they are, do the rest of what I asked, and tell me in your reply that the picture could not be made and to try again.",
+    };
+  }
+  const placed = placeNewPhotos(content, [made]);
+  return { content: { ...content, photos: placed.photos.slice(0, MAX_OWNER_PHOTOS) }, newPhotos: [made.url], numbers: placed.numbers, note: "" };
+}
+
+/**
+ * Carries out the owner's request on one page, as a step of a background
+ * job: the part of a chat message meant for another page. A page that does
+ * not exist yet is built, with the request.
+ */
+export async function editOnePage(userId: string, siteId: string, page: PageKey, request: string, quiet = false): Promise<ChatActionResult> {
+  const started = Date.now();
+  if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
+  const site = await getOwnedSite(userId, String(siteId));
+  if (!site?.content.code) return { ok: false, message: "This website could not be found." };
+  if (page !== "home" && pageHtml(site.content.code, page) === null) return buildOnePage(userId, siteId, page, quiet, request);
+  if ((await chatMessagesToday(userId)) >= DAILY_CHAT_LIMIT) {
+    return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
+  }
+  let place;
+  try {
+    place = await getPlace(site.placeId, siteLanguage(site.content));
+  } catch (error) {
+    if (error instanceof PlacesUnavailableError) return { ok: false, message: UNAVAILABLE };
+    throw error;
+  }
+  if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
+  const asked = request.trim().slice(0, MAX_MESSAGE);
+  const picture = await requestedImage(site.id, place, site.category, site.content, asked);
+  const content = picture?.content ?? site.content;
+  const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
+  const coded = await editPage({
+    place,
+    category: site.category,
+    content,
+    ownerTexts: [...history.filter((m) => m.role === "user").map((m) => m.text), asked],
+    history,
+    message: asked + (picture?.note ?? ""),
+    newPhotos: picture?.newPhotos,
+    newPhotoNumbers: picture?.numbers,
+    photoKinds: site.content.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category)),
+    deadline: started + 265_000,
+    page,
+  });
+  const next = coded.ok ? { ...content, code: coded.code } : picture?.content ?? null;
+  if (next) await updateSiteContent(userId, site.id, next);
+  if (!coded.ok && quiet) return { ok: true, messages: [], content: null };
+  const messages = await addMessages(site.id, [
+    {
+      role: "assistant",
+      text: coded.reply,
+      changed: next ? changedParts(site.content, next) : [],
+      contentBefore: next ? site.content : null,
+    },
+  ]);
+  return { ok: true, messages, content: next };
+}
 
 /** Makes the pictures a site is missing before a build, and moves it to AI pictures. */
 export async function prepareImages(userId: string, siteId: string): Promise<{ ok: true; added: number; content: SiteContent | null } | { ok: false; message: string }> {
