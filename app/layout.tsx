@@ -28,7 +28,10 @@ export const metadata: Metadata = {
     images: ["/logo.jpg"],
   },
   icons: {
-    icon: { url: "/images/stacksgpt-tab-icon.png", type: "image/png", sizes: "64x64" },
+    icon: [
+      { url: "/favicon.ico?v=2", type: "image/x-icon", sizes: "64x64" },
+      { url: "/images/stacksgpt-tab-icon.png?v=2", type: "image/png", sizes: "64x64" },
+    ],
     apple: { url: "/images/stacksgpt-touch-icon.png", sizes: "180x180" },
   },
 };
