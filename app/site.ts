@@ -17,3 +17,11 @@ export function siteUrl(path = "") {
  * Set NEXT_PUBLIC_CONTACT_EMAIL to an inbox someone reads.
  */
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "support@stacksgpt.com";
+
+/**
+ * The legal name of the business that sells StacksGPT, shown in the terms,
+ * privacy and refund pages. Paddle's domain review wants the registered
+ * company name (or the sole trader's own name), not only the brand. Set
+ * NEXT_PUBLIC_LEGAL_NAME once it is known.
+ */
+export const LEGAL_NAME = process.env.NEXT_PUBLIC_LEGAL_NAME || "StacksGPT";

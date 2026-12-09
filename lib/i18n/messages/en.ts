@@ -17,6 +17,7 @@ export const en = {
     noListing: "No Google listing?",
     privacy: "Privacy",
     terms: "Terms",
+    refunds: "Refund policy",
     report: "Report a website",
   },
 

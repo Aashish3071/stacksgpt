@@ -12,6 +12,7 @@ export const es: Messages = {
     noListing: "¿Sin ficha en Google?",
     privacy: "Privacidad",
     terms: "Condiciones",
+    refunds: "Reembolsos",
     report: "Denunciar un sitio web",
   },
 

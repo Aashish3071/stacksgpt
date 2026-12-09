@@ -12,6 +12,7 @@ export const pl: Messages = {
     noListing: "Brak wizytówki Google?",
     privacy: "Prywatność",
     terms: "Regulamin",
+    refunds: "Zwroty",
     report: "Zgłoś stronę",
   },
 

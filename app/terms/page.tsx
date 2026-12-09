@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "@/components/marketing/Shell";
-import { CONTACT_EMAIL, siteUrl } from "../site";
+import { CONTACT_EMAIL, LEGAL_NAME, siteUrl } from "../site";
 
 export const metadata: Metadata = {
   title: "Terms of Service | StacksGPT",
@@ -12,10 +12,11 @@ export const metadata: Metadata = {
 
 export default function Terms() {
   return (
-    <DocPage title="Terms of Service" updated="7 December 2026">
+    <DocPage title="Terms of Service" updated="9 December 2026">
       <p>
-        These terms apply when you use StacksGPT to build or publish a website. By signing in, you agree to them. If you use StacksGPT
-        for a business, you agree to them for that business too.
+        These terms apply when you use StacksGPT to build or publish a website. StacksGPT is run by {LEGAL_NAME} (“we”, “us”), and
+        these terms are an agreement between you and us. By signing in or continuing to use StacksGPT, you agree to them. If you use
+        StacksGPT for a business, you agree to them for that business too.
       </p>
 
       <h2>Your business and your website</h2>
@@ -45,6 +46,13 @@ export default function Terms() {
         <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. To change it, update your Google Business Profile.
       </p>
 
+      <h2>AI-written content</h2>
+      <p>
+        The AI editor writes and changes text and pictures based on your listing and your requests. It can make mistakes, so check
+        what it writes before you publish. You are responsible for what you ask it to do and for what you publish. We may refuse
+        requests, or remove content, that break these terms.
+      </p>
+
       <h2>Your content</h2>
       <p>
         You keep the rights to the words and details you add. You let us store, show and publish them so we can run your website. You
@@ -53,15 +61,42 @@ export default function Terms() {
 
       <h2>Removing websites</h2>
       <p>
-        We may take a website offline, or close an account, if it breaks these terms, if we receive a credible report about it, or if
-        the law requires it. Where we can, we will tell you why. Anyone can <Link href="/report">report a website</Link>.
+        We may take a website offline, or suspend or close an account, if it seriously or repeatedly breaks these terms, if a payment is
+        not made, if it puts the security of the service or other people at risk, if we receive a credible report about it, or if the
+        law requires it. Where we can, we will tell you why. Anyone can <Link href="/report">report a website</Link>.
       </p>
+
+      <h2>Paid plans and payment</h2>
+      <p>
+        Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders.
+        Paddle provides all customer service inquiries and handles returns. When you buy a paid plan, you buy it from Paddle, and{" "}
+        <a href="https://www.paddle.com/legal/checkout-buyer-terms-2022">Paddle’s buyer terms</a> apply to the payment.
+      </p>
+      <ul>
+        <li>
+          Paid plans are subscriptions, billed monthly or yearly in advance at the price shown on our{" "}
+          <Link href="/pricing">pricing page</Link> when you buy. Prices in the EU and UK include VAT; elsewhere Paddle adds any sales
+          tax due at checkout.
+        </li>
+        <li>
+          Your plan renews automatically at the end of each period until you cancel. You can cancel at any time and keep the plan until
+          the end of the period you have paid for.
+        </li>
+        <li>
+          If we change the price of your plan, we will tell you before it applies, and you can cancel before you are charged the new
+          price.
+        </li>
+        <li>
+          Refunds follow our <Link href="/refund-policy">Refund Policy</Link>, which includes a 30-day money-back guarantee.
+        </li>
+        <li>If a payment fails and is not fixed, your website moves to the Free plan.</li>
+      </ul>
 
       <h2>The service</h2>
       <p>
         We work to keep StacksGPT available and accurate, but we provide it as it is, without guarantees that it will always be
-        available or free of errors. We may change or stop features. If we introduce paid plans, we will tell you before you are
-        charged. To the extent the law allows, we are not liable for indirect losses, such as lost business, arising from your use of
+        available or free of errors. We own StacksGPT, its software and its design; these terms do not give you any rights to them
+        beyond using the service. We may change or stop features. To the extent the law allows, we are not liable for indirect losses, such as lost business, arising from your use of
         the service. Nothing in these terms limits rights you have under consumer law that cannot be excluded.
       </p>
 

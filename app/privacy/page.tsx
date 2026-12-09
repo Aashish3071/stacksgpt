@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "@/components/marketing/Shell";
-import { CONTACT_EMAIL, siteUrl } from "../site";
+import { CONTACT_EMAIL, LEGAL_NAME, siteUrl } from "../site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | StacksGPT",
@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <DocPage title="Privacy Policy" updated="7 December 2026">
+    <DocPage title="Privacy Policy" updated="9 December 2026">
       <p>
         StacksGPT helps local businesses build a website from their Google Maps listing. This policy explains what we collect, why,
         who we share it with and the choices you have. It applies to stacksgpt.com, the builder at app.stacksgpt.com and the websites
-        owners publish with us.
+        owners publish with us. StacksGPT is run by {LEGAL_NAME}, which is responsible for your data.
       </p>
 
       <h2>What we collect from website owners</h2>
@@ -52,9 +52,16 @@ export default function Privacy() {
         IP address, which we use only to stop the form being abused.
       </p>
 
+      <h2>If you buy a paid plan</h2>
+      <p>
+        We keep which plan your website is on, until when it is paid, and the order and customer references Paddle gives us, so we can
+        turn paid features on and off and answer questions about your order.
+      </p>
+
       <h2>How we use it</h2>
       <ul>
         <li>To build, show and publish your website, and to let you edit it.</li>
+        <li>To manage your paid plan, payments and refunds with Paddle.</li>
         <li>To write and edit website text with an AI model, when you ask for it.</li>
         <li>To keep the service secure, prevent abuse and fix problems.</li>
         <li>To answer you when you contact us.</li>
@@ -71,6 +78,12 @@ export default function Privacy() {
         <li>
           <b>Our AI provider</b>, which receives the details from your Google listing and your chat messages so it can write and edit
           website text.
+        </li>
+        <li>
+          <b>Paddle</b> (Paddle.com Market Limited and its group), our reseller and Merchant of Record. When you buy a paid plan, Paddle
+          collects your name, email address, billing country and payment details to take the payment, work out tax, send receipts,
+          handle refunds and prevent fraud. We do not see or store your full card details. Paddle’s use of data is covered by the{" "}
+          <a href="https://www.paddle.com/legal/privacy">Paddle Privacy Notice</a>.
         </li>
         <li>
           <b>Hosting, database and error-monitoring providers</b>, which run the service and tell us when something breaks.

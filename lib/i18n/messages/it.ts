@@ -12,6 +12,7 @@ export const it: Messages = {
     noListing: "Nessuna scheda Google?",
     privacy: "Privacy",
     terms: "Termini",
+    refunds: "Rimborsi",
     report: "Segnala un sito",
   },
 

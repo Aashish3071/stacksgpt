@@ -12,6 +12,7 @@ export const nl: Messages = {
     noListing: "Geen Google-vermelding?",
     privacy: "Privacy",
     terms: "Voorwaarden",
+    refunds: "Terugbetalingen",
     report: "Website melden",
   },
 

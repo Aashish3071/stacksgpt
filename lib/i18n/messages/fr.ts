@@ -12,6 +12,7 @@ export const fr: Messages = {
     noListing: "Pas de fiche Google ?",
     privacy: "Confidentialité",
     terms: "Conditions",
+    refunds: "Remboursements",
     report: "Signaler un site",
   },
 
