@@ -40,7 +40,10 @@ const SHARED_PAGES = /^\/(?:privacy|terms|refund-policy|report|contact|no-listin
 /** Files every published site serves for itself. */
 const SITE_FILES = /^\/(?:robots\.txt|sitemap\.xml|og\.png)$/;
 
-const PASSTHROUGH = /^\/(?:api|_next|demo|favicon\.ico|logo\.jpg|robots\.txt|sitemap\.xml)(?:\/|$)/;
+// Public assets must keep their original path on every StacksGPT host. Without
+// this, app.stacksgpt.com rewrites /images/* to /studio/images/* and the Studio
+// header logo (and any future shared artwork) returns 404.
+const PASSTHROUGH = /^\/(?:api|_next|demo|images|favicon\.ico|logo\.jpg|robots\.txt|sitemap\.xml)(?:\/|$)/;
 
 /** Tells a published site it is on its own address (see OWN_ADDRESS_HEADER). */
 function onOwnAddress(request: NextRequest): Headers {
