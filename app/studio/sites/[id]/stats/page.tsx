@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
+import { checkoutPath } from "@/lib/billing/intent";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { dailyFor, sumDays, type Totals } from "@/lib/sites/stats";
 import { getOwnedSite } from "@/lib/sites/store";
@@ -41,7 +42,7 @@ export default async function StatsPage({ params }: { params: Promise<{ id: stri
           <div className="st-card st-dom-card">
             <p>{t.needsStarter}</p>
             <p>
-              <Link className="st-btn" href={`/studio/sites/${id}/plan`}>{b.plan.seePlans}</Link>
+              <Link className="st-btn" href={checkoutPath(id, { plan: "starter", interval: "monthly" })}>{b.plan.upgradeTo.replace("{plan}", "Starter")}</Link>
             </p>
           </div>
         ) : !site.published ? (

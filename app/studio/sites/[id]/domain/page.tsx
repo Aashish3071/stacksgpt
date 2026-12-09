@@ -4,6 +4,7 @@ import { DomainManager } from "@/components/studio/DomainManager";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
+import { checkoutPath } from "@/lib/billing/intent";
 import { domainsEnabled } from "@/lib/domains/vercel";
 import { env } from "@/lib/env";
 import { siteAddressLabel } from "@/lib/sites/address";
@@ -26,7 +27,8 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
 
   const available = domainsEnabled() || !env.isProduction;
   const initial = available && site.customDomain ? await checkDomainAction(id) : null;
-  const t = (await getBuilder()).b.domain;
+  const { b } = await getBuilder();
+  const t = b.domain;
 
   return (
     <>
@@ -46,7 +48,7 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
           <div className="st-card st-dom-card">
             <p>{t.needsPlan}</p>
             <p>
-              <Link className="st-btn" href="/pricing">{t.seePlans}</Link>
+              <Link className="st-btn" href={checkoutPath(id, { plan: "starter", interval: "monthly" })}>{b.plan.upgradeTo.replace("{plan}", "Starter")}</Link>
             </p>
           </div>
         ) : available ? (
