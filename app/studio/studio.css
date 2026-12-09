@@ -3673,3 +3673,13 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-help-form p { margin: 0; }
 .enq-alerts.is-locked { text-decoration: none; color: inherit; align-items: center; }
 .enq-alerts.is-locked svg { color: var(--st-muted); flex: none; }
+.st-plan-checkout { display: grid; gap: 0.6rem; }
+.st-plan-checkout > p { margin: 0; }
+.st-plan-interval { display: inline-flex; padding: 3px; border: 1px solid var(--st-line); border-radius: 999px; width: max-content; }
+.st-plan-interval button { font: inherit; font-size: 0.85rem; border: 0; background: none; padding: 0.35rem 0.9rem; border-radius: 999px; cursor: pointer; color: var(--st-ink-2); }
+.st-plan-interval button.is-on { background: var(--st-accent); color: #fff; }
+button.st-plan-offer { font: inherit; text-align: left; background: #fff; cursor: pointer; }
+button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
+.st-plan-founding { color: var(--st-accent); font-weight: 600; font-size: 0.88rem; }
+.st-plan-ok { color: var(--st-ok); font-size: 0.9rem; }
+.st-plan-mor { color: var(--st-muted); font-size: 0.8rem; }

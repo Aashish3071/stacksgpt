@@ -1,0 +1,159 @@
+"use client";
+
+import { useState } from "react";
+import { billingPortalAction, changePlanAction } from "@/app/studio/sites/[id]/plan/actions";
+import { useI18n } from "./I18n";
+
+type PaidPlan = "starter" | "pro";
+type Interval = "monthly" | "yearly";
+
+type PaddleGlobal = {
+  Environment: { set: (env: string) => void };
+  Initialize: (opts: { token: string }) => void;
+  Checkout: { open: (opts: Record<string, unknown>) => void };
+};
+
+declare global {
+  interface Window {
+    Paddle?: PaddleGlobal;
+  }
+}
+
+let loading: Promise<PaddleGlobal> | null = null;
+
+/** Loads Paddle.js once and initialises it. */
+function loadPaddle(environment: string, token: string): Promise<PaddleGlobal> {
+  if (loading) return loading;
+  loading = new Promise((resolve, reject) => {
+    const ready = () => {
+      const P = window.Paddle;
+      if (!P) return reject(new Error("Paddle.js missing"));
+      if (environment === "sandbox") P.Environment.set("sandbox");
+      P.Initialize({ token });
+      resolve(P);
+    };
+    if (window.Paddle) return ready();
+    const script = document.createElement("script");
+    script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+    script.async = true;
+    script.onload = ready;
+    script.onerror = () => {
+      loading = null;
+      reject(new Error("Paddle.js failed to load"));
+    };
+    document.head.appendChild(script);
+  });
+  return loading;
+}
+
+export type Offer = { plan: PaidPlan; name: string; monthly: string; yearly: string };
+
+/**
+ * Upgrade buttons on the plan page. A site without a subscription opens
+ * Paddle's checkout overlay; one with a subscription switches it in place.
+ * Either way the plan itself changes when Paddle's webhook arrives.
+ */
+export function PlanCheckout({
+  siteId,
+  userId,
+  email,
+  offers,
+  prices,
+  subscribed,
+  hasPortal,
+  environment,
+  clientToken,
+  discountId,
+}: {
+  siteId: string;
+  userId: string;
+  email: string;
+  offers: Offer[];
+  prices: Record<PaidPlan, Record<Interval, string>>;
+  subscribed: boolean;
+  hasPortal: boolean;
+  environment: string;
+  clientToken: string;
+  discountId: string | null;
+}) {
+  const { t: all, locale } = useI18n();
+  const t = all.plan;
+  const [interval, setInterval] = useState<Interval>("monthly");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function choose(plan: PaidPlan) {
+    setBusy(plan);
+    setNote(null);
+    try {
+      if (subscribed) {
+        const result = await changePlanAction(siteId, plan, interval);
+        setNote(result.ok ? { ok: true, text: t.changed } : { ok: false, text: t.checkoutFailed });
+        return;
+      }
+      const P = await loadPaddle(environment, clientToken);
+      P.Checkout.open({
+        items: [{ priceId: prices[plan][interval], quantity: 1 }],
+        customer: { email },
+        customData: { siteId, userId },
+        ...(discountId ? { discountId } : {}),
+        settings: {
+          displayMode: "overlay",
+          theme: "light",
+          locale,
+          successUrl: `${window.location.origin}/studio/sites/${siteId}/plan?paid=1`,
+        },
+      });
+    } catch {
+      setNote({ ok: false, text: t.checkoutFailed });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function portal() {
+    setBusy("portal");
+    const result = await billingPortalAction(siteId).catch(() => ({ ok: false as const }));
+    setBusy(null);
+    if (result.ok && result.url) window.location.href = result.url;
+    else setNote({ ok: false, text: t.checkoutFailed });
+  }
+
+  return (
+    <div className="st-plan-checkout">
+      {offers.length > 0 && (
+        <>
+          <div className="st-plan-interval" role="radiogroup" aria-label={t.billing}>
+            {(["monthly", "yearly"] as const).map((k) => (
+              <button key={k} type="button" role="radio" aria-checked={interval === k} className={interval === k ? "is-on" : ""} onClick={() => setInterval(k)}>
+                {k === "monthly" ? t.monthly : t.yearly}
+              </button>
+            ))}
+          </div>
+          <div className="st-plan-offers">
+            {offers.map((o) => (
+              <button key={o.plan} type="button" className="st-plan-offer" disabled={busy !== null} onClick={() => void choose(o.plan)}>
+                <b>{(subscribed ? t.switchTo : t.upgradeTo).replace("{plan}", o.name)}</b>
+                <span>{busy === o.plan ? t.changing : interval === "monthly" ? t.perMonth.replace("{price}", o.monthly) : t.perYear.replace("{price}", o.yearly)}</span>
+              </button>
+            ))}
+          </div>
+          {discountId && !subscribed && <p className="st-plan-founding">{t.founding}</p>}
+        </>
+      )}
+      {hasPortal && (
+        <p>
+          <button type="button" className="st-btn st-btn-ghost" disabled={busy !== null} onClick={() => void portal()}>
+            {t.manage}
+          </button>
+        </p>
+      )}
+      {note && (
+        <p className={note.ok ? "st-plan-ok" : "pub-error"} role={note.ok ? "status" : "alert"}>
+          {note.text}
+        </p>
+      )}
+      <p className="st-plan-mor">{t.paddleNote}</p>
+    </div>
+  );
+}
