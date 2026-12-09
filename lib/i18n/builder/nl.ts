@@ -572,6 +572,17 @@ export const builderNl: Builder = {
     tooShort: "Schrijf iets meer zodat we kunnen helpen.",
     tooMany: "U hebt het afgelopen uur meerdere berichten gestuurd. Wacht even of mail naar {email}.",
   },
+  upgrade: {
+    title: "Kies een website voor {plan}",
+    lead: "Abonnementen gelden per website. Kies de website die u op {plan} wilt zetten.",
+    current: "Nu op {plan}",
+    already: "Al op {plan}",
+    untitled: "Website zonder naam",
+    readyTitle: "Uw website is klaar",
+    readyText: "Ga verder naar betalen om hem op {plan} te zetten.",
+    readyButton: "Verder naar betalen",
+    later: "Later",
+  },
   billing: {
     metaTitle: "Abonnement beheren",
     title: "Abonnement beheren",
