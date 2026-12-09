@@ -659,7 +659,14 @@ export const builderNl: Builder = {
     change: "Abonnement wijzigen",
     note: "Betalingen lopen via Paddle, onze wederverkoper. Na opzeggen houdt u uw abonnement tot het einde van de betaalde periode.",
   },
+  guest: {
+    title: "Uw gratis voorbeeld",
+    text: "Er staat nog niets online. We bewaren dit voorbeeld {days} dagen. Sla uw website op om hem te publiceren, uw domein te koppelen en verder te bewerken met AI.",
+    save: "Website opslaan",
+  },
+
   errors: {
+    guestChat: "Dat was de laatste AI-wijziging in uw gratis voorbeeld. Sla uw website op om verder te bewerken. Het is gratis.",
     notFoundSite: "Deze website is niet gevonden.",
     slugTaken: "Dat adres is al in gebruik. Voeg bijvoorbeeld uw plaats toe.",
     slugJustTaken: "Dat adres is net in gebruik genomen. Kies een ander.",

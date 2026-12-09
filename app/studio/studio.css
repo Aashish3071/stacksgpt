@@ -3782,3 +3782,16 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
   .st-intent { flex-direction: column; align-items: stretch; bottom: max(76px, env(safe-area-inset-bottom)); }
   .st-intent-actions > * { flex: 1; justify-content: center; text-align: center; }
 }
+
+/* ---------- Guest preview (built before signing up) ---------- */
+.ed-guest {
+  margin: 12px 12px 0;
+  padding: 14px 16px;
+  border-radius: var(--st-r);
+  background: linear-gradient(135deg, #2b1d6b, #4c32b0 60%, #6a3fd0);
+  color: #fff;
+}
+.ed-guest p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, .88); }
+.ed-guest .ed-guest-title { margin-bottom: 4px; font-weight: 700; font-size: 15px; color: #fff; }
+.ed-guest .st-btn { background: #fff; color: var(--st-accent); border-color: #fff; }
+.ed-guest .st-btn:hover { background: #f1eff7; }

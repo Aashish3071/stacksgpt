@@ -24,6 +24,7 @@ type Step =
 
 export function NewSiteFlow({
   demo,
+  guest = false,
   initialQuery = "",
   locale = "en",
   t = en.newSite,
@@ -31,6 +32,8 @@ export function NewSiteFlow({
   groups = en.categoryGroups,
 }: {
   demo: boolean;
+  /** A visitor without an account: they build as a guest and save the site by signing up. */
+  guest?: boolean;
   initialQuery?: string;
   /** The language the owner is using StacksGPT in; their new website starts in it. */
   locale?: UiLocale;
@@ -40,6 +43,8 @@ export function NewSiteFlow({
 }) {
   const [step, setStep] = useState<Step>({ name: "input" });
   const [error, setError] = useState<string | null>(null);
+  // The server asks this visitor to create an account first (guest limits).
+  const [signUp, setSignUp] = useState(false);
   const [category, setCategory] = useState<CategoryId | null>(null);
   const [language, setLanguage] = useState<LanguageId>(locale);
   // Start with the language they are using StacksGPT in, or else their browser's.
@@ -54,9 +59,11 @@ export function NewSiteFlow({
   function handle(result: LookupResult) {
     if (!result.ok) {
       setError(result.message);
+      setSignUp(Boolean(result.signUp));
       return;
     }
     setError(null);
+    setSignUp(false);
     if ("place" in result) {
       setCategory(result.place.suggestedCategory);
       setStep({ name: "confirm", place: result.place });
@@ -105,6 +112,7 @@ export function NewSiteFlow({
       const result = await createSiteAction(place.id, chosen, lang);
       if (result && !result.ok) {
         setError(result.message);
+        setSignUp(Boolean(result.signUp));
         setStep({ name: "confirm", place });
       }
     });
@@ -301,7 +309,14 @@ export function NewSiteFlow({
       {error && (
         <p className="st-error" role="alert">
           {error}
-          {step.name === "input" && (
+          {signUp ? (
+            <>
+              {" "}
+              <Link href={`/studio/sign-in?mode=signup&next=${encodeURIComponent(initialQuery ? `/studio/new?q=${encodeURIComponent(initialQuery)}` : "/studio/new")}`}>
+                {t.signUpFree}
+              </Link>
+            </>
+          ) : step.name === "input" && (
             <>
               {" "}
               <Link href="/no-listing">{t.noListing}</Link>
@@ -310,12 +325,14 @@ export function NewSiteFlow({
         </p>
       )}
 
-      <p className="st-back">
-        <Link href="/studio">
-          <Icon name="arrowLeft" size={16} />
-          {t.back}
-        </Link>
-      </p>
+      {!guest && (
+        <p className="st-back">
+          <Link href="/studio">
+            <Icon name="arrowLeft" size={16} />
+            {t.back}
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

@@ -662,7 +662,14 @@ export const builderFr: Builder = {
     change: "Changer d’offre",
     note: "Les paiements sont gérés par Paddle, notre revendeur. Après une résiliation, votre offre reste active jusqu’à la fin de la période payée.",
   },
+  guest: {
+    title: "Votre aperçu gratuit",
+    text: "Rien n’est encore en ligne. Nous gardons cet aperçu {days} jours. Enregistrez votre site pour le publier, connecter votre domaine et continuer à le modifier avec l’IA.",
+    save: "Enregistrer votre site",
+  },
+
   errors: {
+    guestChat: "C’était la dernière modification IA de votre aperçu gratuit. Enregistrez votre site pour continuer. C’est gratuit.",
     notFoundSite: "Ce site est introuvable.",
     slugTaken: "Cette adresse est déjà prise. Essayez d’ajouter votre ville.",
     slugJustTaken: "Cette adresse vient d’être prise. Veuillez en choisir une autre.",

@@ -153,6 +153,8 @@ export const pl: Messages = {
     legalAfter: ".",
     continueTitle: "Jeszcze jeden krok do Twojej strony",
     continueLead: "Zaloguj się, aby kontynuować. Zapamiętamy wklejoną wizytówkę i od razu potem zbudujemy Twoją stronę.",
+    saveTitle: "Zapisz swoją stronę",
+    saveLead: "Załóż bezpłatne konto, aby zachować stronę, którą właśnie zbudowałeś. Potem opublikuj ją, podłącz własną domenę i zobacz każde zapytanie w jednym miejscu.",
     pastedLabel: "Twoja wizytówka",
     journeyLabel: "Kroki do Twojej strony",
     journey: ["Wklej wizytówkę", "Zaloguj się", "Sprawdź i opublikuj"],
@@ -235,6 +237,7 @@ export const pl: Messages = {
     ignore: "Jeśli nie zakładałeś konta w StacksGPT, możesz zignorować tę wiadomość.",
   },
   newSite: {
+    signUpFree: "Załóż bezpłatne konto",
     metaTitle: "Utwórz stronę",
     progress: "Postęp",
     stepFind: "Znajdź wizytówkę",
@@ -308,6 +311,9 @@ export const pl: Messages = {
   },
 
   errors: {
+    guestLimit: "Wypróbowałeś dziś już kilka stron. Załóż bezpłatne konto, aby zbudować swoją.",
+    guestBusy: "Wiele osób testuje teraz StacksGPT. Załóż bezpłatne konto, aby zbudować swoją stronę.",
+    guestOneSite: "Zapisz pierwszą stronę, aby zbudować kolejną. To nic nie kosztuje.",
     pasteLink: "Wklej link.",
     notFound: "Nie znaleźliśmy tej firmy w Google. Spróbuj wpisać jej nazwę i okolicę.",
     noMatch: "Nie znaleziono pasującej firmy. Dodaj do nazwy dzielnicę lub miasto.",

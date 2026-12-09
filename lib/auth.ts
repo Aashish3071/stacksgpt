@@ -2,10 +2,11 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { magicLink } from "better-auth/plugins";
+import { anonymous, magicLink } from "better-auth/plugins";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb, schema } from "@/lib/db";
+import { claimGuestSites, clientIp, guestBlocked, removeOldGuests, type GuestBlock } from "@/lib/guests";
 import { sendResetEmail, sendSignInEmail, sendVerifyEmail } from "@/lib/email";
 import { devSignInEnabled, emailSignInEnabled, env, googleSignInEnabled } from "@/lib/env";
 import { getLocale } from "@/lib/i18n/server";
@@ -79,6 +80,15 @@ function createAuth() {
             }),
           ]
         : []),
+      // Visitors build a site before signing up, as a guest (lib/guests.ts).
+      // Signing up or in from a guest session moves the guest's site to the
+      // account; the plugin then deletes the empty guest.
+      anonymous({
+        generateName: () => "Guest",
+        onLinkAccount: async ({ anonymousUser, newUser }) => {
+          await claimGuestSites(anonymousUser.user.id, newUser.user.id);
+        },
+      }),
       nextCookies(),
     ],
   });
@@ -93,11 +103,18 @@ export function getAuth(): Auth {
   return globalForAuth.__sgAuth;
 }
 
-export type CurrentUser = { id: string; name: string; email: string; emailVerified: boolean; image?: string | null };
+export type CurrentUser = { id: string; name: string; email: string; emailVerified: boolean; image?: string | null; isAnonymous?: boolean | null };
 
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+/** Whoever this browser is signed in as, guests included. */
+export async function getSessionUser(): Promise<CurrentUser | null> {
   const result = await getAuth().api.getSession({ headers: await headers() });
   return result?.user ?? null;
+}
+
+/** The signed-in owner; null for visitors and guests (who have not signed up yet). */
+export async function getCurrentUser(): Promise<CurrentUser | null> {
+  const user = await getSessionUser();
+  return user && !user.isAnonymous ? user : null;
 }
 
 /** Only studio paths are allowed as a place to return to after sign-in. */
@@ -105,12 +122,44 @@ export function safeNext(next: unknown): string {
   return typeof next === "string" && /^\/studio(\/|\?|$)/.test(next) ? next : "/studio";
 }
 
+function signInPath(next?: string): string {
+  return next ? `/studio/sign-in?next=${encodeURIComponent(safeNext(next))}` : "/studio/sign-in";
+}
+
 /**
  * For pages and actions that need a signed-in owner. `next` is where to send
- * them after signing in.
+ * them after signing in. Guests are sent to sign up first.
  */
 export async function requireUser(next?: string): Promise<CurrentUser> {
   const current = await getCurrentUser();
-  if (!current) redirect(next ? `/studio/sign-in?next=${encodeURIComponent(safeNext(next))}` : "/studio/sign-in");
+  if (!current) redirect(signInPath(next));
   return current;
+}
+
+/**
+ * For the few pages and actions a guest may use too: building, previewing
+ * and a few AI edits of their one site.
+ */
+export async function requireOwner(next?: string): Promise<CurrentUser> {
+  const current = await getSessionUser();
+  if (!current) redirect(signInPath(next));
+  return current;
+}
+
+/**
+ * The owner, or a new guest account for a visitor starting a site. A guest
+ * is not started when this address or the whole service has started too
+ * many today; the visitor is asked to sign up instead.
+ */
+export async function ownerOrNewGuest(): Promise<{ user: CurrentUser } | { blocked: GuestBlock }> {
+  const current = await getSessionUser();
+  if (current) return { user: current };
+  const h = await headers();
+  const blocked = await guestBlocked(clientIp(h));
+  if (blocked) return { blocked };
+  // Clearing out old guests here means no scheduled job is needed.
+  await removeOldGuests().catch((error) => console.error("Removing old guests failed:", error));
+  const result = await getAuth().api.signInAnonymous({ headers: h });
+  if (!result?.user) return { blocked: "busy" };
+  return { user: { ...result.user, isAnonymous: true } };
 }

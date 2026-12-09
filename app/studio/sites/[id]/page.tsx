@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Editor } from "@/components/studio/Editor";
-import { requireUser } from "@/lib/auth";
+import { requireOwner } from "@/lib/auth";
+import { GUEST_DAYS } from "@/lib/guests";
 import { getPlace } from "@/lib/places/client";
 import { siteLanguage } from "@/lib/sites/languages";
 import { aiCopyEnabled, blobPresigned, uploadsEnabled } from "@/lib/env";
@@ -19,7 +20,7 @@ export const maxDuration = 300;
 
 export default async function EditSitePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await requireUser();
+  const user = await requireOwner(`/studio/sites/${id}`);
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
   const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
@@ -55,11 +56,13 @@ export default async function EditSitePage({ params }: { params: Promise<{ id: s
       initialContent={site.content}
       place={place}
       aiEnabled={aiCopyEnabled}
-      uploadsEnabled={uploadsEnabled}
+      // Guests cannot upload files until they save their site.
+      uploadsEnabled={uploadsEnabled && !user.isAnonymous}
       uploadsPresigned={blobPresigned}
       initialMessages={messages}
       initialSlug={site.slug}
       initialLive={live}
+      guestDays={user.isAnonymous ? GUEST_DAYS : undefined}
     />
   );
 }

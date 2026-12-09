@@ -694,7 +694,14 @@ export const builderEn = {
     change: "Change plan",
     note: "Payments are handled by Paddle, our reseller. Cancelling keeps your plan until the end of the period you paid for.",
   },
+  guest: {
+    title: "Your free preview",
+    text: "Nothing is online yet. We keep this preview for {days} days. Save your site to publish it, connect your domain and keep editing with AI.",
+    save: "Save your site",
+  },
+
   errors: {
+    guestChat: "That was the last AI edit in your free preview. Save your site to keep editing. It is free.",
     notFoundSite: "This website could not be found.",
     slugTaken: "That address is already taken. Try adding your area.",
     slugJustTaken: "That address was just taken. Please choose another.",

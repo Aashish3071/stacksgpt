@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { SignInPanel } from "@/components/studio/SignInPanel";
 import { Icon } from "@/components/ui/Icon";
-import { getCurrentUser, safeNext } from "@/lib/auth";
+import { getSessionUser, safeNext } from "@/lib/auth";
+import { claimToken } from "@/lib/guests";
 import { devSignInEnabled, emailSignInEnabled, googleSignInEnabled } from "@/lib/env";
 import { getMessages } from "@/lib/i18n/server";
 
@@ -27,10 +28,16 @@ function pastedListing(next: string): string | null {
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; deleted?: string; link?: string; reset?: string; mode?: string }> }) {
   const params = await searchParams;
-  const next = safeNext(params.next);
-  if (await getCurrentUser()) redirect(next);
+  const wanted = safeNext(params.next);
+  const session = await getSessionUser();
+  if (session && !session.isAnonymous) redirect(wanted);
   const { t } = await getMessages();
-  const pasted = pastedListing(next);
+  // A guest who built a site before signing up: signing up saves it. Their
+  // return address carries a claim token, so the site still moves to the
+  // new account when the email is confirmed in another browser.
+  const guest = Boolean(session?.isAnonymous);
+  const next = guest ? `/studio/claim?g=${encodeURIComponent(claimToken(session!.id))}&next=${encodeURIComponent(wanted)}` : wanted;
+  const pasted = guest ? null : pastedListing(wanted);
 
   return (
     <>
@@ -62,8 +69,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
                 ))}
               </ol>
             )}
-            <h1 id="st-auth-title">{pasted ? t.signIn.continueTitle : t.signIn.title}</h1>
-            <p className="st-auth-lead">{pasted ? t.signIn.continueLead : t.signIn.lead}</p>
+            <h1 id="st-auth-title">{guest ? t.signIn.saveTitle : pasted ? t.signIn.continueTitle : t.signIn.title}</h1>
+            <p className="st-auth-lead">{guest ? t.signIn.saveLead : pasted ? t.signIn.continueLead : t.signIn.lead}</p>
             {pasted && (
               <p className="st-pasted">
                 <Icon name="pin" size={16} />
@@ -131,7 +138,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
             next={next}
             linkError={params.link === "expired"}
             resetDone={params.reset === "done"}
-            initialMode={params.mode === "login" ? "login" : params.mode === "signup" || next.startsWith("/studio/new") || next.startsWith("/studio/upgrade") ? "signup" : "login"}
+            initialMode={params.mode === "login" ? "login" : guest || params.mode === "signup" || wanted.startsWith("/studio/new") || wanted.startsWith("/studio/upgrade") ? "signup" : "login"}
             t={t.signIn}
           />
         </section>

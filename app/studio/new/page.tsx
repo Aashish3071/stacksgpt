@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { NewSiteFlow } from "@/components/studio/NewSiteFlow";
-import { requireUser } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { placesDemoMode } from "@/lib/env";
 import { getMessages } from "@/lib/i18n/server";
 
@@ -15,7 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NewSitePage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const q = (await searchParams).q;
   const initialQuery = (Array.isArray(q) ? q[0] : q)?.slice(0, 2000) ?? "";
-  const user = await requireUser(initialQuery ? `/studio/new?q=${encodeURIComponent(initialQuery)}` : "/studio/new");
+  // Visitors can build a site before signing up: the first lookup makes them a guest (lib/guests.ts).
+  const session = await getSessionUser();
+  const user = session && !session.isAnonymous ? session : null;
   const { locale, t } = await getMessages();
   return (
     <>
@@ -23,6 +25,7 @@ export default async function NewSitePage({ searchParams }: { searchParams: Prom
       <main className="st-wrap st-page st-narrow">
         <NewSiteFlow
           demo={placesDemoMode}
+          guest={!user}
           initialQuery={initialQuery}
           locale={locale}
           t={t.newSite}

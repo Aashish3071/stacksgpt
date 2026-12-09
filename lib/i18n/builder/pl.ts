@@ -665,7 +665,14 @@ export const builderPl: Builder = {
     change: "Zmień plan",
     note: "Płatności obsługuje Paddle, nasz sprzedawca. Po rezygnacji plan działa do końca opłaconego okresu.",
   },
+  guest: {
+    title: "Twój bezpłatny podgląd",
+    text: "Nic nie jest jeszcze online. Przechowujemy ten podgląd przez {days} dni. Zapisz swoją stronę, aby ją opublikować, podłączyć domenę i dalej edytować z AI.",
+    save: "Zapisz swoją stronę",
+  },
+
   errors: {
+    guestChat: "To była ostatnia edycja AI w bezpłatnym podglądzie. Zapisz swoją stronę, aby edytować dalej. To nic nie kosztuje.",
     notFoundSite: "Nie znaleziono tej strony.",
     slugTaken: "Ten adres jest już zajęty. Spróbuj dodać nazwę okolicy.",
     slugJustTaken: "Ten adres został właśnie zajęty. Wybierz inny.",

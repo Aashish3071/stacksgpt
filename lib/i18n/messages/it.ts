@@ -153,6 +153,8 @@ export const it: Messages = {
     legalAfter: ".",
     continueTitle: "Manca un solo passo al Suo sito",
     continueLead: "Acceda per continuare. Conserviamo la scheda che ha incollato e creiamo subito dopo il Suo sito.",
+    saveTitle: "Salvi il Suo sito",
+    saveLead: "Crei un account gratuito per conservare il sito appena creato. Poi lo pubblichi, colleghi il Suo dominio e veda ogni richiesta in un unico posto.",
     pastedLabel: "La Sua scheda",
     journeyLabel: "Passi verso il Suo sito",
     journey: ["Incolli la scheda", "Acceda", "Controlli e pubblichi"],
@@ -235,6 +237,7 @@ export const it: Messages = {
     ignore: "Se non ha creato un account StacksGPT, può ignorare questa email.",
   },
   newSite: {
+    signUpFree: "Crei un account gratuito",
     metaTitle: "Crea un sito",
     progress: "Avanzamento",
     stepFind: "Trova la scheda",
@@ -308,6 +311,9 @@ export const it: Messages = {
   },
 
   errors: {
+    guestLimit: "Oggi ha già provato alcuni siti. Crei un account gratuito per creare il Suo.",
+    guestBusy: "Moltissime persone stanno provando StacksGPT in questo momento. Crei un account gratuito per creare il Suo sito.",
+    guestOneSite: "Salvi il Suo primo sito per crearne un altro. È gratis.",
     pasteLink: "Incolli un link.",
     notFound: "Non abbiamo trovato questa attività su Google. Provi a scrivere nome e zona.",
     noMatch: "Nessuna attività corrispondente. Provi ad aggiungere zona o città al nome.",

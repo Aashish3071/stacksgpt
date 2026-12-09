@@ -42,6 +42,8 @@ type Props = {
   initialMessages: MessageRecord[];
   initialSlug: string | null;
   initialLive: PublishState | null;
+  /** Set for a guest (no account yet): their site is kept this many days unless they save it. */
+  guestDays?: number;
 };
 
 const AUTOSAVE_MS = 900;
@@ -55,6 +57,9 @@ function stable(value: unknown): string {
 
 export function Editor(props: Props) {
   const { siteId, place, aiEnabled, initialMessages, initialSlug } = props;
+  const guest = props.guestDays !== undefined;
+  // Signing up keeps this site and opens publishing when they come back.
+  const saveHref = `/studio/sign-in?mode=signup&next=${encodeURIComponent(`/studio/sites/${siteId}?publish=1`)}`;
   const [content, setContent] = useState<SiteContent>(props.initialContent);
   const [category, setCategory] = useState<CategoryId>(props.initialCategory);
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
@@ -269,10 +274,14 @@ export function Editor(props: Props) {
     <div className="ed" data-view={view}>
       <header className="ed-top">
         <div className="ed-top-left">
-          <Link href="/studio" className="st-icon-btn" title={t.yourWebsites} aria-label={t.back}>
-            <Icon name="arrowLeft" />
-          </Link>
-          <span className="ed-sep" aria-hidden />
+          {!guest && (
+            <>
+              <Link href="/studio" className="st-icon-btn" title={t.yourWebsites} aria-label={t.back}>
+                <Icon name="arrowLeft" />
+              </Link>
+              <span className="ed-sep" aria-hidden />
+            </>
+          )}
           <h1 className="ed-title">{place.name}</h1>
           {place.demo && (
             <span className="st-badge" title={t.sampleTitle}>
@@ -317,6 +326,13 @@ export function Editor(props: Props) {
             <Icon name="eye" size={16} />
             {t.preview}
           </Link>
+          {guest ? (
+            // Guests save the site by signing up; publishing opens straight after.
+            <Link href={saveHref} className="st-btn st-btn-sm ed-publish-btn ed-save-btn">
+              <Icon name="check" size={16} />
+              {all.guest.save}
+            </Link>
+          ) : (
           <div className="ed-publish">
             <button
               type="button"
@@ -341,6 +357,7 @@ export function Editor(props: Props) {
               />
             )}
           </div>
+          )}
         </div>
       </header>
 
@@ -350,7 +367,16 @@ export function Editor(props: Props) {
       </div>
       <div className="ed-main">
         <aside className="ed-panel" aria-label={t.editPanel}>
-          {firstRun && !live && !guide.hidden && (
+          {guest && (
+            <div className="ed-guest" role="note">
+              <p className="ed-guest-title">{all.guest.title}</p>
+              <p>{all.guest.text.replace("{days}", String(props.guestDays))}</p>
+              <Link href={saveHref} className="st-btn st-btn-sm">
+                {all.guest.save}
+              </Link>
+            </div>
+          )}
+          {!guest && firstRun && !live && !guide.hidden && (
             <GettingStarted progress={guide} onHide={() => markGuide({ hidden: true })} onPublish={() => setPublishOpen(true)} />
           )}
           <div className="ed-panel-bar">
@@ -506,7 +532,7 @@ export function Editor(props: Props) {
           }}
         />
       )}
-      <PlanIntentNudge siteId={siteId} ready={Boolean(content.code) && !aiWorking && !brief} />
+      {!guest && <PlanIntentNudge siteId={siteId} ready={Boolean(content.code) && !aiWorking && !brief} />}
       {celebrate && live && <LiveCelebration siteId={siteId} name={place.name} url={live.url} onClose={closeCelebration} />}
     </div>
   );
