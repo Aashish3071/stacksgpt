@@ -12,6 +12,7 @@ import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
 import { isAddressOnly } from "@/lib/places/kind";
 import { resolveInput } from "@/lib/places/resolve";
+import { queryFromWebsite } from "@/lib/places/website";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
 import { CATEGORY_IDS, extraEdits, MAX_OWNER_PHOTOS, SiteContentSchema, withExtraEdits, type CategoryId, type SiteContent } from "@/lib/sites/content";
@@ -112,7 +113,7 @@ async function lookup(input: string): Promise<LookupResult> {
   if (typeof input !== "string") return { ok: false, message: "Please paste a link." };
 
   try {
-    const resolved = await resolveInput(input);
+    const resolved = await resolveInput(input, queryFromWebsite);
     if (resolved.kind === "error") return { ok: false, message: resolved.message };
 
     if (resolved.kind === "place") {

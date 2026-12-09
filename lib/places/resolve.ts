@@ -130,7 +130,15 @@ const NOT_GOOGLE =
 const UNREADABLE =
   "We could not read that link. Try typing your business name and city instead, for example \"Smile Park Dental, London\".";
 
-export async function resolveInput(raw: string): Promise<ResolvedInput> {
+/**
+ * `readWebsite`, when given, handles links to the owner's own website (any
+ * host that is not Google): it returns a Places search for the business
+ * behind it. Without it such links are refused.
+ */
+export async function resolveInput(
+  raw: string,
+  readWebsite?: (url: string) => Promise<string | null>,
+): Promise<ResolvedInput> {
   const input = raw.trim().slice(0, MAX_INPUT);
   if (!input) return { kind: "error", message: "Paste your Google Maps link or type your business name." };
 
@@ -145,7 +153,11 @@ export async function resolveInput(raw: string): Promise<ResolvedInput> {
 
   const url = toUrl(input);
   if (!url || !/^https?:$/.test(url.protocol)) return { kind: "error", message: UNREADABLE };
-  if (!isAllowedHost(url.hostname)) return { kind: "error", message: NOT_GOOGLE };
+  if (!isAllowedHost(url.hostname)) {
+    if (!readWebsite) return { kind: "error", message: NOT_GOOGLE };
+    const query = await readWebsite(url.href);
+    return query ? { kind: "query", query: clean(query).slice(0, 200) } : { kind: "error", message: UNREADABLE };
+  }
 
   url.protocol = "https:";
   const target = SHORT_LINK_HOSTS.has(url.hostname.toLowerCase()) ? await followShortLink(url) : url;
