@@ -69,7 +69,11 @@ export function CommentLayer({ disabled, onSend, frame: codeFrame, onImage }: Pr
 
   function label(target: string): string {
     const coded = target.match(/^the (\w+) section/);
-    if (coded) return (t.areas as Record<string, string>)[coded[1]] ?? t.areas.page;
+    if (coded) {
+      const section = (t.areas as Record<string, string>)[coded[1]] ?? t.areas.page;
+      // A picture is named as one, so it does not read like the whole section.
+      return /, the <img\b/.test(target) ? t.areas.pictureIn.replace("{section}", section) : section;
+    }
     const [area, sub, index] = target.split(".");
     const a = t.areas;
     if (area === "hero" && sub === "headline") return a.headline;

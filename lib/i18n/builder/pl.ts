@@ -144,6 +144,7 @@ export const builderPl: Builder = {
     picturePending: "Przygotowuję obraz…",
     pictureDescribe: "Opisz obraz, który chcesz (opcjonalnie)",
     areas: {
+      pictureIn: "Zdjęcie: {section}",
       page: "Strona",
       header: "Górny pasek",
       hero: "Sekcja otwierająca",

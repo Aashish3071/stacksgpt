@@ -151,6 +151,7 @@ export const builderEn = {
     picturePending: "Working on the picture…",
     pictureDescribe: "Describe the picture you want (optional)",
     areas: {
+      pictureIn: "Picture in {section}",
       page: "Page",
       header: "Top bar",
       hero: "Opening section",
