@@ -1,5 +1,6 @@
 import "server-only";
 import { apiBase, paddle, type Interval, type PaidPlan } from "./config";
+import type { SubscriptionData } from "./events";
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   if (!paddle.apiKey) throw new Error("PADDLE_API_KEY is not set.");
@@ -33,4 +34,9 @@ export async function portalUrl(customerId: string, subscriptionId: string | nul
     subscriptionId ? { subscription_ids: [subscriptionId] } : {},
   );
   return data.urls.general.overview;
+}
+
+/** The subscription as Paddle has it now: status and any scheduled cancellation. */
+export async function getSubscription(subscriptionId: string): Promise<SubscriptionData> {
+  return call<SubscriptionData>("GET", `/subscriptions/${encodeURIComponent(subscriptionId)}`);
 }

@@ -15,6 +15,9 @@ import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
 import { CATEGORY_IDS, extraEdits, MAX_OWNER_PHOTOS, SiteContentSchema, withExtraEdits, type CategoryId, type SiteContent } from "@/lib/sites/content";
 import { removeDomain } from "@/lib/domains/vercel";
+import { paddle } from "@/lib/billing/config";
+import { subscriptionRenews } from "@/lib/billing/events";
+import { getSubscription } from "@/lib/billing/paddle";
 import { isLanguage, siteLanguage } from "@/lib/sites/languages";
 import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
@@ -36,6 +39,7 @@ import {
   editsThisMonth,
   deleteSite,
   domainsOf,
+  renameSite,
   getMessageSnapshot,
   getOwnedSite,
   insertSite,
@@ -196,20 +200,68 @@ export async function saveSiteAction(id: string, content: unknown, category?: st
   // uploads, where they are checked; the browser's copy of them is ignored.
   const current = await getOwnedSite(user.id, String(id));
   if (!current) return { ok: false, message: "This website could not be found." };
-  const { code, photos, photoSource, logo, job, pageEdits } = current.content;
-  const next: SiteContent = { ...parsed.data, code, photos, photoSource, logo, job, pageEdits };
+  const { code, photos, photoSource, logo, job, pageEdits, label } = current.content;
+  // The Studio name is set from the dashboard; an editor left open must not undo it.
+  const next: SiteContent = { ...parsed.data, code, photos, photoSource, logo, job, pageEdits, label };
   const saved = await updateSiteContent(user.id, id, next, cat);
   if (!saved) return { ok: false, message: "This website could not be found." };
   return { ok: true, savedAt: new Date().toISOString() };
 }
 
-export async function deleteSiteAction(id: string): Promise<void> {
+/* ---------- Managing a website (dashboard menu, editor settings) ---------- */
+
+/**
+ * What deleting a site would mean. "renews": a Paddle subscription will
+ * charge again, so the site cannot be deleted until it is cancelled.
+ * "unknown": the subscription could not be checked, so it is not deleted
+ * either. Otherwise it can go; paidUntil warns that paid time is lost.
+ */
+export type DeleteCheck =
+  | { ok: true; live: boolean; domain: string | null; paidUntil: string | null }
+  | { ok: false; reason: "renews" | "unknown"; portal: boolean }
+  | { ok: false; reason: "missing" };
+
+async function deleteCheck(userId: string, id: string): Promise<DeleteCheck> {
+  const site = await getOwnedSite(userId, String(id));
+  if (!site) return { ok: false, reason: "missing" };
+  const portal = Boolean(site.paddleCustomerId && paddle.apiKey);
+  if (site.paddleSubscriptionId) {
+    if (!paddle.apiKey) return { ok: false, reason: "unknown", portal };
+    try {
+      if (subscriptionRenews(await getSubscription(site.paddleSubscriptionId))) return { ok: false, reason: "renews", portal };
+    } catch (error) {
+      console.error("deleteCheck", error);
+      return { ok: false, reason: "unknown", portal };
+    }
+  }
+  const paidUntil = site.plan.id !== "free" && site.planUntil && site.planUntil.getTime() > Date.now() ? site.planUntil.toISOString() : null;
+  return { ok: true, live: Boolean(site.published), domain: site.customDomain, paidUntil };
+}
+
+export async function deleteCheckAction(id: string): Promise<DeleteCheck> {
   const user = await requireUser();
+  return deleteCheck(user.id, id);
+}
+
+/** Deletes the site after checking again that nobody will be charged for it. Redirects to the dashboard. */
+export async function deleteSiteAction(id: string): Promise<DeleteCheck> {
+  const user = await requireUser();
+  const check = await deleteCheck(user.id, id);
+  if (!check.ok) return check;
   // Release the owner's own domain so it can be used elsewhere.
   for (const domain of await domainsOf(user.id, id)) await removeDomain(domain).catch(() => {});
   await deleteSite(user.id, id);
   revalidatePath("/studio");
   redirect("/studio");
+}
+
+/** The owner's private name for the site in Studio. Empty clears it, so the Google name shows again. */
+export async function renameSiteAction(id: string, name: string): Promise<{ ok: boolean }> {
+  const user = await requireUser();
+  const label = String(name ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+  const ok = await renameSite(user.id, String(id), label || null);
+  if (ok) revalidatePath("/studio");
+  return { ok };
 }
 
 

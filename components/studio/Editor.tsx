@@ -387,6 +387,8 @@ export function Editor(props: Props) {
           {settingsOpen && (
             <SettingsPanel
               siteId={siteId}
+              siteName={content.label || place.name}
+              addressLabel={live ? address : null}
               content={content}
               category={category}
               update={update}

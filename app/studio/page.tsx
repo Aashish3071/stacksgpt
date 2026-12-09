@@ -6,7 +6,8 @@ import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
 import { getPlace } from "@/lib/places/client";
 import { siteLanguage } from "@/lib/sites/languages";
-import { siteAddressLabel } from "@/lib/sites/address";
+import { siteAddress, siteAddressLabel } from "@/lib/sites/address";
+import { SiteMenu } from "@/components/studio/SiteMenu";
 import { editsThisMonthFor, listSites } from "@/lib/sites/store";
 import { EMPTY_TOTALS, totalsFor, type Totals } from "@/lib/sites/stats";
 import { unreadCounts } from "@/lib/sites/enquiries";
@@ -136,10 +137,19 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {sites.map((s, i) => {
             if (activeFilter === "live" && !s.published || activeFilter === "unpublished" && s.published) return null;
             const place = places[i];
-            const name = place?.name ?? t.untitled;
+            const label = s.content.label || null;
+            const name = label ?? place?.name ?? t.untitled;
             return (
               <li key={s.id} className="st-site">
                 <Link href={`/studio/sites/${s.id}`} className="st-site-link" aria-label={t.editSite.replace("{name}", name)} />
+                <SiteMenu
+                  siteId={s.id}
+                  name={name}
+                  label={label}
+                  published={Boolean(s.published)}
+                  liveUrl={s.published && s.slug ? siteAddress(s.slug) : null}
+                  addressLabel={s.slug ? siteAddressLabel(s.slug) : null}
+                />
                 <div className="st-site-thumb" aria-hidden>
                   {!place && <span className="st-thumb-missing">{t.previewUnavailable}</span>}
                   {place && (
@@ -154,7 +164,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 </div>
                 <div className="st-site-body">
                   <p className="st-site-name">{name}</p>
-                  <p className="st-site-kind">{base.categories[s.category].label}</p>
+                  <p className="st-site-kind">
+                    {base.categories[s.category].label}
+                    {label && place?.name && label !== place.name ? ` · ${place.name}` : ""}
+                  </p>
                   <p className="st-site-meta">
                     {s.published ? (
                       <span className="st-badge is-live">
