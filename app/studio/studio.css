@@ -2446,7 +2446,7 @@
   margin: 0;
   line-height: 1.6;
 }
-.st-dom-card a {
+.st-dom-card a:not(.st-btn) {
   color: var(--st-accent, inherit);
 }
 .st-dom-card > .st-btn {
@@ -3221,7 +3221,9 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-header { background: linear-gradient(120deg,#2b1d6b,#4c32b0 60%,#6a3fd0); border-bottom: 0 }
 .st-header .st-brand-home, .st-header .lang-menu summary, .st-header .st-user-btn { color: #fff !important }
 .st-header .st-brand-tag { background: rgba(255,255,255,.14) !important; color: #fff !important }
-.st-btn:not(.st-btn-ghost):not(.st-btn-danger-ghost):not(.st-btn-dark) { background: linear-gradient(135deg,#5740b3,#7a4fe0); box-shadow: 0 8px 20px -10px rgba(87,64,179,.7) }
+.st-btn:not(.st-btn-ghost):not(.st-btn-danger-ghost):not(.st-btn-dark) { background: linear-gradient(135deg,#5740b3,#7a4fe0); box-shadow: 0 8px 20px -10px rgba(87,64,179,.7); color: #fff }
+/* Link colours inside cards and lists (.st-dom-card a, …) must not tint a primary button's text. */
+.st-btn:not(.st-btn-ghost):not(.st-btn-danger-ghost):not(.st-btn-dark):hover, .st-btn:not(.st-btn-ghost):not(.st-btn-danger-ghost):not(.st-btn-dark):visited { color: #fff }
 .st-page h1 { background: linear-gradient(90deg,#2b1d6b,#6a3fd0); -webkit-background-clip: text; background-clip: text; color: transparent }
 .st-card { border-radius: 16px }
 .ed-top { background: linear-gradient(120deg,#2b1d6b,#4c32b0 60%,#6a3fd0) !important }

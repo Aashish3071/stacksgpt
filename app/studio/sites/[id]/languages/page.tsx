@@ -5,6 +5,7 @@ import { SecondLanguage } from "@/components/studio/SecondLanguage";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
+import { checkoutPath } from "@/lib/billing/intent";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { siteLanguage } from "@/lib/sites/languages";
 import { getOwnedSite } from "@/lib/sites/store";
@@ -36,7 +37,7 @@ export default async function LanguagesPage({ params }: { params: Promise<{ id: 
           <div className="st-card st-dom-card">
             <p>{t.needsPro}</p>
             <p>
-              <Link className="st-btn" href="/pricing">{b.domain.seePlans}</Link>
+              <Link className="st-btn" href={checkoutPath(id, { plan: "pro", interval: "monthly" })}>{b.plan.upgradeTo.replace("{plan}", "Pro")}</Link>
             </p>
           </div>
         ) : !pagesToTranslate(site.content).length ? (
