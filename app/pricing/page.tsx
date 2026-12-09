@@ -6,7 +6,8 @@ import { PRICING } from "@/lib/i18n/pricing";
 import { getLocale } from "@/lib/i18n/server";
 import { currencyFor, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
 import { paidSiteCount } from "@/lib/sites/store";
-import { checkoutOpen } from "@/lib/billing/config";
+import { getCurrentUser } from "@/lib/auth";
+import { checkoutFor, checkoutOpen, checkoutTesting } from "@/lib/billing/config";
 import { env } from "@/lib/env";
 import { CONTACT_EMAIL, SITE_NAME, siteUrl } from "../site";
 import "./pricing.css";
@@ -40,9 +41,13 @@ export default async function PricingPage() {
     style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0,
   });
   const left = await foundingLeft();
+  // While checkout is limited to testers, a signed-in tester sees the real buttons
+  // (on app.stacksgpt.com, where the sign-in cookie is); everyone else keeps the email button.
+  const tester = checkoutTesting && checkoutFor(await getCurrentUser().then((u) => u?.email).catch(() => null));
+  const buyable = checkoutOpen || tester;
   // With checkout on, a paid plan is chosen per website from the Studio (sign-in first if needed).
   const ask = (name: string) =>
-    checkoutOpen ? (
+    buyable ? (
       <a className="pricing-action" href={`${env.appUrl}/studio`}>{copy.choose.replace("{plan}", name)}</a>
     ) : (
       <a className="pricing-action" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`StacksGPT ${name}`)}`}>{copy.ask}</a>
@@ -109,7 +114,7 @@ export default async function PricingPage() {
               </article>
             ))}
           </div>
-          <p className="pricing-note">{currency} · {checkoutOpen ? copy.vat : copy.forthcoming}</p>
+          <p className="pricing-note">{currency} · {buyable ? copy.vat : copy.forthcoming}</p>
         </section>
       </main>
       <MarketingFooter locale={locale} pricing />
