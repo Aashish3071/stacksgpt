@@ -132,6 +132,7 @@ export const nl: Messages = {
     menu: "Accountmenu",
     editProfile: "Profiel bewerken",
     help: "Hulp vragen",
+    subscription: "Abonnement beheren",
   },
 
   signIn: {
