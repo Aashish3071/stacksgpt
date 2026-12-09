@@ -1,0 +1,31 @@
+/**
+ * Funnel events for Google Tag Manager. Each call pushes `{ event, ...params }`
+ * to `window.dataLayer`; the ad pixels (Meta, Google Ads) are set up inside
+ * GTM against these event names, not in code.
+ *
+ * Events: business_search, sign_up, site_built, begin_checkout, purchase.
+ * Only our own pages load GTM, never published customer sites.
+ */
+export type TrackEvent = "business_search" | "sign_up" | "site_built" | "begin_checkout" | "purchase";
+
+type Layer = { dataLayer?: Record<string, unknown>[] };
+
+export function track(event: TrackEvent, params: Record<string, string | number | undefined> = {}): void {
+  if (typeof window === "undefined") return;
+  const w = window as unknown as Layer;
+  w.dataLayer = w.dataLayer || [];
+  w.dataLayer.push({ event, ...params });
+}
+
+/** Like `track`, but only once per browser for the given key (e.g. a site id). */
+export function trackOnce(event: TrackEvent, key: string, params: Record<string, string | number | undefined> = {}): void {
+  if (typeof window === "undefined") return;
+  const flag = `sg_tracked_${event}_${key}`;
+  try {
+    if (localStorage.getItem(flag)) return;
+    localStorage.setItem(flag, "1");
+  } catch {
+    // Storage blocked: still send the event.
+  }
+  track(event, params);
+}

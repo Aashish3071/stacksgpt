@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- listing photos come from our proxy */
 
+import { track } from "@/lib/track";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { choosePlaceAction, createSiteAction, lookupAction, type FoundPlace, type LookupResult } from "@/app/studio/actions";
@@ -97,6 +98,7 @@ export function NewSiteFlow({
   function onLookup(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const input = String(new FormData(e.currentTarget).get("link") ?? "");
+    track("business_search");
     startTransition(async () => handle(await lookupAction(input)));
   }
 

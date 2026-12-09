@@ -1,5 +1,6 @@
 "use client";
 
+import { track, trackOnce } from "@/lib/track";
 import { useEffect, useRef, useState } from "react";
 import { billingPortalAction, changePlanAction } from "@/app/studio/sites/[id]/plan/actions";
 import { useI18n } from "./I18n";
@@ -103,6 +104,7 @@ export function PlanCheckout({
         return;
       }
       const P = await loadPaddle(environment, clientToken, customerId);
+      track("begin_checkout", { plan, interval });
       P.Checkout.open({
         items: [{ priceId: prices[plan][interval], quantity: 1 }],
         customer: { email },
@@ -121,6 +123,11 @@ export function PlanCheckout({
       setBusy(null);
     }
   }
+
+  // Back from a paid checkout (successUrl adds ?paid=1): one purchase event per site.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("paid") === "1") trackOnce("purchase", siteId);
+  }, [siteId]);
 
   // Opens once, then drops the query so a reload or Back does not reopen it.
   const opened = useRef(false);

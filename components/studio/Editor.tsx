@@ -1,5 +1,6 @@
 "use client";
 
+import { trackOnce } from "@/lib/track";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { saveSiteAction, swapImageAction, type PublishState } from "@/app/studio/actions";
@@ -61,6 +62,10 @@ export function Editor(props: Props) {
   // Signing up keeps this site and opens publishing when they come back.
   const saveHref = `/studio/sign-in?mode=signup&next=${encodeURIComponent(`/studio/sites/${siteId}?publish=1`)}`;
   const [content, setContent] = useState<SiteContent>(props.initialContent);
+  // Ad tracking: the first time this site gets its AI-built page.
+  useEffect(() => {
+    if (content.code) trackOnce("site_built", siteId);
+  }, [content.code, siteId]);
   const [category, setCategory] = useState<CategoryId>(props.initialCategory);
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
   const [settingsOpen, setSettingsOpen] = useState(false);

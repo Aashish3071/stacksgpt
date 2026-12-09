@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
@@ -66,6 +67,7 @@ export function SignInPanel({
   async function withGoogle() {
     setBusy(true);
     setError(null);
+    track("sign_up", { method: "google" });
     const { error } = await authClient.signIn.social({ provider: "google", callbackURL: next });
     if (error) {
       setError(t.googleFailed);
@@ -75,7 +77,10 @@ export function SignInPanel({
 
   async function signUp(target: string) {
     const { error } = await authClient.signUp.email({ email: target, password, name: "", callbackURL: next });
-    if (!error) return setSent({ kind: "verify", to: target });
+    if (!error) {
+      track("sign_up", { method: "email" });
+      return setSent({ kind: "verify", to: target });
+    }
     if (error.code === "USER_ALREADY_EXISTS" || error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
       setMode("login");
       return setError(t.exists);
