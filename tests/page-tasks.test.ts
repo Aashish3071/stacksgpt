@@ -28,3 +28,14 @@ describe("page tasks from one chat message", () => {
     expect(taskReport(job, code(["about", "contact"]))).toMatch(/^All done/);
   });
 });
+
+describe("edits used by page tasks", async () => {
+  const { extraEdits, withExtraEdits } = await import("@/lib/sites/content");
+  const dec = new Date("2026-12-09T12:00:00Z");
+  it("counts extra page edits per month and never below zero", () => {
+    const c = withExtraEdits({} as SiteContent, 2, dec);
+    expect(extraEdits(c, dec)).toBe(2);
+    expect(extraEdits(c, new Date("2027-01-02T00:00:00Z"))).toBe(0);
+    expect(extraEdits(withExtraEdits(c, -5, dec), dec)).toBe(0);
+  });
+});

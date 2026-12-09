@@ -141,8 +141,16 @@ export const SiteContentSchema = z.object({
       tasks: z.array(z.string().max(1000)).max(8).optional(),
       /** Whether each step was done and checked, in step order (filled as the job runs). */
       results: z.array(z.boolean()).max(8).optional(),
+      /** Extra edits this job used (see pageEdits); given back for tasks that could not be done. */
+      charged: z.number().int().min(0).max(8).optional(),
     })
     .optional(),
+  /**
+   * Edits used this month beyond the chat messages themselves: a message
+   * that changes several pages uses one edit per page (the message counts
+   * one). Changed only on the server.
+   */
+  pageEdits: z.object({ month: z.string().max(7), n: z.number().int().min(0).max(10000) }).optional(),
   /** The owner's own logo (our Blob store). Without one, the site shows the name only, never a made-up mark. */
   logo: z.object({ url: z.url().max(500) }).optional(),
   /**
@@ -249,3 +257,19 @@ export const ACTION_LABELS: Record<PrimaryAction, string> = {
   directions: "Directions button",
   enquiry: "Enquiry by email",
 };
+
+/** "2026-12": the month that monthly edit counts belong to (UTC). */
+export function editMonth(now = new Date()): string {
+  return now.toISOString().slice(0, 7);
+}
+
+/** Extra page edits used this month (see pageEdits). */
+export function extraEdits(content: SiteContent, now = new Date()): number {
+  return content.pageEdits?.month === editMonth(now) ? content.pageEdits.n : 0;
+}
+
+/** Content with `delta` extra page edits added this month (never below zero). */
+export function withExtraEdits(content: SiteContent, delta: number, now = new Date()): SiteContent {
+  const n = Math.max(0, extraEdits(content, now) + delta);
+  return { ...content, pageEdits: { month: editMonth(now), n } };
+}

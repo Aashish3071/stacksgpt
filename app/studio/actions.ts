@@ -13,7 +13,7 @@ import { isAddressOnly } from "@/lib/places/kind";
 import { resolveInput } from "@/lib/places/resolve";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
-import { CATEGORY_IDS, MAX_OWNER_PHOTOS, SiteContentSchema, type CategoryId, type SiteContent } from "@/lib/sites/content";
+import { CATEGORY_IDS, extraEdits, MAX_OWNER_PHOTOS, SiteContentSchema, withExtraEdits, type CategoryId, type SiteContent } from "@/lib/sites/content";
 import { removeDomain } from "@/lib/domains/vercel";
 import { isLanguage, siteLanguage } from "@/lib/sites/languages";
 import { draftContent } from "@/lib/sites/copy";
@@ -196,8 +196,8 @@ export async function saveSiteAction(id: string, content: unknown, category?: st
   // uploads, where they are checked; the browser's copy of them is ignored.
   const current = await getOwnedSite(user.id, String(id));
   if (!current) return { ok: false, message: "This website could not be found." };
-  const { code, photos, photoSource, logo, job } = current.content;
-  const next: SiteContent = { ...parsed.data, code, photos, photoSource, logo, job };
+  const { code, photos, photoSource, logo, job, pageEdits } = current.content;
+  const next: SiteContent = { ...parsed.data, code, photos, photoSource, logo, job, pageEdits };
   const saved = await updateSiteContent(user.id, id, next, cat);
   if (!saved) return { ok: false, message: "This website could not be found." };
   return { ok: true, savedAt: new Date().toISOString() };
@@ -319,7 +319,8 @@ async function chatInner(siteId: string, message: string, target?: string, files
   if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
     return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
   }
-  if ((await editsThisMonth(site.id)) >= site.plan.editsPerMonth) {
+  const editsUsed = (await editsThisMonth(site.id)) + extraEdits(site.content);
+  if (editsUsed >= site.plan.editsPerMonth) {
     return {
       ok: false,
       message: `You have used this month's ${site.plan.editsPerMonth} AI edits on the ${site.plan.name} plan. They reset on the 1st, or see the plans at stacksgpt.com/pricing for more.`,
@@ -344,8 +345,15 @@ async function chatInner(siteId: string, message: string, target?: string, files
   const current: PageKey = isPageKey(page) ? page : "home";
   // A message with work for other pages too: this page's part now, the rest
   // in a background job (one page after another), so nothing asked is dropped.
-  const split = site.content.code && typed && !isRunning(site.content.job) ? await splitRequest(typed, current) : { here: typed, others: [] };
-  const hereText = split.others.length ? split.here : typed;
+  const asked = site.content.code && typed && !isRunning(site.content.job) ? await splitRequest(typed, current) : { here: typed, others: [] };
+  // Each page a message changes uses one edit; this message is one. Pages past the plan's edits are left out.
+  const freeEdits = Math.max(0, site.plan.editsPerMonth - editsUsed - 1);
+  const pagesOnly = asked.others.length > 0 && !asked.here.trim() && images.length === 0;
+  const fits = Math.min(asked.others.length, freeEdits + (pagesOnly ? 1 : 0));
+  const split = { here: asked.here, others: asked.others.slice(0, fits) };
+  const overLimit = asked.others.slice(fits).map((o) => o.page);
+  const charged = Math.max(0, split.others.length - (pagesOnly ? 1 : 0));
+  const hereText = asked.others.length ? asked.here : typed;
   // "Make a picture of our reception": the image model makes it, within the guardrails.
   let imageNote = "";
   if (aiImagesEnabled && images.length === 0 && hereText && wantsImage(hereText)) {
@@ -383,13 +391,15 @@ async function chatInner(siteId: string, message: string, target?: string, files
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   if (withPhotos.code) {
     const ownerTexts = [...history.filter((m) => m.role === "user").map((m) => m.text), text, ...documents.map((d) => d.text)];
-    const job = split.others.length ? pageTasksJob(split.others) : null;
+    const job = split.others.length ? { ...pageTasksJob(split.others), ...(charged ? { charged } : {}) } : null;
     const otherNames = split.others.map((o) => PAGE_LABELS[o.page]).join(" and ");
     const laterNote = job
       ? `\n\n(The rest of my message, for the ${otherNames} page${split.others.length > 1 ? "s" : ""}, is being done right after this, page by page. Do only the part for this page, and do not tell me the other pages need separate requests.)`
-      : "";
+      : overLimit.length
+        ? `\n\n(Do only the part of my message for this page. The part for the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""} will not be done now; do not say it was.)`
+        : "";
     // Nothing for this page: only the other pages change.
-    const onlyOthers = job !== null && !split.here.trim() && !fresh.length && !documents.length;
+    const onlyOthers = asked.others.length > 0 && !asked.here.trim() && !fresh.length && !documents.length;
     const coded = onlyOthers
       ? null
       : await editPage({
@@ -398,7 +408,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
       content: withPhotos,
       ownerTexts,
       history,
-      message: (split.others.length ? split.here || text : text) + imageNote + laterNote,
+      message: (asked.others.length ? asked.here || text : text) + imageNote + laterNote,
       target: clicked,
       documents,
       newPhotos: fresh,
@@ -409,13 +419,17 @@ async function chatInner(siteId: string, message: string, target?: string, files
     });
     const changedPage = coded?.ok ? { ...withPhotos, code: coded.code } : fresh.length ? withPhotos : null;
     // The job is saved with this page's change and started after it, so the two never overwrite each other.
-    const next = job ? { ...(changedPage ?? site.content), job } : changedPage;
+    const next = job ? { ...withExtraEdits(changedPage ?? site.content, charged), job } : changedPage;
     if (next) await updateSiteContent(user.id, site.id, next);
     const queued = job ? await dispatch({ userId: user.id, siteId: site.id, jobId: job.id, index: 0, attempt: 0 }) : false;
-    if (job && !queued && next) await updateSiteContent(user.id, site.id, { ...next, job: { ...job, done: true } });
     const pagesWord = `the ${otherNames} page${split.others.length > 1 ? "s" : ""}`;
     const later = !job ? "" : queued ? `Next I am working on ${pagesWord}; you will see ${split.others.length > 1 ? "each one" : "it"} here when ready.` : `I could not start on ${pagesWord}. Please ask for ${split.others.length > 1 ? "them" : "it"} again in a moment.`;
-    const reply = [coded?.reply, later].filter(Boolean).join("\n\n");
+    // Page edits for pages that could not be started are not used.
+    if (job && !queued) await updateSiteContent(user.id, site.id, { ...withExtraEdits(next ?? site.content, -charged), job: { ...job, done: true } });
+    const limitNote = overLimit.length
+      ? `I did not change the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""}: each page a message changes uses one AI edit, and this month's ${site.plan.editsPerMonth} edits on the ${site.plan.name} plan are used up. They reset on the 1st, or see the plans at stacksgpt.com/pricing for more.`
+      : "";
+    const reply = [coded?.reply, later, limitNote].filter(Boolean).join("\n\n");
     const names = attached.map((a) => a.name).join(", ");
     const unread = attached.filter((a) => !isImage(a)).length - documents.length;
     const messages = await addMessages(site.id, [
@@ -466,7 +480,7 @@ export async function undoChatAction(siteId: string, messageId: string): Promise
   if (!snapshot) return { ok: false, message: "That change can no longer be undone." };
 
   // The build's progress is not part of the change being undone.
-  const restored: SiteContent = { ...snapshot, job: site.content.job };
+  const restored: SiteContent = { ...snapshot, job: site.content.job, pageEdits: site.content.pageEdits };
   await updateSiteContent(user.id, site.id, restored);
   const messages = await addMessages(site.id, [
     {
