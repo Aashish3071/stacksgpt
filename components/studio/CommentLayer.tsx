@@ -13,7 +13,7 @@ import { useI18n } from "./I18n";
 
 type Box = { top: number; left: number; width: number; height: number };
 /** A picture or the logo the owner clicked: they can swap it without the AI rewriting the page. */
-type PickedImage = { kind: "photo"; src: string } | { kind: "logo" };
+type PickedImage = { kind: "photo"; src: string; context: string } | { kind: "logo" };
 type Picked = { target: string; box: Box; image?: PickedImage };
 
 type Props = {
@@ -26,7 +26,7 @@ type Props = {
    */
   frame?: HTMLIFrameElement | null;
   /** Swaps a picture (by its address) or the logo; resolves to an error message, or null when done. */
-  onImage?: (target: string, change: { file?: File; describe?: string }) => Promise<string | null>;
+  onImage?: (target: string, change: { file?: File; describe?: string; context?: string }) => Promise<string | null>;
 };
 
 /** A picture or the brand (logo) in an AI-coded page, if that is what was clicked. */
@@ -34,7 +34,27 @@ function imageOf(el: Element): PickedImage | undefined {
   if (el.tagName === "IMG" && el.classList.contains("k-logo")) return { kind: "logo" };
   if (el.closest(".k-brand")) return { kind: "logo" };
   const src = el.tagName === "IMG" && el.classList.contains("sg-photo") ? el.getAttribute("src") : null;
-  return src ? { kind: "photo", src } : undefined;
+  return src ? { kind: "photo", src, context: pictureContext(el) } : undefined;
+}
+
+/**
+ * The words around a picture (its card, then its section), so a new AI
+ * picture is about what that part of the page says.
+ */
+function pictureContext(el: Element): string {
+  const text = (node: Element | null) => (node?.textContent ?? "").replace(/\s+/g, " ").trim();
+  const card = el.closest("article,li,figure,[class*=card],[class*=item]");
+  const section = el.closest("section,[data-part],header,main");
+  const part = el.closest("[data-part]")?.getAttribute("data-part");
+  const heading = text(section?.querySelector("h1,h2,h3") ?? null);
+  return [
+    part ? `the ${part} section` : "",
+    heading ? `headed "${heading.slice(0, 120)}"` : "",
+    card && card !== section ? `in a card that says "${text(card).slice(0, 200)}"` : "",
+    !card || card === section ? `section text: "${text(section).slice(0, 240)}"` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
 /** What the AI is told about an element picked in an AI-coded page. */
@@ -206,7 +226,7 @@ export function CommentLayer({ disabled, onSend, frame: codeFrame, onImage }: Pr
     if (!image || !onImage || swapping) return;
     setSwapping(true);
     setSwapError(null);
-    const error = await onImage(image.kind === "logo" ? "logo" : image.src, change).catch(() => all.chat.failed);
+    const error = await onImage(image.kind === "logo" ? "logo" : image.src, image.kind === "photo" ? { ...change, context: image.context } : change).catch(() => all.chat.failed);
     setSwapping(false);
     if (error) return setSwapError(error);
     setPicked(null);

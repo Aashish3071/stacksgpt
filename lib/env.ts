@@ -39,6 +39,10 @@ export const env = {
   freemodelModel: read("FREEMODEL_MODEL") ?? "gpt-6-luna",
   // FreeModel's image model (paid per image from the FreeModel balance).
   freemodelImageModel: read("FREEMODEL_IMAGE_MODEL") ?? "sunburst-2.5",
+  // Google's Gemini image model ("Nano Banana"). With a key, AI pictures are
+  // made there instead of FreeModel (about $0.039 a picture for 2.5 Flash Image).
+  geminiApiKey: read("GEMINI_API_KEY"),
+  geminiImageModel: read("GEMINI_IMAGE_MODEL") ?? "gemini-2.5-flash-image",
   // Sign-in emails are sent through Resend (resend.com).
   resendApiKey: read("RESEND_API_KEY"),
   emailFrom: read("EMAIL_FROM") ?? "StacksGPT <support@stacksgpt.com>",
@@ -100,7 +104,7 @@ export function requireEnv(value: string | undefined, name: string): string {
  * Blob store), since the image service's own links expire. FREEMODEL_IMAGES=off
  * switches them off.
  */
-export const aiImagesEnabled = aiFake || Boolean(read("FREEMODEL_API_KEY") && (blobToken() || read("BLOB_STORE_ID"))) && read("FREEMODEL_IMAGES") !== "off";
+export const aiImagesEnabled = aiFake || Boolean((read("FREEMODEL_API_KEY") || read("GEMINI_API_KEY")) && (blobToken() || read("BLOB_STORE_ID"))) && read("FREEMODEL_IMAGES") !== "off";
 
 /**
  * Codes to the listing's phone go through Twilio Verify. In development

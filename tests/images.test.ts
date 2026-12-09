@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { photoNote } from "@/lib/sites/codegen";
 import { parseKinds } from "@/lib/sites/photo-kinds";
 import type { SiteContent } from "@/lib/sites/content";
-import { imagePrompt, imageSubject, imagesToMake, plannedSubjects, wantsImage } from "@/lib/sites/images";
+import { imagePrompt, imageSubject, imagesToMake, photoOnly, placeNewPhotos, plannedSubjects, wantsImage } from "@/lib/sites/images";
 import type { Place } from "@/lib/places/types";
 
 const place = { id: "p1", name: "Smile Park Dental", address: "1 Road, London", area: "Shoreditch", types: [], reviews: [], photos: [] } as Place;
@@ -15,7 +15,8 @@ describe("AI pictures", () => {
     expect(prompt).toContain("in Shoreditch");
     expect(prompt).toContain("calm and premium mood");
     expect(prompt).toMatch(/no text, letters/);
-    expect(prompt).toMatch(/no recognisable faces/);
+    expect(prompt).toMatch(/real photograph/);
+    expect(prompt).toMatch(/not an illustration, vector/);
     expect(prompt).toMatch(/no close-ups of teeth/);
   });
 
@@ -84,5 +85,25 @@ describe("sites without Google photos", () => {
     expect(imagesToMake({ photoSource: "ai", photos: [{ url: "https://x/1" }] } as SiteContent, 10)).toBe(7);
     expect(plannedSubjects("dentist", {} as SiteContent, 8)).toHaveLength(8);
     expect(new Set(plannedSubjects("dentist", {} as SiteContent, 8)).size).toBe(8);
+  });
+
+  it("never asks the image model for a drawing", () => {
+    expect(photoOnly("a vector illustration of knee ligaments")).toBe("knee ligaments");
+    expect(photoOnly("a calm drawing room with sofas")).toBe("a calm drawing room with sofas");
+    expect(imagePrompt(place, "physiotherapist", base, "an anatomical diagram of a shoulder")).not.toMatch(/Subject: [^.]*diagram/);
+  });
+
+  it("adds new pictures without moving the ones on the pages", () => {
+    const photos = Array.from({ length: 3 }, (_, i) => ({ url: `https://x/${i}` }));
+    const content = { photos, code: { html: '<sg-photo n="0"></sg-photo><sg-photo n="2"></sg-photo>' } } as unknown as SiteContent;
+    const placed = placeNewPhotos(content, [{ url: "https://x/new", ai: true }]);
+    expect(placed.numbers).toEqual([3]);
+    expect(placed.photos.slice(0, 3)).toEqual(photos);
+    // A full list: the new picture takes a slot no page shows.
+    const full = { photos: Array.from({ length: 12 }, (_, i) => ({ url: `https://x/${i}` })), code: { html: '<sg-photo n="0"></sg-photo><sg-photo n="1"></sg-photo>' } } as unknown as SiteContent;
+    const swapped = placeNewPhotos(full, [{ url: "https://x/new" }]);
+    expect(swapped.numbers).toEqual([2]);
+    expect(swapped.photos[0].url).toBe("https://x/0");
+    expect(swapped.photos).toHaveLength(12);
   });
 });
