@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogoMark } from "@/components/marketing/Illustrations";
+import Image from "next/image";
 import { LanguageMenu } from "@/components/marketing/Shell";
 import type { CurrentUser } from "@/lib/auth";
 import { getMessages } from "@/lib/i18n/server";
@@ -15,8 +15,7 @@ export async function StudioHeader({ user }: { user?: CurrentUser | null }) {
         <div className="st-brand">
           {/* The logo goes to the landing page on stacksgpt.com; the tag to the owner's websites. */}
           <a href={siteUrl(landingPath(locale))} className="st-brand-home" aria-label={t.common.home}>
-            <LogoMark size={24} />
-            <span>StacksGPT</span>
+            <Image src="/images/stacksgpt-logo-white.png" width={2172} height={724} className="st-brand-lockup" alt="" priority />
           </a>
           <Link href="/studio" className="st-brand-tag">
             {t.studio.brandTag}

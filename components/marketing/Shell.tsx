@@ -1,5 +1,6 @@
 import "@fontsource-variable/inter/index.css";
 import "@/app/landing.css";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { landingPath, LOCALE_NAMES, LOCALE_PARAM, UI_LOCALES, type UiLocale } from "@/lib/i18n/locales";
@@ -23,8 +24,7 @@ export function MarketingHeader({
   return (
     <header className="nav wrap" lang={locale}>
       <Link href={landingPath(locale)} className="brand" aria-label={t.home}>
-        <LogoMark />
-        <span>StacksGPT</span>
+        <Image src="/images/stacksgpt-logo-white.png" width={2172} height={724} className="brand-lockup" alt="" priority />
       </Link>
       <nav className="nav-actions">
         <details className="resources-menu">
@@ -131,8 +131,7 @@ export function MarketingFooter({
   return (
     <footer className="foot wrap" lang={locale}>
       <span className="brand small">
-        <LogoMark size={22} />
-        <span>StacksGPT</span>
+        <Image src="/images/stacksgpt-logo.png" width={2172} height={724} className="brand-lockup-footer" alt="StacksGPT" />
       </span>
       <nav className="foot-links" aria-label={t.footerNav}>
         <Link href={pricing ? "/pricing" : `/pricing?${LOCALE_PARAM}=${locale}`} aria-current={pricing ? "page" : undefined}>

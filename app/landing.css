@@ -18,6 +18,8 @@
 }
 .builder-landing .nav { border-bottom: 1px solid var(--line) }
 .builder-landing .brand { letter-spacing: -.055em }
+.builder-landing .brand-lockup { display: block; width: 218px; height: auto }
+.builder-landing .brand-lockup-footer { display: block; width: 145px; height: auto }
 .builder-landing .hero {
   background-color: #f4f3fa;
   background-image: radial-gradient(#81759c36 1px, transparent 1px);
@@ -187,6 +189,7 @@
   .builder-landing .nav { position: relative; z-index: 40; flex-direction: row; justify-content: space-between; height: var(--marketing-nav-height); min-height: var(--marketing-nav-height); gap: 12px; }
   .builder-landing .nav .brand { gap: 8px; font-size: 20px; }
   .builder-landing .nav .brand svg { width: 27px; height: 27px; }
+  .builder-landing .brand-lockup { width: 188px; }
   .builder-landing .nav-actions { display: none; }
   .builder-landing .mobile-header-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
   .builder-landing .mobile-header-actions > .lang-menu { position: relative; }
