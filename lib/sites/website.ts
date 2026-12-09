@@ -106,7 +106,7 @@ export async function downloadPublic(url: URL, maxBytes: number, timeout: number
 }
 
 /** Fetches one HTML page, following up to three redirects, each checked again. */
-async function fetchPage(start: URL): Promise<{ url: URL; html: string } | null> {
+export async function fetchPage(start: URL): Promise<{ url: URL; html: string } | null> {
   let url = start;
   for (let hop = 0; hop < 4; hop++) {
     const res = await downloadPublic(url, MAX_BYTES, TIMEOUT_MS, "text/html");
