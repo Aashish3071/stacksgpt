@@ -31,11 +31,11 @@ export const en = {
   landing: {
     pastePlaceholder: "Paste a Maps link or enter your business name and city",
     pasteLabel: "Your Google Maps link, or your business name and area",
-    pasteButton: "Build my website",
+    pasteButton: "Build my free website",
     kicker: "For local businesses",
-    titleLine1: "Turn your Google listing",
-    titleLine2: "into a website.",
-    lead: "Bring your photos, hours and reviews over from Google Maps. Tell us what you’d like to change, then publish a site you can share with customers.",
+    titleLine1: "Your business,",
+    titleLine2: "found everywhere.",
+    lead: "Customers search before they call. Get a website built from your Google listing in minutes, free to publish, so they find you and get in touch.",
     yourWebsite: "Your website",
     stageNote: "Example website for a fictional dental clinic.",
     basicsKicker: "The basics are already there.",
@@ -91,9 +91,9 @@ export const en = {
         a: "Choose an available name for your site on stacksgpt.com, or connect a domain you already own.",
       },
     ],
-    closingTitle: "Start with the business you’ve already built.",
-    closingText: "Find your business on Google Maps. We’ll turn its details into a website you can make your own.",
-    closingButton: "Get started",
+    closingTitle: "Your next customer is searching right now.",
+    closingText: "Make sure they find you. Build your website for free and publish it today.",
+    closingButton: "Build my free website",
   },
 
   /** Words inside the product illustrations on the landing page. */
