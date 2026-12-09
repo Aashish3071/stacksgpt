@@ -35,7 +35,7 @@ function isAppHost(host: string): boolean {
   return host === APP_HOST || host.startsWith("app.");
 }
 
-const SHARED_PAGES = /^\/(?:privacy|terms|report|contact|no-listing|pricing|resources(?:\/.*)?|blog(?:\/.*)?)\/?$/;
+const SHARED_PAGES = /^\/(?:privacy|terms|refund-policy|report|contact|no-listing|pricing|resources(?:\/.*)?|blog(?:\/.*)?)\/?$/;
 
 /** Files every published site serves for itself. */
 const SITE_FILES = /^\/(?:robots\.txt|sitemap\.xml|og\.png)$/;

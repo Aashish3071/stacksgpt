@@ -12,6 +12,7 @@ export const de: Messages = {
     noListing: "Kein Google-Eintrag?",
     privacy: "Datenschutz",
     terms: "Nutzungsbedingungen",
+    refunds: "Rückerstattung",
     report: "Website melden",
   },
 

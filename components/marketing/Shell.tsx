@@ -144,6 +144,7 @@ export function MarketingFooter({
         <Link href="/no-listing">{t.noListing}</Link>
         <Link href="/privacy">{t.privacy}</Link>
         <Link href="/terms">{t.terms}</Link>
+        <Link href="/refund-policy">{t.refunds}</Link>
         <Link href="/report">{t.report}</Link>
       </nav>
       <nav className="foot-langs" aria-label={t.language}>
