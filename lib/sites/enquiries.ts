@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { and, count, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
+import { activePlan } from "@/lib/plans";
 import { env } from "@/lib/env";
 
 /**
@@ -74,19 +75,21 @@ export async function unreadCounts(siteIds: string[]): Promise<Map<string, numbe
 }
 
 /**
- * The owner's account email, or null when they switched enquiry emails off.
+ * The owner's account email, or null when they switched enquiry emails off
+ * or the site's plan has no email alerts (Starter and Pro do).
  * The setting is read from the current site, not the published copy, so it
  * takes effect without publishing again.
  */
 export async function alertEmail(siteId: string): Promise<string | null> {
   const [row] = await getDb()
-    .select({ email: schema.user.email, content: schema.site.content })
+    .select({ email: schema.user.email, content: schema.site.content, plan: schema.site.plan, planUntil: schema.site.planUntil })
     .from(schema.site)
     .innerJoin(schema.user, eq(schema.user.id, schema.site.userId))
     .where(eq(schema.site.id, siteId))
     .limit(1);
   const alerts = (row?.content as { alerts?: { enquiryEmails?: boolean } } | undefined)?.alerts;
-  return row && alerts?.enquiryEmails !== false ? row.email : null;
+  if (!row || !activePlan(row).alerts) return null;
+  return alerts?.enquiryEmails !== false ? row.email : null;
 }
 
 function esc(text: string): string {

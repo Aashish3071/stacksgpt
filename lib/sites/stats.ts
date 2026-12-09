@@ -71,3 +71,41 @@ export async function totalsFor(siteIds: string[], days = 30): Promise<Map<strin
   for (const r of rows) out.set(r.siteId, { views: r.views, calls: r.calls, directions: r.directions, whatsapp: r.whatsapp, emails: r.emails });
   return out;
 }
+
+export type Day = Totals & { day: string };
+
+/** One entry per day for the last `days` days (oldest first), with empty days filled in. */
+export function fillDays(rows: Day[], days: number, end = today()): Day[] {
+  const byDay = new Map(rows.map((r) => [r.day, r]));
+  const last = Date.parse(`${end}T00:00:00Z`);
+  const out: Day[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const day = new Date(last - i * 86400000).toISOString().slice(0, 10);
+    out.push(byDay.get(day) ?? { day, ...EMPTY_TOTALS });
+  }
+  return out;
+}
+
+/** Adds up a run of days. */
+export function sumDays(days: Day[]): Totals {
+  const out = { ...EMPTY_TOTALS };
+  for (const d of days) for (const k of Object.keys(out) as (keyof Totals)[]) out[k] += d[k];
+  return out;
+}
+
+/** Daily counts for one site over the last `days` days (today included), oldest first. */
+export async function dailyFor(siteId: string, days = 30): Promise<Day[]> {
+  const since = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
+  const rows = await getDb()
+    .select({
+      day: schema.siteStat.day,
+      views: schema.siteStat.views,
+      calls: schema.siteStat.calls,
+      directions: schema.siteStat.directions,
+      whatsapp: schema.siteStat.whatsapp,
+      emails: schema.siteStat.emails,
+    })
+    .from(schema.siteStat)
+    .where(and(eq(schema.siteStat.siteId, siteId), gte(schema.siteStat.day, since)));
+  return fillDays(rows.map((r) => ({ ...r, day: String(r.day) })), days);
+}

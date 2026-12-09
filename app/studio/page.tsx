@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { getPlace } from "@/lib/places/client";
 import { siteLanguage } from "@/lib/sites/languages";
 import { siteAddressLabel } from "@/lib/sites/address";
-import { listSites } from "@/lib/sites/store";
+import { editsThisMonthFor, listSites } from "@/lib/sites/store";
 import { EMPTY_TOTALS, totalsFor, type Totals } from "@/lib/sites/stats";
 import { unreadCounts } from "@/lib/sites/enquiries";
 import type { Metadata } from "next";
@@ -71,9 +71,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // Names and photos are read live from Google; they are not stored.
   const places = await Promise.all(sites.map((s) => getPlace(s.placeId, siteLanguage(s.content)).catch(() => null)));
   const liveCount = sites.filter((site) => site.published).length;
-  const [stats, unread] = await Promise.all([
-    totalsFor(sites.filter((site) => site.published).map((site) => site.id)),
+  const [stats, unread, edits] = await Promise.all([
+    // Visitor stats are a Starter and Pro feature.
+    totalsFor(sites.filter((site) => site.published && site.plan.stats).map((site) => site.id)),
     unreadCounts(sites.map((site) => site.id)),
+    editsThisMonthFor(sites.map((site) => site.id)),
   ]);
   const { locale, b, base, count } = await getBuilder();
   const t = b.dashboard;
@@ -165,7 +167,23 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                     <span>{edited(s.updatedAt, t, locale)}</span>
                   </p>
                   {s.published && s.slug && <p className="st-site-address">{siteAddressLabel(s.slug)}</p>}
-                  {s.published && <StatLine totals={stats.get(s.id) ?? EMPTY_TOTALS} t={t} count={count} />}
+                  {s.published &&
+                    (s.plan.stats ? (
+                      <Link href={`/studio/sites/${s.id}/stats`} className="st-site-statlink">
+                        <StatLine totals={stats.get(s.id) ?? EMPTY_TOTALS} t={t} count={count} />
+                      </Link>
+                    ) : (
+                      <Link href={`/studio/sites/${s.id}/plan`} className="st-site-statlink is-locked">
+                        <Icon name="lock" size={13} />
+                        {b.plan.statsLocked}
+                      </Link>
+                    ))}
+                  <Link href={`/studio/sites/${s.id}/plan`} className="st-site-plan">
+                    <span className={`st-plan-chip is-${s.plan.id}`}>{s.plan.name}</span>
+                    {b.plan.editsLeft
+                      .replace("{left}", String(Math.max(0, s.plan.editsPerMonth - (edits.get(s.id) ?? 0))))
+                      .replace("{limit}", String(s.plan.editsPerMonth))}
+                  </Link>
                   {(s.published || unread.get(s.id)) && (
                     <Link href={`/studio/sites/${s.id}/enquiries`} className={`st-site-enquiries ${unread.get(s.id) ? "is-new" : ""}`}>
                       <Icon name="mail" size={14} />

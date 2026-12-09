@@ -3626,3 +3626,71 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-lang-card { display: grid; gap: 14px; }
 .st-lang-card p { margin: 0; }
 .st-lang-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Plans: usage, stats, help ---------- */
+.st-site-statlink { position: relative; z-index: 3; display: block; color: inherit; text-decoration: none; }
+.st-site-statlink:hover .st-site-stats { text-decoration: underline; }
+.st-site-statlink.is-locked { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 8px; font-size: 0.8rem; color: var(--st-muted); }
+.st-site-statlink.is-locked:hover { color: var(--st-accent); }
+.st-site-plan { position: relative; z-index: 3; display: flex; align-items: center; gap: 0.45rem; margin-top: 0.45rem; font-size: 0.8rem; color: var(--st-ink-2); text-decoration: none; }
+.st-site-plan:hover { text-decoration: underline; }
+.st-plan-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; border: 1px solid var(--st-line, #dedbe7); color: var(--st-ink-2); background: #fff; }
+.st-plan-chip.is-starter, .st-plan-chip.is-pro { background: var(--st-accent); border-color: var(--st-accent); color: #fff; }
+
+.st-plan-label { margin: 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--st-muted); }
+.st-plan-name { margin: 0.2rem 0 1rem; font-size: 1.6rem; font-weight: 700; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.75rem; }
+.st-plan-name span { font-size: 0.85rem; font-weight: 400; color: var(--st-muted); }
+.st-plan-usage { display: grid; gap: 0.45rem; margin-bottom: 1.2rem; }
+.st-plan-usage p { margin: 0; display: flex; justify-content: space-between; gap: 1rem; font-size: 0.92rem; }
+.st-plan-usage small { color: var(--st-muted); font-size: 0.8rem; }
+.st-plan-bar { height: 8px; border-radius: 999px; background: #eeebf5; overflow: hidden; }
+.st-plan-bar span { display: block; height: 100%; background: var(--st-accent); border-radius: inherit; }
+.st-plan-bar span.is-high { background: #c27c0e; }
+.st-plan-bar span.is-full { background: #b42318; }
+.st-plan-features { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; font-size: 0.92rem; }
+.st-plan-features li { display: flex; align-items: center; gap: 0.5rem; }
+.st-plan-features li.is-on svg { color: var(--st-accent); }
+.st-plan-features li.is-off { color: var(--st-muted); }
+.st-plan-offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin: 0.9rem 0; }
+.st-plan-offer { display: grid; gap: 0.2rem; padding: 0.9rem 1rem; border: 1px solid var(--st-accent); border-radius: 10px; text-decoration: none; color: var(--st-ink, #262238); }
+.st-plan-offer:hover { background: #f5f3fb; }
+.st-plan-offer span { color: var(--st-muted); font-size: 0.88rem; }
+
+.st-stats-tiles { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.75rem; }
+.st-stats-tiles li { padding: 0.9rem 1rem; display: grid; gap: 0.2rem; }
+.st-stats-tiles b { font-size: 1.5rem; }
+.st-stats-tiles span { font-size: 0.82rem; color: var(--st-muted); }
+.st-stats-chart { margin: 0; padding: 1rem 1.1rem; }
+.st-stats-chart figcaption { font-size: 0.85rem; color: var(--st-ink-2); margin-bottom: 0.75rem; }
+.st-stats-chart ol { list-style: none; margin: 0; padding: 0; height: 160px; display: flex; align-items: flex-end; gap: 3px; border-bottom: 1px solid #e4e1ec; }
+.st-stats-chart li { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.st-stats-chart li span { display: block; width: 100%; min-height: 2px; background: var(--st-accent); border-radius: 3px 3px 0 0; }
+.st-stats-axis { display: flex; justify-content: space-between; margin: 0.4rem 0 0; font-size: 0.75rem; color: var(--st-muted); }
+
+.st-help-tier { margin: 0 0 1rem; padding: 0.65rem 0.9rem; border-radius: 8px; background: #f5f3fb; font-size: 0.9rem; color: var(--st-ink-2); }
+.st-help-tier.is-priority { background: var(--st-accent); color: #fff; font-weight: 600; }
+.st-help-form { display: grid; gap: 0.9rem; }
+.st-help-form label { display: grid; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; }
+.st-help-form select, .st-help-form textarea { font: inherit; font-weight: 400; padding: 0.6rem 0.7rem; border: 1px solid #dedbe7; border-radius: 8px; background: #fff; }
+.st-help-form p { margin: 0; }
+.enq-alerts.is-locked { text-decoration: none; color: inherit; align-items: center; }
+.enq-alerts.is-locked svg { color: var(--st-muted); flex: none; }
+.st-plan-checkout { display: grid; gap: 0.6rem; }
+.st-plan-checkout > p { margin: 0; }
+.st-plan-interval { display: inline-flex; padding: 3px; border: 1px solid var(--st-line); border-radius: 999px; width: max-content; }
+.st-plan-interval button { font: inherit; font-size: 0.85rem; border: 0; background: none; padding: 0.35rem 0.9rem; border-radius: 999px; cursor: pointer; color: var(--st-ink-2); }
+.st-plan-interval button.is-on { background: var(--st-accent); color: #fff; }
+button.st-plan-offer { font: inherit; text-align: left; background: #fff; cursor: pointer; }
+button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
+.st-plan-founding { color: var(--st-accent); font-weight: 600; font-size: 0.88rem; }
+.st-plan-ok { color: var(--st-ok); font-size: 0.9rem; }
+.st-plan-mor { color: var(--st-muted); font-size: 0.8rem; }
+.st-billing-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.75rem; }
+.st-billing-row { display: grid; grid-template-columns: 1fr auto auto; gap: 1rem; align-items: center; padding: 1rem 1.2rem; }
+.st-billing-name { margin: 0; font-weight: 600; }
+.st-billing-addr { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--st-muted); }
+.st-billing-plan { display: grid; gap: 0.25rem; justify-items: start; }
+.st-billing-plan small { color: var(--st-muted); font-size: 0.8rem; }
+.st-billing-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: flex-end; }
+.st-billing-note { color: var(--st-muted); font-size: 0.85rem; }
+@media (max-width: 640px) { .st-billing-row { grid-template-columns: 1fr; } .st-billing-actions { justify-content: flex-start; } }

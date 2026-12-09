@@ -20,12 +20,18 @@ export type Plan = {
   badge: boolean;
   /** Languages one site can be shown in (its main language included). */
   languages: number;
+  /** Email the owner each new enquiry. */
+  alerts: boolean;
+  /** The visitor stats page (visits and taps per day). */
+  stats: boolean;
+  /** Help requests are answered first. */
+  prioritySupport: boolean;
 };
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1 },
-  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1 },
-  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2 },
+  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false },
+  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false },
+  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true },
 };
 
 export const CURRENCIES = ["USD", "EUR", "GBP"] as const;
