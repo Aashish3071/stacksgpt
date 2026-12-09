@@ -47,7 +47,10 @@ import {
   unpublishSite,
   updateSiteContent,
   type MessageRecord,
+  type SiteRecord,
 } from "@/lib/sites/store";
+import { ListingSchema } from "@/lib/directory/core";
+import { getOwnListing, saveListing, setListed, suggestedListing } from "@/lib/directory/store";
 
 const DAILY_SITE_LIMIT = 10;
 
@@ -245,7 +248,7 @@ async function safely(name: string, action: () => Promise<ChatActionResult>): Pr
 }
 
 /** Publishes the saved draft. The editor saves any pending changes first. */
-export async function publishAction(siteId: string, slug: string): Promise<PublishActionResult> {
+export async function publishAction(siteId: string, slug: string, directory?: boolean): Promise<PublishActionResult> {
   const user = await requireUser();
   const clean = String(slug ?? "").trim().toLowerCase();
   const problem = slugProblem(clean);
@@ -268,6 +271,8 @@ export async function publishAction(siteId: string, slug: string): Promise<Publi
   }
   const site = await getOwnedSite(user.id, siteId);
   if (!site?.published) return { ok: false, message: "This website could not be found." };
+  // First publish: the owner ticked (or unticked) "List my business in the directory".
+  if (directory !== undefined) await listOnFirstPublish(site, directory).catch((e) => console.error("Directory listing failed:", e));
   revalidatePath("/studio");
   return {
     ok: true,
@@ -279,6 +284,27 @@ export async function publishAction(siteId: string, slug: string): Promise<Publi
       category: site.published.category,
     },
   };
+}
+
+/**
+ * Creates the directory profile when the owner publishes with the box
+ * ticked, from the live listing (name, town, country) and the site's own
+ * headline. The owner confirmed it by publishing, and can change it on the
+ * Directory listing page. Unticked: an earlier profile is switched off.
+ */
+async function listOnFirstPublish(site: SiteRecord, listed: boolean): Promise<void> {
+  const existing = await getOwnListing(site.id);
+  if (existing) {
+    if (existing.listed !== listed) await setListed(site.id, listed);
+    return;
+  }
+  if (!listed) return;
+  const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
+  if (!place) return;
+  const { exists: _exists, ...suggestion } = suggestedListing(place, site.published?.content.hero.subheadline);
+  const parsed = ListingSchema.safeParse(suggestion);
+  // Without a town or country the owner fills them in on the Directory listing page.
+  if (parsed.success) await saveListing(site.id, parsed.data);
 }
 
 export async function unpublishAction(siteId: string): Promise<{ ok: true }> {

@@ -35,6 +35,8 @@ export function PublishPanel(props: Props) {
   const [needsVerify, setNeedsVerify] = useState(false);
   const [justPublished, setJustPublished] = useState(false);
   const [copied, setCopied] = useState(false);
+  // On by default (the owner's choice, 2026-12-09); the owner sees and can untick it.
+  const [listInDirectory, setListInDirectory] = useState(true);
   const panelRef = useRef<HTMLDivElement>(null);
   const { t: all, msg, locale } = useI18n();
   const t = all.publish;
@@ -79,7 +81,7 @@ export function PublishPanel(props: Props) {
         setError(t.saveFailed);
         return;
       }
-      const result = await publishAction(siteId, address);
+      const result = await publishAction(siteId, address, live ? undefined : listInDirectory);
       if (!result.ok) {
         if (result.needsVerification) {
           setNeedsVerify(true);
@@ -190,6 +192,11 @@ export function PublishPanel(props: Props) {
               {t.ownDomain}
               <Icon name="chevronRight" size={14} />
             </a>
+            <a className="pub-domain" href={`/studio/sites/${siteId}/directory`}>
+              <Icon name="search" size={16} />
+              {t.directoryLink}
+              <Icon name="chevronRight" size={14} />
+            </a>
             <a className="pub-domain" href={`/studio/sites/${siteId}/languages`}>
               <Icon name="globe" size={16} />
               {all.languages.link}
@@ -246,6 +253,13 @@ export function PublishPanel(props: Props) {
               )}
               {check.kind === "bad" && check.message}
             </p>
+            <label className="pub-dir">
+              <input type="checkbox" checked={listInDirectory} onChange={(e) => setListInDirectory(e.target.checked)} />
+              <span>
+                <strong>{t.directory}</strong>
+                <small>{t.directoryHint}</small>
+              </span>
+            </label>
             {needsVerify && (
               <div className="pub-changes" role="alert">
                 <Icon name="info" size={15} />

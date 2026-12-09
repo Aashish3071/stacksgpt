@@ -12,6 +12,16 @@ import { inSecondLanguage } from "@/lib/sites/translate";
 import { pageHtml, pagePath, type PageKey } from "@/lib/sites/pages";
 import { loadPublished, publicUrl } from "@/lib/sites/published";
 import { jsonForScript, localBusinessJsonLd } from "@/lib/sites/seo";
+import { siteUrl } from "@/app/site";
+import { directoryPath } from "@/lib/directory/core";
+import { listingBySlug } from "@/lib/directory/store";
+import { isUiLocale } from "@/lib/i18n/locales";
+
+/** The business's page in the directory, in the language closest to the site's, or undefined when it is not listed. */
+async function directoryHref(slug: string, language: string): Promise<string | undefined> {
+  const listing = await listingBySlug(slug).catch(() => null);
+  return listing ? siteUrl(directoryPath(isUiLocale(language) ? language : "en", "b", slug)) : undefined;
+}
 
 /**
  * A published customer website, one page of it. Served at
@@ -114,6 +124,8 @@ export async function PublishedPage({ slug, page, enquirySent, lang }: { slug: s
   const jsonLd = localBusinessJsonLd(publicUrl(data.site), { site: data.site, place: data.place });
   const languages = data.site.plan.languages >= 2 ? languageLinks(data.site.published.content, base, page, lang) : undefined;
   const pageBase = lang ? `${base}/${lang}` : base;
+  // Free sites' "Made with StacksGPT" badge links to their directory page when listed.
+  const badgeHref = data.site.plan.badge ? await directoryHref(data.site.slug, siteLanguage(data.site.published.content)) : undefined;
   return (
     <>
       {page === "home" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />}
@@ -126,10 +138,11 @@ export async function PublishedPage({ slug, page, enquirySent, lang }: { slug: s
           page={page}
           link={(p) => pagePath(pageBase, p)}
           badge={data.site.plan.badge}
+          badgeHref={badgeHref}
           languages={languages}
         />
       ) : (
-        <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={data.site.slug} badge={data.site.plan.badge} />
+        <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={data.site.slug} badge={data.site.plan.badge} badgeHref={badgeHref} />
       )}
       <SiteStats slug={data.site.slug} />
     </>

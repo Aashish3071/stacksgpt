@@ -21,12 +21,14 @@ type Props = {
   link: (page: PageKey) => string;
   /** "Made with StacksGPT" in the footer. */
   badge?: boolean;
+  /** Where the badge links (the business's directory page when listed). */
+  badgeHref?: string;
   /** Pro plan: the switch between the site's two languages. */
   languages?: RenderOptions["languages"];
 };
 
-export function CustomPage({ place, content, slug, enquirySent, page, link, badge = true, languages }: Props) {
-  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link, badge, languages });
+export function CustomPage({ place, content, slug, enquirySent, page, link, badge = true, badgeHref, languages }: Props) {
+  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link, badge, badgeHref, languages });
   const lang = siteLanguage(content);
   return (
     <>

@@ -44,7 +44,7 @@ type RawPlace = {
   displayName?: LocalizedText;
   formattedAddress?: string;
   shortFormattedAddress?: string;
-  addressComponents?: { longText?: string; types?: string[] }[];
+  addressComponents?: { longText?: string; shortText?: string; types?: string[] }[];
   utcOffsetMinutes?: number;
   nationalPhoneNumber?: string;
   internationalPhoneNumber?: string;
@@ -91,12 +91,23 @@ function areaOf(raw: RawPlace): string | undefined {
   return [sub, city].filter(Boolean).join(", ") || undefined;
 }
 
+/** The town and country, for the business directory's suggested profile. */
+function cityOf(raw: RawPlace): { city?: string; country?: string } {
+  const parts = raw.addressComponents ?? [];
+  const find = (type: string) => parts.find((p) => p.types?.includes(type));
+  // The UK files most towns under postal_town rather than locality.
+  const city = find("locality")?.longText ?? find("postal_town")?.longText ?? find("administrative_area_level_2")?.longText;
+  const country = find("country")?.shortText?.toLowerCase();
+  return { city, country: country && /^[a-z]{2}$/.test(country) ? country : undefined };
+}
+
 function normalise(raw: RawPlace): Place {
   return {
     id: raw.id,
     name: raw.displayName?.text ?? "Your business",
     address: raw.formattedAddress ?? "",
     area: areaOf(raw),
+    ...cityOf(raw),
     utcOffsetMinutes: raw.utcOffsetMinutes,
     phone: raw.nationalPhoneNumber,
     internationalPhone: raw.internationalPhoneNumber,

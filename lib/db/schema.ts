@@ -198,6 +198,37 @@ export const enquiry = pgTable(
 );
 
 /**
+ * A published site's entry in the public business directory
+ * (stacksgpt.com/directory). Everything here is what the owner confirmed
+ * or typed, never copied from Google: the listing form is pre-filled from
+ * the live Google listing, and the owner saves it as their own. A site
+ * shows in the directory only while it is published, `listed` is on and
+ * it has a city and country.
+ */
+export const directoryListing = pgTable(
+  "directory_listing",
+  {
+    siteId: text("site_id")
+      .primaryKey()
+      .references(() => site.id, { onDelete: "cascade" }),
+    listed: boolean("listed").notNull().default(true),
+    name: text("name").notNull(),
+    /** ISO 3166-1 alpha-2, lower case: "gb", "de", "in". */
+    country: text("country").notNull().default(""),
+    city: text("city").notNull().default(""),
+    /** The city in the directory's addresses: "london", "münchen" → "munchen". */
+    citySlug: text("city_slug").notNull().default(""),
+    /** Neighbourhood, optional: "Marylebone". */
+    area: text("area").notNull().default(""),
+    /** One line about the business, shown on directory cards. */
+    summary: text("summary").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("directory_city_idx").on(t.country, t.citySlug)],
+);
+
+/**
  * Proof that an account runs the business behind a Google listing. A site
  * can only be published once its owner has verified its place: by a code
  * sent to the phone number on the listing, by a code emailed to an address

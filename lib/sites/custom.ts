@@ -76,6 +76,8 @@ export type RenderOptions = {
   link?: (page: PageKey) => string;
   /** "Made with StacksGPT" in the footer: on unless the site's plan removes it. */
   badge?: boolean;
+  /** Where the badge links: the business's directory page when listed, else stacksgpt.com. */
+  badgeHref?: string;
   /** Pro plan: links to the site in its main and second language, shown in the footer. */
   languages?: { label: string; href: string; current: boolean; lang: string }[];
 };
@@ -195,7 +197,7 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
   const notes = [
     switcher,
     credits.length ? `${esc(t.photos)}: ${[...new Set(credits)].join(", ")}` : "",
-    options.badge === false ? "" : `<a href="${MAIN_SITE}" rel="noopener">${esc(fill(t.madeWith, { brand: "StacksGPT" }))}</a>`,
+    options.badge === false ? "" : `<a href="${esc(options.badgeHref ?? MAIN_SITE)}" rel="noopener">${esc(fill(t.madeWith, { brand: "StacksGPT" }))}</a>`,
     slug ? `<a href="${MAIN_SITE}/report?site=${encodeURIComponent(slug)}" rel="noopener nofollow">${esc(t.report)}</a>` : "",
   ].filter(Boolean);
   if (notes.length) body += `<p class="sg-credits">${notes.join(" · ")}</p>`;

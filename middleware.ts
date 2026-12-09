@@ -35,7 +35,7 @@ function isAppHost(host: string): boolean {
   return host === APP_HOST || host.startsWith("app.");
 }
 
-const SHARED_PAGES = /^\/(?:privacy|terms|refund-policy|report|contact|no-listing|pricing|resources(?:\/.*)?|blog(?:\/.*)?)\/?$/;
+const SHARED_PAGES = /^\/(?:privacy|terms|refund-policy|report|contact|no-listing|pricing|resources(?:\/.*)?|blog(?:\/.*)?|directory(?:\/.*)?)\/?$/;
 
 /** Files every published site serves for itself. */
 const SITE_FILES = /^\/(?:robots\.txt|sitemap\.xml|og\.png)$/;
@@ -133,6 +133,16 @@ export function middleware(request: NextRequest) {
   if (!onApp && pathname === "/" && locale !== "en" && request.method === "GET" && !isBot(request.headers.get("user-agent"))) {
     const url = request.nextUrl.clone();
     url.pathname = landingPath(locale);
+    const response = NextResponse.redirect(url, 307);
+    response.headers.set("Cache-Control", "private, no-store");
+    return saved ? response : remember(response, locale, host);
+  }
+
+  // The business directory works the same way: /directory/… in English,
+  // /de/directory/… in German. Visitors are sent to their language's copy.
+  if (!onApp && /^\/directory(?:\/|$)/.test(pathname) && locale !== "en" && request.method === "GET" && !isBot(request.headers.get("user-agent"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}${pathname}`;
     const response = NextResponse.redirect(url, 307);
     response.headers.set("Cache-Control", "private, no-store");
     return saved ? response : remember(response, locale, host);
