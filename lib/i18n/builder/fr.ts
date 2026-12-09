@@ -131,6 +131,7 @@ export const builderFr: Builder = {
   },
   comment: {
     hint: "Cliquez sur une partie de votre site pour la commenter. L’IA la modifiera.",
+    hintTap: "Touchez une partie de votre site pour la commenter. L’IA la modifiera.",
     placeholder: "Que faut-il changer ici ?",
     send: "Envoyer",
     cancel: "Annuler",

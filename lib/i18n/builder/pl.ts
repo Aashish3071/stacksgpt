@@ -133,6 +133,7 @@ export const builderPl: Builder = {
   },
   comment: {
     hint: "Kliknij dowolną część strony, aby ją skomentować. AI ją zmieni.",
+    hintTap: "Dotknij dowolnej części strony, aby ją skomentować. AI ją zmieni.",
     placeholder: "Co tu zmienić?",
     send: "Wyślij",
     cancel: "Anuluj",

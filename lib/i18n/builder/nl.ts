@@ -129,6 +129,7 @@ export const builderNl: Builder = {
   },
   comment: {
     hint: "Klik op een deel van uw website om er commentaar op te geven. De AI past het aan.",
+    hintTap: "Tik op een deel van uw website om er commentaar op te geven. De AI past het aan.",
     placeholder: "Wat moet hier veranderen?",
     send: "Versturen",
     cancel: "Annuleren",

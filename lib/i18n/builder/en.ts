@@ -140,6 +140,7 @@ export const builderEn = {
 
   comment: {
     hint: "Click any part of your website to comment on it. The AI will change it.",
+    hintTap: "Tap any part of your website to comment on it. The AI will change it.",
     placeholder: "What should change here?",
     send: "Send",
     cancel: "Cancel",
