@@ -477,7 +477,6 @@
 
 .st-site {
   position: relative;
-  overflow: hidden;
   background: var(--st-panel);
   border: 1px solid var(--st-line);
   border-radius: var(--st-r-lg);
@@ -501,6 +500,7 @@
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
+  border-radius: var(--st-r-lg) var(--st-r-lg) 0 0;
   background: var(--st-hover);
   border-bottom: 1px solid var(--st-line);
 }
@@ -3720,6 +3720,36 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .st-dir-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
 @media (max-width: 600px) { .st-dir-row { grid-template-columns: 1fr } }
 
+/* ---------- dashboard card menu and its dialogs ---------- */
+
+.st-site-menu { position:absolute; top:10px; right:10px; z-index:4 }
+/* An open menu sits above the cards below it, whose links are raised too. */
+.st-site-menu.is-open { z-index:20 }
+.st-site-menu-btn { display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--st-line); border-radius:10px; background:rgba(255,255,255,.94); color:var(--st-ink); cursor:pointer; box-shadow:var(--st-shadow-sm); backdrop-filter:blur(6px) }
+.st-site-menu-btn:hover, .st-site-menu-btn[aria-expanded="true"] { background:var(--st-panel); border-color:#cfc9de }
+.st-site-menu-btn:focus-visible { outline:2px solid var(--st-accent); outline-offset:2px }
+.st-site-menu .st-menu { min-width:230px }
+.st-menu hr { margin:6px 4px; border:0; border-top:1px solid var(--st-line) }
+.st-menu .is-danger, .st-menu .is-danger svg { color:var(--st-danger) }
+.st-menu .is-danger:hover { background:#fdf2f2 }
+
+.st-dialog { position:relative; width:min(480px,100%); max-height:calc(100vh - 40px); overflow:auto; border-radius:16px; background:var(--st-panel); box-shadow:0 24px 60px rgba(28,22,46,.28); animation:ob-pop .2s ease }
+.st-dialog-body { display:grid; gap:14px; padding:24px }
+.st-dialog-body h2 { padding-right:32px; font-size:20px; letter-spacing:-.02em; overflow-wrap:anywhere }
+.st-dialog-close { position:absolute; top:14px; right:14px }
+.st-dialog-lead { color:var(--st-muted); font-size:14px; line-height:1.5 }
+.st-dialog-warn { display:flex; align-items:center; gap:8px; font-size:15px; color:var(--st-ink) }
+.st-dialog-warn svg { color:#b45309 }
+.st-dialog-form { display:grid; gap:14px }
+.st-dialog-list { display:grid; gap:8px; margin:0; padding-left:18px; font-size:14px; line-height:1.5; color:var(--st-ink-2) }
+.st-dialog-list b { color:var(--st-danger); font-weight:600 }
+.st-dialog-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px }
+.st-dialog-left { margin-right:auto }
+@media (prefers-reduced-motion:reduce) { .st-dialog { animation:none } }
+@media (max-width:600px) { .st-dialog-actions .st-btn { flex:1 1 auto; justify-content:center } }
+.st-dialog .st-btn.st-btn-danger, .st-dialog .st-btn.st-btn-danger:not(:disabled) { background:var(--st-danger); border-color:var(--st-danger); color:#fff }
+.st-dialog .st-btn.st-btn-danger:not(.st-btn-ghost):not(:disabled):hover { background:#991b1b; border-color:#991b1b }
+.st-dialog .st-btn:disabled { opacity:.45; cursor:not-allowed }
 /* Website picker for a plan chosen on the pricing page (/studio/upgrade). */
 .st-upgrade-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
 .st-upgrade-site { display: flex; align-items: center; gap: 12px; padding: 16px 18px; color: var(--st-ink); text-decoration: none; }

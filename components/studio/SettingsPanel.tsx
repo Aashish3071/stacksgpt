@@ -1,10 +1,11 @@
 "use client";
 
-import { deleteSiteAction } from "@/app/studio/actions";
+import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { groupedCategories } from "@/lib/sites/categories";
 import type { CategoryId, SiteContent } from "@/lib/sites/content";
 import { isLanguage, LANGUAGE_IDS, LANGUAGES, siteLanguage } from "@/lib/sites/languages";
+import { DeleteSiteDialog } from "./SiteMenu";
 import { useI18n } from "./I18n";
 
 /**
@@ -15,6 +16,8 @@ import { useI18n } from "./I18n";
 
 type Props = {
   siteId: string;
+  siteName: string;
+  addressLabel: string | null;
   content: SiteContent;
   category: CategoryId;
   update: (fn: (draft: SiteContent) => void) => void;
@@ -22,9 +25,10 @@ type Props = {
   onClose: () => void;
 };
 
-export function SettingsPanel({ siteId, content, category, update, changeCategory, onClose }: Props) {
+export function SettingsPanel({ siteId, siteName, addressLabel, content, category, update, changeCategory, onClose }: Props) {
   const { t: all, base } = useI18n();
   const t = all.manual;
+  const [deleting, setDeleting] = useState(false);
   return (
     <div className="ed-settings">
       <div className="ed-settings-head">
@@ -65,17 +69,11 @@ export function SettingsPanel({ siteId, content, category, update, changeCategor
         </select>
         <span className="ed-hint">{t.languageHint}</span>
       </label>
-      <form
-        action={deleteSiteAction.bind(null, siteId)}
-        onSubmit={(e) => {
-          if (!window.confirm(t.deleteConfirm)) e.preventDefault();
-        }}
-      >
-        <button className="ed-delete">
-          <Icon name="trash" size={15} />
-          {t.deleteButton}
-        </button>
-      </form>
+      <button type="button" className="ed-delete" onClick={() => setDeleting(true)}>
+        <Icon name="trash" size={15} />
+        {t.deleteButton}
+      </button>
+      {deleting && <DeleteSiteDialog siteId={siteId} name={siteName} addressLabel={addressLabel} onClose={() => setDeleting(false)} />}
     </div>
   );
 }

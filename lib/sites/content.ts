@@ -151,6 +151,12 @@ export const SiteContentSchema = z.object({
    * one). Changed only on the server.
    */
   pageEdits: z.object({ month: z.string().max(7), n: z.number().int().min(0).max(10000) }).optional(),
+  /**
+   * The owner's private name for this website in Studio (the dashboard), for
+   * telling several sites apart. Never shown on the website itself, which
+   * always uses the business name from Google.
+   */
+  label: text(60).optional(),
   /** The owner's own logo (our Blob store). Without one, the site shows the name only, never a made-up mark. */
   logo: z.object({ url: z.url().max(500) }).optional(),
   /**

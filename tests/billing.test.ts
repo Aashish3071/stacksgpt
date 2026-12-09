@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { GRACE_DAYS, planUpdate, verifySignature } from "@/lib/billing/events";
+import { GRACE_DAYS, planUpdate, subscriptionRenews, verifySignature } from "@/lib/billing/events";
 
 const secret = "pdl_ntfset_test";
 const sign = (ts: number, body: string) => `ts=${ts};h1=${createHmac("sha256", secret).update(`${ts}:${body}`).digest("hex")}`;
@@ -44,5 +44,16 @@ describe("subscription events", () => {
   it("ignores unknown prices and statuses", () => {
     expect(planUpdate({ ...base, status: "active", items: [{ price: { id: "pri_x" } }] }, prices, now)).toBeNull();
     expect(planUpdate({ ...base, status: "weird" }, prices, now)).toBeNull();
+  });
+});
+
+describe("deleting a site with a subscription", () => {
+  it("is blocked while Paddle can still charge", () => {
+    for (const status of ["active", "trialing", "past_due", "paused"]) expect(subscriptionRenews({ status })).toBe(true);
+    expect(subscriptionRenews({ status: "active", scheduled_change: { action: "pause", effective_at: "2027-01-01T00:00:00Z" } })).toBe(true);
+  });
+  it("is allowed once cancelled or set to cancel", () => {
+    expect(subscriptionRenews({ status: "canceled" })).toBe(false);
+    expect(subscriptionRenews({ status: "active", scheduled_change: { action: "cancel", effective_at: "2027-01-01T00:00:00Z" } })).toBe(false);
   });
 });

@@ -88,3 +88,15 @@ export function planUpdate(data: SubscriptionData, prices: PriceMap, now = new D
       return null;
   }
 }
+
+/**
+ * Whether Paddle will charge this subscription again. A cancelled one, or one
+ * set to cancel at the end of its period, will not; anything else (active,
+ * trialing, past due, paused) still can. Used before deleting a website, so
+ * nobody keeps paying for a site that is gone.
+ */
+export function subscriptionRenews(data: Pick<SubscriptionData, "status" | "scheduled_change">): boolean {
+  if (data.status === "canceled") return false;
+  if (data.scheduled_change?.action === "cancel") return false;
+  return true;
+}

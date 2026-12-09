@@ -122,6 +122,23 @@ export async function deleteSite(userId: string, id: string): Promise<void> {
   await getDb().delete(schema.site).where(and(eq(schema.site.id, id), eq(schema.site.userId, userId)));
 }
 
+/**
+ * Sets or clears the owner's private Studio name for a site. Only that key of
+ * the content changes, and the "edited" time is left alone: it is not an edit
+ * of the website.
+ */
+export async function renameSite(userId: string, id: string, label: string | null): Promise<boolean> {
+  const content = label
+    ? sql`jsonb_set(${schema.site.content}, '{label}', to_jsonb(${label}::text))`
+    : sql`${schema.site.content} - 'label'`;
+  const result = await getDb()
+    .update(schema.site)
+    .set({ content })
+    .where(and(eq(schema.site.id, id), eq(schema.site.userId, userId)))
+    .returning({ id: schema.site.id });
+  return result.length > 0;
+}
+
 /** Sites created by this user in the last 24 hours, for the daily limit. */
 export async function sitesCreatedToday(userId: string): Promise<number> {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
