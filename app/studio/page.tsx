@@ -65,13 +65,14 @@ function PasteBox({ first = false, t }: { first?: boolean; t: T }) {
   );
 }
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
-  const { filter } = await searchParams;
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ filter?: string; list?: string }> }) {
+  const { filter, list } = await searchParams;
   const activeFilter = filter === "live" || filter === "unpublished" ? filter : "all";
   const user = await requireUser();
   const sites = await listSites(user.id);
   // One business: the owner's home is that business, not a list of one card.
-  if (sites.length === 1 && activeFilter === "all") redirect(`/studio/sites/${sites[0].id}/home`);
+  // ?list=1 is the "All websites" link from that home, so it does not lead straight back.
+  if (sites.length === 1 && activeFilter === "all" && !list) redirect(`/studio/sites/${sites[0].id}/home`);
   // Names and photos are read live from Google; they are not stored.
   // A slow Google answer must not hold the whole dashboard (or the page a deleted site redirects to): after 4 seconds that card shows without it.
   const places = await Promise.all(

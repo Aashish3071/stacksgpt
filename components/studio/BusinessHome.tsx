@@ -1,21 +1,37 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import type { Builder } from "@/lib/i18n/builder";
+import type { Totals } from "@/lib/sites/stats";
+import { EnquiryActions } from "./EnquiryActions";
 
 type T = Builder["home"];
 
+export type HomeEnquiry = { id: string; name: string; contact: string; message: string; read: boolean; at: string };
+
+/** What Google shows for the business: its rating, nothing yet, or no Google listing at all. */
+export type GoogleState =
+  | { kind: "listed"; rating: number | null; reviews: number; reviewUrl: string | null }
+  | { kind: "own" }
+  | { kind: "unknown" };
+
 type Props = {
   t: T;
+  te: Builder["enquiries"];
   siteId: string;
   name: string;
+  businessPhone: string | null;
   planName: string;
   live: { url: string; label: string } | null;
-  visits: number;
-  showVisits: boolean;
+  /** This week's counts; null when visitor stats are not on this plan. */
+  week: Totals | null;
   unread: number;
+  enquiries: HomeEnquiry[];
+  google: GoogleState;
   /** The business's place in the public directory: not live yet, turned off, or listed with this week's page views. */
   directory: { state: "notLive" } | { state: "off" } | { state: "listed"; views: number; city: string; url: string };
   countLabel: (n: number, forms: Record<string, string>) => string;
+  formatTime: (iso: string) => string;
 };
 
 function Card({
@@ -28,6 +44,7 @@ function Card({
   locked = false,
   alert = false,
   external = false,
+  children,
 }: {
   icon: IconName;
   title: string;
@@ -37,8 +54,9 @@ function Card({
   action: string;
   locked?: boolean;
   alert?: boolean;
-  /** Opens a public page (the directory) in a new tab. */
+  /** Opens a page outside the Studio (directory, WhatsApp, Google) in a new tab. */
   external?: boolean;
+  children?: ReactNode;
 }) {
   return (
     <section className={`bh-card ${alert ? "is-alert" : ""} ${locked ? "is-locked" : ""}`}>
@@ -49,6 +67,7 @@ function Card({
       </p>
       <p className="bh-value">{value}</p>
       {note && <p className="bh-note">{note}</p>}
+      {children}
       {external ? (
         <a href={href} className="bh-action" target="_blank" rel="noreferrer">
           {action}
@@ -64,78 +83,105 @@ function Card({
   );
 }
 
-/** The four cards an owner sees every day, each with one number and one next step. */
-export function BusinessHome({ t, siteId, name, planName, live, visits, showVisits, unread, directory, countLabel }: Props) {
+const fill = (s: string, values: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m));
+
+/** The cards an owner sees every day, each with one real number and one next step. */
+export function BusinessHome(props: Props) {
+  const { t, te, siteId, name, planName, live, week, unread, enquiries, google, directory, countLabel } = props;
   const base = `/studio/sites/${siteId}`;
-  const menu: [string, IconName, string][] = [
-    [`${base}/directory`, "search", t.menuDirectory],
-    [`${base}/domain`, "link", t.menuDomain],
-    [`${base}/stats`, "eye", t.menuStats],
-    [`${base}/languages`, "globe", t.menuLanguages],
-    [`${base}/plan`, "sliders", t.menuPlan],
-  ];
+
+  const website = !live
+    ? { value: t.websiteNotLive, note: t.websiteNotLiveNote }
+    : week
+      ? {
+          value: fill(t.websiteVisits, { n: week.views }),
+          note: fill(t.websiteTaps, { calls: week.calls, whatsapp: week.whatsapp, directions: week.directions }),
+        }
+      : { value: t.live, note: t.websiteFreeNote };
+
+  const found =
+    google.kind === "own"
+      ? { value: t.foundOwn, note: t.foundOwnNote, href: "https://business.google.com/create", action: t.foundOwnAction, external: true }
+      : google.kind === "listed"
+        ? {
+            value: google.rating && google.reviews ? fill(t.foundRating, { rating: google.rating.toFixed(1) }) : t.foundNoReviews,
+            note: google.reviews ? fill(t.foundReviews, { count: google.reviews }) : t.foundNoReviewsNote,
+            // One tap: WhatsApp opens with the review link already written, ready to send to a happy customer.
+            href: google.reviewUrl
+              ? `https://wa.me/?text=${encodeURIComponent(fill(t.foundAskText, { business: name, link: google.reviewUrl }))}`
+              : `${base}/directory`,
+            action: google.reviewUrl ? t.foundAsk : t.dirSee,
+            external: Boolean(google.reviewUrl),
+          }
+        : null;
 
   return (
-    <main className="st-wrap st-page bh">
+    <main className="st-page bh">
       <header className="bh-head">
-        <div>
-          <p className="bh-eyebrow">
-            <Link href="/studio">{t.allWebsites}</Link>
-          </p>
-          <h1>{name}</h1>
-          <p className="bh-sub">
-            {live ? (
-              <>
-                <span className="st-badge is-live">
-                  <span className="st-dot" />
-                  {t.live}
-                </span>
-                <a href={live.url} target="_blank" rel="noreferrer">
-                  {live.label}
-                </a>
-              </>
-            ) : (
-              <span className="st-badge">{t.notLive}</span>
-            )}
-            <Link href={`${base}/plan`} className="bh-plan">
-              {planName}
-            </Link>
-          </p>
-        </div>
+        <h1>{name}</h1>
+        <p className="bh-sub">
+          {live ? (
+            <>
+              <span className="st-badge is-live">
+                <span className="st-dot" />
+                {t.live}
+              </span>
+              <a href={live.url} target="_blank" rel="noreferrer">
+                {live.label}
+              </a>
+            </>
+          ) : (
+            <span className="st-badge">{t.notLive}</span>
+          )}
+          <Link href={`${base}/plan`} className="bh-plan">
+            {planName}
+          </Link>
+        </p>
       </header>
 
       <div className="bh-cards">
         <Card
           icon="layout"
           title={t.websiteTitle}
-          value={
-            live
-              ? showVisits
-                ? t.websiteVisits.replace("{n}", String(visits))
-                : t.live
-              : t.websiteNotLive
-          }
-          note={live ? undefined : t.websiteNotLiveNote}
+          value={website.value}
+          note={website.note}
           href={base}
           action={live ? t.websiteAction : t.websitePublish}
         />
-        <Card
-          icon="mail"
-          title={t.enquiriesTitle}
-          alert={unread > 0}
-          value={unread > 0 ? countLabel(unread, t.enquiriesNew) : t.enquiriesNone}
-          href={`${base}/enquiries`}
-          action={t.enquiriesAction}
-        />
-        <Card
-          icon="calendar"
-          title={t.bookingsTitle}
-          value={t.bookingsOff}
-          note={t.bookingsNote}
-          locked
-          href={`${base}/plan`}
-          action={t.bookingsAction}
-        />
+
+        <section className={`bh-card bh-enq ${unread > 0 ? "is-alert" : ""}`}>
+          <p className="bh-card-head">
+            <Icon name="mail" size={17} />
+            {t.enquiriesTitle}
+          </p>
+          <p className="bh-value">{unread > 0 ? countLabel(unread, t.enquiriesNew) : t.enquiriesNone}</p>
+          {enquiries.length > 0 && (
+            <ul className="bh-enq-list">
+              {enquiries.map((e) => (
+                <li key={e.id} className={e.read ? "" : "is-new"}>
+                  <p className="bh-enq-from">
+                    <span className="bh-enq-dot" aria-label={e.read ? undefined : te.isNew} />
+                    <b>{e.name}</b>
+                    <time dateTime={e.at}>{props.formatTime(e.at)}</time>
+                  </p>
+                  <p className="bh-enq-msg">{e.message}</p>
+                  <p className="enq-actions">
+                    <EnquiryActions contact={e.contact} name={e.name} business={name} businessPhone={props.businessPhone} t={te} />
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href={`${base}/enquiries`} className="bh-action">
+            {t.enquiriesAction}
+            <Icon name="arrowRight" size={15} />
+          </Link>
+        </section>
+
+        {found && (
+          <Card icon="search" title={t.foundTitle} value={found.value} note={found.note} href={found.href} action={found.action} external={found.external} />
+        )}
+
         <Card
           icon="globe"
           title={t.dirTitle}
@@ -157,21 +203,17 @@ export function BusinessHome({ t, siteId, name, planName, live, visits, showVisi
           external={directory.state === "listed"}
           action={directory.state === "listed" ? t.dirSee : directory.state === "off" ? t.dirList : t.dirPublish}
         />
-      </div>
 
-      <nav className="bh-menu" aria-label={t.menuLabel}>
-        <p className="bh-menu-title">{t.menuLabel}</p>
-        <ul>
-          {menu.map(([href, icon, label]) => (
-            <li key={href}>
-              <Link href={href}>
-                <Icon name={icon} size={16} />
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+        <Card
+          icon="calendar"
+          title={t.bookingsTitle}
+          value={t.bookingsOff}
+          note={t.bookingsNote}
+          locked
+          href={`${base}/plan`}
+          action={t.bookingsAction}
+        />
+      </div>
     </main>
   );
 }

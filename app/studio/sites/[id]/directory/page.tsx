@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { DirectoryForm } from "@/components/studio/DirectoryForm";
 import { StudioHeader } from "@/components/studio/StudioHeader";
-import { Icon } from "@/components/ui/Icon";
+import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { siteUrl } from "@/app/site";
 import { requireUser } from "@/lib/auth";
 import { directoryPath } from "@/lib/directory/core";
@@ -38,7 +37,8 @@ export default async function DirectoryListingPage({ params }: { params: Promise
   return (
     <>
       <StudioHeader user={user} />
-      <main className="st-wrap st-page st-acct">
+      <BusinessFrame site={site} userId={user.id}>
+      <main className="st-page st-acct">
         <h1>{t.title}</h1>
         <p className="st-lead st-dom-lead">{t.lead}</p>
         {!live && <p className="st-card st-dom-card">{t.notPublished}</p>}
@@ -47,13 +47,8 @@ export default async function DirectoryListingPage({ params }: { params: Promise
           initial={listing}
           publicUrl={live && site.slug ? siteUrl(directoryPath(locale, "b", site.slug)) : null}
         />
-        <p className="st-back">
-          <Link href={`/studio/sites/${id}`}>
-            <Icon name="arrowLeft" size={16} />
-            {t.back}
-          </Link>
-        </p>
       </main>
+      </BusinessFrame>
     </>
   );
 }

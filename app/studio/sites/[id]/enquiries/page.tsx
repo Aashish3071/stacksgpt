@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StudioHeader } from "@/components/studio/StudioHeader";
+import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { EnquiryAlerts } from "@/components/studio/EnquiryAlerts";
-import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/Icon";
+import { EnquiryActions } from "@/components/studio/EnquiryActions";
 import { requireUser } from "@/lib/auth";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { getPlace } from "@/lib/places/client";
 import { listEnquiries, markEnquiriesRead } from "@/lib/sites/enquiries";
 import { siteLanguage } from "@/lib/sites/languages";
 import { getOwnedSite } from "@/lib/sites/store";
-import { whatsappNumber } from "@/lib/sites/live";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,8 +18,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: b.enquiries.metaTitle };
 }
 export const dynamic = "force-dynamic";
-
-const digits = (s: string) => s.replace(/[^\d+]/g, "");
 
 export default async function EnquiriesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -38,10 +37,8 @@ export default async function EnquiriesPage({ params }: { params: Promise<{ id: 
   return (
     <>
       <StudioHeader user={user} />
-      <main className="st-wrap st-page enq">
-        <Link href="/studio" className="enq-back">
-          <Icon name="arrowLeft" size={16} /> {t.back}
-        </Link>
+      <BusinessFrame site={site} userId={user.id}>
+      <main className="st-page enq">
         <header className="enq-head">
           <div>
             <h1>
@@ -74,7 +71,6 @@ export default async function EnquiriesPage({ params }: { params: Promise<{ id: 
         ) : (
           <ul className="enq-list">
             {enquiries.map((e) => {
-              const isEmail = /@/.test(e.contact);
               return (
                 <li key={e.id} className={`st-card enq-item ${e.read ? "" : "is-new"}`}>
                   <div className="enq-item-head">
@@ -88,30 +84,7 @@ export default async function EnquiriesPage({ params }: { params: Promise<{ id: 
                   </div>
                   <p className="enq-message">{e.message}</p>
                   <p className="enq-actions">
-                    {isEmail ? (
-                      <a className="st-btn st-btn-sm" href={`mailto:${e.contact}?subject=${encodeURIComponent(place?.name ?? "")}`}>
-                        <Icon name="mail" size={15} /> {t.reply}
-                      </a>
-                    ) : (
-                      <>
-                        {/* A phone number: one tap to WhatsApp, with the first line already written. */}
-                        {whatsappNumber(e.contact, place?.phone) && (
-                          <a
-                            className="st-btn st-btn-sm enq-whatsapp"
-                            href={`https://wa.me/${whatsappNumber(e.contact, place?.phone)}?text=${encodeURIComponent(
-                              t.whatsappHello.replace("{name}", e.name).replace("{business}", place?.name ?? ""),
-                            )}`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            <WhatsAppIcon size={15} /> {t.whatsapp}
-                          </a>
-                        )}
-                        <a className="st-btn st-btn-sm st-btn-ghost" href={`tel:${digits(e.contact)}`}>
-                          <Icon name="call" size={15} /> {t.call}
-                        </a>
-                      </>
-                    )}
+                    <EnquiryActions contact={e.contact} name={e.name} business={place?.name ?? ""} businessPhone={place?.phone} t={t} />
                   </p>
                 </li>
               );
@@ -119,6 +92,7 @@ export default async function EnquiriesPage({ params }: { params: Promise<{ id: 
           </ul>
         )}
       </main>
+      </BusinessFrame>
     </>
   );
 }

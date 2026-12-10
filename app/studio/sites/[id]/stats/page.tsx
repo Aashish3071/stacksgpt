@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { StudioHeader } from "@/components/studio/StudioHeader";
-import { Icon } from "@/components/ui/Icon";
+import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { requireUser } from "@/lib/auth";
 import { checkoutPath } from "@/lib/billing/intent";
 import { getBuilder } from "@/lib/i18n/builder/server";
@@ -35,7 +35,8 @@ export default async function StatsPage({ params }: { params: Promise<{ id: stri
   return (
     <>
       <StudioHeader user={user} />
-      <main className="st-wrap st-page st-acct st-stats">
+      <BusinessFrame site={site} userId={user.id}>
+      <main className="st-page st-acct st-stats">
         <h1>{t.title}</h1>
         <p className="st-lead st-dom-lead">{t.lead}</p>
         {!site.plan.stats ? (
@@ -73,13 +74,8 @@ export default async function StatsPage({ params }: { params: Promise<{ id: stri
             </figure>
           </>
         )}
-        <p className="st-back">
-          <Link href={`/studio/sites/${id}`}>
-            <Icon name="arrowLeft" size={16} />
-            {t.back}
-          </Link>
-        </p>
       </main>
+      </BusinessFrame>
     </>
   );
 }
