@@ -75,3 +75,39 @@ export function currencyFor(country: string | null | undefined, locale: string):
 export function monthStart(now = new Date()): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 }
+
+/* ---------- AI credits ---------- */
+
+/** Free sites: credits in the first week after the site is made, then each week after. */
+export const FREE_FIRST_WEEK_CREDITS = 10;
+export const FREE_WEEKLY_CREDITS = 5;
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * The stretch of time a site's AI credits are counted in. Paid plans get
+ * their monthly credits each calendar month (UTC). Free sites get
+ * FREE_FIRST_WEEK_CREDITS in their first week and FREE_WEEKLY_CREDITS each
+ * week after, counted from when the site was made. Unused credits do not
+ * carry over. `key` names the period in content.pageEdits.
+ */
+export type CreditPeriod = { key: string; start: Date; resets: Date; limit: number };
+
+export function creditPeriod(plan: Plan, createdAt: Date, now = new Date()): CreditPeriod {
+  if (plan.id !== "free") {
+    const start = monthStart(now);
+    return {
+      key: now.toISOString().slice(0, 7),
+      start,
+      resets: new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1)),
+      limit: plan.editsPerMonth,
+    };
+  }
+  const week = Math.max(0, Math.floor((now.getTime() - createdAt.getTime()) / WEEK_MS));
+  const start = new Date(createdAt.getTime() + week * WEEK_MS);
+  return {
+    key: `w${week}`,
+    start,
+    resets: new Date(start.getTime() + WEEK_MS),
+    limit: week === 0 ? FREE_FIRST_WEEK_CREDITS : FREE_WEEKLY_CREDITS,
+  };
+}

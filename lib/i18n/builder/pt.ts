@@ -521,6 +521,7 @@ export const builderPt: Builder = {
     nextDomainHint: "Tem um nome como asuaempresa.pt? Ligue-o em poucos passos.",
     done: "Continuar a editar",
     close: "Fechar",
+    shareEmail: "Email",
   },
   verify: {
     metaTitle: "Confirme que esta empresa é sua",
@@ -565,10 +566,10 @@ export const builderPt: Builder = {
     lead: "Os planos são por site. Isto é o que este site inclui e quanto utilizou este mês.",
     current: "Plano atual",
     until: "Pago até {date}",
-    edits: "Alterações com IA este mês",
+    edits: "Créditos de IA",
     editsUsed: "{used} de {limit} utilizadas",
-    editsReset: "As suas alterações renovam-se a {date}.",
-    editsLeft: "Restam {left} de {limit} alterações com IA este mês",
+    editsReset: "Os seus créditos renovam-se a {date}.",
+    editsLeft: "Restam {left} de {limit} créditos de IA",
     features: {
       pages: "Páginas de início, serviços, sobre e contactos",
       address: "Online no seu endereço StacksGPT",
@@ -671,10 +672,14 @@ export const builderPt: Builder = {
     title: "A sua pré-visualização gratuita",
     text: "Ainda nada está online. Guardamos esta pré-visualização durante {days} dias. Guarde o seu site para o publicar, ligar o seu domínio e continuar a editá-lo com IA.",
     save: "Guardar o seu site",
+    readyTitle: "O seu site está pronto",
+    readyLead: "Guarde-o para o manter, publicar e receber 10 créditos de IA grátis para continuar a melhorá-lo. É grátis e demora um minuto.",
+    readySave: "Guardar o meu site",
+    readyLater: "Continuar a ver",
   },
 
   errors: {
-    guestChat: "Essa foi a última edição com IA da sua pré-visualização gratuita. Guarde o seu site para continuar a editar. É grátis.",
+    guestChat: "Usou os créditos gratuitos da sua pré-visualização. Guarde o seu site para receber mais 10 créditos. É grátis.",
     notFoundSite: "Não foi possível encontrar este site.",
     slugTaken: "Esse endereço já está a ser usado. Experimente acrescentar a sua zona.",
     slugJustTaken: "Esse endereço acabou de ser ocupado. Escolha outro.",

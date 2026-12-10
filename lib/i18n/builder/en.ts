@@ -553,6 +553,7 @@ export const builderEn = {
     nextDomainHint: "Own a name like yourbusiness.com? Connect it in a few steps.",
     done: "Back to editing",
     close: "Close",
+    shareEmail: "Email",
   },
   verify: {
     metaTitle: "Confirm you own this business",
@@ -597,10 +598,10 @@ export const builderEn = {
     lead: "Plans are per website. This is what this website includes and how much you have used this month.",
     current: "Current plan",
     until: "Paid until {date}",
-    edits: "AI edits this month",
+    edits: "AI credits",
     editsUsed: "{used} of {limit} used",
-    editsReset: "Your edits reset on {date}.",
-    editsLeft: "{left} of {limit} AI edits left this month",
+    editsReset: "Your credits refill on {date}.",
+    editsLeft: "{left} of {limit} AI credits left",
     features: {
       pages: "Home, Services, About and Contact pages",
       address: "Live on your StacksGPT address",
@@ -703,10 +704,14 @@ export const builderEn = {
     title: "Your free preview",
     text: "Nothing is online yet. We keep this preview for {days} days. Save your site to publish it, connect your domain and keep editing with AI.",
     save: "Save your site",
+    readyTitle: "Your website is ready",
+    readyLead: "Save it to keep it, publish it and get 10 free AI credits to keep improving it. It is free and takes a minute.",
+    readySave: "Save my website",
+    readyLater: "Keep looking",
   },
 
   errors: {
-    guestChat: "That was the last AI edit in your free preview. Save your site to keep editing. It is free.",
+    guestChat: "You have used the free credits in your preview. Save your website to get 10 more credits. It is free.",
     notFoundSite: "This website could not be found.",
     slugTaken: "That address is already taken. Try adding your area.",
     slugJustTaken: "That address was just taken. Please choose another.",

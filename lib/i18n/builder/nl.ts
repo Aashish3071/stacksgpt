@@ -518,6 +518,7 @@ export const builderNl: Builder = {
     nextDomainHint: "Hebt u een naam als uwbedrijf.nl? Koppel die in een paar stappen.",
     done: "Verder bewerken",
     close: "Sluiten",
+    shareEmail: "E-mail",
   },
   verify: {
     metaTitle: "Bevestig dat dit bedrijf van u is",
@@ -562,10 +563,10 @@ export const builderNl: Builder = {
     lead: "Abonnementen gelden per website. Dit is wat deze website bevat en hoeveel u deze maand hebt gebruikt.",
     current: "Huidig abonnement",
     until: "Betaald tot {date}",
-    edits: "AI-bewerkingen deze maand",
+    edits: "AI-credits",
     editsUsed: "{used} van {limit} gebruikt",
-    editsReset: "Uw bewerkingen worden op {date} vernieuwd.",
-    editsLeft: "Nog {left} van {limit} AI-bewerkingen deze maand",
+    editsReset: "Uw credits worden op {date} aangevuld.",
+    editsLeft: "Nog {left} van {limit} AI-credits",
     features: {
       pages: "Pagina’s Home, Diensten, Over ons en Contact",
       address: "Online op uw StacksGPT-adres",
@@ -668,10 +669,14 @@ export const builderNl: Builder = {
     title: "Uw gratis voorbeeld",
     text: "Er staat nog niets online. We bewaren dit voorbeeld {days} dagen. Sla uw website op om hem te publiceren, uw domein te koppelen en verder te bewerken met AI.",
     save: "Website opslaan",
+    readyTitle: "Uw website is klaar",
+    readyLead: "Sla hem op om hem te bewaren, te publiceren en 10 gratis AI-credits te krijgen om hem verder te verbeteren. Gratis, in een minuut.",
+    readySave: "Mijn website opslaan",
+    readyLater: "Verder kijken",
   },
 
   errors: {
-    guestChat: "Dat was de laatste AI-wijziging in uw gratis voorbeeld. Sla uw website op om verder te bewerken. Het is gratis.",
+    guestChat: "U heeft de gratis credits van uw voorbeeld gebruikt. Sla uw website op en krijg 10 extra credits. Het is gratis.",
     notFoundSite: "Deze website is niet gevonden.",
     slugTaken: "Dat adres is al in gebruik. Voeg bijvoorbeeld uw plaats toe.",
     slugJustTaken: "Dat adres is net in gebruik genomen. Kies een ander.",

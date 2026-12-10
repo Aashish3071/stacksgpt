@@ -521,6 +521,7 @@ export const builderFr: Builder = {
     nextDomainHint: "Vous avez un nom comme votreentreprise.fr ? Connectez-le en quelques étapes.",
     done: "Continuer à modifier",
     close: "Fermer",
+    shareEmail: "E-mail",
   },
   verify: {
     metaTitle: "Confirmez que cette entreprise vous appartient",
@@ -565,10 +566,10 @@ export const builderFr: Builder = {
     lead: "Les offres s’appliquent par site. Voici ce que comprend ce site et ce que vous avez utilisé ce mois-ci.",
     current: "Offre actuelle",
     until: "Payé jusqu’au {date}",
-    edits: "Modifications IA ce mois-ci",
+    edits: "Crédits IA",
     editsUsed: "{used} sur {limit} utilisées",
-    editsReset: "Vos modifications se renouvellent le {date}.",
-    editsLeft: "Encore {left} modifications IA sur {limit} ce mois-ci",
+    editsReset: "Vos crédits se renouvellent le {date}.",
+    editsLeft: "Encore {left} crédits IA sur {limit}",
     features: {
       pages: "Pages Accueil, Services, À propos et Contact",
       address: "En ligne sur votre adresse StacksGPT",
@@ -671,10 +672,14 @@ export const builderFr: Builder = {
     title: "Votre aperçu gratuit",
     text: "Rien n’est encore en ligne. Nous gardons cet aperçu {days} jours. Enregistrez votre site pour le publier, connecter votre domaine et continuer à le modifier avec l’IA.",
     save: "Enregistrer votre site",
+    readyTitle: "Votre site est prêt",
+    readyLead: "Enregistrez-le pour le garder, le publier et obtenir 10 crédits IA gratuits pour continuer à l’améliorer. C’est gratuit et rapide.",
+    readySave: "Enregistrer mon site",
+    readyLater: "Continuer à regarder",
   },
 
   errors: {
-    guestChat: "C’était la dernière modification IA de votre aperçu gratuit. Enregistrez votre site pour continuer. C’est gratuit.",
+    guestChat: "Vous avez utilisé les crédits gratuits de votre aperçu. Enregistrez votre site pour obtenir 10 crédits de plus. C’est gratuit.",
     notFoundSite: "Ce site est introuvable.",
     slugTaken: "Cette adresse est déjà prise. Essayez d’ajouter votre ville.",
     slugJustTaken: "Cette adresse vient d’être prise. Veuillez en choisir une autre.",

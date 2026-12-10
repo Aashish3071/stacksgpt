@@ -8,7 +8,7 @@ import { getPlace } from "@/lib/places/client";
 import { siteLanguage } from "@/lib/sites/languages";
 import { siteAddress, siteAddressLabel } from "@/lib/sites/address";
 import { SiteMenu } from "@/components/studio/SiteMenu";
-import { editsThisMonthFor, listSites } from "@/lib/sites/store";
+import { creditsUsedFor, listSites } from "@/lib/sites/store";
 import { EMPTY_TOTALS, totalsFor, type Totals } from "@/lib/sites/stats";
 import { unreadCounts } from "@/lib/sites/enquiries";
 import type { Metadata } from "next";
@@ -76,7 +76,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     // Visitor stats are a Starter and Pro feature.
     totalsFor(sites.filter((site) => site.published && site.plan.stats).map((site) => site.id)),
     unreadCounts(sites.map((site) => site.id)),
-    editsThisMonthFor(sites.map((site) => site.id)),
+    creditsUsedFor(sites),
   ]);
   const { locale, b, base, count } = await getBuilder();
   const t = b.dashboard;
@@ -194,8 +194,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <Link href={`/studio/sites/${s.id}/plan`} className="st-site-plan">
                     <span className={`st-plan-chip is-${s.plan.id}`}>{s.plan.name}</span>
                     {b.plan.editsLeft
-                      .replace("{left}", String(Math.max(0, s.plan.editsPerMonth - (edits.get(s.id) ?? 0))))
-                      .replace("{limit}", String(s.plan.editsPerMonth))}
+                      .replace("{left}", String(Math.max(0, (edits.get(s.id)?.period.limit ?? s.plan.editsPerMonth) - (edits.get(s.id)?.used ?? 0))))
+                      .replace("{limit}", String(edits.get(s.id)?.period.limit ?? s.plan.editsPerMonth))}
                   </Link>
                   {(s.published || unread.get(s.id)) && (
                     <Link href={`/studio/sites/${s.id}/enquiries`} className={`st-site-enquiries ${unread.get(s.id) ? "is-new" : ""}`}>

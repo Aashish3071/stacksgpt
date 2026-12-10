@@ -521,6 +521,7 @@ export const builderIt: Builder = {
     nextDomainHint: "Ha già un nome come lasuaattivita.it? Lo colleghi in pochi passi.",
     done: "Torna a modificare",
     close: "Chiudi",
+    shareEmail: "Email",
   },
   verify: {
     metaTitle: "Confermi che l’attività è sua",
@@ -565,10 +566,10 @@ export const builderIt: Builder = {
     lead: "I piani valgono per singolo sito. Ecco cosa include questo sito e quanto hai usato questo mese.",
     current: "Piano attuale",
     until: "Pagato fino al {date}",
-    edits: "Modifiche IA questo mese",
+    edits: "Crediti IA",
     editsUsed: "{used} su {limit} usate",
-    editsReset: "Le modifiche si rinnovano il {date}.",
-    editsLeft: "Ti restano {left} modifiche IA su {limit} questo mese",
+    editsReset: "I crediti si ricaricano il {date}.",
+    editsLeft: "Ti restano {left} crediti IA su {limit}",
     features: {
       pages: "Pagine Home, Servizi, Chi siamo e Contatti",
       address: "Online sul tuo indirizzo StacksGPT",
@@ -671,10 +672,14 @@ export const builderIt: Builder = {
     title: "La Sua anteprima gratuita",
     text: "Non è ancora online. Conserviamo questa anteprima per {days} giorni. Salvi il Suo sito per pubblicarlo, collegare il Suo dominio e continuare a modificarlo con l’IA.",
     save: "Salvi il Suo sito",
+    readyTitle: "Il Suo sito è pronto",
+    readyLead: "Lo salvi per tenerlo, pubblicarlo e avere 10 crediti IA gratuiti per continuare a migliorarlo. È gratis e richiede un minuto.",
+    readySave: "Salva il mio sito",
+    readyLater: "Continua a guardare",
   },
 
   errors: {
-    guestChat: "Era l’ultima modifica IA della Sua anteprima gratuita. Salvi il Suo sito per continuare a modificarlo. È gratis.",
+    guestChat: "Ha usato i crediti gratuiti dell’anteprima. Salvi il Suo sito per avere altri 10 crediti. È gratis.",
     notFoundSite: "Questo sito non è stato trovato.",
     slugTaken: "Questo indirizzo è già in uso. Provi ad aggiungere la Sua zona.",
     slugJustTaken: "Questo indirizzo è appena stato preso. Ne scelga un altro.",

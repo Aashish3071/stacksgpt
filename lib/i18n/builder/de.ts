@@ -518,6 +518,7 @@ export const builderDe: Builder = {
     nextDomainHint: "Sie besitzen einen Namen wie ihrunternehmen.de? Verbinden Sie ihn in wenigen Schritten.",
     done: "Weiter bearbeiten",
     close: "Schließen",
+    shareEmail: "E-Mail",
   },
   verify: {
     metaTitle: "Bestätigen Sie, dass Ihnen das Unternehmen gehört",
@@ -562,10 +563,10 @@ export const builderDe: Builder = {
     lead: "Tarife gelten pro Website. Hier sehen Sie, was diese Website umfasst und wie viel Sie diesen Monat genutzt haben.",
     current: "Aktueller Tarif",
     until: "Bezahlt bis {date}",
-    edits: "KI-Änderungen diesen Monat",
+    edits: "KI-Credits",
     editsUsed: "{used} von {limit} genutzt",
-    editsReset: "Ihre Änderungen werden am {date} zurückgesetzt.",
-    editsLeft: "Noch {left} von {limit} KI-Änderungen diesen Monat",
+    editsReset: "Ihre Credits werden am {date} aufgefüllt.",
+    editsLeft: "Noch {left} von {limit} KI-Credits",
     features: {
       pages: "Seiten Startseite, Leistungen, Über uns und Kontakt",
       address: "Online unter Ihrer StacksGPT-Adresse",
@@ -668,10 +669,14 @@ export const builderDe: Builder = {
     title: "Ihre kostenlose Vorschau",
     text: "Noch ist nichts online. Wir bewahren diese Vorschau {days} Tage auf. Speichern Sie Ihre Website, um sie zu veröffentlichen, Ihre Domain zu verbinden und weiter mit KI zu bearbeiten.",
     save: "Website speichern",
+    readyTitle: "Ihre Website ist fertig",
+    readyLead: "Speichern Sie sie, um sie zu behalten und zu veröffentlichen, und erhalten Sie 10 kostenlose KI-Credits für weitere Verbesserungen. Kostenlos, in einer Minute.",
+    readySave: "Website speichern",
+    readyLater: "Weiter ansehen",
   },
 
   errors: {
-    guestChat: "Das war die letzte KI-Änderung Ihrer kostenlosen Vorschau. Speichern Sie Ihre Website, um weiter zu bearbeiten. Das ist kostenlos.",
+    guestChat: "Sie haben die kostenlosen Credits Ihrer Vorschau aufgebraucht. Speichern Sie Ihre Website und erhalten Sie 10 weitere Credits. Das ist kostenlos.",
     notFoundSite: "Diese Website wurde nicht gefunden.",
     slugTaken: "Diese Adresse ist bereits vergeben. Ergänzen Sie zum Beispiel Ihren Ort.",
     slugJustTaken: "Diese Adresse wurde gerade vergeben. Bitte wählen Sie eine andere.",

@@ -16,7 +16,7 @@ import { BriefPanel } from "./BriefPanel";
 import { ChatPanel, type BuildRequest, type QueuedComment } from "./ChatPanel";
 import { CommentLayer } from "./CommentLayer";
 import { useI18n } from "./I18n";
-import { GettingStarted, LiveCelebration, useGuideProgress } from "./Onboarding";
+import { GettingStarted, GuestSavePrompt, LiveCelebration, useGuideProgress } from "./Onboarding";
 import { PlanIntentNudge } from "./PlanIntent";
 import { PublishPanel } from "./PublishPanel";
 import { SettingsPanel } from "./SettingsPanel";
@@ -250,6 +250,16 @@ export function Editor(props: Props) {
 
   const closePublish = useCallback(() => setPublishOpen(false), []);
   const closeCelebration = useCallback(() => setCelebrate(false), []);
+
+  // A guest's preview is ready: ask once to save it (sign up) for 10 more credits.
+  const [guestPrompt, setGuestPrompt] = useState(false);
+  const builtForGuest = guest && Boolean(content.code) && !aiWorking && (!content.job || content.job.done);
+  useEffect(() => {
+    if (!builtForGuest || sessionStorage.getItem(`sg_guest_prompt_${siteId}`)) return;
+    sessionStorage.setItem(`sg_guest_prompt_${siteId}`, "1");
+    setGuestPrompt(true);
+  }, [builtForGuest, siteId]);
+  const closeGuestPrompt = useCallback(() => setGuestPrompt(false), []);
 
   const onPublished = useCallback(
     (state: PublishState) => {
@@ -542,6 +552,7 @@ export function Editor(props: Props) {
         />
       )}
       {!guest && <PlanIntentNudge siteId={siteId} ready={Boolean(content.code) && !aiWorking && !brief} />}
+      {guest && guestPrompt && <GuestSavePrompt saveHref={saveHref} onClose={closeGuestPrompt} />}
       {celebrate && live && <LiveCelebration siteId={siteId} name={place.name} url={live.url} onClose={closeCelebration} />}
     </div>
   );

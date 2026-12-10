@@ -198,6 +198,10 @@ export function LiveCelebration({
               >
                 {p.share}
                 <Icon name="external" size={13} />
+              </a>{" "}
+              <a href={`mailto:?subject=${encodeURIComponent(name)}&body=${encodeURIComponent(p.shareText.replace("{url}", url))}`} className="ob-next-link">
+                {t.shareEmail}
+                <Icon name="external" size={13} />
               </a>
             </div>
           </li>
@@ -219,6 +223,46 @@ export function LiveCelebration({
         <button type="button" className="st-link-btn ob-done" onClick={onClose}>
           {t.done}
         </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Shown to a guest once their free preview is built: saving (signing up)
+ * keeps the site and gives them 10 AI credits to keep editing.
+ */
+export function GuestSavePrompt({ saveHref, onClose }: { saveHref: string; onClose: () => void }) {
+  const { t: all } = useI18n();
+  const t = all.guest;
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="ob-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="ob-live" role="dialog" aria-modal="true" aria-labelledby="ob-guest-title">
+        <button type="button" className="ob-close st-icon-btn" onClick={onClose} aria-label={all.onboarding.close} ref={closeRef}>
+          <Icon name="close" size={18} />
+        </button>
+        <span className="ob-live-badge" aria-hidden>
+          <Icon name="check" size={26} />
+        </span>
+        <h2 id="ob-guest-title">{t.readyTitle}</h2>
+        <p className="ob-live-lead">{t.readyLead}</p>
+        <div className="ob-live-actions">
+          <a className="st-btn" href={saveHref}>
+            {t.readySave}
+          </a>
+          <button type="button" className="st-btn st-btn-ghost" onClick={onClose}>
+            {t.readyLater}
+          </button>
+        </div>
       </div>
     </div>
   );

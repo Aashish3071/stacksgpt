@@ -12,7 +12,7 @@ import { checkoutFor, checkoutTesting, paddle } from "@/lib/billing/config";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { currencyFor, FOUNDING_SPOTS, monthStart, PLANS, PRICES, type Plan, type PlanId } from "@/lib/plans";
 import { siteAddress } from "@/lib/sites/address";
-import { editsThisMonth, getOwnedSite, paidSiteCount } from "@/lib/sites/store";
+import { creditsUsed, getOwnedSite, paidSiteCount } from "@/lib/sites/store";
 import type { Builder } from "@/lib/i18n/builder";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -46,14 +46,14 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const user = await requireUser(`/studio/sites/${id}/plan${intent ? `?${intentQuery(intent)}&checkout=1` : ""}`);
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
-  const [{ b, locale }, used] = await Promise.all([getBuilder(), editsThisMonth(site.id)]);
+  const [{ b, locale }, { used, period }] = await Promise.all([getBuilder(), creditsUsed(site)]);
   const t = b.plan;
   const plan = site.plan;
-  const limit = plan.editsPerMonth;
+  const limit = period.limit;
   const share = Math.min(100, Math.round((used / limit) * 100));
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
   const now = new Date();
-  const reset = monthStart(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)));
+  const reset = period.resets;
   const currency = currencyFor((await headers()).get("x-vercel-ip-country"), locale);
   const money = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
   const subscribed = Boolean(site.paddleSubscriptionId);
