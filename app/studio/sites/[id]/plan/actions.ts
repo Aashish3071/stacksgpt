@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { paddle } from "@/lib/billing/config";
 import { changeSubscription, portalUrl } from "@/lib/billing/paddle";
 import { getOwnedSite } from "@/lib/sites/store";
+import { razorpayBinding } from "@/lib/billing/razorpay";
 
 export type BillingResult = { ok: true; url?: string } | { ok: false };
 
@@ -12,6 +13,7 @@ export async function changePlanAction(siteId: string, plan: string, interval: s
   const user = await requireUser();
   const site = await getOwnedSite(user.id, String(siteId));
   if (!site?.paddleSubscriptionId) return { ok: false };
+  if (await razorpayBinding(site.id)) return { ok: false };
   if ((plan !== "starter" && plan !== "pro") || (interval !== "monthly" && interval !== "yearly")) return { ok: false };
   try {
     await changeSubscription(site.paddleSubscriptionId, plan, interval);

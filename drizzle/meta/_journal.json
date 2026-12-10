@@ -92,6 +92,13 @@
       "when": 1796908724531,
       "tag": "0012_own_business",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796913595014,
+      "tag": "0013_razorpay_subscriptions",
+      "breakpoints": true
     }
   ]
 }

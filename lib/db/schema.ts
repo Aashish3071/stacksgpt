@@ -113,6 +113,20 @@ export const site = pgTable(
 
 export type SiteRow = typeof site.$inferSelect;
 
+/** Server-bound Razorpay subscription. Its plan is never taken from browser metadata. */
+export const razorpaySubscription = pgTable("razorpay_subscription", {
+  siteId: text("site_id").primaryKey().references(() => site.id, { onDelete: "cascade" }),
+  subscriptionId: text("subscription_id").notNull().unique(),
+  plan: text("plan").notNull(),
+  interval: text("interval").notNull(),
+  providerPlanId: text("provider_plan_id").notNull(),
+  amount: integer("amount").notNull(),
+  currency: text("currency").notNull(),
+  status: text("status").notNull().default("created"),
+  paidUntil: timestamp("paid_until", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /**
  * A business the owner described themselves because it has no Google
  * listing ("Describe your business"). Sites point at it with

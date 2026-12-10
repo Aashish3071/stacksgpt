@@ -3,6 +3,19 @@ import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { removeDomain } from "@/lib/domains/vercel";
 import { domainsOf } from "@/lib/sites/store";
+import { assertNoRazorpayRenewal } from "@/lib/billing/razorpay";
+import { getSubscription } from "@/lib/billing/paddle";
+import { subscriptionRenews } from "@/lib/billing/events";
+
+export async function assertAccountBillingStopped(userId: string): Promise<void> {
+  const sites = await getDb().select().from(schema.site).where(eq(schema.site.userId, userId));
+  for (const site of sites) {
+    await assertNoRazorpayRenewal(site.id);
+    if (site.paddleSubscriptionId && subscriptionRenews(await getSubscription(site.paddleSubscriptionId))) {
+      throw new Error("Stop subscription renewals in Plan and billing before deleting your account.");
+    }
+  }
+}
 
 /**
  * Everything we hold about an owner, for "Download my data", and deleting
@@ -62,6 +75,7 @@ export async function renameUser(userId: string, name: string): Promise<void> {
  * history.
  */
 export async function deleteAccount(userId: string): Promise<void> {
+  await assertAccountBillingStopped(userId);
   // Release owners' own domains so they can be used elsewhere.
   for (const domain of await domainsOf(userId)) await removeDomain(domain).catch(() => {});
   await getDb().delete(schema.user).where(eq(schema.user.id, userId));

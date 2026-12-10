@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PlanCheckout } from "@/components/studio/PlanCheckout";
+import { RazorpayCheckout } from "@/components/studio/RazorpayCheckout";
+import { razorpayBinding, razorpayEnabled } from "@/lib/billing/razorpay";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { Icon } from "@/components/ui/Icon";
 import { CONTACT_EMAIL } from "@/app/site";
@@ -46,6 +48,8 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const user = await requireUser(`/studio/sites/${id}/plan${intent ? `?${intentQuery(intent)}&checkout=1` : ""}`);
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
+  const razorpay = await razorpayBinding(site.id);
+  const hasRazorpay = Boolean(razorpay && (!["cancelled", "completed", "expired"].includes(razorpay.status) || (razorpay.paidUntil && razorpay.paidUntil > new Date())));
   const [{ b, locale }, { used, period }] = await Promise.all([getBuilder(), creditsUsed(site)]);
   const t = b.plan;
   const plan = site.plan;
@@ -57,7 +61,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const currency = currencyFor((await headers()).get("x-vercel-ip-country"), locale);
   const money = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
   const subscribed = Boolean(site.paddleSubscriptionId);
-  const checkoutEnabled = checkoutFor(user.email);
+  const checkoutEnabled = checkoutFor(user.email) && !hasRazorpay;
   // With a subscription the owner can switch to the other paid plan (or interval); otherwise only upgrades show.
   const offers = (["starter", "pro"] as const).filter((p) => (subscribed ? true : PLANS[p].editsPerMonth > plan.editsPerMonth));
   const higher = offers.filter((p) => PLANS[p].editsPerMonth > plan.editsPerMonth);
@@ -108,6 +112,12 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
 
         {paid && <p className="st-card st-dom-card st-plan-ok" role="status">{t.paid}</p>}
 
+        {!site.paddleSubscriptionId && razorpayEnabled(user.email) && (
+          <RazorpayCheckout siteId={site.id} email={user.email} existing={razorpay ? {
+            plan: razorpay.plan, interval: razorpay.interval, status: razorpay.status, until: razorpay.paidUntil?.toISOString() ?? null,
+          } : null} />
+        )}
+
         {checkoutEnabled && (offers.length > 0 || site.paddleCustomerId) ? (
           <section className="st-card st-acct-card">
             <h2>{subscribed ? t.changeTitle : t.upgradeTitle}</h2>
@@ -141,7 +151,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
               <Link href="/pricing">{t.seePlans}</Link>
             </p>
           </section>
-        ) : higher.length > 0 ? (
+        ) : !hasRazorpay && higher.length > 0 ? (
           <section className="st-card st-acct-card">
             <h2>{t.upgradeTitle}</h2>
             <p>{t.upgradeText}</p>

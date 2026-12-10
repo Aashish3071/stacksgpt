@@ -22,6 +22,7 @@ import { CATEGORY_IDS, MAX_OWNER_PHOTOS, SiteContentSchema, withExtraEdits, type
 import { removeDomain } from "@/lib/domains/vercel";
 import { paddle } from "@/lib/billing/config";
 import { subscriptionRenews } from "@/lib/billing/events";
+import { assertNoRazorpayRenewal } from "@/lib/billing/razorpay";
 import { getSubscription } from "@/lib/billing/paddle";
 import { isLanguage, siteLanguage } from "@/lib/sites/languages";
 import { draftContent } from "@/lib/sites/copy";
@@ -311,6 +312,11 @@ async function deleteCheck(userId: string, id: string): Promise<DeleteCheck> {
   const site = await getOwnedSite(userId, String(id));
   if (!site) return { ok: false, reason: "missing" };
   const portal = Boolean(site.paddleCustomerId && paddle.apiKey);
+  try {
+    await assertNoRazorpayRenewal(site.id);
+  } catch {
+    return { ok: false, reason: "renews", portal };
+  }
   if (site.paddleSubscriptionId) {
     if (!paddle.apiKey) return { ok: false, reason: "unknown", portal };
     try {
