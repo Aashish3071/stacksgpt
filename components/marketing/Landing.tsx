@@ -15,6 +15,7 @@ import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
 import { landingPath, type UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES, type Messages } from "@/lib/i18n/messages";
 import { SITE_NAME, siteUrl } from "@/app/site";
+import { PRICES } from "@/lib/plans";
 
 /** The parts of each example website that are not words. English shows India and UAE businesses. */
 const SITES_EN = [
@@ -135,17 +136,10 @@ function HeroMotion() {
 export function Landing({ locale }: { locale: UiLocale }) {
   const m = MESSAGES[locale];
   const t = m.landing;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: SITE_NAME,
-    url: siteUrl(landingPath(locale)),
-    logo: siteUrl("/logo.jpg"),
-    description: m.seo.description,
-  };
+  const jsonLd = landingJsonLd(locale);
   return (
     <div className="builder-landing" lang={locale}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
       <MarketingHeader locale={locale} />
 
@@ -264,4 +258,74 @@ export function Landing({ locale }: { locale: UiLocale }) {
       <MarketingFooter locale={locale} />
     </div>
   );
+}
+
+/**
+ * Structured data for the landing page: who we are (Organization), the site
+ * (WebSite), the product with its real prices (SoftwareApplication) and the
+ * FAQ shown on the page. Prices come from lib/plans, so they cannot drift.
+ */
+function landingJsonLd(locale: UiLocale) {
+  const m = MESSAGES[locale];
+  const home = siteUrl(landingPath("en"));
+  const page = siteUrl(landingPath(locale));
+  const org = `${home}#organization`;
+  const offer = (name: string, price: number, currency: string) => ({
+    "@type": "Offer",
+    name,
+    price: String(price),
+    priceCurrency: currency,
+    category: "subscription",
+  });
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": org,
+        name: SITE_NAME,
+        url: home,
+        logo: siteUrl("/logo.jpg"),
+        description: MESSAGES.en.seo.description,
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${home}#website`,
+        name: SITE_NAME,
+        url: home,
+        publisher: { "@id": org },
+        inLanguage: locale,
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${page}#app`,
+        name: SITE_NAME,
+        url: page,
+        description: m.seo.description,
+        applicationCategory: "BusinessApplication",
+        applicationSubCategory: "AI website builder",
+        operatingSystem: "Web browser",
+        inLanguage: locale,
+        publisher: { "@id": org },
+        offers: [
+          offer("Free", 0, "USD"),
+          ...(["starter", "pro"] as const).flatMap((plan) =>
+            (["USD", "EUR", "GBP", "INR"] as const).map((c) =>
+              offer(plan === "starter" ? "Starter (monthly)" : "Pro (monthly)", PRICES[plan][c].monthly, c),
+            ),
+          ),
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${page}#faq`,
+        inLanguage: locale,
+        mainEntity: m.landing.faq.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+  };
 }
