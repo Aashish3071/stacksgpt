@@ -62,6 +62,9 @@ export function Editor(props: Props) {
   // Signing up keeps this site and opens publishing when they come back.
   const saveHref = `/studio/sign-in?mode=signup&next=${encodeURIComponent(`/studio/sites/${siteId}?publish=1`)}`;
   const [content, setContent] = useState<SiteContent>(props.initialContent);
+  /** An earlier version shown in the preview while the owner decides whether to restore it. */
+  const [previewContent, setPreviewContent] = useState<SiteContent | null>(null);
+  const shown = previewContent ?? content;
   // Ad tracking: the first time this site gets its AI-built page.
   useEffect(() => {
     if (content.code) trackOnce("site_built", siteId);
@@ -270,7 +273,7 @@ export function Editor(props: Props) {
           ? msg(save.message)
           : t.saved;
 
-  const pageMissing = Boolean(content.code) && pageHtml(content.code!, page) === null;
+  const pageMissing = Boolean(shown.code) && pageHtml(shown.code!, page) === null;
   const pagePart = page === "home" ? "" : `/${page}`;
   const publishLabel = !live ? t.publish : hasChanges ? t.update : t.live;
   const address = live ? live.url.replace(/^https?:\/\//, "") : t.unpublished;
@@ -443,6 +446,7 @@ export function Editor(props: Props) {
               initialMessages={initialMessages}
               beforeSend={saveNow}
               onContent={applyAiContent}
+              onPreview={setPreviewContent}
               onWorking={setAiWorking}
               queued={queued}
               build={build}
@@ -476,14 +480,14 @@ export function Editor(props: Props) {
                 {live && pagePart}
               </span>
             </div>
-            {content.code && (
+            {shown.code && (
               <nav className="ed-pages" aria-label={t.pages.label}>
                 {PAGE_KEYS.map((p) => (
                   <button
                     key={p}
                     type="button"
                     aria-current={p === page ? "page" : undefined}
-                    className={pageHtml(content.code!, p) === null ? "is-missing" : ""}
+                    className={pageHtml(shown.code!, p) === null ? "is-missing" : ""}
                     onClick={() => setPage(p)}
                   >
                     {t.pages[p]}
@@ -491,7 +495,7 @@ export function Editor(props: Props) {
                 ))}
               </nav>
             )}
-            {content.code && pageMissing ? (
+            {shown.code && pageMissing ? (
               <div className="ed-page-missing">
                 <p>{t.pages.missing}</p>
                 {aiEnabled && (
@@ -500,17 +504,17 @@ export function Editor(props: Props) {
                   </button>
                 )}
               </div>
-            ) : content.code ? (
-              <CodeFrame ref={setCodeFrame} className="ed-code" place={place} content={content} title={t.websitePreview} page={page} />
+            ) : shown.code ? (
+              <CodeFrame ref={setCodeFrame} className="ed-code" place={place} content={shown} title={t.websitePreview} page={page} />
             ) : (
-              <SiteView place={place} content={content} category={category} editable={aiEnabled} />
+              <SiteView place={place} content={shown} category={category} editable={aiEnabled} />
             )}
-            {aiEnabled && !pageMissing && commenting && (
+            {aiEnabled && !pageMissing && commenting && !previewContent && (
               <CommentLayer
-                key={content.code ? "code" : "blocks"}
+                key={shown.code ? "code" : "blocks"}
                 touch={narrow}
-                frame={content.code ? codeFrame : undefined}
-                onImage={content.code && props.uploadsEnabled ? swapImage : undefined}
+                frame={shown.code ? codeFrame : undefined}
+                onImage={shown.code && props.uploadsEnabled ? swapImage : undefined}
                 disabled={aiWorking}
                 onSend={(target, label, text) => {
                   setQueued((q) => ({ id: (q?.id ?? 0) + 1, target, label, text }));

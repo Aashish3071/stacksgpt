@@ -43,6 +43,7 @@ import {
   domainsOf,
   renameSite,
   getMessageSnapshot,
+  getVersionAfter,
   getOwnedSite,
   insertSite,
   listMessages,
@@ -600,6 +601,40 @@ export async function undoChatAction(siteId: string, messageId: string): Promise
     {
       role: "assistant",
       text: "Done. I have put your website back to how it was before that change.",
+      changed: changedParts(site.content, restored),
+      contentBefore: site.content,
+    },
+  ]);
+  return { ok: true, messages, content: restored };
+}
+
+/** An earlier version of the site (right after that AI change), to preview before restoring it. */
+export async function previewVersionAction(siteId: string, messageId: string): Promise<{ ok: true; content: SiteContent } | { ok: false; message: string }> {
+  const user = await requireOwner();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "This website could not be found." };
+  const version = await getVersionAfter(site.id, String(messageId));
+  if (!version) return { ok: false, message: "That version can no longer be restored." };
+  return { ok: true, content: { ...version, job: site.content.job, pageEdits: site.content.pageEdits, label: site.content.label } };
+}
+
+/**
+ * Puts the whole site back to how it was right after an earlier AI change.
+ * Free (no AI edit used), and the restore itself can be undone.
+ */
+export async function restoreVersionAction(siteId: string, messageId: string): Promise<ChatActionResult> {
+  const user = await requireOwner();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "This website could not be found." };
+  const version = await getVersionAfter(site.id, String(messageId));
+  if (!version) return { ok: false, message: "That version can no longer be restored." };
+  // The build's progress, edit count and Studio name are not part of a version.
+  const restored: SiteContent = { ...version, job: site.content.job, pageEdits: site.content.pageEdits, label: site.content.label };
+  await updateSiteContent(user.id, site.id, restored);
+  const messages = await addMessages(site.id, [
+    {
+      role: "assistant",
+      text: "Done. I have put your website back to that earlier version. You can undo this if you change your mind.",
       changed: changedParts(site.content, restored),
       contentBefore: site.content,
     },

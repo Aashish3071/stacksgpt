@@ -323,6 +323,29 @@ export async function getMessageSnapshot(siteId: string, messageId: string): Pro
   return parsed.success ? parsed.data : null;
 }
 
+/**
+ * The site as it was right after an AI change (Lovable-style "restore this
+ * version"). That is the snapshot the next change took before it ran. Null
+ * when the message is the newest change, or is not a change of this site.
+ */
+export async function getVersionAfter(siteId: string, messageId: string): Promise<SiteContent | null> {
+  const db = getDb();
+  const [row] = await db
+    .select({ createdAt: schema.siteMessage.createdAt, contentBefore: schema.siteMessage.contentBefore })
+    .from(schema.siteMessage)
+    .where(and(eq(schema.siteMessage.id, messageId), eq(schema.siteMessage.siteId, siteId)))
+    .limit(1);
+  if (!row || row.contentBefore == null) return null;
+  const [next] = await db
+    .select({ contentBefore: schema.siteMessage.contentBefore })
+    .from(schema.siteMessage)
+    .where(and(eq(schema.siteMessage.siteId, siteId), gt(schema.siteMessage.createdAt, row.createdAt), isNotNull(schema.siteMessage.contentBefore)))
+    .orderBy(schema.siteMessage.createdAt)
+    .limit(1);
+  const parsed = SiteContentSchema.safeParse(next?.contentBefore);
+  return parsed.success ? parsed.data : null;
+}
+
 /** Owner messages to the AI in the last 24 hours, across all their sites. */
 export async function chatMessagesToday(userId: string): Promise<number> {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
