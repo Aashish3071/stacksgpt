@@ -646,6 +646,13 @@ export const builderPl: Builder = {
     manage: "Faktury, karta i rezygnacja",
     paddleNote: "Płatności obsługuje Paddle, nasz sprzedawca i podmiot rozliczający. Możesz zrezygnować w każdej chwili.",
     paid: "Dziękujemy, płatność się powiodła. Plan zaktualizuje się w ciągu minuty.",
+    rupeeNote: "W Indiach płatności obsługuje Razorpay: UPI, karty, bankowość internetowa i portfele. Każda płatność obejmuje wybrany miesiąc lub rok i nie odnawia się sama.",
+    rupeeRenew: "Przedłuż {plan}",
+    rupeeVerifying: "Potwierdzamy płatność…",
+    rupeePaid: "Dziękujemy, płatność się powiodła. Plan jest zaktualizowany.",
+    rupeePending: "Płatność się powiodła, ale nie udało się jej teraz potwierdzić. Plan zaktualizuje się w ciągu kilku minut.",
+    rupeeCancelled: "Płatność anulowana. Nic nie zostało pobrane.",
+    rupeeFailed: "Płatność się nie powiodła: {reason}",
   },
   stats: {
     metaTitle: "Statystyki odwiedzin",

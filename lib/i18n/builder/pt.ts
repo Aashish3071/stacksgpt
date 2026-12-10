@@ -643,6 +643,13 @@ export const builderPt: Builder = {
     manage: "Faturas, cartão e cancelamento",
     paddleNote: "Os pagamentos são processados pela Paddle, o nosso revendedor e comerciante registado. Cancele quando quiser.",
     paid: "Obrigado, o seu pagamento foi concluído. O seu plano é atualizado dentro de um minuto.",
+    rupeeNote: "Na Índia, os pagamentos são processados pela Razorpay: UPI, cartões, banco online e carteiras. Cada pagamento cobre o mês ou o ano escolhido e não é renovado automaticamente.",
+    rupeeRenew: "Renovar {plan}",
+    rupeeVerifying: "A confirmar o seu pagamento…",
+    rupeePaid: "Obrigado, o seu pagamento foi concluído. O seu plano está atualizado.",
+    rupeePending: "O seu pagamento foi concluído, mas não o conseguimos confirmar agora. O seu plano é atualizado dentro de alguns minutos.",
+    rupeeCancelled: "Pagamento cancelado. Não lhe foi cobrado nada.",
+    rupeeFailed: "O pagamento não foi concluído: {reason}",
   },
   stats: {
     metaTitle: "Estatísticas de visitas",

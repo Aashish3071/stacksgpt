@@ -675,6 +675,13 @@ export const builderEn = {
     manage: "Invoices, card and cancelling",
     paddleNote: "Payments are handled by Paddle, our reseller and merchant of record. Cancel any time.",
     paid: "Thank you, your payment went through. Your plan updates within a minute.",
+    rupeeNote: "Payments in India are handled by Razorpay: UPI, cards, net banking and wallets. Each payment covers the month or year you choose and does not renew on its own.",
+    rupeeRenew: "Renew {plan}",
+    rupeeVerifying: "Confirming your payment…",
+    rupeePaid: "Thank you, your payment went through. Your plan is updated.",
+    rupeePending: "Your payment went through, but we could not confirm it just now. Your plan updates within a few minutes.",
+    rupeeCancelled: "Payment cancelled. You have not been charged.",
+    rupeeFailed: "The payment did not go through: {reason}",
   },
   stats: {
     metaTitle: "Visitor stats",

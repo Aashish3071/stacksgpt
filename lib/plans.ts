@@ -36,13 +36,13 @@ export const PLANS: Record<PlanId, Plan> = {
   pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true, premiumModel: true },
 };
 
-export const CURRENCIES = ["USD", "EUR", "GBP"] as const;
+export const CURRENCIES = ["USD", "EUR", "GBP", "INR"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
 /** Whole units per month, and per year (two months free). */
 export const PRICES: Record<Exclude<PlanId, "free">, Record<Currency, { monthly: number; yearly: number }>> = {
-  starter: { USD: { monthly: 15, yearly: 150 }, EUR: { monthly: 15, yearly: 150 }, GBP: { monthly: 13, yearly: 130 } },
-  pro: { USD: { monthly: 29, yearly: 290 }, EUR: { monthly: 29, yearly: 290 }, GBP: { monthly: 25, yearly: 250 } },
+  starter: { USD: { monthly: 15, yearly: 150 }, EUR: { monthly: 15, yearly: 150 }, GBP: { monthly: 13, yearly: 130 }, INR: { monthly: 499, yearly: 4990 } },
+  pro: { USD: { monthly: 29, yearly: 290 }, EUR: { monthly: 29, yearly: 290 }, GBP: { monthly: 25, yearly: 250 }, INR: { monthly: 999, yearly: 9990 } },
 };
 
 /** Founding offer: 50% off the first year for the first paying businesses. */
@@ -67,6 +67,7 @@ const EURO_COUNTRIES = new Set([
 /** Prices are shown in the visitor's currency: by country, else by page language. */
 export function currencyFor(country: string | null | undefined, locale: string): Currency {
   const c = (country ?? "").toUpperCase();
+  if (c === "IN") return "INR";
   if (c === "GB" || c === "GG" || c === "JE" || c === "IM") return "GBP";
   if (EURO_COUNTRIES.has(c)) return "EUR";
   if (c) return "USD";

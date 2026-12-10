@@ -643,6 +643,13 @@ export const builderEs: Builder = {
     manage: "Facturas, tarjeta y cancelación",
     paddleNote: "Los pagos los gestiona Paddle, nuestro revendedor y comerciante registrado. Cancele cuando quiera.",
     paid: "Gracias, su pago se ha completado. Su plan se actualiza en un minuto.",
+    rupeeNote: "En la India, los pagos se gestionan con Razorpay: UPI, tarjetas, banca en línea y monederos. Cada pago cubre el mes o el año que elija y no se renueva solo.",
+    rupeeRenew: "Renovar {plan}",
+    rupeeVerifying: "Confirmando su pago…",
+    rupeePaid: "Gracias, su pago se ha completado. Su plan está actualizado.",
+    rupeePending: "Su pago se ha completado, pero no hemos podido confirmarlo ahora. Su plan se actualizará en unos minutos.",
+    rupeeCancelled: "Pago cancelado. No se le ha cobrado nada.",
+    rupeeFailed: "El pago no se ha completado: {reason}",
   },
   stats: {
     metaTitle: "Estadísticas de visitas",

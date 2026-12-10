@@ -11,6 +11,8 @@ type PricingCopy = {
   forthcoming: string;
   choose: string;
   vat: string;
+  /** The note under the prices for visitors in India, who pay through Razorpay. */
+  vatIn: string;
   popular: string;
   founding: string;
   foundingAll: string;
@@ -31,6 +33,7 @@ export const PRICING = {
     forthcoming: "Paid checkout opens soon. Prices include VAT in the EU and UK.",
     choose: "Choose {plan}",
     vat: "Prices include VAT in the EU and UK. Payments are handled by Paddle.",
+    vatIn: "Prices in Indian rupees. Payments are handled by Razorpay (UPI, cards, net banking).",
     popular: "Most popular",
     founding: "Founding offer: 50% off your first year for the first {total} businesses. {left} places left.",
     foundingAll: "Founding offer: 50% off your first year for the first {total} businesses.",
@@ -49,6 +52,7 @@ export const PRICING = {
     forthcoming: "Bezahlte Tarife sind bald buchbar. Preise in der EU und im Vereinigten Königreich inkl. MwSt.",
     choose: "{plan} wählen",
     vat: "Preise in der EU und im Vereinigten Königreich inkl. MwSt. Zahlungen über Paddle.",
+    vatIn: "Preise in indischen Rupien. Zahlungen über Razorpay (UPI, Karten, Netbanking).",
     popular: "Am beliebtesten",
     founding: "Gründerangebot: 50 % Rabatt im ersten Jahr für die ersten {total} Unternehmen. Noch {left} Plätze frei.",
     foundingAll: "Gründerangebot: 50 % Rabatt im ersten Jahr für die ersten {total} Unternehmen.",
@@ -67,6 +71,7 @@ export const PRICING = {
     forthcoming: "Le paiement en ligne arrive bientôt. Prix TTC dans l’UE et au Royaume-Uni.",
     choose: "Choisir {plan}",
     vat: "Prix TTC dans l’UE et au Royaume-Uni. Paiements gérés par Paddle.",
+    vatIn: "Prix en roupies indiennes. Paiements gérés par Razorpay (UPI, cartes, banque en ligne).",
     popular: "Le plus choisi",
     founding: "Offre fondateurs : 50 % de réduction la première année pour les {total} premières entreprises. Encore {left} places.",
     foundingAll: "Offre fondateurs : 50 % de réduction la première année pour les {total} premières entreprises.",
@@ -85,6 +90,7 @@ export const PRICING = {
     forthcoming: "El pago en línea llegará pronto. Precios con IVA incluido en la UE y el Reino Unido.",
     choose: "Elegir {plan}",
     vat: "Precios con IVA incluido en la UE y el Reino Unido. Pagos gestionados por Paddle.",
+    vatIn: "Precios en rupias indias. Pagos gestionados por Razorpay (UPI, tarjetas, banca en línea).",
     popular: "El más elegido",
     founding: "Oferta fundadores: 50 % de descuento el primer año para las primeras {total} empresas. Quedan {left} plazas.",
     foundingAll: "Oferta fundadores: 50 % de descuento el primer año para las primeras {total} empresas.",
@@ -103,6 +109,7 @@ export const PRICING = {
     forthcoming: "Il pagamento online arriverà a breve. Prezzi IVA inclusa in UE e Regno Unito.",
     choose: "Scegli {plan}",
     vat: "Prezzi IVA inclusa in UE e Regno Unito. Pagamenti gestiti da Paddle.",
+    vatIn: "Prezzi in rupie indiane. Pagamenti gestiti da Razorpay (UPI, carte, home banking).",
     popular: "Il più scelto",
     founding: "Offerta fondatori: 50% di sconto il primo anno per le prime {total} attività. Restano {left} posti.",
     foundingAll: "Offerta fondatori: 50% di sconto il primo anno per le prime {total} attività.",
@@ -121,6 +128,7 @@ export const PRICING = {
     forthcoming: "Online betalen komt binnenkort. Prijzen in de EU en het VK zijn inclusief btw.",
     choose: "Kies {plan}",
     vat: "Prijzen in de EU en het VK zijn inclusief btw. Betalingen via Paddle.",
+    vatIn: "Prijzen in Indiase roepies. Betalingen via Razorpay (UPI, kaarten, internetbankieren).",
     popular: "Meest gekozen",
     founding: "Oprichtersaanbod: 50% korting in het eerste jaar voor de eerste {total} bedrijven. Nog {left} plaatsen.",
     foundingAll: "Oprichtersaanbod: 50% korting in het eerste jaar voor de eerste {total} bedrijven.",
@@ -139,6 +147,7 @@ export const PRICING = {
     forthcoming: "O pagamento online chega em breve. Preços com IVA incluído na UE e no Reino Unido.",
     choose: "Escolher {plan}",
     vat: "Preços com IVA incluído na UE e no Reino Unido. Pagamentos processados pela Paddle.",
+    vatIn: "Preços em rupias indianas. Pagamentos processados pela Razorpay (UPI, cartões, banco online).",
     popular: "O mais escolhido",
     founding: "Oferta fundadores: 50% de desconto no primeiro ano para as primeiras {total} empresas. Restam {left} lugares.",
     foundingAll: "Oferta fundadores: 50% de desconto no primeiro ano para as primeiras {total} empresas.",
@@ -157,6 +166,7 @@ export const PRICING = {
     forthcoming: "Płatności online wkrótce. Ceny w UE i Wielkiej Brytanii zawierają VAT.",
     choose: "Wybierz {plan}",
     vat: "Ceny w UE i Wielkiej Brytanii zawierają VAT. Płatności obsługuje Paddle.",
+    vatIn: "Ceny w rupiach indyjskich. Płatności obsługuje Razorpay (UPI, karty, bankowość internetowa).",
     popular: "Najczęściej wybierany",
     founding: "Oferta dla pierwszych: 50% zniżki na pierwszy rok dla pierwszych {total} firm. Zostało {left} miejsc.",
     foundingAll: "Oferta dla pierwszych: 50% zniżki na pierwszy rok dla pierwszych {total} firm.",

@@ -643,6 +643,13 @@ export const builderFr: Builder = {
     manage: "Factures, carte et résiliation",
     paddleNote: "Les paiements sont gérés par Paddle, notre revendeur et marchand officiel. Résiliable à tout moment.",
     paid: "Merci, votre paiement est passé. Votre offre est mise à jour d’ici une minute.",
+    rupeeNote: "En Inde, les paiements passent par Razorpay : UPI, cartes, virement bancaire en ligne et portefeuilles. Chaque paiement couvre le mois ou l’année choisi et ne se renouvelle pas automatiquement.",
+    rupeeRenew: "Renouveler {plan}",
+    rupeeVerifying: "Confirmation de votre paiement…",
+    rupeePaid: "Merci, votre paiement est passé. Votre offre est mise à jour.",
+    rupeePending: "Votre paiement est passé, mais nous n’avons pas pu le confirmer pour l’instant. Votre offre sera mise à jour d’ici quelques minutes.",
+    rupeeCancelled: "Paiement annulé. Aucun montant n’a été débité.",
+    rupeeFailed: "Le paiement n’a pas abouti : {reason}",
   },
   stats: {
     metaTitle: "Statistiques de visites",

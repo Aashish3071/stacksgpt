@@ -643,6 +643,13 @@ export const builderIt: Builder = {
     manage: "Fatture, carta e disdetta",
     paddleNote: "I pagamenti sono gestiti da Paddle, nostro rivenditore e merchant of record. Disdici quando vuoi.",
     paid: "Grazie, il pagamento è andato a buon fine. Il piano si aggiorna entro un minuto.",
+    rupeeNote: "In India i pagamenti sono gestiti da Razorpay: UPI, carte, home banking e wallet. Ogni pagamento copre il mese o l’anno scelto e non si rinnova da solo.",
+    rupeeRenew: "Rinnova {plan}",
+    rupeeVerifying: "Conferma del pagamento in corso…",
+    rupeePaid: "Grazie, il pagamento è andato a buon fine. Il piano è aggiornato.",
+    rupeePending: "Il pagamento è andato a buon fine, ma non siamo riusciti a confermarlo adesso. Il piano si aggiorna entro pochi minuti.",
+    rupeeCancelled: "Pagamento annullato. Non le è stato addebitato nulla.",
+    rupeeFailed: "Il pagamento non è andato a buon fine: {reason}",
   },
   stats: {
     metaTitle: "Statistiche delle visite",

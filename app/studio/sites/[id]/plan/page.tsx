@@ -3,14 +3,15 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PlanCheckout } from "@/components/studio/PlanCheckout";
+import { RazorpayCheckout } from "@/components/studio/RazorpayCheckout";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { Icon } from "@/components/ui/Icon";
 import { CONTACT_EMAIL } from "@/app/site";
 import { requireUser } from "@/lib/auth";
 import { intentQuery, parseIntent } from "@/lib/billing/intent";
-import { checkoutFor, checkoutTesting, paddle } from "@/lib/billing/config";
+import { checkoutFor, checkoutTesting, gatewayFor, paddle } from "@/lib/billing/config";
 import { getBuilder } from "@/lib/i18n/builder/server";
-import { currencyFor, FOUNDING_SPOTS, monthStart, PLANS, PRICES, type Plan, type PlanId } from "@/lib/plans";
+import { FOUNDING_SPOTS, monthStart, PLANS, PRICES, type Plan, type PlanId } from "@/lib/plans";
 import { siteAddress } from "@/lib/sites/address";
 import { creditsUsed, getOwnedSite, paidSiteCount } from "@/lib/sites/store";
 import type { Builder } from "@/lib/i18n/builder";
@@ -54,10 +55,17 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
   const now = new Date();
   const reset = period.resets;
-  const currency = currencyFor((await headers()).get("x-vercel-ip-country"), locale);
+  // India pays in rupees through Razorpay; everyone else through Paddle.
+  const { gateway, currency } = gatewayFor((await headers()).get("x-vercel-ip-country"), locale, user.email);
   const money = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
   const subscribed = Boolean(site.paddleSubscriptionId);
-  const checkoutEnabled = checkoutFor(user.email);
+  // A site with a Paddle subscription keeps changing it there, wherever the owner is now.
+  const rupees = gateway === "razorpay" && !subscribed;
+  const checkoutEnabled = !rupees && checkoutFor(user.email);
+  // Rupee payments do not renew on their own: the current plan can be renewed (adding time) or upgraded.
+  const rupeeOffers = (["starter", "pro"] as const).filter(
+    (p) => PLANS[p].editsPerMonth > plan.editsPerMonth || (p === plan.id && Boolean(site.planUntil)),
+  );
   // With a subscription the owner can switch to the other paid plan (or interval); otherwise only upgrades show.
   const offers = (["starter", "pro"] as const).filter((p) => (subscribed ? true : PLANS[p].editsPerMonth > plan.editsPerMonth));
   const higher = offers.filter((p) => PLANS[p].editsPerMonth > plan.editsPerMonth);
@@ -108,7 +116,28 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
 
         {paid && <p className="st-card st-dom-card st-plan-ok" role="status">{t.paid}</p>}
 
-        {checkoutEnabled && (offers.length > 0 || site.paddleCustomerId) ? (
+        {rupees && rupeeOffers.length > 0 ? (
+          <section className="st-card st-acct-card">
+            <h2>{plan.id === "free" ? t.upgradeTitle : t.changeTitle}</h2>
+            <RazorpayCheckout
+              siteId={site.id}
+              name={user.name}
+              email={user.email}
+              offers={rupeeOffers.map((p) => ({
+                plan: p,
+                name: PLANS[p].name,
+                monthly: money.format(PRICES[p][currency].monthly),
+                yearly: money.format(PRICES[p][currency].yearly),
+                renew: p === plan.id,
+              }))}
+              initialInterval={intent?.interval ?? "monthly"}
+              autoOpen={intent && query.checkout === "1" ? intent.plan : null}
+            />
+            <p>
+              <Link href="/pricing">{t.seePlans}</Link>
+            </p>
+          </section>
+        ) : checkoutEnabled && (offers.length > 0 || site.paddleCustomerId) ? (
           <section className="st-card st-acct-card">
             <h2>{subscribed ? t.changeTitle : t.upgradeTitle}</h2>
             <PlanCheckout
