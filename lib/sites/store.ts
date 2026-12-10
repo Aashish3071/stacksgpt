@@ -2,8 +2,8 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { and, count, desc, eq, gt, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
-import { activePlan, monthStart, type Plan, type PlanId } from "@/lib/plans";
-import { SiteContentSchema, type CategoryId, type SiteContent } from "./content";
+import { activePlan, creditPeriod, monthStart, type CreditPeriod, type Plan, type PlanId } from "@/lib/plans";
+import { extraEdits, SiteContentSchema, type CategoryId, type SiteContent } from "./content";
 
 export type Published = { content: SiteContent; category: CategoryId; at: Date };
 
@@ -358,24 +358,29 @@ export async function chatMessagesToday(userId: string): Promise<number> {
 }
 
 /** Owner messages to the AI on one site since the start of this month. */
-export async function editsThisMonth(siteId: string): Promise<number> {
+export async function editsThisMonth(siteId: string, since: Date = monthStart()): Promise<number> {
   const [row] = await getDb()
     .select({ n: count() })
     .from(schema.siteMessage)
-    .where(and(eq(schema.siteMessage.siteId, siteId), eq(schema.siteMessage.role, "user"), gt(schema.siteMessage.createdAt, monthStart())));
+    .where(and(eq(schema.siteMessage.siteId, siteId), eq(schema.siteMessage.role, "user"), gt(schema.siteMessage.createdAt, since)));
   return row?.n ?? 0;
 }
 
-/** AI edits this month, per site, for the dashboard. */
-export async function editsThisMonthFor(siteIds: string[]): Promise<Map<string, number>> {
-  const out = new Map<string, number>();
-  if (siteIds.length === 0) return out;
-  const rows = await getDb()
-    .select({ siteId: schema.siteMessage.siteId, n: count() })
-    .from(schema.siteMessage)
-    .where(and(inArray(schema.siteMessage.siteId, siteIds), eq(schema.siteMessage.role, "user"), gt(schema.siteMessage.createdAt, monthStart())))
-    .groupBy(schema.siteMessage.siteId);
-  for (const r of rows) out.set(r.siteId, r.n);
+/**
+ * AI credits a site has used in its current credit period (messages to the
+ * AI plus extra pages a message changed), and the period itself.
+ */
+export async function creditsUsed(site: Pick<SiteRecord, "id" | "plan" | "createdAt" | "content">, now = new Date()): Promise<{ used: number; period: CreditPeriod }> {
+  const period = creditPeriod(site.plan, site.createdAt, now);
+  const used = (await editsThisMonth(site.id, period.start)) + extraEdits(site.content, period.key);
+  return { used, period };
+}
+
+/** AI credits used per site in each one's current period, for the dashboard. */
+export async function creditsUsedFor(sites: Pick<SiteRecord, "id" | "plan" | "createdAt" | "content">[]): Promise<Map<string, { used: number; period: CreditPeriod }>> {
+  const now = new Date();
+  const out = new Map<string, { used: number; period: CreditPeriod }>();
+  await Promise.all(sites.map(async (s) => out.set(s.id, await creditsUsed(s, now))));
   return out;
 }
 

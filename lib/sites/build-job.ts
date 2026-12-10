@@ -3,6 +3,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { env } from "@/lib/env";
 import { isPageId, pageHtml, PAGE_KEYS, type PageKey } from "./pages";
 import { PAGE_IDS, type PageId } from "./content";
+import { creditPeriod } from "@/lib/plans";
 import { withExtraEdits, type SiteContent } from "./content";
 import { buildHome, buildOnePage, editOnePage, prepareImages, translateOne } from "./build-steps";
 import { addMessages, getOwnedSite, updateSiteContent } from "./store";
@@ -166,7 +167,7 @@ export async function runStep(call: StepCall): Promise<void> {
       // Edits are used only for pages that were really changed.
       const missed = job.steps.filter((s, i) => editTarget(s) && !job.results?.[i]).length;
       const refund = Math.min(missed, job.charged ?? 0);
-      if (refund) await updateSiteContent(userId, siteId, withExtraEdits(site.content, -refund));
+      if (refund) await updateSiteContent(userId, siteId, withExtraEdits(site.content, -refund, creditPeriod(site.plan, site.createdAt).key));
     } else if (editTarget(step)) {
       const page = editTarget(step)!;
       const result = await editOnePage(userId, siteId, page, job.tasks?.[index] ?? "", !lastTry);

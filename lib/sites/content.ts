@@ -269,13 +269,17 @@ export function editMonth(now = new Date()): string {
   return now.toISOString().slice(0, 7);
 }
 
-/** Extra page edits used this month (see pageEdits). */
-export function extraEdits(content: SiteContent, now = new Date()): number {
-  return content.pageEdits?.month === editMonth(now) ? content.pageEdits.n : 0;
+/**
+ * Extra page edits used in the credit period `period` (see pageEdits and
+ * creditPeriod in lib/plans). The field is named `month` from when every
+ * period was a month; free sites now count by week ("w3").
+ */
+export function extraEdits(content: SiteContent, period: string = editMonth()): number {
+  return content.pageEdits?.month === period ? content.pageEdits.n : 0;
 }
 
-/** Content with `delta` extra page edits added this month (never below zero). */
-export function withExtraEdits(content: SiteContent, delta: number, now = new Date()): SiteContent {
-  const n = Math.max(0, extraEdits(content, now) + delta);
-  return { ...content, pageEdits: { month: editMonth(now), n } };
+/** Content with `delta` extra page edits added in `period` (never below zero). */
+export function withExtraEdits(content: SiteContent, delta: number, period: string = editMonth()): SiteContent {
+  const n = Math.max(0, extraEdits(content, period) + delta);
+  return { ...content, pageEdits: { month: period, n } };
 }

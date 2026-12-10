@@ -524,6 +524,7 @@ export const builderPl: Builder = {
     nextDomainHint: "Masz nazwę typu twojafirma.pl? Podłącz ją w kilku krokach.",
     done: "Wróć do edycji",
     close: "Zamknij",
+    shareEmail: "E-mail",
   },
   verify: {
     metaTitle: "Potwierdź, że to Twoja firma",
@@ -568,10 +569,10 @@ export const builderPl: Builder = {
     lead: "Plany dotyczą pojedynczej strony. Oto co obejmuje ta strona i ile wykorzystałeś w tym miesiącu.",
     current: "Obecny plan",
     until: "Opłacony do {date}",
-    edits: "Zmiany z AI w tym miesiącu",
+    edits: "Kredyty AI",
     editsUsed: "Wykorzystano {used} z {limit}",
-    editsReset: "Limit zmian odnowi się {date}.",
-    editsLeft: "Zostało {left} z {limit} zmian z AI w tym miesiącu",
+    editsReset: "Kredyty odnowią się {date}.",
+    editsLeft: "Zostało {left} z {limit} kredytów AI",
     features: {
       pages: "Strony: główna, usługi, o nas i kontakt",
       address: "Online pod Twoim adresem StacksGPT",
@@ -674,10 +675,14 @@ export const builderPl: Builder = {
     title: "Twój bezpłatny podgląd",
     text: "Nic nie jest jeszcze online. Przechowujemy ten podgląd przez {days} dni. Zapisz swoją stronę, aby ją opublikować, podłączyć domenę i dalej edytować z AI.",
     save: "Zapisz swoją stronę",
+    readyTitle: "Twoja strona jest gotowa",
+    readyLead: "Zapisz ją, aby ją zachować, opublikować i dostać 10 darmowych kredytów AI na dalsze ulepszenia. To nic nie kosztuje i zajmie minutę.",
+    readySave: "Zapisz moją stronę",
+    readyLater: "Oglądaj dalej",
   },
 
   errors: {
-    guestChat: "To była ostatnia edycja AI w bezpłatnym podglądzie. Zapisz swoją stronę, aby edytować dalej. To nic nie kosztuje.",
+    guestChat: "Wykorzystałeś darmowe kredyty w podglądzie. Zapisz swoją stronę, aby dostać 10 kolejnych kredytów. To nic nie kosztuje.",
     notFoundSite: "Nie znaleziono tej strony.",
     slugTaken: "Ten adres jest już zajęty. Spróbuj dodać nazwę okolicy.",
     slugJustTaken: "Ten adres został właśnie zajęty. Wybierz inny.",

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { ownerOrNewGuest, requireOwner, requireUser, type CurrentUser } from "@/lib/auth";
 import { GUEST_CHAT_LIMIT, GUEST_SITE_LIMIT } from "@/lib/guests";
+import { FREE_WEEKLY_CREDITS, type CreditPeriod, type Plan } from "@/lib/plans";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, aiImagesEnabled, listingVerificationRequired, placesDemoMode } from "@/lib/env";
@@ -15,7 +16,7 @@ import { isAddressOnly } from "@/lib/places/kind";
 import { resolveInput } from "@/lib/places/resolve";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
-import { CATEGORY_IDS, extraEdits, MAX_OWNER_PHOTOS, SiteContentSchema, withExtraEdits, type CategoryId, type SiteContent } from "@/lib/sites/content";
+import { CATEGORY_IDS, MAX_OWNER_PHOTOS, SiteContentSchema, withExtraEdits, type CategoryId, type SiteContent } from "@/lib/sites/content";
 import { removeDomain } from "@/lib/domains/vercel";
 import { paddle } from "@/lib/billing/config";
 import { subscriptionRenews } from "@/lib/billing/events";
@@ -38,7 +39,7 @@ import { buildHome, buildOnePage, DAILY_CHAT_LIMIT, prepareImages, type ChatActi
 import {
   addMessages,
   chatMessagesToday,
-  editsThisMonth,
+  creditsUsed,
   deleteSite,
   domainsOf,
   renameSite,
@@ -79,7 +80,15 @@ export type LookupResult =
 const GUEST_LIMIT = "You have tried a few websites today. Create a free account to build yours.";
 const GUEST_BUSY = "Lots of people are trying StacksGPT right now. Create a free account to build your website.";
 const GUEST_ONE_SITE = "Save your first website to build another one. It is free.";
-const GUEST_CHAT = "That was the last AI edit in your free preview. Save your site to keep editing. It is free.";
+const GUEST_CHAT = "You have used the free credits in your preview. Save your website to get 10 more credits. It is free.";
+
+/** What to tell an owner whose AI credits for this period are used up. */
+function outOfCredits(plan: Plan, period: CreditPeriod): string {
+  const when = period.resets.toISOString().slice(0, 10);
+  return plan.id === "free"
+    ? `You have used this week's ${period.limit} free AI credits. You get ${FREE_WEEKLY_CREDITS} more on ${when}, or upgrade your plan at stacksgpt.com/pricing for 30 a month.`
+    : `You have used this month's ${period.limit} AI credits on the ${plan.name} plan. They refill on ${when}, or see the plans at stacksgpt.com/pricing for more.`;
+}
 
 /**
  * Visitors start without an account: the first lookup makes them a guest
@@ -434,13 +443,8 @@ async function chatInner(siteId: string, message: string, target?: string, files
   if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
     return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
   }
-  const editsUsed = (await editsThisMonth(site.id)) + extraEdits(site.content);
-  if (editsUsed >= site.plan.editsPerMonth) {
-    return {
-      ok: false,
-      message: `You have used this month's ${site.plan.editsPerMonth} AI edits on the ${site.plan.name} plan. They reset on the 1st, or see the plans at stacksgpt.com/pricing for more.`,
-    };
-  }
+  const { used: editsUsed, period } = await creditsUsed(site);
+  if (editsUsed >= period.limit) return { ok: false, message: outOfCredits(site.plan, period) };
 
   let place;
   try {
@@ -462,7 +466,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
   // in a background job (one page after another), so nothing asked is dropped.
   const asked = site.content.code && typed && !isRunning(site.content.job) ? await splitRequest(typed, current) : { here: typed, others: [] };
   // Each page a message changes uses one edit; this message is one. Pages past the plan's edits are left out.
-  const freeEdits = Math.max(0, site.plan.editsPerMonth - editsUsed - 1);
+  const freeEdits = Math.max(0, period.limit - editsUsed - 1);
   const pagesOnly = asked.others.length > 0 && !asked.here.trim() && images.length === 0;
   const fits = Math.min(asked.others.length, freeEdits + (pagesOnly ? 1 : 0));
   const split = { here: asked.here, others: asked.others.slice(0, fits) };
@@ -534,15 +538,15 @@ async function chatInner(siteId: string, message: string, target?: string, files
     });
     const changedPage = coded?.ok ? { ...withPhotos, code: coded.code } : fresh.length ? withPhotos : null;
     // The job is saved with this page's change and started after it, so the two never overwrite each other.
-    const next = job ? { ...withExtraEdits(changedPage ?? site.content, charged), job } : changedPage;
+    const next = job ? { ...withExtraEdits(changedPage ?? site.content, charged, period.key), job } : changedPage;
     if (next) await updateSiteContent(user.id, site.id, next);
     const queued = job ? await dispatch({ userId: user.id, siteId: site.id, jobId: job.id, index: 0, attempt: 0 }) : false;
     const pagesWord = `the ${otherNames} page${split.others.length > 1 ? "s" : ""}`;
     const later = !job ? "" : queued ? `Next I am working on ${pagesWord}; you will see ${split.others.length > 1 ? "each one" : "it"} here when ready.` : `I could not start on ${pagesWord}. Please ask for ${split.others.length > 1 ? "them" : "it"} again in a moment.`;
     // Page edits for pages that could not be started are not used.
-    if (job && !queued) await updateSiteContent(user.id, site.id, { ...withExtraEdits(next ?? site.content, -charged), job: { ...job, done: true } });
+    if (job && !queued) await updateSiteContent(user.id, site.id, { ...withExtraEdits(next ?? site.content, -charged, period.key), job: { ...job, done: true } });
     const limitNote = overLimit.length
-      ? `I did not change the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""}: each page a message changes uses one AI edit, and this month's ${site.plan.editsPerMonth} edits on the ${site.plan.name} plan are used up. They reset on the 1st, or see the plans at stacksgpt.com/pricing for more.`
+      ? `I did not change the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""}: each page a message changes uses one AI credit. ${outOfCredits(site.plan, period)}`
       : "";
     const reply = [coded?.reply, later, limitNote].filter(Boolean).join("\n\n");
     const names = attached.map((a) => a.name).join(", ");

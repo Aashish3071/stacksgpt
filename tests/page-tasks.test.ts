@@ -31,11 +31,28 @@ describe("page tasks from one chat message", () => {
 
 describe("edits used by page tasks", async () => {
   const { extraEdits, withExtraEdits } = await import("@/lib/sites/content");
-  const dec = new Date("2026-12-09T12:00:00Z");
-  it("counts extra page edits per month and never below zero", () => {
-    const c = withExtraEdits({} as SiteContent, 2, dec);
-    expect(extraEdits(c, dec)).toBe(2);
-    expect(extraEdits(c, new Date("2027-01-02T00:00:00Z"))).toBe(0);
-    expect(extraEdits(withExtraEdits(c, -5, dec), dec)).toBe(0);
+  it("counts extra page edits per credit period and never below zero", () => {
+    const c = withExtraEdits({} as SiteContent, 2, "2026-12");
+    expect(extraEdits(c, "2026-12")).toBe(2);
+    expect(extraEdits(c, "2027-01")).toBe(0);
+    expect(extraEdits(withExtraEdits(c, -5, "2026-12"), "2026-12")).toBe(0);
+  });
+});
+
+describe("credit periods", async () => {
+  const { creditPeriod, PLANS } = await import("@/lib/plans");
+  const made = new Date("2026-12-01T10:00:00Z");
+  it("gives free sites 10 credits in their first week, then 5 a week", () => {
+    const first = creditPeriod(PLANS.free, made, new Date("2026-12-05T00:00:00Z"));
+    expect(first).toMatchObject({ key: "w0", limit: 10 });
+    expect(first.resets.toISOString()).toBe("2026-12-08T10:00:00.000Z");
+    const third = creditPeriod(PLANS.free, made, new Date("2026-12-20T00:00:00Z"));
+    expect(third).toMatchObject({ key: "w2", limit: 5 });
+    expect(third.start.toISOString()).toBe("2026-12-15T10:00:00.000Z");
+  });
+  it("gives paid plans their credits each calendar month", () => {
+    const p = creditPeriod(PLANS.starter, made, new Date("2026-12-20T00:00:00Z"));
+    expect(p).toMatchObject({ key: "2026-12", limit: 30 });
+    expect(p.resets.toISOString()).toBe("2027-01-01T00:00:00.000Z");
   });
 });
