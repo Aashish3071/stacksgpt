@@ -17,81 +17,85 @@ export const es: Messages = {
   },
 
   seo: {
-    title: "StacksGPT | Su web desde su Perfil de Empresa de Google",
-    description:
-      "Cree un sitio web a partir de su ficha de Google Maps. Traiga sus fotos, horarios y reseñas, pida cambios con sus propias palabras y publíquelo cuando quiera.",
+    title: "StacksGPT | Aparezca en Google y consiga más clientes",
+    description: "Aparezca en Google y consiga más clientes. StacksGPT crea su web a partir de su ficha de Google, configura el SEO por usted y publicarla es gratis.",
   },
+
 
   landing: {
     pastePlaceholder: "Pegue un enlace de Google Maps o escriba el nombre y la ciudad",
     pasteLabel: "Su enlace de Google Maps, o el nombre y la ciudad de su negocio",
-    pasteButton: "Crear mi sitio web",
+    searchTitle: "Busque su negocio en Google",
+    pasteButton: "Crear mi web gratis",
     kicker: "Para negocios locales",
-    titleLine1: "Convierta su ficha de Google",
-    titleLine2: "en un sitio web.",
-    lead: "Traiga sus fotos, horarios y reseñas desde Google Maps. Díganos qué quiere cambiar y publique un sitio web que pueda compartir con sus clientes.",
+    titleLine1: "Aparezca en Google.",
+    titleLine2: "Consiga más clientes.",
+    lead: "La mayoría de las webs de negocios locales no hacen nada. StacksGPT le crea una web que inspira confianza, configura lo básico para los buscadores y reúne cada consulta en una sola bandeja. Sin saber nada de SEO.",
+    heroTrust: [
+      "Crear y publicar es gratis",
+      "Sin tarjeta",
+      "Sin permanencia",
+    ],
     yourWebsite: "Su sitio web",
     stageNote: "Sitio web de ejemplo para una clínica dental ficticia.",
-    basicsKicker: "Lo esencial ya está.",
-    basicsTitle: "Dé a sus clientes la información que buscan.",
-    basicsLead: "Su ficha de Google ya responde a muchas de las preguntas que la gente se hace antes de visitarle.",
-    mapping: [
-      { from: "Reseñas y valoración", to: "Deje que hablen sus clientes" },
-      { from: "Horario de apertura", to: "Muestre cuándo está abierto" },
-      { from: "Fotos", to: "Enseñe cómo es por dentro" },
-      { from: "Teléfono", to: "Que le llamen con un solo toque" },
-      { from: "Dirección", to: "Ayude a los visitantes a llegar" },
-      { from: "Categoría del negocio", to: "Presente los servicios que ofrece" },
+    problemKicker: "¿Le suena?",
+    problemTitle: "Tiene una web. El teléfono sigue sin sonar.",
+    problems: [
+      { title: "Su web está ahí parada", text: "Se publicó y nadie la encontró. Una web que nadie ve no le trae trabajo." },
+      { title: "El SEO parece un segundo trabajo", text: "Títulos, descripciones, fichas, palabras clave. Usted dirige un negocio, no una agencia de marketing." },
+      { title: "Los anuncios paran cuando para el dinero", text: "Paga cada clic, y el día que deja de pagar, también dejan de llamar." },
     ],
-    examplesKicker: "Sitios web de ejemplo",
-    examplesTitle: "¿Cómo sería el suyo?",
+    stepsKicker: "Cómo ayuda StacksGPT",
+    stepsTitle: "Nos encargamos de lo que hace que le encuentren.",
+    steps: [
+      {
+        title: "Traiga lo que ya tiene",
+        text: "Empiece con su ficha de Google o describa su negocio en unas líneas. Sus horarios, fotos, reseñas y servicios vienen incluidos.",
+      },
+      {
+        title: "Una web que inspira confianza",
+        text: "Un diseño pensado para su tipo de negocio, escrito para los clientes que quiere. Señale cualquier parte y diga a la IA qué cambiar.",
+      },
+      {
+        title: "Que le encuentren y le contacten",
+        text: "Los títulos, las descripciones y los datos de su negocio quedan listos para Google. Cada consulta llega a su bandeja.",
+      },
+    ],
+    examplesKicker: "El diseño lo demuestra",
+    examplesTitle: "Los clientes le juzgan en segundos. Cause buena impresión.",
     examples: [
       { label: "Dentistas", title: "Odontología moderna, cerca de usted", button: "Pedir cita" },
       { label: "Terapeutas", title: "Un espacio seguro para hablar con calma", button: "Solicitar una sesión" },
       { label: "Interioristas", title: "Hogares pensados para su forma de vivir", button: "Ver proyectos" },
     ],
-    examplesMore:
-      "Conocer un tratamiento, solicitar una sesión o descubrir un proyecto: cada ejemplo ofrece a los visitantes una forma distinta de empezar.",
-    listingLabel: "Empiece con su ficha",
-    listingTitle: "Lo esencial ya está.",
-    listingSub: "Traiga los datos que ya comparte en Google.",
-    listingDetails: ["Su dirección y cómo llegar", "Horario y datos de contacto", "Fotos y reseñas de su ficha"],
-    editLabel: "Hágalo suyo",
-    editTitle: "Pida un cambio.",
-    editSub: "Pruebe con una indicación como estas.",
-    edits: [
-      "«Ponga la limpieza dental en primer lugar en mi lista de tratamientos».",
-      "«Haga que el mensaje de bienvenida suene más cercano».",
-      "«Acorte la introducción a dos frases».",
-    ],
+    examplesMore: "Cada web tiene su propio diseño según el tipo de negocio, con un paso claro para los visitantes: llamar, reservar o consultar.",
     faqKicker: "Preguntas",
     faqTitle: "Antes de empezar",
     faq: [
       {
-        q: "¿Dónde encuentro mi ficha?",
-        a: "Busque su negocio en Google Maps, elija «Compartir» y copie el enlace. También puede empezar con el nombre de su negocio y su ciudad.",
+        q: "¿Necesito saber de SEO?",
+        a: "No. Redactamos los títulos y las descripciones de sus páginas, añadimos los datos de su negocio en el formato que lee Google y mantenemos su web rápida en el móvil. Usted se ocupa de su negocio.",
       },
       {
-        q: "¿Puedo cambiar los textos yo mismo?",
-        a: "Sí. Escriba directamente en el editor o pida el cambio con sus propias palabras. Revise el resultado en el móvil y en el ordenador antes de publicar.",
+        q: "¿De verdad es gratis?",
+        a: "Sí. Crear y publicar en una dirección de StacksGPT es gratis, con una pequeña insignia «Hecho con StacksGPT». Solo paga si quiere su propio dominio, avisos por correo o más ediciones con IA.",
       },
       {
-        q: "¿Puede mi sitio web estar en español?",
-        a: "Sí. Puede elegir entre 13 idiomas, entre ellos español, inglés, francés y alemán. La IA escribe su sitio web en ese idioma.",
+        q: "Mi negocio no está en Google. ¿Puedo crear un sitio igualmente?",
+        a: "Sí. Elija «Describa su negocio», añada sus datos y las fotos que tenga, y la IA escribe su sitio y crea las imágenes que falten.",
       },
       {
-        q: "¿Cuándo se publica mi sitio web?",
-        a: "Su sitio se publica cuando selecciona «Publicar». Los cambios posteriores siguen siendo privados hasta que selecciona «Actualizar».",
+        q: "¿Cómo cambio algo?",
+        a: "Haga clic en la parte de su web que quiera cambiar y deje un comentario, o pídalo en el chat. La IA la rehace. Revise el resultado en el móvil y en el ordenador antes de publicar.",
       },
-      {
-        q: "¿Qué dirección tendrá mi sitio web?",
-        a: "Elija un nombre disponible en stacksgpt.com o conecte un dominio que ya tenga.",
-      },
+      { q: "¿Puede mi web estar en otro idioma?", a: "Sí. Elija entre 13 idiomas, como español, inglés, alemán y francés. La IA escribe su web en ese idioma." },
+      { q: "¿Qué dirección tendrá mi web?", a: "Elija un nombre disponible para su web en stacksgpt.com o, con un plan de pago, conecte un dominio que ya tenga." },
     ],
-    closingTitle: "Empiece con el negocio que ya ha construido.",
-    closingText: "Busque su negocio en Google Maps. Convertiremos sus datos en un sitio web que podrá hacer suyo.",
-    closingButton: "Empezar",
+    closingTitle: "Su próximo cliente le está buscando ahora mismo.",
+    closingText: "Asegúrese de que le encuentre. Cree su web gratis y publíquela hoy.",
+    closingButton: "Crear mi web gratis",
   },
+
 
   art: {
     typing: "Crear mi sitio web",

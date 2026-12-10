@@ -8,7 +8,6 @@ import {
   ListingCard,
   MiniSite,
   Tick,
-  vignettes,
   TherapistArt,
   WebsiteMock,
 } from "@/components/marketing/Illustrations";
@@ -17,7 +16,28 @@ import { landingPath, type UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES, type Messages } from "@/lib/i18n/messages";
 import { SITE_NAME, siteUrl } from "@/app/site";
 
-/** The parts of each example website that are not words. */
+/** The parts of each example website that are not words. English shows India and UAE businesses. */
+const SITES_EN = [
+  {
+    theme: { bg: "#f3fbfa", ink: "#0b3b37", accent: "#0f766e", soft: "#d9f0ed" },
+    url: "smilecarepune.stacksgpt.com",
+    name: "Smile Care Dental",
+    art: <DentistArt />,
+  },
+  {
+    theme: { bg: "#f8f6fc", ink: "#2e2840", accent: "#6d5ba8", soft: "#ebe6f5" },
+    url: "noorwellness.stacksgpt.com",
+    name: "Noor Wellness Clinic",
+    art: <TherapistArt />,
+  },
+  {
+    theme: { bg: "#fbf7f2", ink: "#26241f", accent: "#c2643c", soft: "#f3e6d9", font: "Georgia, serif" },
+    url: "gharinteriors.stacksgpt.com",
+    name: "Ghar Interiors",
+    art: <InteriorArt />,
+  },
+];
+
 const SITES = [
   {
     theme: { bg: "#f3fbfa", ink: "#0b3b37", accent: "#0f766e", soft: "#d9f0ed" },
@@ -38,8 +58,6 @@ const SITES = [
     art: <InteriorArt />,
   },
 ];
-
-const VIGNETTE_ORDER = ["reviews", "hours", "photos", "phone", "address", "services"] as const;
 
 /** The hero's paste box. Opens the builder with the link already filled in. */
 function PasteForm({ t }: { t: Messages["landing"] }) {
@@ -117,7 +135,6 @@ function HeroMotion() {
 export function Landing({ locale }: { locale: UiLocale }) {
   const m = MESSAGES[locale];
   const t = m.landing;
-  const v = vignettes(m.art);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -133,7 +150,7 @@ export function Landing({ locale }: { locale: UiLocale }) {
       <MarketingHeader locale={locale} />
 
       <main>
-        <section className="hero">
+        <section className="hero" id="top">
           <HeroMotion />
           <div className="wrap hero-head">
             <p className="kicker">{t.kicker}</p>
@@ -143,7 +160,19 @@ export function Landing({ locale }: { locale: UiLocale }) {
               <span className="blue">{t.titleLine2}</span>
             </h1>
             <p className="lead">{t.lead}</p>
+            <p className="search-title">{t.searchTitle}</p>
             <PasteForm t={t} />
+            <p className="hero-alt">
+              {m.newSite.noGoogle} <Link href="/studio/new?describe=1">{m.newSite.describeLink}</Link>
+            </p>
+            <ul className="hero-trust">
+              {t.heroTrust.map((line) => (
+                <li key={line}>
+                  <Tick />
+                  {line}
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="wrap stage">
@@ -159,16 +188,30 @@ export function Landing({ locale }: { locale: UiLocale }) {
 
         <section className="wrap section">
           <div className="section-head">
-            <p className="kicker">{t.basicsKicker}</p>
-            <h2>{t.basicsTitle}</h2>
-            <p className="section-lead">{t.basicsLead}</p>
+            <p className="kicker">{t.problemKicker}</p>
+            <h2>{t.problemTitle}</h2>
           </div>
           <div className="mapping">
-            {t.mapping.map((pair, i) => (
-              <div key={VIGNETTE_ORDER[i]} className="map-card">
-                {v[VIGNETTE_ORDER[i]]}
-                <p className="map-from">{pair.from}</p>
-                <p className="map-to">{pair.to}</p>
+            {t.problems.map((p) => (
+              <div key={p.title} className="map-card">
+                <p className="map-to">{p.title}</p>
+                <p className="card-text">{p.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="wrap section">
+          <div className="section-head">
+            <p className="kicker">{t.stepsKicker}</p>
+            <h2>{t.stepsTitle}</h2>
+          </div>
+          <div className="mapping">
+            {t.steps.map((p, i) => (
+              <div key={p.title} className="map-card">
+                <span className="card-num">{i + 1}</span>
+                <p className="map-to">{p.title}</p>
+                <p className="card-text">{p.text}</p>
               </div>
             ))}
           </div>
@@ -180,7 +223,7 @@ export function Landing({ locale }: { locale: UiLocale }) {
             <h2>{t.examplesTitle}</h2>
           </div>
           <div className="sites">
-            {SITES.map((s, i) => (
+            {(locale === "en" ? SITES_EN : SITES).map((s, i) => (
               <figure key={s.url} className="site-card">
                 <MiniSite theme={s.theme} url={s.url} name={s.name} title={t.examples[i].title} button={t.examples[i].button} art={s.art} />
                 <figcaption>{t.examples[i].label}</figcaption>
@@ -188,37 +231,6 @@ export function Landing({ locale }: { locale: UiLocale }) {
             ))}
           </div>
           <p className="more">{t.examplesMore}</p>
-        </section>
-
-        <section className="wrap section">
-          <div className="compare">
-            <div className="cmp cmp-old">
-              <p className="cmp-label">{t.listingLabel}</p>
-              <p className="cmp-price">{t.listingTitle}</p>
-              <p className="cmp-sub">{t.listingSub}</p>
-              <ul>
-                {t.listingDetails.map((line) => (
-                  <li key={line}>
-                    <Tick />
-                    {line}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="cmp cmp-new">
-              <p className="cmp-label">{t.editLabel}</p>
-              <p className="cmp-price">{t.editTitle}</p>
-              <p className="cmp-sub">{t.editSub}</p>
-              <ul>
-                {t.edits.map((line) => (
-                  <li key={line}>
-                    <Tick />
-                    {line}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
         </section>
 
         <section className="wrap section faq-wrap">
@@ -242,9 +254,9 @@ export function Landing({ locale }: { locale: UiLocale }) {
               <h2>{t.closingTitle}</h2>
               <p>{t.closingText}</p>
             </div>
-            <Link href="/studio/new" className="closing-btn">
+            <a href="#top" className="closing-btn">
               {t.closingButton}
-            </Link>
+            </a>
           </div>
         </section>
       </main>

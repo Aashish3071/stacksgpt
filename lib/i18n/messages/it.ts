@@ -17,81 +17,91 @@ export const it: Messages = {
   },
 
   seo: {
-    title: "StacksGPT | Un sito web dal Suo Profilo dell’attività",
-    description:
-      "Crei un sito web dalla Sua scheda di Google Maps. Porti foto, orari e recensioni, chieda modifiche con parole Sue e pubblichi quando è pronto.",
+    title: "StacksGPT | Si faccia trovare su Google, più clienti",
+    description: "Si faccia trovare su Google e ottenga più clienti. StacksGPT crea il Suo sito dalla Sua scheda Google, imposta la SEO per Lei e pubblicarlo è gratis.",
   },
+
 
   landing: {
     pastePlaceholder: "Incolli un link di Google Maps o scriva nome dell’attività e città",
     pasteLabel: "Il Suo link di Google Maps, o il nome dell’attività e la città",
-    pasteButton: "Crea il mio sito",
+    searchTitle: "Trovi la Sua attività su Google",
+    pasteButton: "Crea il mio sito gratis",
     kicker: "Per le attività locali",
-    titleLine1: "Trasformi la Sua scheda Google",
-    titleLine2: "in un sito web.",
-    lead: "Porti foto, orari e recensioni da Google Maps. Ci dica cosa vuole cambiare, poi pubblichi un sito da condividere con i clienti.",
+    titleLine1: "Si faccia trovare su Google.",
+    titleLine2: "Ottenga più clienti.",
+    lead: "La maggior parte dei siti delle attività locali resta lì senza fare nulla. StacksGPT Le crea un sito che ispira fiducia, imposta le basi per i motori di ricerca e raccoglie ogni richiesta in un’unica casella. Senza sapere nulla di SEO.",
+    heroTrust: [
+      "Creazione e pubblicazione gratuite",
+      "Nessuna carta richiesta",
+      "Nessun vincolo",
+    ],
     yourWebsite: "Il Suo sito",
     stageNote: "Sito di esempio per uno studio dentistico immaginario.",
-    basicsKicker: "L’essenziale c’è già.",
-    basicsTitle: "Dia ai clienti le informazioni che cercano.",
-    basicsLead: "La Sua scheda Google risponde già a molte domande che le persone si fanno prima di venire.",
-    mapping: [
-      { from: "Recensioni e valutazione", to: "Faccia parlare i clienti passati" },
-      { from: "Orari di apertura", to: "Mostri quando è aperto" },
-      { from: "Foto", to: "Mostri com’è dentro" },
-      { from: "Numero di telefono", to: "I clienti chiamano con un tocco" },
-      { from: "Indirizzo", to: "Aiuti i visitatori a trovarLa" },
-      { from: "Categoria dell’attività", to: "Presenti i servizi che offre" },
+    problemKicker: "Le suona familiare?",
+    problemTitle: "Ha un sito. Ma il telefono continua a non squillare.",
+    problems: [
+      { title: "Il Suo sito resta lì fermo", text: "È andato online e nessuno l’ha trovato. Un sito che nessuno vede non Le porta lavoro." },
+      { title: "La SEO sembra un secondo lavoro", text: "Titoli, descrizioni, schede, parole chiave. Lei gestisce un’attività, non un’agenzia di marketing." },
+      { title: "La pubblicità finisce quando finiscono i soldi", text: "Paga ogni clic, e il giorno in cui smette di pagare smettono anche le chiamate." },
     ],
-    examplesKicker: "Siti di esempio",
-    examplesTitle: "Come sarebbe il Suo?",
+    stepsKicker: "Come aiuta StacksGPT",
+    stepsTitle: "Ci occupiamo noi della parte che La fa trovare.",
+    steps: [
+      {
+        title: "Parta da ciò che ha già",
+        text: "Parta dalla Sua scheda Google o descriva la Sua attività in poche righe. Orari, foto, recensioni e servizi arrivano con lei.",
+      },
+      {
+        title: "Un sito che ispira fiducia",
+        text: "Un design pensato per il Suo tipo di attività, scritto per i clienti che desidera. Indichi qualsiasi parte e dica all’IA cosa cambiare.",
+      },
+      {
+        title: "Si faccia trovare e contattare",
+        text: "Titoli delle pagine, descrizioni e dati della Sua attività sono impostati per Google. Ogni richiesta arriva nella Sua casella.",
+      },
+    ],
+    examplesKicker: "Il design ne è la prova",
+    examplesTitle: "I clienti La giudicano in pochi secondi. Faccia una bella figura.",
     examples: [
       { label: "Dentisti", title: "Cure dentali moderne, vicino a casa", button: "Prenota un controllo" },
       { label: "Terapeuti", title: "Uno spazio sicuro per parlare con calma", button: "Richiedi una seduta" },
       { label: "Interior designer", title: "Case pensate per come vive", button: "Guarda i progetti" },
     ],
-    examplesMore:
-      "Scoprire un trattamento, richiedere una seduta o vedere un progetto: ogni esempio offre ai visitatori un punto di partenza diverso.",
-    listingLabel: "Parta dalla Sua scheda",
-    listingTitle: "L’essenziale c’è già.",
-    listingSub: "Porti i dati che ha già condiviso su Google.",
-    listingDetails: ["Indirizzo e indicazioni stradali", "Orari e contatti", "Foto e recensioni della scheda"],
-    editLabel: "Lo renda Suo",
-    editTitle: "Chieda una modifica.",
-    editSub: "Provi un’istruzione come queste.",
-    edits: [
-      "«Metti la pulizia dei denti per prima nell’elenco dei trattamenti.»",
-      "«Rendi il messaggio di benvenuto più caloroso.»",
-      "«Accorcia l’introduzione a due frasi.»",
-    ],
+    examplesMore: "Ogni sito ha un design proprio per il suo tipo di attività, con un passo chiaro per i visitatori: chiamare, prenotare o chiedere.",
     faqKicker: "Domande",
     faqTitle: "Prima di iniziare",
     faq: [
       {
-        q: "Dove trovo la mia scheda?",
-        a: "Cerchi la Sua attività su Google Maps, scelga «Condividi» e copi il link. Può anche partire dal nome dell’attività e dalla città.",
+        q: "Devo sapere qualcosa di SEO?",
+        a: "No. Scriviamo i titoli e le descrizioni delle pagine, aggiungiamo i dati della Sua attività nel formato che Google legge e manteniamo il sito veloce sul telefono. Lei pensa alla Sua attività.",
       },
       {
-        q: "Posso cambiare i testi da solo?",
-        a: "Sì. Scriva direttamente nell’editor o chieda la modifica con parole Sue. Controlli il risultato su telefono e computer prima di pubblicare.",
+        q: "È davvero gratis?",
+        a: "Sì. Creare e pubblicare su un indirizzo StacksGPT è gratis, con un piccolo badge «Creato con StacksGPT». Paga solo se desidera un dominio proprio, avvisi email o più modifiche con l’IA.",
       },
       {
-        q: "Il mio sito può essere in italiano?",
-        a: "Sì. Può scegliere tra 13 lingue, tra cui italiano, inglese, tedesco e francese. L’IA scrive il Suo sito in quella lingua.",
+        q: "La mia attività non è su Google. Posso creare comunque un sito?",
+        a: "Sì. Scelga «Descriva la Sua attività», aggiunga i Suoi dati e le foto che ha, e l’IA scrive il sito e crea le immagini mancanti.",
       },
       {
-        q: "Quando va online il mio sito?",
-        a: "Il sito va online quando seleziona «Pubblica». Le modifiche successive restano private finché non seleziona «Aggiorna».",
+        q: "Come modifico qualcosa?",
+        a: "Clicchi sulla parte del sito da cambiare e lasci un commento, oppure chieda nella chat. L’IA la rifà. Controlli il risultato su telefono e computer prima di pubblicare.",
       },
       {
-        q: "Che indirizzo avrà il mio sito?",
-        a: "Scelga un nome disponibile su stacksgpt.com oppure colleghi un dominio che possiede già.",
+        q: "Il mio sito può essere in un’altra lingua?",
+        a: "Sì. Scelga tra 13 lingue, tra cui italiano, inglese, tedesco e francese. L’IA scrive il Suo sito in quella lingua.",
+      },
+      {
+        q: "Quale indirizzo userà il mio sito?",
+        a: "Scelga un nome disponibile per il Suo sito su stacksgpt.com, oppure, con un piano a pagamento, colleghi un dominio che possiede già.",
       },
     ],
-    closingTitle: "Parta dall’attività che ha già costruito.",
-    closingText: "Trovi la Sua attività su Google Maps. Trasformeremo i suoi dati in un sito che potrà rendere Suo.",
-    closingButton: "Inizia",
+    closingTitle: "Il Suo prossimo cliente La sta cercando proprio ora.",
+    closingText: "Faccia in modo che La trovi. Crei il Suo sito gratis e lo pubblichi oggi stesso.",
+    closingButton: "Crea il mio sito gratis",
   },
+
 
   art: {
     typing: "Crea il mio sito",
