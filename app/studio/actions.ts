@@ -9,7 +9,8 @@ import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, aiImagesEnabled, listingVerificationRequired, placesDemoMode } from "@/lib/env";
 import { ERR, isListingVerified, verifyByAccountEmail } from "@/lib/ownership/server";
-import { imageBrief, kindOf, makeImage, placeNewPhotos, wantsImage } from "@/lib/sites/images";
+import { imageBrief, imageFailureReason, kindOf, makeImageResult, placeNewPhotos } from "@/lib/sites/images";
+import { pictureRequest } from "@/lib/sites/picture-request";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
 import { isAddressOnly } from "@/lib/places/kind";
@@ -28,7 +29,7 @@ import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit, isTarget } from "@/lib/sites/chat";
 import { editPage } from "@/lib/sites/codegen";
-import { isPageId, isPageKey, type PageKey } from "@/lib/sites/pages";
+import { isPageId, isPageKey, pageHtml, type PageKey } from "@/lib/sites/pages";
 
 const PAGE_LABELS: Record<PageKey, string> = { home: "Home", services: "Services", about: "About", contact: "Contact" };
 import { dispatch, isRunning, newJob, pageTasksJob, stepsFor } from "@/lib/sites/build-job";
@@ -521,31 +522,40 @@ async function chatInner(siteId: string, message: string, target?: string, files
   const overLimit = asked.others.slice(fits).map((o) => o.page);
   const charged = Math.max(0, split.others.length - (pagesOnly ? 1 : 0));
   const hereText = asked.others.length ? asked.here : typed;
-  // "Make a picture of our reception": the image model makes it, within the guardrails.
-  let imageNote = "";
-  if (aiImagesEnabled && images.length === 0 && hereText && wantsImage(hereText)) {
-    // At most 80 seconds, so the page change keeps most of its time.
-    const made = await Promise.race([
-      imageBrief({ place, category: site.category, request: hereText, context: clicked })
-        .then((subject) => makeImage(site.id, place, site.category, site.content, subject))
-        .catch(() => null),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 80_000)),
-    ]);
-    if (made) {
-      added.push(made);
-      fresh.push(made.url);
-    } else {
-      imageNote = "\n\nThe new picture I asked for could not be made this time. Do not put another existing picture there instead; leave the pictures as they are, change only what else I asked for, and tell me in your reply that the picture could not be made and to try again.";
+  // Pictures the message asks for: a new one ("make a picture of our
+  // reception"), or the ones already on the page remade to match their own
+  // cards ("the treatment images are not correct").
+  const pictures = images.length === 0 && hereText
+    ? await pictureRequest({
+        siteId: site.id,
+        place,
+        category: site.category,
+        content: site.content,
+        message: hereText,
+        html: site.content.code ? pageHtml(site.content.code, current) : null,
+        context: clicked,
+      })
+    : null;
+  const imageNote = pictures?.note ?? "";
+  // Pictures remade in place keep their numbers and places; a new one is left for the page AI to place.
+  const withPictures = pictures?.content ?? site.content;
+  for (const url of pictures?.newPhotos ?? []) {
+    const photo = withPictures.photos?.find((p) => p.url === url);
+    if (photo && !added.some((a) => a.url === url)) {
+      added.push(photo);
+      fresh.push(url);
     }
   }
   // On AI-coded pages new pictures go at the end, so the pictures already on
   // the pages keep their numbers. Older block sites show the first photo as the hero.
-  const placed = added.length && site.content.code ? placeNewPhotos(site.content, added) : null;
+  const placed = added.length && withPictures.code ? placeNewPhotos(withPictures, added) : null;
   const withPhotos: SiteContent = placed
-    ? { ...site.content, photos: placed.photos.slice(0, MAX_OWNER_PHOTOS) }
+    ? { ...withPictures, photos: placed.photos.slice(0, MAX_OWNER_PHOTOS) }
     : added.length
-      ? { ...site.content, photos: [...added, ...(site.content.photos ?? [])].slice(0, MAX_OWNER_PHOTOS) }
-      : site.content;
+      ? { ...withPictures, photos: [...added, ...(withPictures.photos ?? [])].slice(0, MAX_OWNER_PHOTOS) }
+      : withPictures;
+  // True when the pictures alone changed, so the change is saved even if the page AI does nothing.
+  const photosChanged = fresh.length > 0 || (pictures?.replaced.length ?? 0) > 0;
   const documents = (
     await Promise.all(
       attached.filter((a) => !isImage(a)).map(async (a) => {
@@ -565,9 +575,11 @@ async function chatInner(siteId: string, message: string, target?: string, files
       : overLimit.length
         ? `\n\n(Do only the part of my message for this page. The part for the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""} will not be done now; do not say it was.)`
         : "";
-    // Nothing for this page: only the other pages change.
+    // Nothing to code: only the other pages change, or the message was only
+    // about pictures already on the page and they have been remade in place.
+    const onlyPictures = Boolean(pictures?.pictureOnly) && !asked.others.length && !documents.length;
     const onlyOthers = asked.others.length > 0 && !asked.here.trim() && !fresh.length && !documents.length;
-    const coded = onlyOthers
+    const coded = onlyPictures || onlyOthers
       ? null
       : await editPage({
       premium: site.plan.premiumModel,
@@ -585,7 +597,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
       deadline: started + 265_000,
       page: current,
     });
-    const changedPage = coded?.ok ? { ...withPhotos, code: coded.code } : fresh.length ? withPhotos : null;
+    const changedPage = coded?.ok ? { ...withPhotos, code: coded.code } : photosChanged ? withPhotos : null;
     // The job is saved with this page's change and started after it, so the two never overwrite each other.
     const next = job ? { ...withExtraEdits(changedPage ?? site.content, charged, period.key), job } : changedPage;
     if (next) await updateSiteContent(user.id, site.id, next);
@@ -597,7 +609,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
     const limitNote = overLimit.length
       ? `I did not change the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""}: each page a message changes uses one AI credit. ${outOfCredits(site.plan, period)}`
       : "";
-    const reply = [coded?.reply, later, limitNote].filter(Boolean).join("\n\n");
+    const reply = [coded?.reply || pictures?.reply, later, limitNote].filter(Boolean).join("\n\n");
     const names = attached.map((a) => a.name).join(", ");
     const unread = attached.filter((a) => !isImage(a)).length - documents.length;
     const messages = await addMessages(site.id, [
@@ -854,9 +866,12 @@ export async function swapImageAction(siteId: string, target: string, change: { 
     const subject = describe || context
       ? await imageBrief({ place, category: site.category, request: describe || "Make a new picture that fits this section better.", context, current })
       : current || "a welcoming detail of the business";
-    const made = await makeImage(site.id, place, site.category, site.content, subject, index === 0 ? "1536x1024" : "1024x1024");
-    if (!made) return { ok: false, message: "Sorry, the new picture could not be made. Please try again." };
-    replacement = made;
+    const made = await makeImageResult(site.id, place, site.category, site.content, subject, index === 0 ? "1536x1024" : "1024x1024");
+    if ("failed" in made) {
+      console.error(`Swap picture not made: ${made.failed}${made.detail ? ` (${made.detail})` : ""}`);
+      return { ok: false, message: `The new picture could not be made: ${imageFailureReason(made.failed)}.` };
+    }
+    replacement = made.image;
   }
   const next: SiteContent = { ...site.content, photos: photos.map((p, i) => (i === index ? replacement : p)) };
   await updateSiteContent(user.id, site.id, next);
