@@ -252,7 +252,43 @@ async function requestGeminiImage(prompt: string, size: Size): Promise<Requested
   return { bytes: Buffer.from(data, "base64") };
 }
 
+/** Recraft (or another image model) through the Vercel AI Gateway, when AI_GATEWAY_API_KEY is set. */
+async function requestGatewayImage(prompt: string, size: Size): Promise<Requested> {
+  if (!(await reserveServiceCall("images"))) return { failed: "limit" };
+  const aspectRatio = size === "1536x1024" ? "16:9" : size === "1024x1536" ? "3:4" : "1:1";
+  try {
+    const { generateImage } = await import("ai");
+    const result = await generateImage({
+      model: env.gatewayImageModel,
+      prompt,
+      aspectRatio: aspectRatio as `${number}:${number}`,
+      // One retry at most: the deadline in makeImageResult decides about a second picture attempt.
+      maxRetries: 1,
+      abortSignal: AbortSignal.timeout(60_000),
+    });
+    const bytes = Buffer.from(result.image.uint8Array);
+    if (!bytes.length) return { failed: "provider", detail: "gateway returned an empty picture" };
+    if (bytes.length > MAX_IMAGE_BYTES) return { failed: "provider", detail: "picture too large" };
+    return { bytes };
+  } catch (error) {
+    const detail = `AI Gateway: ${String((error as Error)?.message ?? error).slice(0, 240)}`;
+    console.error(`Gateway image request failed (${detail})`);
+    const err = error as { statusCode?: number; lastError?: { statusCode?: number } };
+    const status = Number(err?.statusCode ?? err?.lastError?.statusCode);
+    return {
+      failed: error instanceof Error && error.name === "TimeoutError" ? "timeout" : status === 429 ? "limit" : "provider",
+      detail,
+    };
+  }
+}
+
 async function requestImage(prompt: string, size: Size): Promise<Requested> {
+  if (env.gatewayApiKey) {
+    const made = await requestGatewayImage(prompt, size);
+    // The gateway is the first choice; another provider covers it when it fails.
+    if ("bytes" in made || !(env.geminiApiKey || env.freemodelApiKey) || made.failed === "limit") return made;
+    console.error("Falling back from the AI Gateway to the other image provider");
+  }
   if (env.geminiApiKey) return requestGeminiImage(prompt, size);
   const maxBytes = MAX_IMAGE_BYTES;
   const call = async (body: Record<string, unknown>) => {
@@ -371,7 +407,7 @@ export async function makeImageResult(
     return { image: { url: `${env.appUrl}/demo/${demo}.svg`, alt, ai: true } };
   }
   const prompt = imagePrompt(place, category, content, subject);
-  if (!(env.freemodelApiKey || env.geminiApiKey)) return { failed: "off" };
+  if (!(env.freemodelApiKey || env.geminiApiKey || env.gatewayApiKey)) return { failed: "off" };
   if (!(env.blobToken || env.blobStoreId)) return { failed: "storage" };
   let last: ImageResult = { failed: "provider" };
   for (let attempt = 0; attempt < 2; attempt++) {
