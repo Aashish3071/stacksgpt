@@ -23,78 +23,85 @@ export const en = {
 
   // Title under 60 characters, description 110 to 160 (tests check both).
   seo: {
-    title: "StacksGPT | Websites from Your Google Business Profile",
-    description:
-      "Build a website from your Google Maps listing. Bring over your photos, hours and reviews, ask for changes in your own words, and publish when you’re ready.",
+    title: "StacksGPT | Get Found on Google, Get More Customers",
+    description: "Get found on Google and get more customers. StacksGPT builds your website from your Google listing, sets up the SEO for you, and it’s free to publish.",
   },
+
 
   landing: {
     pastePlaceholder: "Paste a Maps link or enter your business name and city",
     pasteLabel: "Your Google Maps link, or your business name and area",
-    pasteButton: "Build my website",
+    searchTitle: "Find your business on Google",
+    pasteButton: "Build my free website",
     kicker: "For local businesses",
-    titleLine1: "Turn your Google listing",
-    titleLine2: "into a website.",
-    lead: "Bring your photos, hours and reviews over from Google Maps. Tell us what you’d like to change, then publish a site you can share with customers.",
+    titleLine1: "Get found on Google.",
+    titleLine2: "Get more customers.",
+    lead: "Most local websites just sit there. StacksGPT builds you a site customers trust, sets up the search basics for you and puts every enquiry in one inbox. No SEO knowledge needed.",
+    heroTrust: [
+      "Free to build and publish",
+      "No card needed",
+      "No lock-in",
+    ],
     yourWebsite: "Your website",
     stageNote: "Example website for a fictional dental clinic.",
-    basicsKicker: "The basics are already there.",
-    basicsTitle: "Give customers the details they came for.",
-    basicsLead: "Your Google listing gives you a head start on the questions people ask before they visit.",
-    mapping: [
-      { from: "Reviews and rating", to: "Let visitors hear from past customers" },
-      { from: "Opening hours", to: "Show when you’re open" },
-      { from: "Photos", to: "Give people a look inside" },
-      { from: "Phone number", to: "Let customers call with a tap" },
-      { from: "Address", to: "Help visitors find the door" },
-      { from: "Business category", to: "Introduce the services you offer" },
+    problemKicker: "Sound familiar?",
+    problemTitle: "You have a website. The phone still isn’t ringing.",
+    problems: [
+      { title: "Your site just sits there", text: "It went live and nobody found it. A website nobody sees can’t bring you work." },
+      { title: "SEO feels like a second job", text: "Titles, descriptions, listings, keywords. You run a business, not a marketing agency." },
+      { title: "Ads stop when the money does", text: "You pay for every click, and the day you stop paying, the calls stop too." },
     ],
-    examplesKicker: "Example websites",
-    examplesTitle: "What would yours look like?",
+    stepsKicker: "How StacksGPT helps",
+    stepsTitle: "We do the part that gets you found.",
+    steps: [
+      {
+        title: "Bring what you already have",
+        text: "Start from your Google Business listing, or describe your business in a few lines. Your hours, photos, reviews and services come with it.",
+      },
+      {
+        title: "Get a site that wins trust",
+        text: "A design made for your kind of business, written for the customers you want. Point at anything and tell the AI what to change.",
+      },
+      { title: "Get found and get contacted", text: "Page titles, descriptions and your business details are set up for Google. Every enquiry lands in your inbox." },
+    ],
+    examplesKicker: "Design is the proof",
+    examplesTitle: "Customers judge you in seconds. Look the part.",
     examples: [
-      { label: "Dentists", title: "Modern dental care, close to home", button: "Book a check-up" },
-      { label: "Therapists", title: "A safe space to talk things through", button: "Request a session" },
-      { label: "Interior designers", title: "Homes designed around how you live", button: "See our projects" },
+      { label: "Dental clinic · Pune", title: "Gentle dental care, close to home", button: "Book a check-up" },
+      { label: "Wellness clinic · Dubai", title: "Feel better, one visit at a time", button: "Book on WhatsApp" },
+      { label: "Home interiors · Bengaluru", title: "Homes designed around how you live", button: "See our projects" },
     ],
-    examplesMore:
-      "Explore a treatment, request a session or discover a design project. Each example gives visitors a different place to start.",
-    listingLabel: "Start with your listing",
-    listingTitle: "The basics are already there.",
-    listingSub: "Bring over the details you’ve already shared on Google.",
-    listingDetails: ["Your address and directions", "Opening hours and contact details", "Photos and reviews from your listing"],
-    editLabel: "Make it yours",
-    editTitle: "Ask for a change.",
-    editSub: "Try an instruction like one of these.",
-    edits: [
-      "“Put teeth cleaning first in my list of treatments.”",
-      "“Make the welcome message sound warmer.”",
-      "“Shorten the introduction to two sentences.”",
-    ],
+    examplesMore: "Every site gets its own design for its kind of business, with one clear next step for visitors: call, book or ask.",
     faqKicker: "Questions",
     faqTitle: "Before you build",
     faq: [
       {
-        q: "Where do I find my listing?",
-        a: "Find your business in Google Maps, choose Share and copy the link. You can also start with your business name and city.",
+        q: "Do I need to know anything about SEO?",
+        a: "No. We write your page titles and descriptions, add your business details in the format Google reads, and keep your site fast on phones. You run your business.",
       },
       {
-        q: "Can I change the words myself?",
-        a: "Yes. Type directly into the editor or ask for a change in your own words. Check the result on phone and desktop before you publish.",
+        q: "Is it really free?",
+        a: "Yes. Building and publishing on a StacksGPT address is free, with a small “Made with StacksGPT” badge. Pay only when you want your own domain, email alerts or more AI edits.",
+      },
+      {
+        q: "My business isn’t on Google. Can I still build a site?",
+        a: "Yes. Choose “Describe your business”, add your details and any photos you have, and the AI writes your website and makes the pictures you’re missing.",
+      },
+      {
+        q: "How do I change things?",
+        a: "Click the part of your site you want changed and leave a comment, or ask in the chat. The AI redoes it. Check the result on phone and desktop before you publish.",
       },
       {
         q: "Can my website be in another language?",
         a: "Yes. Choose from 13 languages, including English, German, French and Spanish. The AI writes your website in that language.",
       },
-      { q: "When does my website go live?", a: "Your site goes live when you select Publish. Later edits stay private until you select Update." },
-      {
-        q: "What address will my website use?",
-        a: "Choose an available name for your site on stacksgpt.com, or connect a domain you already own.",
-      },
+      { q: "What address will my website use?", a: "Choose an available name for your site on stacksgpt.com, or connect a domain you already own on a paid plan." },
     ],
-    closingTitle: "Start with the business you’ve already built.",
-    closingText: "Find your business on Google Maps. We’ll turn its details into a website you can make your own.",
-    closingButton: "Get started",
+    closingTitle: "Your next customer is searching right now.",
+    closingText: "Make sure they find you. Build your website for free and publish it today.",
+    closingButton: "Build my free website",
   },
+
 
   /** Words inside the product illustrations on the landing page. */
   art: {
