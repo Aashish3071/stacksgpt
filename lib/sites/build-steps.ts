@@ -1,7 +1,8 @@
 import "server-only";
 import { aiCopyEnabled, aiImagesEnabled } from "@/lib/env";
 import { getPlace, PlacesUnavailableError } from "@/lib/places/client";
-import { imageBrief, imagesToMake, kindOf, makeImage, placeNewPhotos, plannedSubjects, wantsImage, type MadeImage } from "@/lib/sites/images";
+import { imagesToMake, kindOf, makeImage, plannedSubjects, type MadeImage } from "@/lib/sites/images";
+import { pictureRequest } from "@/lib/sites/picture-request";
 import type { Place } from "@/lib/places/types";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { MAX_CODE_CSS, MAX_OWNER_PHOTOS, type PageId, type SiteContent } from "@/lib/sites/content";
@@ -153,9 +154,12 @@ export async function buildOnePage(userId: string, siteId: string, page: string,
 
 /**
  * A picture the owner asked for in chat ("make a picture of our treatment
- * room"): made within the guardrails and added at the end of the photos, so
- * pictures already on the pages keep their numbers. Null when the message
- * asks for no picture. `note` tells the page AI when the picture failed.
+ * room"), or the pictures already on that page remade to match their own
+ * cards ("the treatment images are not correct"): made within the
+ * guardrails. New pictures go at the end of the photos, so pictures already
+ * on the pages keep their numbers; remade ones keep theirs. Null when the
+ * message asks for no picture. `note` tells the page AI what happened, with
+ * the real reason when a picture could not be made.
  */
 export async function requestedImage(
   siteId: string,
@@ -164,25 +168,11 @@ export async function requestedImage(
   content: SiteContent,
   message: string,
   context?: string,
+  html?: string | null,
 ): Promise<{ content: SiteContent | null; newPhotos: string[]; numbers: number[]; note: string } | null> {
-  if (!aiImagesEnabled || !wantsImage(message)) return null;
-  // At most 80 seconds, so the page change keeps most of its time.
-  const made = await Promise.race([
-    imageBrief({ place, category, request: message, context })
-      .then((subject) => makeImage(siteId, place, category, content, subject))
-      .catch(() => null),
-    new Promise<null>((resolve) => setTimeout(() => resolve(null), 80_000)),
-  ]);
-  if (!made) {
-    return {
-      content: null,
-      newPhotos: [],
-      numbers: [],
-      note: "\n\nThe new picture I asked for could not be made this time. Do not put another existing picture there instead; leave the pictures as they are, do the rest of what I asked, and tell me in your reply that the picture could not be made and to try again.",
-    };
-  }
-  const placed = placeNewPhotos(content, [made]);
-  return { content: { ...content, photos: placed.photos.slice(0, MAX_OWNER_PHOTOS) }, newPhotos: [made.url], numbers: placed.numbers, note: "" };
+  const outcome = await pictureRequest({ siteId, place, category, content, message, context, html });
+  if (!outcome) return null;
+  return { content: outcome.content, newPhotos: outcome.newPhotos, numbers: outcome.numbers, note: outcome.note };
 }
 
 /**
@@ -208,7 +198,7 @@ export async function editOnePage(userId: string, siteId: string, page: PageKey,
   }
   if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
   const asked = request.trim().slice(0, MAX_MESSAGE);
-  const picture = await requestedImage(site.id, place, site.category, site.content, asked);
+  const picture = await requestedImage(site.id, place, site.category, site.content, asked, undefined, pageHtml(site.content.code, page));
   const content = picture?.content ?? site.content;
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   const coded = await editPage({

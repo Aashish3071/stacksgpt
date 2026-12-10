@@ -216,9 +216,13 @@ const MAX_IMAGE_BYTES = 10_000_000;
 
 type GeminiResponse = { candidates?: { content?: { parts?: { inlineData?: { data?: string }; inline_data?: { data?: string } }[] } }[] };
 
+/** Why a picture could not be made, so the owner is told the real reason. */
+export type ImageFailure = "limit" | "provider" | "rejected" | "storage" | "off" | "timeout";
+type Requested = { bytes: Buffer } | { failed: ImageFailure; detail?: string };
+
 /** Google's Gemini image model ("Nano Banana"), when GEMINI_API_KEY is set. */
-async function requestGeminiImage(prompt: string, size: Size): Promise<Buffer | null> {
-  if (!(await reserveServiceCall("images"))) return null;
+async function requestGeminiImage(prompt: string, size: Size): Promise<Requested> {
+  if (!(await reserveServiceCall("images"))) return { failed: "limit" };
   const aspectRatio = size === "1536x1024" ? "3:2" : size === "1024x1536" ? "2:3" : "1:1";
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.geminiImageModel)}:generateContent`, {
     method: "POST",
@@ -231,16 +235,24 @@ async function requestGeminiImage(prompt: string, size: Size): Promise<Buffer | 
     cache: "no-store",
   });
   if (!res.ok) {
-    console.error(`Gemini image request failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
-    return null;
+    const detail = `Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`;
+    console.error(`Gemini image request failed (${detail})`);
+    return { failed: res.status === 429 ? "limit" : "provider", detail };
   }
-  const parts = ((await res.json()) as GeminiResponse).candidates?.[0]?.content?.parts ?? [];
+  const json = (await res.json()) as GeminiResponse & { candidates?: { finishReason?: string }[]; promptFeedback?: { blockReason?: string } };
+  const parts = json.candidates?.[0]?.content?.parts ?? [];
   const data = parts.map((p) => p.inlineData?.data ?? p.inline_data?.data).find(Boolean);
-  if (!data || data.length > Math.ceil(MAX_IMAGE_BYTES / 3) * 4) return null;
-  return Buffer.from(data, "base64");
+  if (!data) {
+    // Gemini answers 200 with no picture when its safety filter blocks the prompt.
+    const detail = `Gemini returned no picture (${json.promptFeedback?.blockReason ?? json.candidates?.[0]?.finishReason ?? "no reason given"})`;
+    console.error(detail);
+    return { failed: "rejected", detail };
+  }
+  if (data.length > Math.ceil(MAX_IMAGE_BYTES / 3) * 4) return { failed: "provider", detail: "picture too large" };
+  return { bytes: Buffer.from(data, "base64") };
 }
 
-async function requestImage(prompt: string, size: Size): Promise<Buffer | null> {
+async function requestImage(prompt: string, size: Size): Promise<Requested> {
   if (env.geminiApiKey) return requestGeminiImage(prompt, size);
   const maxBytes = MAX_IMAGE_BYTES;
   const call = async (body: Record<string, unknown>) => {
@@ -257,21 +269,25 @@ async function requestImage(prompt: string, size: Size): Promise<Buffer | null> 
   // Some models take no size, or other sizes.
   if (res.status === 400) res = await call({});
   if (!res.ok) {
-    console.error(`Image model request failed (${res.status})`);
-    return null;
+    // Our own daily cap answers 429 with no body.
+    if (res.status === 429 && !res.body) return { failed: "limit" };
+    const detail = `image model ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`;
+    console.error(`Image model request failed (${detail})`);
+    return { failed: res.status === 429 ? "limit" : "provider", detail };
   }
   const item = ((await res.json()) as ImageResponse).data?.[0];
   if (item?.b64_json) {
-    if (item.b64_json.length > Math.ceil(maxBytes / 3) * 4) return null;
+    if (item.b64_json.length > Math.ceil(maxBytes / 3) * 4) return { failed: "provider", detail: "picture too large" };
     const bytes = Buffer.from(item.b64_json, "base64");
-    return bytes.length <= maxBytes ? bytes : null;
+    return bytes.length <= maxBytes ? { bytes } : { failed: "provider", detail: "picture too large" };
   }
   if (item?.url) {
     const url = parseWebsiteUrl(item.url);
     const img = url?.protocol === "https:" ? await downloadPublic(url, maxBytes, 30_000, "image/*") : null;
-    return img?.status === 200 && img.body.length ? img.body : null;
+    return img?.status === 200 && img.body.length ? { bytes: img.body } : { failed: "provider", detail: "picture could not be downloaded" };
   }
-  return null;
+  console.error("Image model returned no picture");
+  return { failed: "provider", detail: "no picture in the answer" };
 }
 
 function imageType(bytes: Buffer): { type: string; ext: string } {
@@ -320,6 +336,8 @@ async function looksRight(url: string, business: string, subject: string): Promi
   }
 }
 
+export type ImageResult = { image: MadeImage } | { failed: ImageFailure; detail?: string };
+
 /** Makes one picture and keeps it in the Blob store; null if it fails or does not fit. */
 export async function makeImage(
   siteId: string,
@@ -329,19 +347,51 @@ export async function makeImage(
   subject: string,
   size: Size = "1536x1024",
 ): Promise<MadeImage | null> {
+  const result = await makeImageResult(siteId, place, category, content, subject, size);
+  return "image" in result ? result.image : null;
+}
+
+/**
+ * Makes one picture, or says why it could not. With a `deadline` (ms since
+ * epoch), a second try starts only when there is time for it, so a slow
+ * picture ends as "timeout" instead of being cut off mid-way.
+ */
+export async function makeImageResult(
+  siteId: string,
+  place: Place,
+  category: CategoryId,
+  content: SiteContent,
+  subject: string,
+  size: Size = "1536x1024",
+  deadline?: number,
+): Promise<ImageResult> {
   const alt = photoOnly(subject).replace(/,? close-up$/, "").slice(0, 140);
   if (aiFake) {
     const demo = ["dental-1", "interior-2", "therapy-3"][Math.floor(Math.random() * 3)];
-    return { url: `${env.appUrl}/demo/${demo}.svg`, alt, ai: true };
+    return { image: { url: `${env.appUrl}/demo/${demo}.svg`, alt, ai: true } };
   }
   const prompt = imagePrompt(place, category, content, subject);
-  if (!(env.freemodelApiKey || env.geminiApiKey) || !(env.blobToken || env.blobStoreId)) return null;
+  if (!(env.freemodelApiKey || env.geminiApiKey)) return { failed: "off" };
+  if (!(env.blobToken || env.blobStoreId)) return { failed: "storage" };
+  let last: ImageResult = { failed: "provider" };
   for (let attempt = 0; attempt < 2; attempt++) {
-    const bytes = await requestImage(attempt ? `${prompt} It must be an ordinary real photograph of exactly this subject, simple and clearly about this business.` : prompt, size).catch((error) => {
+    // One try takes up to about a minute: don't start one that cannot finish.
+    if (attempt && deadline && Date.now() > deadline - 45_000) return "failed" in last && last.failed !== "provider" ? last : { failed: "timeout", detail: "failed" in last ? last.detail : undefined };
+    const got = await requestImage(attempt ? `${prompt} It must be an ordinary real photograph of exactly this subject, simple and clearly about this business.` : prompt, size).catch((error): Requested => {
       console.error("Image request failed:", error);
-      return null;
+      return { failed: error instanceof Error && error.name === "TimeoutError" ? "timeout" : "provider", detail: String(error).slice(0, 200) };
     });
-    if (!bytes || bytes.length < 1000) continue;
+    if ("failed" in got) {
+      last = got;
+      // The cap is not going to lift on a second try.
+      if (got.failed === "limit") return got;
+      continue;
+    }
+    const bytes = got.bytes;
+    if (bytes.length < 1000) {
+      last = { failed: "provider", detail: "empty picture" };
+      continue;
+    }
     const { type, ext } = imageType(bytes);
     const blob = await put(`sites/${siteId}/ai-${randomBytes(6).toString("hex")}.${ext}`, bytes, {
       access: "public",
@@ -352,15 +402,136 @@ export async function makeImage(
       console.error("Could not keep the AI image:", error);
       return null;
     });
-    if (!blob) return null;
-    const fits = await looksRight(blob.url, kindOf(place, category), subject);
+    if (!blob) return { failed: "storage" };
+    // Near the deadline the check is skipped: a picture beats none.
+    const fits = deadline && Date.now() > deadline - 20_000 ? null : await looksRight(blob.url, kindOf(place, category), subject);
     if (fits === false) {
       console.error(`AI image did not fit (${subject}); trying again`);
+      last = { failed: "rejected", detail: "the picture check said it did not show the subject" };
       continue;
     }
-    return { url: blob.url, alt, ai: true };
+    return { image: { url: blob.url, alt, ai: true } };
   }
-  return null;
+  return last;
+}
+
+/**
+ * What the owner is told when a picture could not be made: the real reason
+ * and what to do, never just "try again".
+ */
+export function imageFailureReason(failed: ImageFailure): string {
+  switch (failed) {
+    case "limit":
+      return "today's limit for new AI pictures has been reached. New pictures can be made again after midnight UTC";
+    case "timeout":
+      return "the picture service was too slow to answer in time. It usually works on a second try in a minute or two";
+    case "rejected":
+      return "the pictures that came back did not pass our quality check (they did not look like real photos of this subject). Describing the scene in a few words (who, doing what, where) usually helps";
+    case "storage":
+    case "off":
+      return "AI pictures are not set up on StacksGPT right now. Our team has been told; you can upload your own photo in the meantime by clicking the picture";
+    default:
+      return "the picture service returned an error. It is usually temporary, so please try again in a few minutes, or click the picture to upload your own";
+  }
+}
+
+/* ---------- Redoing several pictures that are already on a page ---------- */
+
+/** A picture on a page, with the words of its card (heading and text) and its section. */
+export type PagePicture = { n: number; card: string; section: string };
+
+function textOf(html: string): string {
+  return html.replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/&#39;|&rsquo;/g, "'").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * The pictures a page shows, in order, each with the text that follows it
+ * up to the next picture (a card's heading and description) and the last
+ * section heading before it. Each picture number appears once.
+ */
+export function picturesOnPage(html: string): PagePicture[] {
+  const found = [...html.matchAll(/<sg-photo\b[^>]*?\bn=["']?(\d+)[^>]*>/g)];
+  const seen = new Set<number>();
+  const out: PagePicture[] = [];
+  found.forEach((m, i) => {
+    const n = Number(m[1]);
+    if (seen.has(n)) return;
+    seen.add(n);
+    const start = (m.index ?? 0) + m[0].length;
+    const end = found[i + 1]?.index ?? Math.min(html.length, start + 1500);
+    const before = html.slice(0, m.index ?? 0);
+    const headings = [...before.matchAll(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/gi)];
+    out.push({
+      n,
+      card: textOf(html.slice(start, end)).slice(0, 220),
+      section: headings.length ? textOf(headings[headings.length - 1][1]).slice(0, 100) : "",
+    });
+  });
+  return out;
+}
+
+/** "The treatment images are wrong": the owner means pictures already on the page, maybe several. */
+export function redoesPictures(message: string): boolean {
+  return /\b(images|photos|pictures|each (image|photo|picture)|every (image|photo|picture))\b/i.test(message) ||
+    /\b(not (correct|right|relevant|matching)|wrong|incorrect|fix|redo|regenerate|replace|change|update|better)\b[^.?!]{0,60}\b(image|photo|picture)\b|\b(image|photo|picture)\b[^.?!]{0,60}\b(not (correct|right|relevant|matching)|wrong|incorrect)\b/i.test(message);
+}
+
+export type PictureRedo = { n: number; name: string; scene: string };
+
+/**
+ * Reads the owner's request against the pictures on the page and returns
+ * the ones to make again, each with a scene that matches its own card
+ * ("Laser & retinal surgery" gets a laser treatment scene, not a waiting
+ * room). `other` is true when the message also asks for something else.
+ * Null when the text model cannot say, so the caller falls back to one new picture.
+ */
+export async function picturesToRedo(input: {
+  place: Place;
+  category: CategoryId;
+  request: string;
+  pictures: PagePicture[];
+  context?: string;
+}): Promise<{ redo: PictureRedo[]; other: boolean } | null> {
+  if (!input.pictures.length) return null;
+  const list = input.pictures
+    .slice(0, 16)
+    .map((p) => `n=${p.n}${p.section ? ` (section "${p.section}")` : ""}: ${p.card || "(no text next to it)"}`)
+    .join("\n");
+  const text = await completeJson(
+    [
+      {
+        role: "system",
+        content:
+          'You help the owner of a small business website change its pictures. You get the owner\'s request and the pictures on the page, each with the words next to it (usually a card heading and its description). Decide which existing pictures the owner wants made again: for "the treatment images are wrong", every picture on a treatment or service card; for one named card, only that one; if the owner wants a NEW picture added rather than existing ones changed, none. Read each card first and brief ONE real photograph for each picture that clearly shows that card\'s own treatment or service being done or its key equipment, in one or two plain sentences: who is in it, what they are doing, the setting and key objects. Each card gets a different scene that fits it. Always a real photo, never an illustration, diagram, anatomy or text; no needles, blood or close-ups of injuries. At most 6 pictures. Also say whether the message asks for anything other than pictures. Reply as JSON: {"redo": [{"n": 3, "name": "card heading", "scene": "..."}], "other": false}',
+      },
+      {
+        role: "user",
+        content: [
+          `Business: ${input.place.name}, a ${kindOf(input.place, input.category)}${input.place.area ? ` in ${input.place.area}` : ""}.`,
+          input.context ? `The part of the page the owner clicked: ${input.context.slice(0, 400)}` : "",
+          `Pictures on this page:\n${list}`,
+          `The owner's request: ${input.request.slice(0, 600)}`,
+        ].filter(Boolean).join("\n\n"),
+      },
+    ],
+    900,
+    0.4,
+  ).catch(() => null);
+  if (!text) return null;
+  try {
+    const parsed = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, "")) as { redo?: unknown; other?: unknown };
+    const known = new Set(input.pictures.map((p) => p.n));
+    const redo: PictureRedo[] = [];
+    for (const item of Array.isArray(parsed.redo) ? parsed.redo : []) {
+      const { n, name, scene } = (item ?? {}) as { n?: unknown; name?: unknown; scene?: unknown };
+      const num = Number(n);
+      if (!known.has(num) || redo.some((r) => r.n === num) || typeof scene !== "string" || scene.trim().length < 10) continue;
+      redo.push({ n: num, name: typeof name === "string" ? name.trim().slice(0, 80) : "", scene: photoOnly(scene.trim()).slice(0, 400) });
+    }
+    return { redo: redo.slice(0, 6), other: parsed.other !== false };
+  } catch {
+    return null;
+  }
 }
 
 /** How many pictures a site without Google photos starts with. */
