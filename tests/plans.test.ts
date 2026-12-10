@@ -35,6 +35,8 @@ describe("plans", () => {
 
   it("show prices in the visitor's currency", () => {
     expect(currencyFor("GB", "en")).toBe("GBP");
+    expect(currencyFor("IN", "en")).toBe("INR");
+    expect(currencyFor("AE", "en")).toBe("USD");
     expect(currencyFor("de", "en")).toBe("EUR");
     expect(currencyFor("US", "de")).toBe("USD");
     expect(currencyFor(null, "fr")).toBe("EUR");

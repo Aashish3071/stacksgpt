@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { and, count, desc, eq, gt, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { activePlan, creditPeriod, monthStart, type CreditPeriod, type Plan, type PlanId } from "@/lib/plans";
+import { carryRate, paidUntil } from "@/lib/billing/razorpay";
 import { extraEdits, SiteContentSchema, type CategoryId, type SiteContent } from "./content";
 
 export type Published = { content: SiteContent; category: CategoryId; at: Date };
@@ -422,4 +423,65 @@ export async function applyPlanUpdate(
 export async function paidSiteCount(): Promise<number> {
   const [row] = await getDb().select({ n: count() }).from(schema.site).where(ne(schema.site.plan, "free"));
   return row?.n ?? 0;
+}
+
+/* ---------- Razorpay (India): one-off payments for a plan ---------- */
+
+export type RazorpayOrderRow = typeof schema.razorpayOrder.$inferSelect;
+
+/** Remembers an order we just made with Razorpay, with the plan and amount it buys. */
+export async function recordRazorpayOrder(input: {
+  id: string;
+  siteId: string;
+  userId: string;
+  plan: Exclude<PlanId, "free">;
+  interval: "monthly" | "yearly";
+  amount: number;
+}): Promise<void> {
+  await getDb().insert(schema.razorpayOrder).values(input);
+}
+
+export async function getRazorpayOrder(id: string): Promise<RazorpayOrderRow | null> {
+  const [row] = await getDb().select().from(schema.razorpayOrder).where(eq(schema.razorpayOrder.id, id)).limit(1);
+  return row ?? null;
+}
+
+/**
+ * Marks a verified payment as paid and puts the site on the plan it bought,
+ * for the month or year it paid for. Paid time it already has is kept, so a
+ * renewal adds on; time on the other plan is converted at the two prices.
+ * Plans without an end date (a Paddle subscription, or set by hand) carry
+ * nothing over. Returns "applied" the first time only: the browser's
+ * verify call and Razorpay's webhook both end up here, and whichever comes
+ * second must not extend the plan again.
+ */
+export async function payRazorpayOrder(orderId: string, paymentId: string, now = new Date()): Promise<{ applied: boolean; order: RazorpayOrderRow | null }> {
+  const db = getDb();
+  const [order] = await db
+    .update(schema.razorpayOrder)
+    .set({ status: "paid", paymentId, paidAt: now })
+    .where(and(eq(schema.razorpayOrder.id, orderId), ne(schema.razorpayOrder.status, "paid")))
+    .returning();
+  if (!order) return { applied: false, order: await getRazorpayOrder(orderId) };
+  const [site] = await db.select({ plan: schema.site.plan, planUntil: schema.site.planUntil }).from(schema.site).where(eq(schema.site.id, order.siteId)).limit(1);
+  if (!site) return { applied: false, order };
+  const bought = order.plan === "pro" ? "pro" : "starter";
+  const had = site.plan === "pro" || site.plan === "starter" ? site.plan : null;
+  await db
+    .update(schema.site)
+    .set({
+      plan: bought,
+      planUntil: paidUntil(order.interval === "yearly" ? "yearly" : "monthly", now, had ? site.planUntil : null, had ? carryRate(had, bought) : 1),
+      billingEventAt: now,
+    })
+    .where(eq(schema.site.id, order.siteId));
+  return { applied: true, order };
+}
+
+/** A payment Razorpay could not take: the order is closed so it is not mistaken for pending. */
+export async function failRazorpayOrder(orderId: string, paymentId: string | null): Promise<void> {
+  await getDb()
+    .update(schema.razorpayOrder)
+    .set({ status: "failed", paymentId: paymentId ?? undefined })
+    .where(and(eq(schema.razorpayOrder.id, orderId), ne(schema.razorpayOrder.status, "paid")));
 }

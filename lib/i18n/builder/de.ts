@@ -640,6 +640,13 @@ export const builderDe: Builder = {
     manage: "Rechnungen, Karte und Kündigung",
     paddleNote: "Zahlungen wickelt Paddle ab, unser Wiederverkäufer und Vertragspartner beim Kauf. Jederzeit kündbar.",
     paid: "Danke, Ihre Zahlung ist eingegangen. Ihr Tarif wird innerhalb einer Minute aktualisiert.",
+    rupeeNote: "Zahlungen in Indien laufen über Razorpay: UPI, Karten, Netbanking und Wallets. Jede Zahlung gilt für den gewählten Monat oder das Jahr und verlängert sich nicht automatisch.",
+    rupeeRenew: "{plan} verlängern",
+    rupeeVerifying: "Ihre Zahlung wird bestätigt…",
+    rupeePaid: "Danke, Ihre Zahlung ist eingegangen. Ihr Tarif ist aktualisiert.",
+    rupeePending: "Ihre Zahlung ist eingegangen, konnte aber gerade nicht bestätigt werden. Ihr Tarif wird in wenigen Minuten aktualisiert.",
+    rupeeCancelled: "Zahlung abgebrochen. Ihnen wurde nichts berechnet.",
+    rupeeFailed: "Die Zahlung ist fehlgeschlagen: {reason}",
   },
   stats: {
     metaTitle: "Besucherstatistik",

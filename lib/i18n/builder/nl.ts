@@ -640,6 +640,13 @@ export const builderNl: Builder = {
     manage: "Facturen, kaart en opzeggen",
     paddleNote: "Betalingen lopen via Paddle, onze wederverkoper en officiële verkoper. Altijd opzegbaar.",
     paid: "Bedankt, uw betaling is gelukt. Uw abonnement wordt binnen een minuut bijgewerkt.",
+    rupeeNote: "In India lopen betalingen via Razorpay: UPI, kaarten, internetbankieren en wallets. Elke betaling geldt voor de gekozen maand of het gekozen jaar en wordt niet automatisch verlengd.",
+    rupeeRenew: "{plan} verlengen",
+    rupeeVerifying: "Uw betaling wordt bevestigd…",
+    rupeePaid: "Bedankt, uw betaling is gelukt. Uw abonnement is bijgewerkt.",
+    rupeePending: "Uw betaling is gelukt, maar kon nu niet worden bevestigd. Uw abonnement wordt binnen enkele minuten bijgewerkt.",
+    rupeeCancelled: "Betaling geannuleerd. Er is niets afgeschreven.",
+    rupeeFailed: "De betaling is niet gelukt: {reason}",
   },
   stats: {
     metaTitle: "Bezoekersstatistieken",

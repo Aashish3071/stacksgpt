@@ -1,4 +1,4 @@
-import type { PlanId } from "@/lib/plans";
+import { currencyFor, type Currency, type PlanId } from "@/lib/plans";
 import type { PriceMap } from "./events";
 
 function read(name: string): string | undefined {
@@ -71,3 +71,58 @@ export function priceMap(): PriceMap {
 
 /** Where Paddle lists the addresses its webhooks come from. */
 export const ipsUrl = `${apiBase}/ips`;
+
+/* ---------- Razorpay (India) ---------- */
+
+/**
+ * Razorpay Standard Checkout, for visitors in India, who pay in rupees.
+ * Test keys (rzp_test_…) and live keys (rzp_live_…) work the same way; the
+ * key id is given to the browser, the secret never leaves the server.
+ */
+export const razorpay = {
+  keyId: read("RAZORPAY_KEY_ID"),
+  keySecret: read("RAZORPAY_KEY_SECRET"),
+  /**
+   * Secret of the Razorpay webhook (Dashboard → Settings → Webhooks), which
+   * confirms payments even if the browser closes before verifying. Optional.
+   */
+  webhookSecret: read("RAZORPAY_WEBHOOK_SECRET"),
+  /** The key id the browser uses. NEXT_PUBLIC_RAZORPAY_KEY_ID is optional: the server passes it down. */
+  publicKeyId: read("NEXT_PUBLIC_RAZORPAY_KEY_ID") ?? read("RAZORPAY_KEY_ID"),
+};
+
+export const razorpayApiBase = "https://api.razorpay.com/v1";
+
+/** Both Razorpay keys are set. */
+export const razorpayEnabled = Boolean(razorpay.keyId && razorpay.keySecret);
+
+/**
+ * Test before opening rupee checkout to India: when RAZORPAY_CHECKOUT_TESTERS
+ * lists emails, only those accounts pay in rupees; everyone else in India
+ * keeps Paddle's dollar prices. Test keys (rzp_test_…) on the production
+ * site are always limited to testers, since a test payment takes no money
+ * but would still upgrade a real website.
+ */
+const rupeeTesters = (read("RAZORPAY_CHECKOUT_TESTERS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+const testKeyInProduction = Boolean(razorpay.keyId?.startsWith("rzp_test_")) && process.env.VERCEL_ENV === "production";
+/** Rupee checkout is open to every visitor in India. */
+export const razorpayOpen = razorpayEnabled && rupeeTesters.length === 0 && !testKeyInProduction;
+/** Whether this account may pay in rupees. */
+export function razorpayFor(email: string | null | undefined): boolean {
+  if (!razorpayEnabled) return false;
+  return razorpayOpen || rupeeTesters.includes((email ?? "").toLowerCase());
+}
+
+export type Gateway = "paddle" | "razorpay";
+
+/**
+ * Which gateway and currency a visitor gets: India pays in rupees through
+ * Razorpay, everyone else through Paddle. Where rupee checkout is not open
+ * (not set up, or testers only), Indian visitors get Paddle's dollar prices,
+ * so no one is shown a price we cannot charge.
+ */
+export function gatewayFor(country: string | null | undefined, locale: string, email?: string | null): { gateway: Gateway; currency: Currency } {
+  const currency = currencyFor(country, locale);
+  if (currency !== "INR") return { gateway: "paddle", currency };
+  return razorpayFor(email) ? { gateway: "razorpay", currency } : { gateway: "paddle", currency: "USD" };
+}

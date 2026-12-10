@@ -4,10 +4,10 @@ import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
 import { PRICING } from "@/lib/i18n/pricing";
 import { getLocale } from "@/lib/i18n/server";
-import { currencyFor, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
+import { FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
 import { paidSiteCount } from "@/lib/sites/store";
 import { getCurrentUser } from "@/lib/auth";
-import { checkoutFor, checkoutOpen, checkoutTesting } from "@/lib/billing/config";
+import { checkoutFor, checkoutOpen, checkoutTesting, gatewayFor } from "@/lib/billing/config";
 import { env } from "@/lib/env";
 import { upgradePath, type Interval, type PaidPlan } from "@/lib/billing/intent";
 import { CONTACT_EMAIL, SITE_NAME, siteUrl } from "../site";
@@ -37,15 +37,19 @@ async function foundingLeft(): Promise<number | null> {
 export default async function PricingPage() {
   const locale = await getLocale();
   const copy = PRICING[locale];
-  const currency = currencyFor((await headers()).get("x-vercel-ip-country"), locale);
+  const email = await getCurrentUser().then((u) => u?.email ?? null).catch(() => null);
+  // India pays in rupees through Razorpay (once it is open, or for a signed-in tester); everyone else through Paddle.
+  const { gateway, currency } = gatewayFor((await headers()).get("x-vercel-ip-country"), locale, email);
+  const rupees = gateway === "razorpay";
   const money = new Intl.NumberFormat(locale, {
     style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0,
   });
-  const left = await foundingLeft();
+  // The founding offer is a Paddle discount, so it is not shown with rupee prices.
+  const left = rupees ? 0 : await foundingLeft();
   // While checkout is limited to testers, a signed-in tester sees the real buttons
   // (on app.stacksgpt.com, where the sign-in cookie is); everyone else keeps the email button.
-  const tester = checkoutTesting && checkoutFor(await getCurrentUser().then((u) => u?.email).catch(() => null));
-  const buyable = checkoutOpen || tester;
+  const tester = checkoutTesting && checkoutFor(email);
+  const buyable = rupees || checkoutOpen || tester;
   // With checkout on, the button goes to the Studio's website picker (signing in or up first if
   // needed), which opens the checkout for this plan; the yearly price links to the yearly checkout.
   const buyHref = (plan: PaidPlan, interval: Interval) => `${env.appUrl}${upgradePath({ plan, interval })}`;
@@ -128,7 +132,7 @@ export default async function PricingPage() {
               </article>
             ))}
           </div>
-          <p className="pricing-note">{currency} · {buyable ? copy.vat : copy.forthcoming}</p>
+          <p className="pricing-note">{currency} · {buyable ? (rupees ? copy.vatIn : copy.vat) : copy.forthcoming}</p>
         </section>
       </main>
       <MarketingFooter locale={locale} pricing />
