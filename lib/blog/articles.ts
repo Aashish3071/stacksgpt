@@ -18,6 +18,15 @@ export type BlogArticleSummary = {
 
 export const BLOG_ARTICLES: BlogArticleSummary[] = [
   {
+    slug: "how-to-choose-a-domain-name-for-your-business",
+    title: LOCALIZED_ARTICLES["how-to-choose-a-domain-name-for-your-business"].en.title,
+    excerpt: LOCALIZED_ARTICLES["how-to-choose-a-domain-name-for-your-business"].en.deck,
+    publishedAt: "2026-12-11",
+    readTime: LOCALIZED_ARTICLES["how-to-choose-a-domain-name-for-your-business"].en.readTime,
+    category: LOCALIZED_ARTICLES["how-to-choose-a-domain-name-for-your-business"].en.category,
+    metaDescription: LOCALIZED_ARTICLES["how-to-choose-a-domain-name-for-your-business"].en.metaDescription,
+  },
+  {
     slug: "what-to-put-on-a-small-business-homepage",
     title: LOCALIZED_ARTICLES["what-to-put-on-a-small-business-homepage"].en.title,
     excerpt: LOCALIZED_ARTICLES["what-to-put-on-a-small-business-homepage"].en.deck,

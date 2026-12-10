@@ -1808,6 +1808,793 @@ export const LOCALIZED_ARTICLES = {
       topics: "strona firmowa, cennik usług, lokalna firma",
     },
   },
+
+  "how-to-choose-a-domain-name-for-your-business": {
+    en: {
+      seoTitle: "How to Choose a Small Business Domain Name | StacksGPT",
+      title: "How to Choose a Domain Name for Your Small Business",
+      metaDescription: "Learn how to pick a clear domain name for your business, decide between .com and local extensions, and avoid losing control of your domain.",
+      deck: "A good web address is easy to remember and stays registered in your own name. Here is how to pick one you will not regret later.",
+      readTime: "5 min read",
+      category: "Small business websites",
+      art: {
+        leftLabel: "CLEAR DOMAIN",
+        leftTitle: "Easy to spell & remember",
+        leftSub: "Business name · Short · No hyphens",
+        rightLabel: "OWNERSHIP",
+        rightTitle: "Registered in your name",
+        rightSub: "Your account · Your email · Full control",
+      },
+      shortAnswerLabel: "Short answer:",
+      shortAnswer: "Pick a domain name that matches your real business name, is easy to spell out loud over the phone, and avoids hyphens or numbers. Use .com if you serve a wide audience, or your country’s extension (such as .co.uk, .de, or .ca) if you serve customers in one country. Most importantly, register the domain in your own account so you never lose control of it.",
+      sections: [
+        {
+          id: "match-name",
+          heading: "Match the name customers already know",
+          blocks: [
+            { type: "p", text: "Your domain name is the address people type into a browser, read on your van or business card, and see next to your emails. The best choice is usually the closest available match to your actual business name." },
+            {
+              type: "source",
+              before: "Avoid stuffing extra city names or service keywords into a long URL just to chase search traffic. Google’s ",
+              links: [{ label: "SEO Starter Guide", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=en" }],
+              after: " notes that words in a domain name by themselves have very little impact on rankings—clarity for real visitors matters far more.",
+            },
+          ],
+        },
+        {
+          id: "easy-to-spell",
+          heading: "Keep it easy to say and spell out loud",
+          blocks: [
+            { type: "p", text: "Before you buy a domain, test it in everyday situations rather than only looking at it on a screen:" },
+            {
+              type: "ul",
+              items: [
+                "Say it over the phone: If you have to spell out every second letter or explain “with a dash”, customers will mistype it.",
+                "Skip hyphens and numbers: smithplumbing.com is far easier to remember and dictate than smith-plumbing-24.com.",
+                "Keep it short: Shorter names fit cleanly on receipts, signs, and mobile screens.",
+                "Check for accidental word merges: Read the letters together without spaces before buying so two words do not form an unintended phrase.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "tld-choice",
+          heading: "Choosing between .com and a local extension",
+          blocks: [
+            { type: "p", text: "For most small businesses, the choice comes down to .com or your country-code domain (such as .co.uk, .de, .fr, or .nl)." },
+            {
+              type: "source",
+              before: "According to Google’s ",
+              links: [{ label: "guidance on multi-regional sites", href: "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites?hl=en" }],
+              after: ", country-code extensions send a clear signal that your business serves a specific country, while .com is treated as global. If you only serve local customers in one country and your exact .com is taken, your country’s main extension is a practical, trustworthy choice.",
+            },
+          ],
+        },
+        {
+          id: "ownership",
+          heading: "Always register the domain in your own account",
+          blocks: [
+            { type: "p", text: "One of the most expensive mistakes small business owners make is letting a freelancer, agency, or friend buy the domain under their registrar account. If you later part ways or lose touch, getting that domain transferred back can take weeks—or fail if their email is listed as the owner." },
+            { type: "p", text: "Register the domain yourself using a business email address you control, turn on auto-renewal, and keep your registrar login details somewhere safe. When you hire someone to build or host your site, give them DNS access or have them send you the records to paste in rather than handing over ownership." },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "A quick check before you buy",
+          blocks: [
+            { type: "p", text: "Run through these five checks before completing your registration:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Does it match your business name and Google listing?", text: "Consistency helps customers confirm they are in the right place." },
+                { lead: "Can someone spell it after hearing it once?", text: "Test it out loud with a friend or family member." },
+                { lead: "Are you avoiding trademarks and near-copies?", text: "Search the name first so you do not pick something easily confused with another local company." },
+                { lead: "Is the domain in your own registrar account?", text: "Confirm your own name and email are listed as the registrant." },
+                { lead: "Can you connect it cleanly later?", text: "Check that your registrar lets you edit A and CNAME DNS records without extra fees." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Start building before you overthink the domain",
+          blocks: [
+            { type: "p", text: "You do not need to wait until you have picked the perfect domain name to see what your website should say. Putting your page together first often makes it clearer what address fits best." },
+            { type: "p", text: "With StacksGPT, you can create a free preview from your Google Business Profile on a stacksgpt.com address, review your wording on phone and desktop, and connect your own custom domain whenever you are ready to publish." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Topics:",
+      topics: "domain name, small-business website, local business",
+    },
+    de: {
+      seoTitle: "Passende Domain für Ihr Unternehmen wählen | StacksGPT",
+      title: "So wählen Sie eine passende Domain für Ihr Unternehmen",
+      metaDescription: "Erfahren Sie, wie Sie eine klare Domain für Ihr Unternehmen wählen, zwischen .de und .com entscheiden und die Inhaberschaft sicher behalten.",
+      deck: "Eine gute Internetadresse ist leicht zu merken und gehört rechtlich Ihnen. Worauf es bei der Wahl ankommt – und welche Fehler Sie vermeiden sollten.",
+      readTime: "5 Min. Lesezeit",
+      category: "Websites für lokale Unternehmen",
+      art: {
+        leftLabel: "KLARE DOMAIN",
+        leftTitle: "Leicht zu merken",
+        leftSub: "Firmenname · Kurz · Ohne Bindestrich",
+        rightLabel: "INHABERSCHAFT",
+        rightTitle: "Auf Ihren Namen",
+        rightSub: "Eigenes Konto · Volle Kontrolle",
+      },
+      shortAnswerLabel: "Kurzantwort:",
+      shortAnswer: "Wählen Sie eine Domain, die Ihrem echten Firmennamen entspricht, sich am Telefon leicht buchstabieren lässt und ohne Bindestriche oder Zahlen auskommt. Für Betriebe in Deutschland, Österreich oder der Schweiz passt meist .de, .at oder .ch (oder .com bei internationalem Publikum). Wichtig ist vor allem, dass Sie die Domain selbst auf Ihren eigenen Namen registrieren.",
+      sections: [
+        {
+          id: "match-name",
+          heading: "Den Namen wählen, den Kunden schon kennen",
+          blocks: [
+            { type: "p", text: "Ihre Domain steht auf Visitenkarten, Rechnungen, Fahrzeugen und in Ihrer E-Mail-Adresse. Die beste Wahl ist fast immer die Variante, die Ihrem bekannten Firmennamen am nächsten kommt." },
+            {
+              type: "source",
+              before: "Verzichten Sie darauf, zusätzliche Städtenamen oder Suchbegriffe in eine lange Adresse zu quetschen. Im ",
+              links: [{ label: "SEO-Startleitfaden von Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=de" }],
+              after: " heißt es, dass Schlüsselwörter in der Domain allein kaum Einfluss auf Rankings haben – entscheidend ist, dass echte Besucher sich die Adresse merken können.",
+            },
+          ],
+        },
+        {
+          id: "easy-to-spell",
+          heading: "Leicht auszusprechen und einfach zu tippen",
+          blocks: [
+            { type: "p", text: "Prüfen Sie Ihre Wunschdomain im Alltag, bevor Sie sie bestellen:" },
+            {
+              type: "ul",
+              items: [
+                "Am Telefon testen: Wenn Sie jeden zweiten Buchstaben erklären oder „mit Bindestrich“ dazusagen müssen, passieren beim Eintippen schnell Fehler.",
+                "Keine Bindestriche und Zahlen: muellersanitaer.de merkt sich jeder leichter als mueller-sanitaer-24.de.",
+                "Möglichst kurz halten: Kurze Adressen sehen auf Schildern, Belegen und Smartphone-Displays sauber aus.",
+                "Zusammengeschriebene Wörter prüfen: Lesen Sie den Namen ohne Leerzeichen, um unfreiwillige Wortkombinationen auszuschließen.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "tld-choice",
+          heading: ".de (bzw. .at/.ch) oder .com?",
+          blocks: [
+            { type: "p", text: "Für die meisten lokalen Unternehmen fällt die Wahl zwischen .com und der jeweiligen Länderendung." },
+            {
+              type: "source",
+              before: "Laut Googles ",
+              links: [{ label: "Leitfaden für multiregionale Websites", href: "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites?hl=de" }],
+              after: " signalisiert eine Länderendung wie .de klar, dass Ihr Angebot auf ein bestimmtes Land ausgerichtet ist, während .com international gilt. Für lokale Betriebe ist die jeweilige Länderendung vertraut und seriös – besonders wenn die .com-Adresse schon vergeben ist.",
+            },
+          ],
+        },
+        {
+          id: "ownership",
+          heading: "Die Domain immer im eigenen Konto registrieren",
+          blocks: [
+            { type: "p", text: "Einer der teuersten Fehler ist es, eine Agentur oder Bekannte die Domain über deren Kundenkonto kaufen zu lassen. Bei einem späteren Wechsel kann die Herausgabe Wochen dauern oder scheitern." },
+            { type: "p", text: "Registrieren Sie Ihre Domain selbst mit einer dauerhaften Firmen-E-Mail-Adresse, aktivieren Sie die automatische Verlängerung und geben Sie Dienstleistern bei Bedarf nur Zugriff auf die DNS-Einstellungen statt der Inhaberschaft." },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Kurze Prüfung vor dem Kauf",
+          blocks: [
+            { type: "p", text: "Prüfen Sie diese fünf Punkte vor der Registrierung:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Passt die Domain zu Ihrem Firmennamen und Google-Eintrag?", text: "Einheitlichkeit schafft sofort Vertrauen." },
+                { lead: "Kann man sie nach einmaligem Hören richtig schreiben?", text: "Testen Sie die Aussprache laut." },
+                { lead: "Vermeiden Sie Verwechslungen mit anderen Firmen?", text: "Prüfen Sie vorab, ob der Name bereits geschützt oder regional vergeben ist." },
+                { lead: "Steht Ihr eigener Name im Inhaberkonto?", text: "Kontrollieren Sie E-Mail-Adresse und Inhaberdaten beim Registrar." },
+                { lead: "Lassen sich DNS-Einträge später einfach ändern?", text: "Achten Sie darauf, dass A- und CNAME-Einträge ohne Aufpreis bearbeitbar sind." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Erst die Seite prüfen, dann verbinden",
+          blocks: [
+            { type: "p", text: "Sie müssen nicht wochenlang über der perfekten Domain brüten, bevor Sie Ihre Website entwerfen." },
+            { type: "p", text: "Mit StacksGPT erstellen Sie aus Ihrem Google Unternehmensprofil eine kostenlose Vorschau auf einer stacksgpt.com-Adresse und verbinden später jederzeit Ihre eigene Wunschdomain." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Themen:",
+      topics: "Domainname, Firmenwebsite, lokales Unternehmen",
+    },
+    fr: {
+      seoTitle: "Choisir le nom de domaine de votre entreprise | StacksGPT",
+      title: "Comment choisir le nom de domaine de votre petite entreprise",
+      metaDescription: "Découvrez comment choisir un nom de domaine clair, trancher entre .fr et .com et garder le contrôle total de votre nom de domaine.",
+      deck: "Une bonne adresse web reste simple à retenir et vous appartient pleinement. Voici comment la choisir sans le regretter plus tard.",
+      readTime: "5 min de lecture",
+      category: "Sites web pour entreprises locales",
+      art: {
+        leftLabel: "DOMAINE CLAIR",
+        leftTitle: "Simple à épeler",
+        leftSub: "Nom réel · Court · Sans tirets",
+        rightLabel: "PROPRIÉTÉ",
+        rightTitle: "À votre nom",
+        rightSub: "Votre compte · Contrôle total",
+      },
+      shortAnswerLabel: "En bref :",
+      shortAnswer: "Choisissez un nom de domaine fidèle au nom réel de votre entreprise, facile à épeler au téléphone et sans tirets ni chiffres. Optez pour .fr (ou l’extension de votre pays) pour une clientèle locale, ou .com pour une portée plus large. Surtout, achetez le domaine depuis votre propre compte pour en garder le contrôle.",
+      sections: [
+        {
+          id: "match-name",
+          heading: "Reprendre le nom que vos clients connaissent déjà",
+          blocks: [
+            { type: "p", text: "Votre nom de domaine apparaît sur vos cartes, factures, véhicules et adresses e-mail. Le meilleur choix est presque toujours la forme la plus proche de votre nom commercial habituel." },
+            {
+              type: "source",
+              before: "Inutile d’empiler des mots-clés ou des noms de ville dans une adresse interminable. Le ",
+              links: [{ label: "guide de démarrage SEO de Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=fr" }],
+              after: " rappelle que les mots présents dans le nom de domaine n’ont qu’un impact minime sur le classement : la clarté pour vos visiteurs prime.",
+            },
+          ],
+        },
+        {
+          id: "easy-to-spell",
+          heading: "Rester simple à prononcer et à écrire",
+          blocks: [
+            { type: "p", text: "Testez le nom dans des situations réelles avant de le réserver :" },
+            {
+              type: "ul",
+              items: [
+                "Faites le test à l’oral : Si vous devez épeler chaque syllabe ou préciser « avec un tiret », les clients risquent de se tromper.",
+                "Évitez tirets et chiffres : plomberiemartin.fr se retient bien plus facilement que plomberie-martin-24.fr.",
+                "Privilégiez la concision : Un nom court s’affiche mieux sur mobile et sur vos supports imprimés.",
+                "Relisez sans espaces : Vérifiez que deux mots collés ne créent pas de confusion involontaire.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "tld-choice",
+          heading: "Choisir entre .fr et .com",
+          blocks: [
+            { type: "p", text: "Pour la majorité des entreprises locales, le choix se joue entre .com et l’extension de leur pays." },
+            {
+              type: "source",
+              before: "Selon la ",
+              links: [{ label: "documentation Google sur les sites multirégionaux", href: "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites?hl=fr" }],
+              after: ", une extension nationale comme .fr indique clairement que vous ciblez un pays précis, tandis que .com reste générique. Pour une entreprise locale, .fr inspire confiance et reste souvent disponible quand le .com est déjà pris.",
+            },
+          ],
+        },
+        {
+          id: "ownership",
+          heading: "Toujours enregistrer le domaine à votre nom",
+          blocks: [
+            { type: "p", text: "Ne laissez jamais un prestataire ou un proche acheter votre domaine sur son propre compte. En cas de séparation ou d’oubli d’identifiants, récupérer la main peut prendre des semaines." },
+            { type: "p", text: "Créez votre propre compte chez le bureau d’enregistrement avec une adresse e-mail durable, activez le renouvellement automatique et ne partagez que l’accès technique DNS si nécessaire." },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Vérification rapide avant d’acheter",
+          blocks: [
+            { type: "p", text: "Passez ces cinq points en revue avant de valider votre commande :" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Correspond-il au nom de votre fiche Google ?", text: "La cohérence rassure immédiatement vos visiteurs." },
+                { lead: "Peut-on l’écrire sans faute après l’avoir entendu une fois ?", text: "Testez-le à voix haute." },
+                { lead: "Avez-vous vérifié les risques de confusion ou de marque ?", text: "Faites une recherche préalable dans votre secteur." },
+                { lead: "Êtes-vous bien le titulaire du domaine ?", text: "Vérifiez que votre nom et votre e-mail figurent dans le compte." },
+                { lead: "Pourrez-vous modifier les enregistrements DNS librement ?", text: "Assurez-vous de pouvoir gérer A et CNAME sans frais cachés." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Commencer votre site sans attendre le domaine idéal",
+          blocks: [
+            { type: "p", text: "Inutile de bloquer le lancement de votre page en attendant de trancher." },
+            { type: "p", text: "Avec StacksGPT, vous créez gratuitement un aperçu depuis votre fiche Google sur une adresse stacksgpt.com, puis vous connectez votre propre domaine lorsque vous êtes prêt à publier." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Sujets :",
+      topics: "nom de domaine, site web d’entreprise, entreprise locale",
+    },
+    es: {
+      seoTitle: "Cómo elegir el dominio de su negocio | StacksGPT",
+      title: "Cómo elegir el nombre de dominio para su pequeño negocio",
+      metaDescription: "Aprenda a elegir un dominio claro para su negocio, decidir entre .com o una extensión local y mantener siempre el control como titular.",
+      deck: "Una buena dirección web es fácil de recordar y permanece siempre bajo su control. Así puede elegirla sin complicaciones futuras.",
+      readTime: "5 min de lectura",
+      category: "Sitios web para negocios locales",
+      art: {
+        leftLabel: "DOMINIO CLARO",
+        leftTitle: "Fácil de escribir",
+        leftSub: "Nombre real · Corto · Sin guiones",
+        rightLabel: "TITULARIDAD",
+        rightTitle: "A su nombre",
+        rightSub: "Su cuenta · Control total",
+      },
+      shortAnswerLabel: "En resumen:",
+      shortAnswer: "Elija un dominio que coincida con el nombre real de su negocio, sea fácil de dictar por teléfono y no use guiones ni números. Use .com si busca alcance amplio o la extensión de su país (como .es o .com.mx) si atiende en un solo país. Lo más importante es registrarlo siempre en su propia cuenta.",
+      sections: [
+        {
+          id: "match-name",
+          heading: "Use el nombre por el que ya le conocen",
+          blocks: [
+            { type: "p", text: "Su dominio aparecerá en tarjetas, presupuestos, vehículos y en su correo profesional. La mejor opción suele ser la más cercana al nombre comercial que ya utiliza." },
+            {
+              type: "source",
+              before: "Evite crear direcciones largas llenas de palabras clave o ciudades buscando posicionamiento artificial. La ",
+              links: [{ label: "guía de iniciación al SEO de Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=es" }],
+              after: " explica que las palabras en el dominio por sí solas apenas influyen en el ranking; lo que importa es que sea claro para sus clientes.",
+            },
+          ],
+        },
+        {
+          id: "easy-to-spell",
+          heading: "Fácil de decir y de escribir a la primera",
+          blocks: [
+            { type: "p", text: "Antes de comprarlo, pruébelo en situaciones reales:" },
+            {
+              type: "ul",
+              items: [
+                "Díctelo por teléfono: Si tiene que deletrear cada palabra o aclarar «con guion en medio», habrá errores al escribirlo.",
+                "Evite guiones y números: tallergarcia.es se recuerda mejor que taller-garcia-24.es.",
+                "Sea breve: Los nombres cortos se leen mejor en el móvil y en carteles.",
+                "Revise las palabras juntas: Lea todo seguido sin espacios para evitar combinaciones extrañas.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "tld-choice",
+          heading: "¿Elegir .com o una extensión local?",
+          blocks: [
+            { type: "p", text: "Para la mayoría de los negocios pequeños, la decisión está entre .com y la extensión territorial de su país." },
+            {
+              type: "source",
+              before: "Según la ",
+              links: [{ label: "documentación de Google sobre sitios multirregionales", href: "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites?hl=es" }],
+              after: ", una extensión territorial (como .es) indica claramente que su negocio opera en ese país, mientras que .com es global. Si atiende en un único país y el .com ya está ocupado, la extensión nacional es una alternativa sólida y cercana.",
+            },
+          ],
+        },
+        {
+          id: "ownership",
+          heading: "Registre siempre el dominio a su nombre",
+          blocks: [
+            { type: "p", text: "Un error costoso consiste en dejar que un diseñador o conocido compre el dominio dentro de su cuenta. Si luego cambia de proveedor, recuperar la titularidad puede retrasar su web semanas." },
+            { type: "p", text: "Compre el dominio desde su propia cuenta con un correo que controle, active la renovación automática y comparta únicamente la gestión técnica de DNS cuando haga falta." },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Comprobación rápida antes de comprar",
+          blocks: [
+            { type: "p", text: "Revise estos cinco puntos antes de confirmar la compra:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "¿Coincide con su ficha de Google?", text: "La coherencia ayuda a que los clientes confíen al instante." },
+                { lead: "¿Se escribe bien tras escucharlo una sola vez?", text: "Pruébelo en voz alta." },
+                { lead: "¿Ha comprobado que no choca con marcas cercanas?", text: "Busque antes para evitar confusiones." },
+                { lead: "¿Figura su cuenta como titular?", text: "Confirme nombre y correo en su registrador." },
+                { lead: "¿Permite editar registros A y CNAME sin coste extra?", text: "Así podrá conectarlo a cualquier web sin trabas." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Prepare su web sin frenarse por el dominio",
+          blocks: [
+            { type: "p", text: "No hace falta retrasar su página mientras decide el dominio definitivo." },
+            { type: "p", text: "Con StacksGPT, puede generar una vista previa gratuita desde su Perfil de Empresa de Google en una dirección stacksgpt.com y conectar su dominio propio cuando esté listo para publicar." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Temas:",
+      topics: "nombre de dominio, web para negocios, negocio local",
+    },
+    it: {
+      seoTitle: "Scegliere il dominio per la Sua attività | StacksGPT",
+      title: "Come scegliere il nome di dominio per la Sua piccola impresa",
+      metaDescription: "Scopra come scegliere un dominio chiaro per la Sua attività, decidere tra .it e .com e mantenere sempre la titolarità del dominio.",
+      deck: "Un buon indirizzo web è semplice da ricordare e resta sempre intestato a Lei. Ecco come sceglierlo evitando errori comuni.",
+      readTime: "5 min di lettura",
+      category: "Siti web per attività locali",
+      art: {
+        leftLabel: "DOMINIO CHIARO",
+        leftTitle: "Facile da scrivere",
+        leftSub: "Nome reale · Breve · Senza trattini",
+        rightLabel: "TITOLARITÀ",
+        rightTitle: "A Suo nome",
+        rightSub: "Suo account · Pieno controllo",
+      },
+      shortAnswerLabel: "In breve:",
+      shortAnswer: "Scelga un dominio fedele al nome reale della Sua attività, facile da dettare al telefono e privo di trattini o numeri. Usi .it se lavora in Italia oppure .com se si rivolge a un pubblico più ampio. Soprattutto, registri sempre il dominio a Suo nome per non perderne il controllo.",
+      sections: [
+        {
+          id: "match-name",
+          heading: "Scelga il nome con cui i clienti già La conoscono",
+          blocks: [
+            { type: "p", text: "Il dominio compare su biglietti da visita, preventivi, furgoni e indirizzi email. La scelta migliore è quasi sempre quella più vicina al nome con cui opera ogni giorno." },
+            {
+              type: "source",
+              before: "Eviti indirizzi lunghi pieni di parole chiave o città inserite a forza. La ",
+              links: [{ label: "guida introduttiva alla SEO di Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=it" }],
+              after: " chiarisce che le parole nel dominio hanno un peso minimo sul posizionamento: conta molto di più la chiarezza per chi visita il sito.",
+            },
+          ],
+        },
+        {
+          id: "easy-to-spell",
+          heading: "Facile da pronunciare e da scrivere",
+          blocks: [
+            { type: "p", text: "Prima di acquistare il dominio, faccia qualche prova pratica:" },
+            {
+              type: "ul",
+              items: [
+                "Lo dica ad alta voce al telefono: Se deve spiegare «con il trattino» o fare lo spelling, i clienti rischiano di sbagliare.",
+                "Eviti trattini e numeri: idraulicorossi.it si ricorda molto meglio di idraulico-rossi-24.it.",
+                "Lo tenga breve: Un nome corto sta bene su insegne e schermi piccoli.",
+                "Controlli le parole unite: Legga il nome tutto attaccato per evitare doppi sensi involontari.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "tld-choice",
+          heading: "Meglio .it o .com?",
+          blocks: [
+            { type: "p", text: "Per la maggior parte delle piccole imprese la scelta è tra .com e l’estensione nazionale." },
+            {
+              type: "source",
+              before: "Come indica la ",
+              links: [{ label: "guida Google per i siti multiregionali", href: "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites?hl=it" }],
+              after: ", un’estensione nazionale come .it segnala chiaramente il mercato italiano, mentre .com è generica. Se opera sul territorio locale e il .com è occupato, .it è una scelta naturale e affidabile.",
+            },
+          ],
+        },
+        {
+          id: "ownership",
+          heading: "Registri sempre il dominio sul Suo account",
+          blocks: [
+            { type: "p", text: "Non lasci che un collaboratore esterno acquisti il dominio dentro il proprio account. In caso di cambio fornitore, recuperare il dominio può richiedere settimane." },
+            { type: "p", text: "Acquisti il dominio direttamente con un’email aziendale che controlla Lei, attivi il rinnovo automatico e condivida solo l’accesso ai record DNS quando necessario." },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Controllo rapido prima dell’acquisto",
+          blocks: [
+            { type: "p", text: "Verifichi questi cinque punti prima di completare la registrazione:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Corrisponde alla Sua scheda Google?", text: "La coerenza aiuta i clienti a riconoscerLa subito." },
+                { lead: "Si scrive correttamente al primo ascolto?", text: "Lo provi con qualcuno al telefono." },
+                { lead: "È libero da omonimie o marchi locali?", text: "Faccia una ricerca rapida prima di registrarlo." },
+                { lead: "Il dominio è intestato a Lei?", text: "Verifichi dati e email di contatto presso il registrar." },
+                { lead: "Può modificare i record A e CNAME?", text: "Si assicuri che la gestione DNS sia inclusa senza costi extra." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Prepari il sito senza bloccarsi sul dominio",
+          blocks: [
+            { type: "p", text: "Può iniziare a preparare la Sua pagina anche prima di scegliere il dominio definitivo." },
+            { type: "p", text: "Con StacksGPT, crea un’anteprima gratuita dalla Sua scheda Google su un indirizzo stacksgpt.com e collega il Suo dominio personale quando è pronto a pubblicare." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Argomenti:",
+      topics: "nome di dominio, sito web aziendale, attività locale",
+    },
+    nl: {
+      seoTitle: "Een domeinnaam voor uw bedrijf kiezen | StacksGPT",
+      title: "Zo kiest u een domeinnaam voor uw bedrijf",
+      metaDescription: "Lees hoe u een duidelijke domeinnaam kiest, wanneer .nl of .com beter past en hoe u zorgt dat het domein altijd op uw eigen naam staat.",
+      deck: "Een goede domeinnaam is makkelijk te onthouden en staat op uw eigen naam. Zo kiest u een adres waar u jaren mee vooruit kunt.",
+      readTime: "5 min leestijd",
+      category: "Websites voor lokale bedrijven",
+      art: {
+        leftLabel: "HELDERE DOMEINNAAM",
+        leftTitle: "Makkelijk te spellen",
+        leftSub: "Bedrijfsnaam · Kort · Zonder streepjes",
+        rightLabel: "EIGENDOM",
+        rightTitle: "Op uw eigen naam",
+        rightSub: "Eigen account · Volle controle",
+      },
+      shortAnswerLabel: "Kort antwoord:",
+      shortAnswer: "Kies een domeinnaam die aansluit bij uw echte bedrijfsnaam, makkelijk door de telefoon te spellen is en geen streepjes of cijfers bevat. Gebruik .nl (of .be) voor lokale klanten in één land, of .com voor een breder publiek. Registreer het domein altijd op uw eigen account zodat u de volledige controle houdt.",
+      sections: [
+        {
+          id: "match-name",
+          heading: "Sluit aan bij de naam die klanten al kennen",
+          blocks: [
+            { type: "p", text: "Uw domeinnaam staat op facturen, bussen en visitekaartjes en vormt de basis van uw e-mailadres. De beste keuze is bijna altijd de variant die het dichtst bij uw bekende bedrijfsnaam ligt." },
+            {
+              type: "source",
+              before: "Prop geen extra plaatsnamen of zoekwoorden in een lange domeinnaam. De ",
+              links: [{ label: "SEO-startersgids van Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=nl" }],
+              after: " geeft aan dat woorden in een domeinnaam op zichzelf nauwelijks invloed hebben op posities in Google; herkenbaarheid voor bezoekers telt zwaarder.",
+            },
+          ],
+        },
+        {
+          id: "easy-to-spell",
+          heading: "Makkelijk uit te spreken en foutloos te typen",
+          blocks: [
+            { type: "p", text: "Test uw idee in het dagelijks gebruik voordat u het vastlegt:" },
+            {
+              type: "ul",
+              items: [
+                "Spreek het uit aan de telefoon: Als u steeds moet uitleggen „met een streepje“, typen klanten het sneller verkeerd.",
+                "Vermijd streepjes en cijfers: jansenloodgieter.nl blijft veel beter hangen dan jansen-loodgieter-24.nl.",
+                "Houd het kort: Korte namen passen netjes op schermen en drukwerk.",
+                "Check de letters achter elkaar: Lees de naam zonder spaties om onbedoelde combinaties te voorkomen.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "tld-choice",
+          heading: "Kiezen tussen .nl en .com",
+          blocks: [
+            { type: "p", text: "Voor de meeste lokale bedrijven gaat de keuze tussen .com en de eigen landextensie." },
+            {
+              type: "source",
+              before: "Volgens Google’s ",
+              links: [{ label: "richtlijnen voor meertalige en regionale sites", href: "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites?hl=nl" }],
+              after: " geeft een landextensie zoals .nl duidelijk aan op welk land u zich richt, terwijl .com internationaal is. Voor lokale bedrijven is .nl vertrouwd en vaak nog beschikbaar als .com al bezet is.",
+            },
+          ],
+        },
+        {
+          id: "ownership",
+          heading: "Registreer het domein altijd op uw eigen naam",
+          blocks: [
+            { type: "p", text: "Laat een webbouwer of kennis het domein nooit onder zijn eigen account registreren. Als u later overstapt, kan het terugkrijgen weken duren." },
+            { type: "p", text: "Registreer het domein zelf met een vast zakelijk e-mailadres, zet automatisch verlengen aan en deel alleen DNS-toegang als iemand uw website koppelt." },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Snelle controle voor aankoop",
+          blocks: [
+            { type: "p", text: "Loop deze vijf punten na voordat u het domein vastlegt:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Klopt de naam met uw Google Bedrijfsprofiel?", text: "Dezelfde naam wekt meteen vertrouwen." },
+                { lead: "Kan iemand het na één keer horen goed spellen?", text: "Test het hardop." },
+                { lead: "Bestaat er geen verwarring met een ander bedrijf?", text: "Zoek de naam vooraf op." },
+                { lead: "Staat uw eigen naam als houder geregistreerd?", text: "Controleer uw gegevens bij de registrar." },
+                { lead: "Kunt u later zelf A- en CNAME-records aanpassen?", text: "Let op dat DNS-beheer zonder meerkosten kan." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Begin alvast met uw website",
+          blocks: [
+            { type: "p", text: "U hoeft niet te wachten met uw website tot de knoop over het domein is doorgehakt." },
+            { type: "p", text: "Met StacksGPT maakt u gratis een voorbeeld op een stacksgpt.com-adres vanuit uw Google-vermelding en koppelt u later uw eigen domein zodra u klaar bent om te publiceren." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Onderwerpen:",
+      topics: "domeinnaam, zakelijke website, lokaal bedrijf",
+    },
+    pt: {
+      seoTitle: "Como escolher o domínio da sua empresa | StacksGPT",
+      title: "Como escolher o nome de domínio para a sua pequena empresa",
+      metaDescription: "Saiba como escolher um domínio claro para a sua empresa, decidir entre .pt ou .com e garantir que o registo fica sempre em seu nome.",
+      deck: "Um bom endereço web é simples de recordar e fica sempre registado em seu nome. Saiba como escolher sem arrependimentos.",
+      readTime: "5 min de leitura",
+      category: "Sites para negócios locais",
+      art: {
+        leftLabel: "DOMÍNIO CLARO",
+        leftTitle: "Fácil de soletrar",
+        leftSub: "Nome real · Curto · Sem hífenes",
+        rightLabel: "TITULARIDADE",
+        rightTitle: "Em seu nome",
+        rightSub: "Sua conta · Controlo total",
+      },
+      shortAnswerLabel: "Resposta curta:",
+      shortAnswer: "Escolha um domínio fiel ao nome real da sua empresa, fácil de soletrar ao telefone e sem hífenes nem números. Use .pt (ou a extensão do seu país) para clientes locais, ou .com para alcance mais amplo. Acima de tudo, registe o domínio na sua própria conta para nunca perder o controlo.",
+      sections: [
+        {
+          id: "match-name",
+          heading: "Use o nome que os clientes já reconhecem",
+          blocks: [
+            { type: "p", text: "O domínio aparece em cartões, faturas, viaturas e no seu endereço de email. A melhor escolha é quase sempre a mais próxima do nome comercial que já usa." },
+            {
+              type: "source",
+              before: "Evite juntar várias palavras-chave ou cidades num endereço comprido. O ",
+              links: [{ label: "Guia inicial de SEO da Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=pt-PT" }],
+              after: " indica que as palavras no domínio, por si só, têm impacto mínimo na classificação; a clareza para quem visita o site vale muito mais.",
+            },
+          ],
+        },
+        {
+          id: "easy-to-spell",
+          heading: "Fácil de dizer e de escrever à primeira",
+          blocks: [
+            { type: "p", text: "Antes de registar, teste o nome no dia a dia:" },
+            {
+              type: "ul",
+              items: [
+                "Diga-o pelo telefone: Se precisar de explicar «com hífen» ou soletrar várias letras, haverá enganos ao digitar.",
+                "Dispense hífenes e números: clinicasilva.pt memoriza-se melhor do que clinica-silva-24.pt.",
+                "Prefira nomes curtos: Ficam mais limpos no telemóvel e em material impresso.",
+                "Leia tudo junto sem espaços: Confirme que as palavras unidas não formam outra expressão indesejada.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "tld-choice",
+          heading: "Escolher entre .pt e .com",
+          blocks: [
+            { type: "p", text: "Para a maioria dos negócios locais, a escolha fica entre .com e a extensão do país." },
+            {
+              type: "source",
+              before: "Segundo a ",
+              links: [{ label: "documentação da Google para sites multirregionais", href: "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites?hl=pt-PT" }],
+              after: ", uma extensão nacional como .pt mostra claramente que serve um país específico, enquanto .com é global. Para um negócio local, .pt transmite proximidade e costuma estar livre mesmo quando o .com já está ocupado.",
+            },
+          ],
+        },
+        {
+          id: "ownership",
+          heading: "Registe sempre o domínio na sua própria conta",
+          blocks: [
+            { type: "p", text: "Não deixe que um programador ou conhecido compre o domínio na conta dele. Se mudar de parceiro mais tarde, recuperar a titularidade pode demorar semanas." },
+            { type: "p", text: "Faça o registo na sua conta com um email que controle, ative a renovação automática e partilhe apenas os acessos técnicos de DNS quando precisar de ligar o site." },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Verificação rápida antes de comprar",
+          blocks: [
+            { type: "p", text: "Confirme estes cinco pontos antes de concluir o registo:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Corresponde ao seu Perfil da Empresa no Google?", text: "A consistência ajuda o cliente a confirmar que está no sítio certo." },
+                { lead: "Alguém consegue escrevê-lo depois de o ouvir uma vez?", text: "Teste em voz alta." },
+                { lead: "Verificou se não colide com marcas próximas?", text: "Pesquise primeiro para evitar confusões." },
+                { lead: "O domínio está em seu nome?", text: "Confirme o titular e o email no agente de registo." },
+                { lead: "Permite editar registos A e CNAME sem taxas extra?", text: "Assim liga o site facilmente quando quiser." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Comece o site sem ficar preso ao domínio",
+          blocks: [
+            { type: "p", text: "Não precisa de adiar a sua página enquanto escolhe o endereço definitivo." },
+            { type: "p", text: "Com o StacksGPT, pode criar uma pré-visualização gratuita a partir da ficha Google num endereço stacksgpt.com e ligar o seu domínio próprio quando estiver pronto para publicar." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tópicos:",
+      topics: "nome de domínio, site empresarial, negócio local",
+    },
+    pl: {
+      seoTitle: "Jak wybrać domenę dla małej firmy? | StacksGPT",
+      title: "Jak wybrać nazwę domeny dla małej firmy",
+      metaDescription: "Sprawdź, jak wybrać czytelną domenę dla firmy, kiedy postawić na .pl lub .com i jak zadbać, by domena była zapisana na Twoje dane.",
+      deck: "Dobra domena jest łatwa do zapamiętania i na stałe zapisana na Twoje dane. Zobacz, jak ją wybrać bez późniejszych kłopotów.",
+      readTime: "5 min czytania",
+      category: "Strony dla lokalnych firm",
+      art: {
+        leftLabel: "CZYTELNA DOMENA",
+        leftTitle: "Prosta pisownia",
+        leftSub: "Nazwa firmy · Krótka · Bez myślników",
+        rightLabel: "WŁASNOŚĆ",
+        rightTitle: "Na Twoje dane",
+        rightSub: "Własne konto · Pełna kontrola",
+      },
+      shortAnswerLabel: "Krótka odpowiedź:",
+      shortAnswer: "Wybierz domenę zgodną z prawdziwą nazwą firmy, łatwą do podyktowania przez telefon oraz pozbawioną myślników i cyfr. Jeśli działasz lokalnie w Polsce, naturalnym wyborem jest .pl (lub .com przy szerszej grupie odbiorców). Najważniejsze jest, aby zarejestrować domenę na własnym koncie.",
+      sections: [
+        {
+          id: "match-name",
+          heading: "Dopasuj adres do nazwy, którą znają klienci",
+          blocks: [
+            { type: "p", text: "Domena widnieje na wizytówkach, fakturach, autach i w adresie e-mail. Najlepszym wyborem jest zazwyczaj wersja możliwie najbliższa nazwie Twojej firmy." },
+            {
+              type: "source",
+              before: "Nie upychaj w długim adresie dodatkowych nazw miast ani słów kluczowych tylko dla wyszukiwarki. ",
+              links: [{ label: "Przewodnik Google dla początkujących o SEO", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=pl" }],
+              after: " podkreśla, że same słowa w domenie mają minimalny wpływ na pozycje — liczy się przejrzystość dla klientów.",
+            },
+          ],
+        },
+        {
+          id: "easy-to-spell",
+          heading: "Prosta do wymówienia i wpisania z pamięci",
+          blocks: [
+            { type: "p", text: "Zanim kupisz domenę, sprawdź ją w codziennych sytuacjach:" },
+            {
+              type: "ul",
+              items: [
+                "Przetestuj przez telefon: Jeśli musisz tłumaczyć „z myślnikiem” albo literować końcówkę, klienci częściej się pomylą.",
+                "Unikaj myślników i cyfr: nowakhydraulik.pl zapamiętuje się znacznie łatwiej niż nowak-hydraulik-24.pl.",
+                "Postaw na krótką formę: Krótszy adres wygląda czytelniej na ekranie telefonu i na szyldzie.",
+                "Przeczytaj bez spacji: Upewnij się, że dwa połączone słowa nie tworzą przypadkowego, niezręcznego wyrazu.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "tld-choice",
+          heading: "Kiedy wybrać .pl, a kiedy .com",
+          blocks: [
+            { type: "p", text: "W większości małych firm wybór sprowadza się do domeny .com albo końcówki krajowej." },
+            {
+              type: "source",
+              before: "Według ",
+              links: [{ label: "wskazówek Google dotyczących stron wieloregionalnych", href: "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites?hl=pl" }],
+              after: " domena krajowa taka jak .pl jasno sygnalizuje odbiorców w jednym kraju, natomiast .com ma charakter ogólny. Dla lokalnych firm w Polsce .pl budzi zaufanie i często bywa wolne, gdy .com jest już zajęte.",
+            },
+          ],
+        },
+        {
+          id: "ownership",
+          heading: "Zawsze rejestruj domenę na własnym koncie",
+          blocks: [
+            { type: "p", text: "Jednym z najdroższych błędów jest zlecenie zakupu domeny wykonawcy na jego konto u rejestratora. Gdy później zakończycie współpracę, odzyskanie domeny bywa trudne i długotrwałe." },
+            { type: "p", text: "Kup domenę samodzielnie, podając firmowy adres e-mail pod Twoją kontrolą, włącz automatyczne odnowienie i w razie potrzeby przekaż wyłącznie dostęp do ustawień DNS." },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Szybka lista przed zakupem",
+          blocks: [
+            { type: "p", text: "Sprawdź te pięć punktów przed opłaceniem rejestracji:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Czy zgadza się z wizytówką w Google?", text: "Spójna nazwa od razu wzmacnia zaufanie." },
+                { lead: "Czy można ją zapisać poprawnie po jednokrotnym usłyszeniu?", text: "Przeczytaj ją na głos drugiej osobie." },
+                { lead: "Czy nie koliduje z inną lokalną firmą?", text: "Wyszukaj nazwę przed rejestracją." },
+                { lead: "Czy to Ty widniejesz jako abonent domeny?", text: "Sprawdź swoje dane i e-mail u rejestratora." },
+                { lead: "Czy możesz swobodnie edytować rekordy A i CNAME?", text: "Upewnij się, że konfiguracja DNS nie wymaga dopłat." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Zacznij przygotowywać stronę od razu",
+          blocks: [
+            { type: "p", text: "Nie musisz odkładać startu strony na czas poszukiwań idealnej domeny." },
+            { type: "p", text: "W StacksGPT stworzysz darmowy podgląd z wizytówki Google pod adresem stacksgpt.com, a własną domenę podepniesz w momencie publikacji." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tematy:",
+      topics: "nazwa domeny, strona firmowa, lokalna firma",
+    },
+  },
 } satisfies Record<string, Record<UiLocale, LocalizedArticleContent>>;
 
 export type MultilingualArticleSlug = keyof typeof LOCALIZED_ARTICLES;
