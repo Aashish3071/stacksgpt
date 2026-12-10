@@ -176,6 +176,11 @@ cannot reserve capacity.
 | `STACKS_DAILY_UPLOAD_LIMIT` | 300 upload tokens |
 | `STACKS_DAILY_PHONE_VERIFY_LIMIT` | 100 ownership codes by text or call |
 
+When a service passes 80% of its daily limit, and again when it reaches the
+limit, the app emails the support address once that day (set
+`STACKS_ALERT_EMAIL` to send alerts elsewhere and `STACKS_SPEND_ALERT_PERCENT`
+to change the 80%). Alerts need `RESEND_API_KEY`; without it they are logged.
+
 Size limits using provider prices and expected traffic. These counters measure
 requests or tokens issued for uploads. AI billing can vary by model and token
 use. Hosting, storage and bandwidth are billed separately. Configure provider
