@@ -103,11 +103,15 @@ export type TextResult = { ok: true; text: string } | { ok: false; reason: strin
  */
 export async function completeText(
   messages: ChatMessage[],
-  options: { maxTokens: number; temperature: number; deadline: number; images?: string[]; model?: string },
+  options: { maxTokens: number; temperature: number; deadline: number; images?: string[]; model?: string; premium?: boolean },
 ): Promise<TextResult> {
   if (aiFake) return { ok: true, text: await fakeCompletion(messages) };
   if (!env.freemodelApiKey) return { ok: false, reason: "no API key" };
+  // Paid plans' pages use the premium key and model, when both are set.
+  let premium = Boolean(options.premium && env.freemodelPremiumApiKey && env.freemodelPremiumModel && !options.model);
   const attempt = async (wire: WireMessage[], maxTokens: number): Promise<TextResult & { status?: number; empty?: boolean }> => {
+    const key = premium ? env.freemodelPremiumApiKey : env.freemodelApiKey;
+    const model = premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel;
     if (!(await reserveServiceCall("ai"))) return { ok: false, reason: "the AI is temporarily unavailable" };
     const left = options.deadline - Date.now();
     if (left < 15_000) return { ok: false, reason: "out of time" };
@@ -119,8 +123,8 @@ export async function completeText(
     try {
       const res = await fetch(`${env.freemodelBaseUrl}/chat/completions`, {
         method: "POST",
-        headers: { "content-type": "application/json", authorization: `Bearer ${env.freemodelApiKey}` },
-        body: JSON.stringify({ model: options.model ?? env.freemodelModel, max_tokens: maxTokens, temperature: options.temperature, messages: wire, stream: true }),
+        headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model, max_tokens: maxTokens, temperature: options.temperature, messages: wire, stream: true }),
         signal: controller.signal,
         cache: "no-store",
       });
@@ -187,6 +191,12 @@ export async function completeText(
   // Not every model can see pictures; without vision, ask again with text only.
   if (result && !result.ok && result.status) result = null;
   result ??= await attempt(messages, options.maxTokens);
+  // If the premium key or model is refused (bad key, no balance, wrong id), build with the standard one.
+  if (premium && !result.ok && result.status && result.status !== 400) {
+    console.error(`Premium model refused (${result.status}); using the standard model`);
+    premium = false;
+    result = await attempt(messages, options.maxTokens);
+  }
   // A model with a smaller output limit rejects a large max_tokens.
   if (!result.ok && result.status === 400 && /token/i.test(result.reason)) result = await attempt(messages, 8000);
   // An empty reply is usually a passing hiccup at the provider: ask once more.

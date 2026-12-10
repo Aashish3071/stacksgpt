@@ -115,7 +115,10 @@ Without `GOOGLE_MAPS_API_KEY` the builder uses three sample businesses. In
 development, `AI_FAKE=1` swaps FreeModel for a stand-in that spends no tokens
 and handles a few chat requests; set `FREEMODEL_API_KEY` only in production,
 so the key is used only by real owners. Without either, drafts use template
-text and chat editing is off. After changing
+text and chat editing is off. Pro sites' pages are designed and edited with
+`FREEMODEL_PREMIUM_MODEL` using `FREEMODEL_PREMIUM_API_KEY` when both are set
+(the model id as FreeModel lists it); everyone else, and every other AI task,
+uses `FREEMODEL_MODEL`. After changing
 `lib/db/schema.ts`, run `npm run db:generate` and commit the new migration.
 
 ## Billing (Paddle)

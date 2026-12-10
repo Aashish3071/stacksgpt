@@ -570,6 +570,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
     const coded = onlyOthers
       ? null
       : await editPage({
+      premium: site.plan.premiumModel,
       place,
       category: site.category,
       content: withPhotos,

@@ -37,6 +37,10 @@ export const env = {
   // dashboard shows different values.
   freemodelBaseUrl: (read("FREEMODEL_BASE_URL") ?? "https://freemodel.in/v1").replace(/\/+$/, ""),
   freemodelModel: read("FREEMODEL_MODEL") ?? "gpt-6-luna",
+  // A second key and model for paid plans' website building (e.g. Claude Opus 5.5).
+  // Both must be set; otherwise every plan uses the key and model above.
+  freemodelPremiumApiKey: read("FREEMODEL_PREMIUM_API_KEY"),
+  freemodelPremiumModel: read("FREEMODEL_PREMIUM_MODEL"),
   // FreeModel's image model (paid per image from the FreeModel balance).
   freemodelImageModel: read("FREEMODEL_IMAGE_MODEL") ?? "sunburst-2.5",
   // Google's Gemini image model ("Nano Banana"). With a key, AI pictures are
