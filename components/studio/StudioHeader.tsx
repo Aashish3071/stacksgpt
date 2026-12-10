@@ -15,7 +15,7 @@ export async function StudioHeader({ user }: { user?: CurrentUser | null }) {
         <div className="st-brand">
           {/* The logo goes to the landing page on stacksgpt.com; the tag to the owner's websites. */}
           <a href={siteUrl(landingPath(locale))} className="st-brand-home" aria-label={t.common.home}>
-            <Image src="/images/stacksgpt-logo-white.png" width={2172} height={724} className="st-brand-lockup" alt="" priority />
+            <Image src="/images/stacksgpt-angular-white.png" width={600} height={166} className="st-brand-lockup" alt="" priority />
           </a>
           <Link href="/studio" className="st-brand-tag">
             {t.studio.brandTag}

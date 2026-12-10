@@ -30,10 +30,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico?v=2", type: "image/x-icon", sizes: "64x64" },
-      { url: "/images/stacksgpt-tab-icon.png?v=2", type: "image/png", sizes: "64x64" },
+      { url: "/favicon.ico?v=3", type: "image/x-icon", sizes: "16x16 32x32 64x64" },
+      { url: "/images/stacksgpt-tab-icon.png?v=3", type: "image/png", sizes: "64x64" },
     ],
-    apple: { url: "/images/stacksgpt-touch-icon.png", sizes: "180x180" },
+    apple: { url: "/images/stacksgpt-touch-icon.png?v=3", sizes: "180x180" },
   },
 };
 
