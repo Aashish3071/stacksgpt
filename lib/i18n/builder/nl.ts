@@ -231,6 +231,7 @@ export const builderNl: Builder = {
     designing: "Uw website wordt ontworpen en gebouwd. Dit duurt een of twee minuten…",
     reconnecting: "Uw verzoek wordt nog verwerkt. Dit kan een of twee minuten duren…",
     creditsUsed: "{used} van {limit} AI-credits gebruikt · wordt hersteld op {date}",
+    updatedReload: "StacksGPT is zojuist bijgewerkt. Laad deze pagina opnieuw (Cmd/Ctrl + R) en probeer het opnieuw; uw website is veilig.",
     designingPage: "Uw pagina {page} wordt ontworpen ({n} van {total})…",
     translatingPage: "Uw pagina {page} wordt vertaald ({n} van {total})…",
     redesign: "Opnieuw ontwerpen",

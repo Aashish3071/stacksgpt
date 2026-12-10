@@ -233,6 +233,7 @@ export const builderPt: Builder = {
     designing: "A desenhar e programar o seu site. Demora um ou dois minutos…",
     reconnecting: "O seu pedido continua em curso. Pode demorar um ou dois minutos…",
     creditsUsed: "{used} de {limit} créditos de IA usados · renovam a {date}",
+    updatedReload: "O StacksGPT acabou de ser atualizado. Recarregue esta página (Cmd/Ctrl + R) e tente novamente; o seu site está seguro.",
     designingPage: "A criar a sua página {page} ({n} de {total})…",
     translatingPage: "A traduzir a sua página {page} ({n} de {total})…",
     redesign: "Redesenhar",

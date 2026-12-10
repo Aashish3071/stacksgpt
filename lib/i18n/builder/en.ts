@@ -242,6 +242,7 @@ export const builderEn = {
     designing: "Designing and coding your website. This takes a minute or two…",
     reconnecting: "Still working on your request. This can take a minute or two…",
     creditsUsed: "{used} of {limit} AI credits used · resets {date}",
+    updatedReload: "StacksGPT was just updated. Please reload this page (Cmd/Ctrl + R) and try again; your website is safe.",
     designingPage: "Designing your {page} page ({n} of {total})…",
     translatingPage: "Translating your {page} page ({n} of {total})…",
     redesign: "Redesign",

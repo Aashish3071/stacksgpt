@@ -254,6 +254,11 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     } catch (error) {
       // Usually the connection dropped, or the request was cut off at the time limit.
       console.error("Chat request failed:", error);
+      // A deploy while the page was open: its server actions no longer exist, and only a reload fixes that.
+      if (error instanceof Error && /was not found on the server|Failed to find Server Action/i.test(error.message)) {
+        setError(t.updatedReload);
+        return false;
+      }
       const found = await recover();
       if (found && found.ok) return done(found);
       const detail = error instanceof Error && error.message ? ` (${error.message.slice(0, 120)})` : "";
