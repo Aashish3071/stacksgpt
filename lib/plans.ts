@@ -26,12 +26,14 @@ export type Plan = {
   stats: boolean;
   /** Help requests are answered first. */
   prioritySupport: boolean;
+  /** Pages are designed and edited by the premium AI model (FREEMODEL_PREMIUM_*), when it is set. */
+  premiumModel: boolean;
 };
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false },
-  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false },
-  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true },
+  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false, premiumModel: false },
+  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false, premiumModel: false },
+  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true, premiumModel: true },
 };
 
 export const CURRENCIES = ["USD", "EUR", "GBP"] as const;

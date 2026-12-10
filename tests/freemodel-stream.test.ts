@@ -48,6 +48,25 @@ describe("completeText", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it("uses the premium key and model for paid plans, and falls back when refused", async () => {
+    vi.stubEnv("FREEMODEL_PREMIUM_API_KEY", "premium-key");
+    vi.stubEnv("FREEMODEL_PREMIUM_MODEL", "claude-opus-5.5");
+    const seen: { key: string; model: string }[] = [];
+    const fetch = vi.fn(async (_url: string, init: RequestInit) => {
+      const key = String((init.headers as Record<string, string>).authorization).replace("Bearer ", "");
+      seen.push({ key, model: JSON.parse(String(init.body)).model });
+      return key === "premium-key" && seen.length === 2 ? new Response("no balance", { status: 402 }) : sse(["ok"]);
+    });
+    vi.stubGlobal("fetch", fetch);
+    const { completeText } = await load();
+    expect(await completeText([{ role: "user", content: "x" }], { ...opts(), premium: true })).toEqual({ ok: true, text: "ok" });
+    expect(seen[0]).toEqual({ key: "premium-key", model: "claude-opus-5.5" });
+    await completeText([{ role: "user", content: "x" }], { ...opts(), premium: true });
+    expect(seen.slice(1).map((s) => s.key)).toEqual(["premium-key", "test-key"]);
+    await completeText([{ role: "user", content: "x" }], opts());
+    expect(seen[3].key).toBe("test-key");
+  });
+
   it("joins a streamed reply", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => sse(["===HTML===\n<main>", "Hi</main>"])));
     const { completeText } = await load();

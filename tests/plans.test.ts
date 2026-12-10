@@ -98,8 +98,8 @@ describe("second language", () => {
 
 describe("plan features", () => {
   it("gives email alerts and visitor stats to Starter and Pro only", () => {
-    expect(PLANS.free).toMatchObject({ alerts: false, stats: false, prioritySupport: false });
+    expect(PLANS.free).toMatchObject({ alerts: false, stats: false, prioritySupport: false, premiumModel: false });
     expect(PLANS.starter).toMatchObject({ alerts: true, stats: true, prioritySupport: false });
-    expect(PLANS.pro).toMatchObject({ alerts: true, stats: true, prioritySupport: true });
+    expect(PLANS.pro).toMatchObject({ alerts: true, stats: true, prioritySupport: true, premiumModel: true });
   });
 });
