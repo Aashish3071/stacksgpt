@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SITE_NAME, siteUrl } from "@/app/site";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
+import { DirectoryVisit } from "./DirectoryVisit";
 import {
   categorySegment,
   countryName,
@@ -333,6 +334,7 @@ async function Business({ locale, t, slug, enquiry }: { locale: UiLocale; t: Dir
   return (
     <>
       <Crumbs locale={locale} t={t} trail={crumbs} />
+      <DirectoryVisit slug={item.slug} />
       <article className="dir-biz">
         <div className="dir-biz-main">
           {item.photo && <img className="dir-biz-photo" src={item.photo} alt="" />}

@@ -391,7 +391,27 @@ export function Editor(props: Props) {
 
       <div className="ed-workspace-switch" role="group" aria-label={t.workspaceView}>
         <button aria-pressed={view === "edit"} onClick={() => setView("edit")}><Icon name="sliders" size={15} /> {t.editWebsite}</button>
-        <button aria-pressed={view === "preview"} onClick={() => setView("preview")}><Icon name="eye" size={15} /> {t.previewOnly}</button>
+        <button
+          aria-pressed={view === "preview" && !(narrow && device === "directory")}
+          onClick={() => {
+            if (narrow && device === "directory") setDevice("desktop");
+            setView("preview");
+          }}
+        >
+          <Icon name="eye" size={15} /> {narrow ? t.preview : t.previewOnly}
+        </button>
+        {/* Phones have no preview-size buttons, so the directory preview gets its own tab here. */}
+        {narrow && (
+          <button
+            aria-pressed={view === "preview" && device === "directory"}
+            onClick={() => {
+              setDevice("directory");
+              setView("preview");
+            }}
+          >
+            <Icon name="globe" size={15} /> {t.dirTab}
+          </button>
+        )}
       </div>
       <div className="ed-main">
         <aside className="ed-panel" aria-label={t.editPanel}>

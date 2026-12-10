@@ -1,0 +1,1 @@
+ALTER TABLE "site_stat" ADD COLUMN "dir_views" integer DEFAULT 0 NOT NULL;
