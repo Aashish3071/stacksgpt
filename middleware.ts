@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isOwnHost } from "@/lib/domains/names";
+import { isRetiredPath, retiredPage } from "@/lib/seo/retired";
 import { OWN_ADDRESS_HEADER, SITES_DOMAIN, slugFromHost } from "@/lib/sites/address";
 import {
   cookieDomain,
@@ -43,7 +44,7 @@ const SITE_FILES = /^\/(?:robots\.txt|sitemap\.xml|og\.png)$/;
 // Public assets must keep their original path on every StacksGPT host. Without
 // this, app.stacksgpt.com rewrites /images/* to /studio/images/* and the Studio
 // header logo (and any future shared artwork) returns 404.
-const PASSTHROUGH = /^\/(?:api|_next|demo|images|favicon\.ico|logo\.jpg|robots\.txt|sitemap\.xml)(?:\/|$)/;
+const PASSTHROUGH = /^\/(?:api|_next|demo|images|favicon\.ico|logo\.jpg|robots\.txt|sitemap\.xml|retired-sitemap\.xml|llms\.txt)(?:\/|$)/;
 
 /** Tells a published site it is on its own address (see OWN_ADDRESS_HEADER). */
 function onOwnAddress(request: NextRequest): Headers {
@@ -96,10 +97,11 @@ export function middleware(request: NextRequest) {
   // Retire URLs from the former AI-news and blueprint site without keeping
   // those articles or templates available. Customer domains are routed above.
   if (isOwnHost(hostname) && !onSite && !isCustom) {
+    // Old articles, categories and blueprints are gone for good: 410 makes
+    // Google and Bing drop them from results (see lib/seo/retired.ts).
+    if (isRetiredPath(pathname)) return retiredPage();
     let destination: string | undefined;
-    if (/^\/article(?:\/.*)?\/?$/.test(pathname) || /^\/category(?:\/.*)?\/?$/.test(pathname)) destination = "/blog";
-    else if (/^\/blueprints(?:\/.*)?\/?$/.test(pathname)) destination = "/resources";
-    else if (pathname === "/corrections" || pathname === "/corrections/") destination = "/contact";
+    if (pathname === "/corrections" || pathname === "/corrections/") destination = "/contact";
     else if (pathname === "/partners" || pathname === "/partners/") destination = "/contact";
     if (destination) {
       const url = request.nextUrl.clone();

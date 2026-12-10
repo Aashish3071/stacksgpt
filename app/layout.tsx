@@ -12,14 +12,14 @@ export const metadata: Metadata = {
   title: SEO_TITLE,
   description: SEO_DESCRIPTION,
   applicationName: SITE_NAME,
-  alternates: { canonical: "/" },
-  robots: { index: true, follow: true },
+  // No canonical, robots or og:url here: every page that does not set its
+  // own would inherit them, and the 404 page and new routes would all point
+  // search engines at the homepage. Each indexable page sets its own.
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
     title: SEO_TITLE,
     description: SEO_DESCRIPTION,
-    url: "/",
     images: [{ url: "/logo.jpg", alt: SITE_NAME }],
   },
   twitter: {

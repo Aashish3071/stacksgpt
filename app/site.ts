@@ -1,11 +1,13 @@
 export const SITE_NAME = "StacksGPT";
 
-// 54 characters: under Google's ~60-character title cut-off.
-export const SEO_TITLE = "StacksGPT | Websites from Your Google Business Profile";
+// 51 characters: under Google's ~60-character title cut-off. Same as the
+// English landing page (lib/i18n/messages/en.ts), so pages without their
+// own title don't fall back to an older promise.
+export const SEO_TITLE = "StacksGPT | Get Found on Google, Get More Customers";
 
 // 110 to 160 characters, so the full snippet shows in search results.
 export const SEO_DESCRIPTION =
-  "Build a website from your Google Maps listing. Bring over your photos, hours and reviews, ask for changes in your own words, and publish when you’re ready.";
+  "Get found on Google and get more customers. StacksGPT builds your website from your Google listing, sets up the SEO for you, and it’s free to publish.";
 
 export function siteUrl(path = "") {
   const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://stacksgpt.com").replace(/\/+$/, "");
