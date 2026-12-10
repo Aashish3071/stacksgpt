@@ -143,6 +143,12 @@ export const builderPt: Builder = {
     previewSize: "Tamanho da pré-visualização",
     computer: "Computador",
     phone: "Telemóvel",
+    dirTab: "Diretório",
+    directory: {
+      title: "Assim vai aparecer no diretório StacksGPT",
+      lead: "Ao publicar, o seu negócio aparece grátis na página de {city}, com botões para ligar, enviar mensagem e fazer um pedido.",
+      note: "Pode desligar a ficha a qualquer momento.",
+    },
     preview: "Pré-visualizar",
     workspaceView: "Vista",
     editWebsite: "Editar site",

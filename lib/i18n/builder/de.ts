@@ -141,6 +141,12 @@ export const builderDe: Builder = {
     previewSize: "Vorschaugröße",
     computer: "Computer",
     phone: "Handy",
+    dirTab: "Verzeichnis",
+    directory: {
+      title: "So erscheinen Sie im StacksGPT-Verzeichnis",
+      lead: "Wenn Sie veröffentlichen, wird Ihr Unternehmen kostenlos auf der Seite für {city} gelistet, mit Knöpfen zum Anrufen, Schreiben und für Anfragen.",
+      note: "Sie können den Eintrag jederzeit ausschalten.",
+    },
     preview: "Vorschau",
     workspaceView: "Ansicht",
     editWebsite: "Website bearbeiten",

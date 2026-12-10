@@ -3837,3 +3837,17 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .st-describe-link {
   margin-top: 14px;
 }
+
+/* Directory preview in the editor */
+.ed-dir { width: min(460px, 100%); margin: 24px auto; display: grid; gap: 10px }
+.ed-dir-title { font-weight: 700; font-size: 18px; margin: 0 }
+.ed-dir-lead, .ed-dir-note { margin: 0; color: var(--st-muted, #656274); font-size: 14px; line-height: 1.5 }
+.ed-dir-card { background: #fff; border: 1px solid #e4e0ee; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px -16px rgba(32,30,49,.35) }
+.ed-dir-card img, .ed-dir-blank { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #eeebfa; color: #5740b3; font-size: 40px; font-weight: 700 }
+.ed-dir-text { display: grid; gap: 4px; padding: 14px 16px 16px }
+.ed-dir-kind { font-size: 13px; color: #656274 }
+.ed-dir-text strong { font-size: 18px; color: #201e31 }
+.ed-dir-rating { font-size: 13px; color: #b7791f; font-weight: 600 }
+.ed-dir-line { font-size: 14px; color: #48455a; line-height: 1.45 }
+.ed-dir-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
+.ed-dir-buttons span { font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: #eeebfa; color: #41308b }

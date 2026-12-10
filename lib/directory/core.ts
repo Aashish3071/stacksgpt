@@ -142,3 +142,36 @@ export function summaryFrom(text: string | undefined, max = 160): string {
   const space = cut.lastIndexOf(" ");
   return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.-]+$/, "")}…`;
 }
+
+/**
+ * Launch markets (India and the UAE): their main cities are always offered in
+ * the directory, even before anyone there has published, so owners see where
+ * they will be listed. Empty pages stay out of search engines (MIN_INDEXED).
+ */
+export const LAUNCH_CITIES: Record<string, string[]> = {
+  in: ["Mumbai", "Delhi", "Bengaluru", "Hyderabad", "Pune", "Chennai", "Kolkata", "Ahmedabad", "Jaipur", "Lucknow"],
+  ae: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman"],
+};
+
+/** The five launch industries: clinics, salons, coaching, restaurants and real estate. */
+export const LAUNCH_CATEGORIES: CategoryId[] = ["doctor", "dentist", "beauty", "education", "restaurant", "real_estate"];
+
+export function isLaunchCity(country: string, slug: string): boolean {
+  return (LAUNCH_CITIES[country] ?? []).some((c) => citySlug(c) === slug);
+}
+
+export function launchCityName(country: string, slug: string): string | null {
+  return (LAUNCH_CITIES[country] ?? []).find((c) => citySlug(c) === slug) ?? null;
+}
+
+type CityCount = { country: string; city: string; citySlug: string; n: number };
+
+/** Adds the launch cities that have no businesses yet (n 0) after the ones that do. */
+export function withLaunchCities(cities: CityCount[], country?: string): CityCount[] {
+  const have = new Set(cities.map((c) => `${c.country}/${c.citySlug}`));
+  const extra = Object.entries(LAUNCH_CITIES)
+    .filter(([code]) => !country || code === country)
+    .flatMap(([code, names]) => names.map((city) => ({ country: code, city, citySlug: citySlug(city), n: 0 })))
+    .filter((c) => !have.has(`${c.country}/${c.citySlug}`));
+  return [...cities, ...extra];
+}
