@@ -27,6 +27,16 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/*
+ * Google Tag Manager (components/GoogleTagManager.tsx) adds AdSense units as
+ * the last children of <body>, below the page's footer. AdSense gives an empty
+ * unit a fixed height, so on phones the page scrolled on into a blank area
+ * past the footer. Keep a unit out of the layout until an ad actually fills it.
+ */
+body > ins.adsbygoogle:not([data-ad-status="filled"]) {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--bg);
