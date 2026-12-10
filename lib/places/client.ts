@@ -3,6 +3,7 @@ import { cache } from "react";
 import { env, placesDemoMode } from "@/lib/env";
 import { reserveServiceCall } from "@/lib/usage";
 import { demoPlace, demoSearch } from "./demo";
+import { getOwnPlace, isOwnPlaceId } from "./own";
 import { photoProxyUrl } from "./photo-sign";
 import type { Place, PlaceCandidate } from "./types";
 
@@ -148,6 +149,8 @@ function normalise(raw: RawPlace): Place {
  * but never stored, in line with the Google Maps Platform terms.
  */
 export const getPlace = cache(async (placeId: string, language: string = "en"): Promise<Place | null> => {
+  // A business the owner described (no Google listing): their own details, no Google call.
+  if (isOwnPlaceId(placeId)) return getOwnPlace(placeId);
   if (placesDemoMode) return demoPlace(placeId);
   if (!/^[A-Za-z0-9_-]{10,300}$/.test(placeId)) return null;
   const lang = /^[a-z]{2}$/.test(language) ? language : "en";

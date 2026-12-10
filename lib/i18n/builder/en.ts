@@ -265,6 +265,7 @@ export const builderEn = {
   } as Record<string, string>,
 
   manual: {
+    editDetails: "Edit business details",
     lookAndFeel: "Look and feel",
     businessType: "Type of business",
     websiteLanguage: "Website language",

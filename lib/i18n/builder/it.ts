@@ -253,6 +253,7 @@ export const builderIt: Builder = {
     Language: "lingua",
   },
   manual: {
+    editDetails: "Modifica i dati",
     lookAndFeel: "Aspetto",
     businessType: "Tipo di attività",
     websiteLanguage: "Lingua del sito",

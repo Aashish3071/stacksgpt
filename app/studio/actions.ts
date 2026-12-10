@@ -14,6 +14,8 @@ import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
 import { isAddressOnly } from "@/lib/places/kind";
 import { resolveInput } from "@/lib/places/resolve";
+import { createOwnBusiness, getOwnPlace, updateOwnBusiness } from "@/lib/places/own";
+import { isOwnPlaceId, OwnBusinessInput } from "@/lib/places/own-shared";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
 import { CATEGORY_IDS, MAX_OWNER_PHOTOS, SiteContentSchema, withExtraEdits, type CategoryId, type SiteContent } from "@/lib/sites/content";
@@ -208,6 +210,8 @@ async function createSite(placeId: string, category: string, language: string): 
     return { ok: false, message: "You have created several websites today. Please try again tomorrow." };
   }
 
+  // Only Google listings here; described businesses come through createOwnSiteAction.
+  if (isOwnPlaceId(placeId)) return { ok: false, message: "Please search again." };
   let place;
   try {
     place = await getPlace(placeId, language);
@@ -222,6 +226,50 @@ async function createSite(placeId: string, category: string, language: string): 
   const id = await insertSite({ userId: user.id, placeId: place.id, category: category as CategoryId, content });
   revalidatePath("/studio");
   redirect(`/studio/sites/${id}`);
+}
+
+/**
+ * "Describe your business": for a business with no Google listing, the
+ * owner types its details and the site is built from them (the AI makes
+ * every picture). Goes to the editor like a Google listing does.
+ */
+export async function createOwnSiteAction(details: unknown, category: string, language: string = "en"): Promise<{ ok: false; message: string; signUp?: true }> {
+  return localized(await createOwnSite(details, category, language));
+}
+
+async function createOwnSite(details: unknown, category: string, language: string): Promise<{ ok: false; message: string; signUp?: true }> {
+  const parsed = OwnBusinessInput.safeParse(details);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the details." };
+  const who = await owner();
+  if (!("user" in who)) return who;
+  const { user } = who;
+  if (!CATEGORY_IDS.includes(category as CategoryId)) return { ok: false, message: "Please choose a type of business." };
+  if (!isLanguage(language)) return { ok: false, message: "Please choose a language." };
+  if (user.isAnonymous && (await sitesCreatedToday(user.id)) >= GUEST_SITE_LIMIT) {
+    return { ok: false, message: GUEST_ONE_SITE, signUp: true };
+  }
+  if ((await sitesCreatedToday(user.id)) >= DAILY_SITE_LIMIT) {
+    return { ok: false, message: "You have created several websites today. Please try again tomorrow." };
+  }
+  const placeId = await createOwnBusiness(user.id, parsed.data);
+  const place = await getOwnPlace(placeId);
+  if (!place) return { ok: false, message: "Something went wrong. Please try again." };
+  const content = await draftContent(place, category as CategoryId, language);
+  const id = await insertSite({ userId: user.id, placeId, category: category as CategoryId, content });
+  revalidatePath("/studio");
+  redirect(`/studio/sites/${id}`);
+}
+
+/** Saves the details of a business the owner described (no Google listing). */
+export async function saveOwnDetailsAction(siteId: string, details: unknown): Promise<{ ok: true } | { ok: false; message: string }> {
+  const user = await requireOwner();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site || !isOwnPlaceId(site.placeId)) return { ok: false, message: "This website could not be found." };
+  const parsed = OwnBusinessInput.safeParse(details);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the details." };
+  if (!(await updateOwnBusiness(user.id, site.placeId, parsed.data))) return { ok: false, message: "This website could not be found." };
+  revalidatePath(`/studio/sites/${site.id}`);
+  return { ok: true };
 }
 
 export type SaveResult = { ok: true; savedAt: string } | { ok: false; message: string };

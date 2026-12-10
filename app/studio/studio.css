@@ -3813,3 +3813,27 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* "Describe your business" (no Google listing) */
+.st-own-form {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+}
+.st-own-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 560px) {
+  .st-own-row {
+    grid-template-columns: 1fr;
+  }
+}
+.st-own-form .ed-label small {
+  font-weight: 400;
+  color: var(--st-ink-3, #666071);
+}
+.st-describe-link {
+  margin-top: 14px;
+}

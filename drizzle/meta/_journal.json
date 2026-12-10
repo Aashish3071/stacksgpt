@@ -85,6 +85,13 @@
       "when": 1796840568803,
       "tag": "0011_guest_users",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796908724531,
+      "tag": "0012_own_business",
+      "breakpoints": true
     }
   ]
 }
