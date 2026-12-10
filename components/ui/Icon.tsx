@@ -10,6 +10,18 @@ const PATHS = {
   download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
   arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,
   arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
+  whatsapp: (
+    <>
+      <path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.6-4A8 8 0 1 1 20 11.5z" />
+      <path d="M9 9.2c.2 1 .7 2 1.5 2.8.8.8 1.8 1.3 2.8 1.5l.9-1.1 1.6.8-.3 1.3c-1.7.3-3.6-.5-5-1.9-1.4-1.4-2.2-3.3-1.9-5l1.3-.3.8 1.6z" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15" rx="2" />
+      <path d="M3.5 10h17M8 3.5V6M16 3.5V6" />
+    </>
+  ),
   monitor: (
     <>
       <rect x="2.5" y="3.5" width="19" height="13" rx="2" />

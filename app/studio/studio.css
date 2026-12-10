@@ -3851,3 +3851,29 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .ed-dir-line { font-size: 14px; color: #48455a; line-height: 1.45 }
 .ed-dir-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
 .ed-dir-buttons span { font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: #eeebfa; color: #41308b }
+
+/* "My business" home */
+.bh { display: grid; gap: 26px }
+.bh-head h1 { margin: 6px 0 8px; font-size: 32px; letter-spacing: -.02em }
+.bh-eyebrow { margin: 0; font-size: 14px }
+.bh-eyebrow a { color: #656274; text-decoration: none }
+.bh-eyebrow a:hover { text-decoration: underline }
+.bh-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; font-size: 14px }
+.bh-sub a { color: #41308b }
+.bh-plan { font-weight: 650; padding: 3px 10px; border-radius: 999px; background: #eeebfa; color: #41308b; text-decoration: none }
+.bh-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px }
+.bh-card { display: grid; align-content: start; gap: 6px; padding: 20px; background: #fff; border: 1px solid #e4e0ee; border-radius: 14px }
+.bh-card.is-alert { border-color: #5740b3; box-shadow: 0 0 0 1px #5740b3 }
+.bh-card.is-locked { background: #faf9fd }
+.bh-card-head { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 650; color: #656274 }
+.bh-value { margin: 2px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: #201e31 }
+.bh-note { margin: 0; font-size: 14px; color: #656274; line-height: 1.45 }
+.bh-action { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-weight: 650; font-size: 14px; color: #41308b; text-decoration: none }
+.bh-action:hover { text-decoration: underline }
+.bh-menu { padding: 18px 20px; background: #faf9fd; border: 1px solid #e4e0ee; border-radius: 14px }
+.bh-menu-title { margin: 0 0 10px; font-size: 14px; font-weight: 650; color: #656274 }
+.bh-menu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px }
+.bh-menu a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid #e4e0ee; color: #201e31; text-decoration: none; font-size: 14px; font-weight: 600 }
+.bh-menu a:hover { border-color: #bdb5d1 }
+.enq-whatsapp { background: #1f9d55 }
+.enq-whatsapp:hover { background: #188346 }

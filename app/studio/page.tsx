@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CodeFrame } from "@/components/site/CodeFrame";
 import { SiteView } from "@/components/site/SiteView";
 import { StudioHeader } from "@/components/studio/StudioHeader";
@@ -69,6 +70,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const activeFilter = filter === "live" || filter === "unpublished" ? filter : "all";
   const user = await requireUser();
   const sites = await listSites(user.id);
+  // One business: the owner's home is that business, not a list of one card.
+  if (sites.length === 1 && activeFilter === "all") redirect(`/studio/sites/${sites[0].id}/home`);
   // Names and photos are read live from Google; they are not stored.
   const places = await Promise.all(sites.map((s) => getPlace(s.placeId, siteLanguage(s.content)).catch(() => null)));
   const liveCount = sites.filter((site) => site.published).length;
@@ -141,7 +144,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             const name = label ?? place?.name ?? t.untitled;
             return (
               <li key={s.id} className="st-site">
-                <Link href={`/studio/sites/${s.id}`} className="st-site-link" aria-label={t.editSite.replace("{name}", name)} />
+                <Link href={`/studio/sites/${s.id}/home`} className="st-site-link" aria-label={t.editSite.replace("{name}", name)} />
                 <SiteMenu
                   siteId={s.id}
                   name={name}
