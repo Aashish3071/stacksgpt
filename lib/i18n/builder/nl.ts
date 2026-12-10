@@ -251,6 +251,7 @@ export const builderNl: Builder = {
     Language: "taal",
   },
   manual: {
+    editDetails: "Gegevens bewerken",
     lookAndFeel: "Uiterlijk",
     businessType: "Type bedrijf",
     websiteLanguage: "Taal van de website",

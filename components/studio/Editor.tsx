@@ -447,6 +447,7 @@ export function Editor(props: Props) {
               update={update}
               changeCategory={changeCategory}
               onClose={() => setSettingsOpen(false)}
+              ownDetails={place.id.startsWith("own_")}
             />
           )}
           <div className="ed-tab-chat">

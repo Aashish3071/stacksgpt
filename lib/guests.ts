@@ -68,6 +68,8 @@ export async function claimGuestSites(guestId: string, userId: string): Promise<
     .set({ userId, updatedAt: new Date() })
     .where(eq(schema.site.userId, guestId))
     .returning({ id: schema.site.id, content: schema.site.content });
+  const { moveOwnBusinesses } = await import("@/lib/places/own");
+  await moveOwnBusinesses(guestId, userId);
   await resumeBuilds(userId, moved).catch((error) => console.error("Resuming a claimed build failed:", error));
   return moved.length;
 }

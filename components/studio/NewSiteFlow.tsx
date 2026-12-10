@@ -4,8 +4,9 @@
 import { track } from "@/lib/track";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
-import { choosePlaceAction, createSiteAction, lookupAction, type FoundPlace, type LookupResult } from "@/app/studio/actions";
+import { choosePlaceAction, createOwnSiteAction, createSiteAction, lookupAction, type FoundPlace, type LookupResult } from "@/app/studio/actions";
 import { Icon } from "@/components/ui/Icon";
+import { OwnBusinessForm, readOwnForm } from "./OwnBusinessForm";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { groupedCategories } from "@/lib/sites/categories";
 import { CATEGORY_IDS, type CategoryId } from "@/lib/sites/content";
@@ -21,12 +22,16 @@ type Step =
   | { name: "input" }
   | { name: "choose"; candidates: PlaceCandidate[] }
   | { name: "confirm"; place: FoundPlace }
-  | { name: "building"; place: FoundPlace; category: CategoryId };
+  | { name: "building"; place: FoundPlace; category: CategoryId }
+  /** No Google listing: the owner describes the business. */
+  | { name: "describe" }
+  | { name: "buildingOwn"; name_: string };
 
 export function NewSiteFlow({
   demo,
   guest = false,
   initialQuery = "",
+  startDescribing = false,
   locale = "en",
   t = en.newSite,
   categories = en.categories,
@@ -36,13 +41,15 @@ export function NewSiteFlow({
   /** A visitor without an account: they build as a guest and save the site by signing up. */
   guest?: boolean;
   initialQuery?: string;
+  /** Open straight on "Describe your business" (from the landing page's link). */
+  startDescribing?: boolean;
   /** The language the owner is using StacksGPT in; their new website starts in it. */
   locale?: UiLocale;
   t?: Messages["newSite"];
   categories?: Messages["categories"];
   groups?: Messages["categoryGroups"];
 }) {
-  const [step, setStep] = useState<Step>({ name: "input" });
+  const [step, setStep] = useState<Step>(startDescribing ? { name: "describe" } : { name: "input" });
   const [error, setError] = useState<string | null>(null);
   // The server asks this visitor to create an account first (guest limits).
   const [signUp, setSignUp] = useState(false);
@@ -120,6 +127,27 @@ export function NewSiteFlow({
     });
   }
 
+  function onDescribe(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!category) {
+      setError(t.chooseType);
+      return;
+    }
+    const details = readOwnForm(e.currentTarget);
+    const chosen = category;
+    setError(null);
+    setStep({ name: "buildingOwn", name_: details.name });
+    startTransition(async () => {
+      // Redirects to the editor on success.
+      const result = await createOwnSiteAction(details, chosen, language);
+      if (result && !result.ok) {
+        setError(result.message);
+        setSignUp(Boolean(result.signUp));
+        setStep({ name: "describe" });
+      }
+    });
+  }
+
   function onCreate(place: FoundPlace) {
     if (!category) {
       setError(t.chooseType);
@@ -131,9 +159,9 @@ export function NewSiteFlow({
   return (
     <div className="st-flow">
       <ol className="st-progress" aria-label={t.progress}>
-        <li className={step.name === "input" || step.name === "choose" ? "is-current" : "is-done"}>{t.stepFind}</li>
-        <li className={step.name === "confirm" ? "is-current" : step.name === "building" ? "is-done" : ""}>{t.stepConfirm}</li>
-        <li className={step.name === "building" ? "is-current" : ""}>{t.stepBuild}</li>
+        <li className={step.name === "input" || step.name === "choose" || step.name === "describe" ? "is-current" : "is-done"}>{t.stepFind}</li>
+        <li className={step.name === "confirm" ? "is-current" : step.name === "building" || step.name === "buildingOwn" ? "is-done" : ""}>{t.stepConfirm}</li>
+        <li className={step.name === "building" || step.name === "buildingOwn" ? "is-current" : ""}>{t.stepBuild}</li>
       </ol>
 
       {demo && (
@@ -192,6 +220,13 @@ export function NewSiteFlow({
               </li>
             </ol>
           )}
+
+          <p className="st-describe-link">
+            {t.noGoogle}{" "}
+            <button type="button" className="st-link-btn" onClick={() => { setError(null); setStep({ name: "describe" }); }}>
+              {t.describeLink}
+            </button>
+          </p>
 
           {step.name === "choose" && (
             <div className="st-candidates">
@@ -289,6 +324,69 @@ export function NewSiteFlow({
             </button>
             <p className="st-hint">{t.reviewHint}</p>
           </div>
+        </section>
+      )}
+
+      {step.name === "describe" && (
+        <section className="st-card st-flow-card">
+          <h1>{t.describeTitle}</h1>
+          <p className="st-lead">{t.describeLead}</p>
+          <OwnBusinessForm t={t} locale={locale} onSubmit={onDescribe}>
+            <div className="ed-field st-cat-field">
+              <label className="ed-label" htmlFor="own-type">
+                {t.typeLabel}
+              </label>
+              <select
+                id="own-type"
+                value={category ?? ""}
+                onChange={(e) => setCategory(CATEGORY_IDS.includes(e.target.value as CategoryId) ? (e.target.value as CategoryId) : null)}
+              >
+                <option value="" disabled>
+                  {t.typeChoose}
+                </option>
+                {groupedCategories().map(({ group, items }) => (
+                  <optgroup key={group} label={groups[group]}>
+                    {items.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {categories[c.id].label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+            <div className="ed-field st-cat-field">
+              <label className="ed-label" htmlFor="own-language">
+                {t.languageLabel}
+              </label>
+              <select id="own-language" value={language} onChange={(e) => isLanguage(e.target.value) && setLanguage(e.target.value)}>
+                {LANGUAGE_IDS.map((id) => (
+                  <option key={id} value={id}>
+                    {LANGUAGES[id].native}
+                    {id !== "en" ? ` (${LANGUAGES[id].english})` : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="st-flow-actions">
+              <button type="submit" className="st-btn st-btn-lg" disabled={pending}>
+                {t.create}
+                <Icon name="arrowRight" size={16} />
+              </button>
+              <p className="st-hint">{t.describeHint}</p>
+            </div>
+          </OwnBusinessForm>
+          <button type="button" className="st-link-btn" onClick={() => { setError(null); setStep({ name: "input" }); }}>
+            {t.describeBack}
+          </button>
+        </section>
+      )}
+
+      {step.name === "buildingOwn" && (
+        <section className="st-card st-flow-card st-building" aria-live="polite">
+          <span className="st-spinner" aria-hidden />
+          <h1>{t.buildingTitle}</h1>
+          <p className="st-lead">{fill(t.buildingLeadOwn, { name: step.name_ })}</p>
         </section>
       )}
 

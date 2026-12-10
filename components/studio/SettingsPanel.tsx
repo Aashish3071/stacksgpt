@@ -23,9 +23,11 @@ type Props = {
   update: (fn: (draft: SiteContent) => void) => void;
   changeCategory: (id: CategoryId) => void;
   onClose: () => void;
+  /** Set for a business with no Google listing: its details are edited on their own page. */
+  ownDetails?: boolean;
 };
 
-export function SettingsPanel({ siteId, siteName, addressLabel, content, category, update, changeCategory, onClose }: Props) {
+export function SettingsPanel({ siteId, siteName, addressLabel, content, category, update, changeCategory, onClose, ownDetails = false }: Props) {
   const { t: all, base } = useI18n();
   const t = all.manual;
   const [deleting, setDeleting] = useState(false);
@@ -37,6 +39,13 @@ export function SettingsPanel({ siteId, siteName, addressLabel, content, categor
           <Icon name="close" size={16} />
         </button>
       </div>
+      {ownDetails && (
+        <p className="ed-field">
+          <a className="st-btn st-btn-sm st-btn-ghost" href={`/studio/sites/${siteId}/details`}>
+            {t.editDetails}
+          </a>
+        </p>
+      )}
       <label className="ed-field">
         <span className="ed-label">{t.businessType}</span>
         <select value={category} onChange={(e) => changeCategory(e.target.value as CategoryId)}>

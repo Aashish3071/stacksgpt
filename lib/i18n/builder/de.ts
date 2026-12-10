@@ -251,6 +251,7 @@ export const builderDe: Builder = {
     Language: "Sprache",
   },
   manual: {
+    editDetails: "Angaben bearbeiten",
     lookAndFeel: "Aussehen",
     businessType: "Art des Unternehmens",
     websiteLanguage: "Sprache der Website",

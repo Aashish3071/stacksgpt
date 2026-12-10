@@ -65,6 +65,8 @@ async function update(id: string, values: Partial<ClaimRow>): Promise<void> {
 
 /** True once this account has proved it runs the business on this listing. */
 export async function isListingVerified(userId: string, placeId: string): Promise<boolean> {
+  // A business the owner described has no Google listing to take over.
+  if (placeId.startsWith("own_")) return true;
   const [row] = await getDb()
     .select({ id: schema.listingClaim.id })
     .from(schema.listingClaim)

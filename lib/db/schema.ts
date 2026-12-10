@@ -113,6 +113,35 @@ export const site = pgTable(
 
 export type SiteRow = typeof site.$inferSelect;
 
+/**
+ * A business the owner described themselves because it has no Google
+ * listing ("Describe your business"). Sites point at it with
+ * place_id = its id ("own_…"), and lib/places/own.ts turns it into the same
+ * Place shape a Google listing has. This is the owner's own text, not
+ * Google content.
+ */
+export const ownBusiness = pgTable(
+  "own_business",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    name: text("name").notNull(),
+    typeLabel: text("type_label"),
+    address: text("address"),
+    city: text("city"),
+    /** ISO 3166-1 alpha-2, lower case: "in". */
+    country: text("country"),
+    phone: text("phone"),
+    website: text("website"),
+    summary: text("summary"),
+    /** Opening hours as the owner typed them, one line per day or range. */
+    hours: jsonb("hours"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("own_business_user_idx").on(t.userId)],
+);
+
 /** The chat with the AI editor, one row per message. */
 export const siteMessage = pgTable(
   "site_message",

@@ -12,8 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.newSite.metaTitle };
 }
 
-export default async function NewSitePage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
-  const q = (await searchParams).q;
+export default async function NewSitePage({ searchParams }: { searchParams: Promise<{ q?: string | string[]; describe?: string }> }) {
+  const query = await searchParams;
+  const q = query.q;
   const initialQuery = (Array.isArray(q) ? q[0] : q)?.slice(0, 2000) ?? "";
   // Visitors can build a site before signing up: the first lookup makes them a guest (lib/guests.ts).
   const session = await getSessionUser();
@@ -27,6 +28,7 @@ export default async function NewSitePage({ searchParams }: { searchParams: Prom
           demo={placesDemoMode}
           guest={!user}
           initialQuery={initialQuery}
+          startDescribing={query.describe === "1" && !initialQuery}
           locale={locale}
           t={t.newSite}
           categories={t.categories}
