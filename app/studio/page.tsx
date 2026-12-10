@@ -73,7 +73,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // One business: the owner's home is that business, not a list of one card.
   if (sites.length === 1 && activeFilter === "all") redirect(`/studio/sites/${sites[0].id}/home`);
   // Names and photos are read live from Google; they are not stored.
-  const places = await Promise.all(sites.map((s) => getPlace(s.placeId, siteLanguage(s.content)).catch(() => null)));
+  // A slow Google answer must not hold the whole dashboard (or the page a deleted site redirects to): after 4 seconds that card shows without it.
+  const places = await Promise.all(
+    sites.map((s) =>
+      Promise.race([
+        getPlace(s.placeId, siteLanguage(s.content)).catch(() => null),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 4_000)),
+      ]),
+    ),
+  );
   const liveCount = sites.filter((site) => site.published).length;
   const [stats, unread, edits] = await Promise.all([
     // Visitor stats are a Starter and Pro feature.

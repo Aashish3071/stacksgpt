@@ -332,12 +332,15 @@ export async function deleteCheckAction(id: string): Promise<DeleteCheck> {
 
 /** Deletes the site after checking again that nobody will be charged for it. Redirects to the dashboard. */
 export async function deleteSiteAction(id: string): Promise<DeleteCheck> {
+  const started = Date.now();
   const user = await requireUser();
   const check = await deleteCheck(user.id, id);
   if (!check.ok) return check;
-  // Release the owner's own domain so it can be used elsewhere.
-  for (const domain of await domainsOf(user.id, id)) await removeDomain(domain).catch(() => {});
+  const checked = Date.now() - started;
+  // Release the owner's own domain so it can be used elsewhere (a site with none, such as an unpublished one, skips this).
+  await Promise.all((await domainsOf(user.id, id)).map((domain) => removeDomain(domain).catch(() => {})));
   await deleteSite(user.id, id);
+  console.log(`deleteSite: check ${checked}ms, total ${Date.now() - started}ms`);
   revalidatePath("/studio");
   redirect("/studio");
 }
