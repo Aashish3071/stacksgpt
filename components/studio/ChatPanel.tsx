@@ -2,7 +2,7 @@
 
 import { upload, uploadPresigned } from "@vercel/blob/client";
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
-import { buildStatusAction, chatAction, recoverAction, startBuildAction, undoChatAction, type BuildState, type ChatActionResult } from "@/app/studio/actions";
+import { buildStatusAction, chatAction, previewVersionAction, recoverAction, restoreVersionAction, startBuildAction, undoChatAction, type BuildState, type ChatActionResult } from "@/app/studio/actions";
 import { LogoMark } from "@/components/marketing/Illustrations";
 import { Icon } from "@/components/ui/Icon";
 import { type PageId, type SiteContent } from "@/lib/sites/content";
@@ -13,7 +13,8 @@ import { useI18n } from "./I18n";
 
 /**
  * The chat tab: the owner says what to change in their own words and the
- * AI edits the site. Each change can be undone from the message that made it.
+ * AI edits the site. The newest change can be undone from its message, and
+ * any earlier version can be previewed and restored (free, and undoable).
  */
 
 type Props = {
@@ -23,6 +24,8 @@ type Props = {
   /** Saves any hand edits first, so the AI works on the latest version. */
   beforeSend: () => Promise<boolean>;
   onContent: (content: SiteContent) => void;
+  /** Shows an earlier version in the preview without saving it; null shows the saved site again. */
+  onPreview?: (content: SiteContent | null) => void;
   onWorking: (working: boolean) => void;
   /** A comment left on a part of the preview, sent as soon as it arrives. */
   queued?: QueuedComment | null;
@@ -54,7 +57,7 @@ function Avatar() {
   );
 }
 
-export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onWorking, queued, build, uploads = false, presigned = false, page = "home" }: Props) {
+export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onPreview, onWorking, queued, build, uploads = false, presigned = false, page = "home" }: Props) {
   const [messages, setMessages] = useState<MessageRecord[]>(initialMessages);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<string | null>(null);
@@ -66,7 +69,9 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const nextKey = useRef(0);
-  const working = pending !== null;
+  const [previewing, setPreviewing] = useState<string | null>(null);
+  const [loadingPreview, setLoadingPreview] = useState<string | null>(null);
+  const working = pending !== null || previewing !== null || loadingPreview !== null;
   const uploading = files.some((f) => !f.url);
   const { t: all, msg } = useI18n();
   const t = all.chat;
@@ -149,8 +154,37 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages, pending]);
 
-  // The newest AI change is the one that can be undone.
+  // The newest AI change is the one that can be undone; earlier ones can be restored.
   const undoId = [...messages].reverse().find((m) => m.role === "assistant" && m.canUndo)?.id;
+
+  async function preview(id: string) {
+    setError(null);
+    setLoadingPreview(id);
+    try {
+      const result = await previewVersionAction(siteId, id);
+      if (!result.ok) {
+        setError(msg(result.message));
+        return;
+      }
+      setPreviewing(id);
+      onPreview?.(result.content);
+    } catch {
+      setError(t.failed);
+    } finally {
+      setLoadingPreview(null);
+    }
+  }
+
+  function closePreview() {
+    setPreviewing(null);
+    onPreview?.(null);
+  }
+
+  async function restore(id: string) {
+    setPreviewing(null);
+    onPreview?.(null);
+    await run(null, () => restoreVersionAction(siteId, id), t.restoring);
+  }
 
   // Message ids the editor already shows, to spot a reply that arrived while the connection was down.
   const knownIds = useRef<string[]>([]);
@@ -404,7 +438,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
                     <span className="chat-change-text">
                       <b>{t.updated}</b> {m.changed.map((part) => all.parts[part] ?? part.toLowerCase()).join(", ")}
                     </span>
-                    {m.id === undoId && (
+                    {m.id === undoId ? (
                       <button
                         type="button"
                         className="chat-undo"
@@ -414,7 +448,31 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
                         <Icon name="undo" size={14} />
                         {t.undo}
                       </button>
-                    )}
+                    ) : m.canUndo && onPreview ? (
+                      <button
+                        type="button"
+                        className="chat-undo"
+                        disabled={working}
+                        aria-busy={loadingPreview === m.id}
+                        onClick={() => void preview(m.id)}
+                      >
+                        <Icon name="undo" size={14} />
+                        {t.restore}
+                      </button>
+                    ) : null}
+                  </div>
+                )}
+                {previewing === m.id && (
+                  <div className="chat-version" role="status">
+                    <p>{t.previewing}</p>
+                    <div>
+                      <button type="button" className="st-btn st-btn-sm" onClick={() => void restore(m.id)}>
+                        {t.restoreThis}
+                      </button>
+                      <button type="button" className="st-btn st-btn-sm st-btn-ghost" onClick={closePreview}>
+                        {t.backToCurrent}
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

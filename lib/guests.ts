@@ -17,8 +17,8 @@ import { env } from "@/lib/env";
 export const GUEST_DAYS = 7;
 /** Sites one guest can build. */
 export const GUEST_SITE_LIMIT = 1;
-/** AI requests (chat messages, redesigns) a guest can make before saving. */
-export const GUEST_CHAT_LIMIT = 3;
+/** AI credits (chat messages, redesigns) a guest can use before saving; the first build is free on top. */
+export const GUEST_CHAT_LIMIT = 5;
 /** Guest accounts one IP address can start a day. */
 export const GUEST_PER_IP_DAILY = 4;
 
@@ -68,6 +68,8 @@ export async function claimGuestSites(guestId: string, userId: string): Promise<
     .set({ userId, updatedAt: new Date() })
     .where(eq(schema.site.userId, guestId))
     .returning({ id: schema.site.id, content: schema.site.content });
+  const { moveOwnBusinesses } = await import("@/lib/places/own");
+  await moveOwnBusinesses(guestId, userId);
   await resumeBuilds(userId, moved).catch((error) => console.error("Resuming a claimed build failed:", error));
   return moved.length;
 }

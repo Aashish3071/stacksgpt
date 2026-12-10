@@ -16,6 +16,8 @@ export function whatsappNumber(raw: string, listingPhone?: string): string | und
 
 export function directionsUrl(place: Place): string {
   if (place.demo) return "https://www.google.com/maps";
+  // A described business has no Google place id: search its name and address.
+  if (place.id.startsWith("own_")) return `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: [place.name, place.address].filter(Boolean).join(", ") })}`;
   const params = new URLSearchParams({ api: "1", query: place.name, query_place_id: place.id });
   return `https://www.google.com/maps/search/?${params}`;
 }

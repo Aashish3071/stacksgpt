@@ -3795,3 +3795,45 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .ed-guest .ed-guest-title { margin-bottom: 4px; font-weight: 700; font-size: 15px; color: #fff; }
 .ed-guest .st-btn { background: #fff; color: var(--st-accent); border-color: #fff; }
 .ed-guest .st-btn:hover { background: #f1eff7; }
+
+/* Previewing an earlier version from the chat */
+.chat-version {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  background: var(--st-panel);
+}
+.chat-version p {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.chat-version div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* "Describe your business" (no Google listing) */
+.st-own-form {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+}
+.st-own-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 560px) {
+  .st-own-row {
+    grid-template-columns: 1fr;
+  }
+}
+.st-own-form .ed-label small {
+  font-weight: 400;
+  color: var(--st-ink-3, #666071);
+}
+.st-describe-link {
+  margin-top: 14px;
+}

@@ -4,7 +4,7 @@ import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
 import "./globals.css";
 import { headers } from "next/headers";
 import { LOCALE_HEADER, isUiLocale } from "@/lib/i18n/locales";
-import { GoogleTagManager } from "@/components/GoogleTagManager";
+import { GoogleTagManagerBody, GoogleTagManagerHead } from "@/components/GoogleTagManager";
 import { SEO_DESCRIPTION, SEO_TITLE, SITE_NAME, siteUrl } from "./site";
 
 export const metadata: Metadata = {
@@ -48,10 +48,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = (await headers()).get(LOCALE_HEADER);
   return (
     <html lang={isUiLocale(locale) ? locale : "en"}>
+      {/* Tag Manager only on our own pages: middleware sets the locale header on them, not on published customer sites. */}
+      <head>{locale !== null && <GoogleTagManagerHead />}</head>
       <body>
+        {locale !== null && <GoogleTagManagerBody />}
         {children}
-        {/* Only our own pages: middleware sets the locale header on them, not on published customer sites. */}
-        {locale !== null && <GoogleTagManager />}
       </body>
     </html>
   );

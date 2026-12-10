@@ -274,6 +274,8 @@ export type CodeInput = {
   photoKinds?: (PhotoKind | null)[] | null;
   /** A FreeModel model id to use instead of the default (the model lab). */
   model?: string;
+  /** Use the premium model (paid plans), when it is set up. */
+  premium?: boolean;
   /** When the request must be done by (ms since 1970), if earlier than the usual budget allows. */
   deadline?: number;
 };
@@ -383,10 +385,11 @@ async function ask(
   model?: string,
   until?: number,
   cssOptional = false,
+  premium = false,
 ): Promise<{ ok: true; parsed: CodeReply } | { ok: false; reason: string }> {
   const started = Date.now();
   const deadline = Math.min(started + BUDGET_MS, until ?? Infinity);
-  const first = await completeText(messages, { maxTokens: MAX_TOKENS, temperature: 0.7, deadline, images, model });
+  const first = await completeText(messages, { maxTokens: MAX_TOKENS, temperature: 0.7, deadline, images, model, premium });
   if (!first.ok) return first;
   let text = first.text;
   let parsed = parseCodeReply(text, cssOptional);
@@ -394,7 +397,7 @@ async function ask(
     console.error(`AI page reply was not in the expected format (${text.length} chars): ${text.slice(0, 200)}`);
     const again = await completeText(
       [...messages, { role: "assistant", content: text }, { role: "user", content: "That reply was not in the required format. Send it again in exactly the OUTPUT FORMAT, with the ===CSS=== and ===HTML=== parts complete." }],
-      { maxTokens: MAX_TOKENS, temperature: 0.5, deadline, model },
+      { maxTokens: MAX_TOKENS, temperature: 0.5, deadline, model, premium },
     );
     if (!again.ok) return { ok: false, reason: `the AI's reply was not in the expected format, and then ${again.reason}` };
     text = again.text;
@@ -422,7 +425,7 @@ export async function buildPage(input: CodeInput): Promise<CodeOutcome> {
     { role: "system", content: KIT_SYSTEM },
     { role: "user", content: `${factSheet(input)}\n\n${request}${extras(input)}` },
   ];
-  const result = await ask(messages, input.newPhotos ?? [], "", [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline);
+  const result = await ask(messages, input.newPhotos ?? [], "", [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline, false, input.premium);
   if (!result.ok) return { ok: false, reply: failed(result.reason) };
   return { ok: true, reply: result.parsed.reply || "Your website is ready.", code: { ...result.parsed.code, kit: 1 } };
 }
@@ -455,7 +458,7 @@ export async function buildSubpage(input: CodeInput & { page: PageId }): Promise
       content: `${factSheet(input)}\n\nThe site so far: its stylesheet and home page.\n${pageBlock(current, current.html)}\n\nNow build the ${name} page. ${PAGE_BRIEFS[input.page]} Use the same fonts, colours, spacing and components as the home page, so it is clearly the same site; give it its own h1 and a layout that suits what it says, not a copy of the home page. Keep it focused: about five to seven sections, so it is written in time.\n\nIn the ===CSS=== part send only the new rules this page needs, with new class names (start them with ${input.page}-) so the home page does not change; leave it empty if the existing rules are enough. In ===FONTS=== repeat the same fonts. In ===HTML=== send only the <main> element of the ${name} page: leave out everything outside it (top bar, header, footer, floating buttons), which is copied from the home page automatically.${input.message?.trim() ? `\n\nWhat I asked for on this page: ${input.message.trim()}` : ""}${extras(input)}`,
     },
   ];
-  const result = await ask(messages, input.newPhotos ?? [], current.html, [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline, true);
+  const result = await ask(messages, input.newPhotos ?? [], current.html, [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline, true, input.premium);
   if (!result.ok) return { ok: false, reply: `Sorry, I could not build the ${name} page this time: ${result.reason}. Please try again in a moment.` };
   const added = result.parsed.code.css;
   const css = added && current.css.length + added.length + 1 <= MAX_CODE_CSS ? `${current.css}\n${added}` : current.css;
@@ -489,7 +492,7 @@ export async function editPage(input: CodeInput & { page?: PageKey }): Promise<C
       content: `The current page.\n${pageBlock(current, html)}${shared}\n\nMy request: ${input.message ?? ""}${focus}${extras(input)}\n\nKeep everything I did not ask to change exactly as it is, and send the complete updated page in the OUTPUT FORMAT.`,
     },
   ];
-  const result = await ask(messages, input.newPhotos ?? [], html, [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline);
+  const result = await ask(messages, input.newPhotos ?? [], html, [...input.ownerTexts, ...briefTexts(input.content.brief)], input.model, input.deadline, false, input.premium);
   if (!result.ok) return { ok: false, reply: `Sorry, I could not make that change: ${result.reason}. Please try again.` };
   const { css, fonts } = result.parsed.code;
   const code = syncChrome(withPage({ ...current, css, fonts }, page, result.parsed.code.html), page);

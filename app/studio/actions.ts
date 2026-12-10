@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { ownerOrNewGuest, requireOwner, requireUser, type CurrentUser } from "@/lib/auth";
 import { GUEST_CHAT_LIMIT, GUEST_SITE_LIMIT } from "@/lib/guests";
+import { FREE_WEEKLY_CREDITS, type CreditPeriod, type Plan } from "@/lib/plans";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, aiImagesEnabled, listingVerificationRequired, placesDemoMode } from "@/lib/env";
@@ -13,9 +14,11 @@ import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
 import { isAddressOnly } from "@/lib/places/kind";
 import { resolveInput } from "@/lib/places/resolve";
+import { createOwnBusiness, getOwnPlace, updateOwnBusiness } from "@/lib/places/own";
+import { isOwnPlaceId, OwnBusinessInput } from "@/lib/places/own-shared";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
-import { CATEGORY_IDS, extraEdits, MAX_OWNER_PHOTOS, SiteContentSchema, withExtraEdits, type CategoryId, type SiteContent } from "@/lib/sites/content";
+import { CATEGORY_IDS, MAX_OWNER_PHOTOS, SiteContentSchema, withExtraEdits, type CategoryId, type SiteContent } from "@/lib/sites/content";
 import { removeDomain } from "@/lib/domains/vercel";
 import { paddle } from "@/lib/billing/config";
 import { subscriptionRenews } from "@/lib/billing/events";
@@ -38,11 +41,12 @@ import { buildHome, buildOnePage, DAILY_CHAT_LIMIT, prepareImages, type ChatActi
 import {
   addMessages,
   chatMessagesToday,
-  editsThisMonth,
+  creditsUsed,
   deleteSite,
   domainsOf,
   renameSite,
   getMessageSnapshot,
+  getVersionAfter,
   getOwnedSite,
   insertSite,
   listMessages,
@@ -78,7 +82,15 @@ export type LookupResult =
 const GUEST_LIMIT = "You have tried a few websites today. Create a free account to build yours.";
 const GUEST_BUSY = "Lots of people are trying StacksGPT right now. Create a free account to build your website.";
 const GUEST_ONE_SITE = "Save your first website to build another one. It is free.";
-const GUEST_CHAT = "That was the last AI edit in your free preview. Save your site to keep editing. It is free.";
+const GUEST_CHAT = "You have used the free credits in your preview. Save your website to get 10 more credits. It is free.";
+
+/** What to tell an owner whose AI credits for this period are used up. */
+function outOfCredits(plan: Plan, period: CreditPeriod): string {
+  const when = period.resets.toISOString().slice(0, 10);
+  return plan.id === "free"
+    ? `You have used this week's ${period.limit} free AI credits. You get ${FREE_WEEKLY_CREDITS} more on ${when}, or upgrade your plan at stacksgpt.com/pricing for 30 a month.`
+    : `You have used this month's ${period.limit} AI credits on the ${plan.name} plan. They refill on ${when}, or see the plans at stacksgpt.com/pricing for more.`;
+}
 
 /**
  * Visitors start without an account: the first lookup makes them a guest
@@ -198,6 +210,8 @@ async function createSite(placeId: string, category: string, language: string): 
     return { ok: false, message: "You have created several websites today. Please try again tomorrow." };
   }
 
+  // Only Google listings here; described businesses come through createOwnSiteAction.
+  if (isOwnPlaceId(placeId)) return { ok: false, message: "Please search again." };
   let place;
   try {
     place = await getPlace(placeId, language);
@@ -212,6 +226,50 @@ async function createSite(placeId: string, category: string, language: string): 
   const id = await insertSite({ userId: user.id, placeId: place.id, category: category as CategoryId, content });
   revalidatePath("/studio");
   redirect(`/studio/sites/${id}`);
+}
+
+/**
+ * "Describe your business": for a business with no Google listing, the
+ * owner types its details and the site is built from them (the AI makes
+ * every picture). Goes to the editor like a Google listing does.
+ */
+export async function createOwnSiteAction(details: unknown, category: string, language: string = "en"): Promise<{ ok: false; message: string; signUp?: true }> {
+  return localized(await createOwnSite(details, category, language));
+}
+
+async function createOwnSite(details: unknown, category: string, language: string): Promise<{ ok: false; message: string; signUp?: true }> {
+  const parsed = OwnBusinessInput.safeParse(details);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the details." };
+  const who = await owner();
+  if (!("user" in who)) return who;
+  const { user } = who;
+  if (!CATEGORY_IDS.includes(category as CategoryId)) return { ok: false, message: "Please choose a type of business." };
+  if (!isLanguage(language)) return { ok: false, message: "Please choose a language." };
+  if (user.isAnonymous && (await sitesCreatedToday(user.id)) >= GUEST_SITE_LIMIT) {
+    return { ok: false, message: GUEST_ONE_SITE, signUp: true };
+  }
+  if ((await sitesCreatedToday(user.id)) >= DAILY_SITE_LIMIT) {
+    return { ok: false, message: "You have created several websites today. Please try again tomorrow." };
+  }
+  const placeId = await createOwnBusiness(user.id, parsed.data);
+  const place = await getOwnPlace(placeId);
+  if (!place) return { ok: false, message: "Something went wrong. Please try again." };
+  const content = await draftContent(place, category as CategoryId, language);
+  const id = await insertSite({ userId: user.id, placeId, category: category as CategoryId, content });
+  revalidatePath("/studio");
+  redirect(`/studio/sites/${id}`);
+}
+
+/** Saves the details of a business the owner described (no Google listing). */
+export async function saveOwnDetailsAction(siteId: string, details: unknown): Promise<{ ok: true } | { ok: false; message: string }> {
+  const user = await requireOwner();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site || !isOwnPlaceId(site.placeId)) return { ok: false, message: "This website could not be found." };
+  const parsed = OwnBusinessInput.safeParse(details);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the details." };
+  if (!(await updateOwnBusiness(user.id, site.placeId, parsed.data))) return { ok: false, message: "This website could not be found." };
+  revalidatePath(`/studio/sites/${site.id}`);
+  return { ok: true };
 }
 
 export type SaveResult = { ok: true; savedAt: string } | { ok: false; message: string };
@@ -433,13 +491,8 @@ async function chatInner(siteId: string, message: string, target?: string, files
   if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
     return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
   }
-  const editsUsed = (await editsThisMonth(site.id)) + extraEdits(site.content);
-  if (editsUsed >= site.plan.editsPerMonth) {
-    return {
-      ok: false,
-      message: `You have used this month's ${site.plan.editsPerMonth} AI edits on the ${site.plan.name} plan. They reset on the 1st, or see the plans at stacksgpt.com/pricing for more.`,
-    };
-  }
+  const { used: editsUsed, period } = await creditsUsed(site);
+  if (editsUsed >= period.limit) return { ok: false, message: outOfCredits(site.plan, period) };
 
   let place;
   try {
@@ -461,7 +514,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
   // in a background job (one page after another), so nothing asked is dropped.
   const asked = site.content.code && typed && !isRunning(site.content.job) ? await splitRequest(typed, current) : { here: typed, others: [] };
   // Each page a message changes uses one edit; this message is one. Pages past the plan's edits are left out.
-  const freeEdits = Math.max(0, site.plan.editsPerMonth - editsUsed - 1);
+  const freeEdits = Math.max(0, period.limit - editsUsed - 1);
   const pagesOnly = asked.others.length > 0 && !asked.here.trim() && images.length === 0;
   const fits = Math.min(asked.others.length, freeEdits + (pagesOnly ? 1 : 0));
   const split = { here: asked.here, others: asked.others.slice(0, fits) };
@@ -517,6 +570,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
     const coded = onlyOthers
       ? null
       : await editPage({
+      premium: site.plan.premiumModel,
       place,
       category: site.category,
       content: withPhotos,
@@ -533,15 +587,15 @@ async function chatInner(siteId: string, message: string, target?: string, files
     });
     const changedPage = coded?.ok ? { ...withPhotos, code: coded.code } : fresh.length ? withPhotos : null;
     // The job is saved with this page's change and started after it, so the two never overwrite each other.
-    const next = job ? { ...withExtraEdits(changedPage ?? site.content, charged), job } : changedPage;
+    const next = job ? { ...withExtraEdits(changedPage ?? site.content, charged, period.key), job } : changedPage;
     if (next) await updateSiteContent(user.id, site.id, next);
     const queued = job ? await dispatch({ userId: user.id, siteId: site.id, jobId: job.id, index: 0, attempt: 0 }) : false;
     const pagesWord = `the ${otherNames} page${split.others.length > 1 ? "s" : ""}`;
     const later = !job ? "" : queued ? `Next I am working on ${pagesWord}; you will see ${split.others.length > 1 ? "each one" : "it"} here when ready.` : `I could not start on ${pagesWord}. Please ask for ${split.others.length > 1 ? "them" : "it"} again in a moment.`;
     // Page edits for pages that could not be started are not used.
-    if (job && !queued) await updateSiteContent(user.id, site.id, { ...withExtraEdits(next ?? site.content, -charged), job: { ...job, done: true } });
+    if (job && !queued) await updateSiteContent(user.id, site.id, { ...withExtraEdits(next ?? site.content, -charged, period.key), job: { ...job, done: true } });
     const limitNote = overLimit.length
-      ? `I did not change the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""}: each page a message changes uses one AI edit, and this month's ${site.plan.editsPerMonth} edits on the ${site.plan.name} plan are used up. They reset on the 1st, or see the plans at stacksgpt.com/pricing for more.`
+      ? `I did not change the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""}: each page a message changes uses one AI credit. ${outOfCredits(site.plan, period)}`
       : "";
     const reply = [coded?.reply, later, limitNote].filter(Boolean).join("\n\n");
     const names = attached.map((a) => a.name).join(", ");
@@ -600,6 +654,40 @@ export async function undoChatAction(siteId: string, messageId: string): Promise
     {
       role: "assistant",
       text: "Done. I have put your website back to how it was before that change.",
+      changed: changedParts(site.content, restored),
+      contentBefore: site.content,
+    },
+  ]);
+  return { ok: true, messages, content: restored };
+}
+
+/** An earlier version of the site (right after that AI change), to preview before restoring it. */
+export async function previewVersionAction(siteId: string, messageId: string): Promise<{ ok: true; content: SiteContent } | { ok: false; message: string }> {
+  const user = await requireOwner();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "This website could not be found." };
+  const version = await getVersionAfter(site.id, String(messageId));
+  if (!version) return { ok: false, message: "That version can no longer be restored." };
+  return { ok: true, content: { ...version, job: site.content.job, pageEdits: site.content.pageEdits, label: site.content.label } };
+}
+
+/**
+ * Puts the whole site back to how it was right after an earlier AI change.
+ * Free (no AI edit used), and the restore itself can be undone.
+ */
+export async function restoreVersionAction(siteId: string, messageId: string): Promise<ChatActionResult> {
+  const user = await requireOwner();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "This website could not be found." };
+  const version = await getVersionAfter(site.id, String(messageId));
+  if (!version) return { ok: false, message: "That version can no longer be restored." };
+  // The build's progress, edit count and Studio name are not part of a version.
+  const restored: SiteContent = { ...version, job: site.content.job, pageEdits: site.content.pageEdits, label: site.content.label };
+  await updateSiteContent(user.id, site.id, restored);
+  const messages = await addMessages(site.id, [
+    {
+      role: "assistant",
+      text: "Done. I have put your website back to that earlier version. You can undo this if you change your mind.",
       changed: changedParts(site.content, restored),
       contentBefore: site.content,
     },

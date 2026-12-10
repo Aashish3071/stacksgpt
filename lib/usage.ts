@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { after } from "next/server";
 import { getDb } from "@/lib/db";
 import { serviceUsage } from "@/lib/db/schema";
+import { checkSpend } from "@/lib/spend-alert";
 
 const defaults = {
   ai: 300,
@@ -89,6 +90,8 @@ async function flush(service: Service, probe = false): Promise<void> {
       .returning({ used: serviceUsage.used });
     tally.known = Math.max(tally.known, rows[0]?.used ?? 0);
     tally.failingSince = null;
+    // Warn the team before a cap stops a service for everyone.
+    if (count > 0) await checkSpend(service, tally.known, limitOf(service)).catch(() => undefined);
   } catch {
     // Keep the calls to write next time.
     tally.pending += count;

@@ -28,12 +28,14 @@ export type Plan = {
   prioritySupport: boolean;
   /** Floating WhatsApp and call buttons on every page of the published site. */
   contactButtons: boolean;
+  /** Pages are designed and edited by the premium AI model (FREEMODEL_PREMIUM_*), when it is set. */
+  premiumModel: boolean;
 };
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false, contactButtons: false },
-  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false, contactButtons: true },
-  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true, contactButtons: true },
+  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false, contactButtons: false, premiumModel: false },
+  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false, contactButtons: true, premiumModel: false },
+  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true, contactButtons: true, premiumModel: true },
 };
 
 export const CURRENCIES = ["USD", "EUR", "GBP"] as const;
@@ -76,4 +78,40 @@ export function currencyFor(country: string | null | undefined, locale: string):
 /** Start of the current calendar month (UTC), when monthly edit counts reset. */
 export function monthStart(now = new Date()): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+
+/* ---------- AI credits ---------- */
+
+/** Free sites: credits in the first week after the site is made, then each week after. */
+export const FREE_FIRST_WEEK_CREDITS = 10;
+export const FREE_WEEKLY_CREDITS = 5;
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * The stretch of time a site's AI credits are counted in. Paid plans get
+ * their monthly credits each calendar month (UTC). Free sites get
+ * FREE_FIRST_WEEK_CREDITS in their first week and FREE_WEEKLY_CREDITS each
+ * week after, counted from when the site was made. Unused credits do not
+ * carry over. `key` names the period in content.pageEdits.
+ */
+export type CreditPeriod = { key: string; start: Date; resets: Date; limit: number };
+
+export function creditPeriod(plan: Plan, createdAt: Date, now = new Date()): CreditPeriod {
+  if (plan.id !== "free") {
+    const start = monthStart(now);
+    return {
+      key: now.toISOString().slice(0, 7),
+      start,
+      resets: new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1)),
+      limit: plan.editsPerMonth,
+    };
+  }
+  const week = Math.max(0, Math.floor((now.getTime() - createdAt.getTime()) / WEEK_MS));
+  const start = new Date(createdAt.getTime() + week * WEEK_MS);
+  return {
+    key: `w${week}`,
+    start,
+    resets: new Date(start.getTime() + WEEK_MS),
+    limit: week === 0 ? FREE_FIRST_WEEK_CREDITS : FREE_WEEKLY_CREDITS,
+  };
 }

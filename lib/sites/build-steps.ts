@@ -50,7 +50,7 @@ export async function buildHome(userId: string, siteId: string, request?: string
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   const ownerTexts = [...history.filter((m) => m.role === "user").map((m) => m.text), message];
   const photoKinds = site.content.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category));
-  const built = await buildPage({ place, category: site.category, content: site.content, ownerTexts, message, photoKinds, deadline: started + 265_000 });
+  const built = await buildPage({ place, category: site.category, content: site.content, ownerTexts, message, photoKinds, deadline: started + 265_000, premium: site.plan.premiumModel });
   const next = built.ok ? { ...site.content, code: built.code } : null;
   if (next) await updateSiteContent(userId, site.id, next);
   if (!next && quiet) return { ok: true, messages: [], content: null };
@@ -130,6 +130,7 @@ export async function buildOnePage(userId: string, siteId: string, page: string,
     page,
     photoKinds,
     deadline: started + 265_000,
+    premium: site.plan.premiumModel,
     message: asked ? asked + (picture?.note ?? "") : undefined,
     newPhotos: picture?.newPhotos,
     newPhotoNumbers: picture?.numbers,
@@ -211,6 +212,7 @@ export async function editOnePage(userId: string, siteId: string, page: PageKey,
   const content = picture?.content ?? site.content;
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   const coded = await editPage({
+    premium: site.plan.premiumModel,
     place,
     category: site.category,
     content,

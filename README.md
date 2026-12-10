@@ -115,7 +115,10 @@ Without `GOOGLE_MAPS_API_KEY` the builder uses three sample businesses. In
 development, `AI_FAKE=1` swaps FreeModel for a stand-in that spends no tokens
 and handles a few chat requests; set `FREEMODEL_API_KEY` only in production,
 so the key is used only by real owners. Without either, drafts use template
-text and chat editing is off. After changing
+text and chat editing is off. Pro sites' pages are designed and edited with
+`FREEMODEL_PREMIUM_MODEL` using `FREEMODEL_PREMIUM_API_KEY` when both are set
+(the model id as FreeModel lists it); everyone else, and every other AI task,
+uses `FREEMODEL_MODEL`. After changing
 `lib/db/schema.ts`, run `npm run db:generate` and commit the new migration.
 
 ## Billing (Paddle)
@@ -175,6 +178,11 @@ cannot reserve capacity.
 | `STACKS_DAILY_EMAIL_LIMIT` | 300 send attempts |
 | `STACKS_DAILY_UPLOAD_LIMIT` | 300 upload tokens |
 | `STACKS_DAILY_PHONE_VERIFY_LIMIT` | 100 ownership codes by text or call |
+
+When a service passes 80% of its daily limit, and again when it reaches the
+limit, the app emails the support address once that day (set
+`STACKS_ALERT_EMAIL` to send alerts elsewhere and `STACKS_SPEND_ALERT_PERCENT`
+to change the 80%). Alerts need `RESEND_API_KEY`; without it they are logged.
 
 Size limits using provider prices and expected traffic. These counters measure
 requests or tokens issued for uploads. AI billing can vary by model and token
