@@ -295,7 +295,7 @@ export function Editor(props: Props) {
         <div className="ed-top-left">
           {!guest && (
             <>
-              <Link href="/studio" className="st-icon-btn" title={t.yourWebsites} aria-label={t.back}>
+              <Link href={`/studio/sites/${siteId}/home`} className="st-icon-btn" title={t.yourWebsites} aria-label={t.back}>
                 <Icon name="arrowLeft" />
               </Link>
               <span className="ed-sep" aria-hidden />

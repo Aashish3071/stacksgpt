@@ -2,13 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { EnquiryAlerts } from "@/components/studio/EnquiryAlerts";
-import { Icon } from "@/components/ui/Icon";
+import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { getPlace } from "@/lib/places/client";
 import { listEnquiries, markEnquiriesRead } from "@/lib/sites/enquiries";
 import { siteLanguage } from "@/lib/sites/languages";
 import { getOwnedSite } from "@/lib/sites/store";
+import { whatsappNumber } from "@/lib/sites/live";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -92,9 +93,24 @@ export default async function EnquiriesPage({ params }: { params: Promise<{ id: 
                         <Icon name="mail" size={15} /> {t.reply}
                       </a>
                     ) : (
-                      <a className="st-btn st-btn-sm" href={`tel:${digits(e.contact)}`}>
-                        <Icon name="call" size={15} /> {t.call}
-                      </a>
+                      <>
+                        {/* A phone number: one tap to WhatsApp, with the first line already written. */}
+                        {whatsappNumber(e.contact, place?.phone) && (
+                          <a
+                            className="st-btn st-btn-sm enq-whatsapp"
+                            href={`https://wa.me/${whatsappNumber(e.contact, place?.phone)}?text=${encodeURIComponent(
+                              t.whatsappHello.replace("{name}", e.name).replace("{business}", place?.name ?? ""),
+                            )}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <WhatsAppIcon size={15} /> {t.whatsapp}
+                          </a>
+                        )}
+                        <a className="st-btn st-btn-sm st-btn-ghost" href={`tel:${digits(e.contact)}`}>
+                          <Icon name="call" size={15} /> {t.call}
+                        </a>
+                      </>
                     )}
                   </p>
                 </li>
