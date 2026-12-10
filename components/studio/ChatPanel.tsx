@@ -2,7 +2,7 @@
 
 import { upload, uploadPresigned } from "@vercel/blob/client";
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
-import { buildStatusAction, chatAction, previewVersionAction, recoverAction, restoreVersionAction, startBuildAction, undoChatAction, type BuildState, type ChatActionResult } from "@/app/studio/actions";
+import { buildStatusAction, chatAction, creditsAction, previewVersionAction, recoverAction, restoreVersionAction, startBuildAction, undoChatAction, type BuildState, type ChatActionResult } from "@/app/studio/actions";
 import { LogoMark } from "@/components/marketing/Illustrations";
 import { Icon } from "@/components/ui/Icon";
 import { type PageId, type SiteContent } from "@/lib/sites/content";
@@ -60,6 +60,7 @@ function Avatar() {
 export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onPreview, onWorking, queued, build, uploads = false, presigned = false, page = "home" }: Props) {
   const [messages, setMessages] = useState<MessageRecord[]>(initialMessages);
   const [draft, setDraft] = useState("");
+  const [credits, setCredits] = useState<{ used: number; limit: number; resets: string } | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -73,7 +74,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
   const [loadingPreview, setLoadingPreview] = useState<string | null>(null);
   const working = pending !== null || previewing !== null || loadingPreview !== null;
   const uploading = files.some((f) => !f.url);
-  const { t: all, msg } = useI18n();
+  const { t: all, msg, locale } = useI18n();
   const t = all.chat;
 
   // Free the photo previews when files are removed or sent.
@@ -153,6 +154,15 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     const list = listRef.current;
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages, pending]);
+
+  // AI credits used, refreshed whenever the conversation changes (every credit adds a reply).
+  useEffect(() => {
+    let live = true;
+    void creditsAction(siteId).then((c) => live && setCredits(c)).catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [siteId, messages.length]);
 
   // The newest AI change is the one that can be undone; earlier ones can be restored.
   const undoId = [...messages].reverse().find((m) => m.role === "assistant" && m.canUndo)?.id;
@@ -500,6 +510,14 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       </div>
 
       <form className="chat-compose" onSubmit={onSubmit}>
+        {credits && (
+          <p className={`chat-credits${credits.used >= credits.limit ? " is-out" : credits.limit - credits.used <= 2 ? " is-low" : ""}`}>
+            {t.creditsUsed
+              .replace("{used}", String(credits.used))
+              .replace("{limit}", String(credits.limit))
+              .replace("{date}", new Date(credits.resets).toLocaleDateString(locale, { day: "numeric", month: "short" }))}
+          </p>
+        )}
         {error && (
           <p className="chat-error" role="alert">
             {error}

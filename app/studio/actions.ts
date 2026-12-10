@@ -461,6 +461,19 @@ export type { ChatActionResult };
  * new messages (with an AI reply among them) and the saved content. Lets
  * the editor recover a reply after its connection dropped mid-request.
  */
+/** The site's AI credit use in its current period, for the line above the chat box. */
+export async function creditsAction(siteId: string): Promise<{ used: number; limit: number; resets: string } | null> {
+  try {
+    const user = await requireOwner();
+    const site = await getOwnedSite(user.id, String(siteId));
+    if (!site) return null;
+    const { used, period } = await creditsUsed(site);
+    return { used: Math.min(used, period.limit), limit: period.limit, resets: period.resets.toISOString() };
+  } catch {
+    return null;
+  }
+}
+
 export async function recoverAction(siteId: string, knownIds: string[]): Promise<ChatActionResult | null> {
   const user = await requireOwner();
   const site = await getOwnedSite(user.id, String(siteId));
