@@ -145,6 +145,12 @@ export const builderPl: Builder = {
     previewSize: "Rozmiar podglądu",
     computer: "Komputer",
     phone: "Telefon",
+    dirTab: "Katalog",
+    directory: {
+      title: "Tak będziesz wyglądać w katalogu StacksGPT",
+      lead: "Po publikacji Twoja firma pojawi się bezpłatnie na stronie miasta {city}, z przyciskami do połączenia, wiadomości i zapytania.",
+      note: "Wpis możesz wyłączyć w każdej chwili.",
+    },
     preview: "Podgląd",
     workspaceView: "Widok",
     editWebsite: "Edytuj stronę",

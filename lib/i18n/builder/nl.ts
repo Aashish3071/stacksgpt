@@ -141,6 +141,12 @@ export const builderNl: Builder = {
     previewSize: "Voorbeeldformaat",
     computer: "Computer",
     phone: "Telefoon",
+    dirTab: "Gids",
+    directory: {
+      title: "Zo staat u in de StacksGPT-bedrijvengids",
+      lead: "Als u publiceert, staat uw bedrijf gratis op de pagina van {city}, met knoppen om te bellen, te berichten en een aanvraag te sturen.",
+      note: "U kunt de vermelding altijd uitzetten.",
+    },
     preview: "Voorbeeld",
     workspaceView: "Weergave",
     editWebsite: "Website bewerken",

@@ -143,6 +143,12 @@ export const builderFr: Builder = {
     previewSize: "Taille de l’aperçu",
     computer: "Ordinateur",
     phone: "Mobile",
+    dirTab: "Annuaire",
+    directory: {
+      title: "Votre fiche dans l’annuaire StacksGPT",
+      lead: "Dès la publication, votre entreprise apparaît gratuitement sur la page {city}, avec des boutons pour appeler, écrire et vous envoyer une demande.",
+      note: "Vous pouvez retirer la fiche à tout moment.",
+    },
     preview: "Aperçu",
     workspaceView: "Affichage",
     editWebsite: "Modifier le site",

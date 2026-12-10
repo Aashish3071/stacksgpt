@@ -151,6 +151,12 @@ export const builderEn = {
     previewSize: "Preview size",
     computer: "Computer",
     phone: "Phone",
+    dirTab: "Directory",
+    directory: {
+      title: "How you will look in the StacksGPT directory",
+      lead: "When you publish, your business is listed for free on the {city} page, with buttons to call, message and send you an enquiry.",
+      note: "You can turn the listing off at any time.",
+    },
     preview: "Preview",
     workspaceView: "Workspace view",
     editWebsite: "Edit website",

@@ -10,8 +10,12 @@ import {
   countryName,
   directoryAlternates,
   directoryPath,
+  isLaunchCity,
+  LAUNCH_CATEGORIES,
+  launchCityName,
   MIN_INDEXED,
   parseDirectoryPath,
+  withLaunchCities,
   type DirectoryRoute,
 } from "@/lib/directory/core";
 import { DIRECTORY, fillIn, type DirectoryMessages } from "@/lib/directory/messages";
@@ -48,7 +52,7 @@ function withBrand(title: string): string {
 /** City and category pages: what is on them and whether search engines may index them. */
 async function cityData(route: Extract<DirectoryRoute, { kind: "city" | "category" }>) {
   const items = await cityListings(route.country, route.city, route.kind === "category" ? route.category : undefined);
-  const city = items[0]?.city ?? route.city;
+  const city = items[0]?.city ?? launchCityName(route.country, route.city) ?? route.city;
   return { items, city };
 }
 
@@ -156,7 +160,7 @@ export async function DirectoryPage({ locale, segments, searchParams }: Props) {
 
 async function Home({ locale, t, q }: { locale: UiLocale; t: DirectoryMessages; q: string }) {
   const [cities, latest, results] = await Promise.all([
-    safe(() => directoryCities(), []),
+    safe(() => directoryCities(), []).then((c) => withLaunchCities(c)),
     q ? Promise.resolve([] as Listing[]) : safe(() => latestListings(), []),
     q ? safe(() => searchListings(q), []) : Promise.resolve(null),
   ]);
@@ -184,7 +188,7 @@ async function Home({ locale, t, q }: { locale: UiLocale; t: DirectoryMessages; 
                 {cities.slice(0, 40).map((c) => (
                   <li key={`${c.country}/${c.citySlug}`}>
                     <Link href={directoryPath(locale, c.country, c.citySlug)}>
-                      {c.city} <span className="dir-count">{c.n}</span>
+                      {c.city} {c.n > 0 && <span className="dir-count">{c.n}</span>}
                     </Link>
                   </li>
                 ))}
@@ -214,7 +218,7 @@ async function Home({ locale, t, q }: { locale: UiLocale; t: DirectoryMessages; 
 }
 
 async function Country({ locale, t, country }: { locale: UiLocale; t: DirectoryMessages; country: string }) {
-  const cities = await safe(() => directoryCities(country), []);
+  const cities = withLaunchCities(await safe(() => directoryCities(country), []), country);
   const name = countryName(country, locale);
   return (
     <>
@@ -230,7 +234,7 @@ async function Country({ locale, t, country }: { locale: UiLocale; t: DirectoryM
             {cities.map((c) => (
               <li key={c.citySlug}>
                 <Link href={directoryPath(locale, country, c.citySlug)}>
-                  {c.city} <span className="dir-count">{c.n}</span>
+                  {c.city} {c.n > 0 && <span className="dir-count">{c.n}</span>}
                 </Link>
               </li>
             ))}
@@ -246,12 +250,17 @@ async function Country({ locale, t, country }: { locale: UiLocale; t: DirectoryM
 async function City({ locale, t, route }: { locale: UiLocale; t: DirectoryMessages; route: Extract<DirectoryRoute, { kind: "city" | "category" }> }) {
   // Every business in the city, so the type filter can show what exists.
   const all = await safe(() => cityListings(route.country, route.city), []);
-  if (!all.length && route.kind === "city") notFound();
+  const launch = isLaunchCity(route.country, route.city);
+  if (!all.length && route.kind === "city" && !launch) notFound();
   const category = route.kind === "category" ? route.category : null;
   const items = category ? all.filter((l) => l.category === category) : all;
-  const city = all[0]?.city ?? route.city;
+  const city = all[0]?.city ?? launchCityName(route.country, route.city) ?? route.city;
   const country = countryName(route.country, locale);
-  const kinds = countBy(all.map((l) => l.category));
+  const counted = countBy(all.map((l) => l.category));
+  // Launch cities also offer the launch industries before anyone there has published.
+  const kinds: [CategoryId, number][] = launch
+    ? [...counted, ...LAUNCH_CATEGORIES.filter((id) => !counted.some(([k]) => k === id)).map((id) => [id, 0] as [CategoryId, number])]
+    : counted;
   const heading = category ? fillIn(t.categoryTitle, { category: t.categories[category], city }) : fillIn(t.cityTitle, { city });
   const here = siteUrl(directoryPath(locale, route.country, route.city, ...(category ? [categorySegment(category)] : [])));
 
@@ -277,7 +286,7 @@ async function City({ locale, t, route }: { locale: UiLocale; t: DirectoryMessag
           </Link>
           {kinds.map(([id, n]) => (
             <Link key={id} href={directoryPath(locale, route.country, route.city, categorySegment(id))} aria-current={id === category ? "page" : undefined}>
-              {t.categories[id]} <span className="dir-count">{n}</span>
+              {t.categories[id]} {n > 0 && <span className="dir-count">{n}</span>}
             </Link>
           ))}
         </nav>

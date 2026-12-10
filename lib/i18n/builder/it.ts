@@ -143,6 +143,12 @@ export const builderIt: Builder = {
     previewSize: "Dimensione anteprima",
     computer: "Computer",
     phone: "Telefono",
+    dirTab: "Elenco",
+    directory: {
+      title: "Ecco come apparirà nell’elenco StacksGPT",
+      lead: "Quando pubblica, la Sua attività compare gratis nella pagina di {city}, con pulsanti per chiamare, scrivere e inviarLe una richiesta.",
+      note: "Può disattivare la scheda in qualsiasi momento.",
+    },
     preview: "Anteprima",
     workspaceView: "Vista",
     editWebsite: "Modifica sito",
