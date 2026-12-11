@@ -156,4 +156,14 @@ describe("inHomeFrame", () => {
   it("falls back to the header and footer without a main", () => {
     expect(inHomeFrame(home, "<section>x</section>")).toBe("<header>menu</header><section>x</section><footer>foot</footer>");
   });
+
+  it("adds WhatsApp and call buttons only for paid plans", () => {
+    const content = { ...base, code };
+    const free = renderCustom(place, content, "smile");
+    expect(free.body).not.toContain("sg-fabs");
+    expect(free.css).toContain(".k-float{display:none!important}");
+    const paid = renderCustom(place, content, "smile", { contactButtons: true });
+    expect(paid.body).toContain("sg-fab-call");
+    expect(paid.body).toContain('href="tel:');
+  });
 });

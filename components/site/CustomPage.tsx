@@ -25,10 +25,12 @@ type Props = {
   badgeHref?: string;
   /** Pro plan: the switch between the site's two languages. */
   languages?: RenderOptions["languages"];
+  /** Paid plans: floating WhatsApp and call buttons. */
+  contactButtons?: boolean;
 };
 
-export function CustomPage({ place, content, slug, enquirySent, page, link, badge = true, badgeHref, languages }: Props) {
-  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link, badge, badgeHref, languages });
+export function CustomPage({ place, content, slug, enquirySent, page, link, badge = true, badgeHref, languages, contactButtons }: Props) {
+  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link, badge, badgeHref, languages, contactButtons });
   const lang = siteLanguage(content);
   return (
     <>
