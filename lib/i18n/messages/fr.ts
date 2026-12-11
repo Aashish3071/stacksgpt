@@ -17,81 +17,91 @@ export const fr: Messages = {
   },
 
   seo: {
-    title: "StacksGPT | Un site web créé depuis votre fiche Google",
-    description:
-      "Créez un site web à partir de votre fiche Google Maps. Reprenez vos photos, horaires et avis, demandez des modifications avec vos mots, puis publiez.",
+    title: "StacksGPT | Soyez trouvé sur Google, gagnez des clients",
+    description: "Soyez trouvé sur Google et gagnez des clients. StacksGPT crée votre site à partir de votre fiche Google, règle le SEO pour vous, et la publication est gratuite.",
   },
+
 
   landing: {
     pastePlaceholder: "Collez un lien Google Maps ou le nom et la ville de votre entreprise",
     pasteLabel: "Votre lien Google Maps, ou le nom et la ville de votre entreprise",
-    pasteButton: "Créer mon site",
-    kicker: "Pour les commerces et entreprises locales",
-    titleLine1: "Transformez votre fiche Google",
-    titleLine2: "en site web.",
-    lead: "Reprenez vos photos, horaires et avis depuis Google Maps. Dites-nous ce que vous souhaitez changer, puis publiez un site à partager avec vos clients.",
+    searchTitle: "Trouvez votre entreprise sur Google",
+    pasteButton: "Créer mon site gratuit",
+    kicker: "Pour les entreprises locales",
+    titleLine1: "Soyez trouvé sur Google.",
+    titleLine2: "Gagnez plus de clients.",
+    lead: "La plupart des sites d’entreprises locales ne servent à rien. StacksGPT vous crée un site qui inspire confiance, s’occupe des bases du référencement et réunit chaque demande dans une seule boîte. Aucune connaissance en SEO requise.",
+    heroTrust: [
+      "Création et publication gratuites",
+      "Sans carte bancaire",
+      "Sans engagement",
+    ],
     yourWebsite: "Votre site",
     stageNote: "Exemple de site pour un cabinet dentaire fictif.",
-    basicsKicker: "L’essentiel est déjà là.",
-    basicsTitle: "Donnez à vos clients les informations qu’ils cherchent.",
-    basicsLead: "Votre fiche Google répond déjà à bien des questions que l’on se pose avant de venir.",
-    mapping: [
-      { from: "Avis et note", to: "Faites parler vos anciens clients" },
-      { from: "Horaires d’ouverture", to: "Indiquez quand vous êtes ouvert" },
-      { from: "Photos", to: "Montrez l’intérieur" },
-      { from: "Numéro de téléphone", to: "Un appel en un geste" },
-      { from: "Adresse", to: "Guidez vos visiteurs jusqu’à votre porte" },
-      { from: "Catégorie d’activité", to: "Présentez vos services" },
+    problemKicker: "Ça vous parle ?",
+    problemTitle: "Vous avez un site. Le téléphone ne sonne toujours pas.",
+    problems: [
+      { title: "Votre site reste dans son coin", text: "Il a été mis en ligne et personne ne l’a trouvé. Un site que personne ne voit ne vous apporte aucun client." },
+      { title: "Le SEO, c’est un deuxième métier", text: "Titres, descriptions, fiches, mots-clés. Vous dirigez une entreprise, pas une agence de marketing." },
+      { title: "La pub s’arrête avec le budget", text: "Vous payez chaque clic, et le jour où vous arrêtez de payer, les appels s’arrêtent aussi." },
     ],
-    examplesKicker: "Exemples de sites",
-    examplesTitle: "À quoi ressemblerait le vôtre ?",
+    stepsKicker: "Ce que fait StacksGPT",
+    stepsTitle: "Nous nous chargeons de ce qui vous rend visible.",
+    steps: [
+      {
+        title: "Partez de ce que vous avez déjà",
+        text: "Partez de votre fiche Google ou décrivez votre entreprise en quelques lignes. Vos horaires, photos, avis et services suivent.",
+      },
+      {
+        title: "Un site qui inspire confiance",
+        text: "Un design pensé pour votre métier, écrit pour les clients que vous voulez. Montrez un élément et dites à l’IA quoi changer.",
+      },
+      {
+        title: "Soyez trouvé et contacté",
+        text: "Titres de pages, descriptions et informations de votre entreprise sont préparés pour Google. Chaque demande arrive dans votre boîte.",
+      },
+    ],
+    examplesKicker: "Le design le prouve",
+    examplesTitle: "Les clients vous jugent en quelques secondes. Faites bonne impression.",
     examples: [
       { label: "Dentistes", title: "Des soins dentaires modernes, près de chez vous", button: "Prendre rendez-vous" },
       { label: "Thérapeutes", title: "Un espace sûr pour parler en confiance", button: "Demander une séance" },
       { label: "Architectes d’intérieur", title: "Des intérieurs pensés pour votre façon de vivre", button: "Voir nos projets" },
     ],
-    examplesMore:
-      "Découvrir un soin, demander une séance ou parcourir un projet : chaque exemple offre aux visiteurs une entrée différente.",
-    listingLabel: "Partez de votre fiche",
-    listingTitle: "L’essentiel est déjà là.",
-    listingSub: "Reprenez les informations que vous avez déjà publiées sur Google.",
-    listingDetails: ["Votre adresse et l’itinéraire", "Horaires et coordonnées", "Photos et avis de votre fiche"],
-    editLabel: "À votre image",
-    editTitle: "Demandez une modification.",
-    editSub: "Essayez par exemple l’une de ces consignes.",
-    edits: [
-      "« Mettez le détartrage en premier dans ma liste de soins. »",
-      "« Rendez le message d’accueil plus chaleureux. »",
-      "« Réduisez l’introduction à deux phrases. »",
-    ],
+    examplesMore: "Chaque site reçoit son propre design pour son métier, avec une étape claire pour les visiteurs : appeler, réserver ou demander.",
     faqKicker: "Questions",
     faqTitle: "Avant de commencer",
     faq: [
       {
-        q: "Où trouver ma fiche ?",
-        a: "Recherchez votre entreprise dans Google Maps, choisissez « Partager » et copiez le lien. Vous pouvez aussi commencer par le nom de votre entreprise et votre ville.",
+        q: "Dois-je m’y connaître en SEO ?",
+        a: "Non. Nous rédigeons vos titres de pages et vos descriptions, ajoutons les informations de votre entreprise dans le format que lit Google et gardons votre site rapide sur mobile. Vous, vous gérez votre entreprise.",
       },
       {
-        q: "Puis-je modifier les textes moi-même ?",
-        a: "Oui. Écrivez directement dans l’éditeur ou décrivez la modification avec vos mots. Vérifiez le résultat sur mobile et sur ordinateur avant de publier.",
+        q: "Est-ce vraiment gratuit ?",
+        a: "Oui. Créer et publier sur une adresse StacksGPT est gratuit, avec un petit badge « Créé avec StacksGPT ». Vous ne payez que si vous voulez votre propre domaine, des alertes e-mail ou plus de modifications IA.",
       },
       {
-        q: "Mon site peut-il être en français ?",
-        a: "Oui. Vous choisissez parmi 13 langues, dont le français, l’anglais, l’allemand et l’espagnol. L’IA rédige votre site dans cette langue.",
+        q: "Mon entreprise n’est pas sur Google. Puis-je quand même créer un site ?",
+        a: "Oui. Choisissez « Décrivez votre activité », ajoutez vos informations et vos photos, et l’IA rédige votre site et crée les images qui manquent.",
       },
       {
-        q: "Quand mon site est-il en ligne ?",
-        a: "Votre site est en ligne quand vous cliquez sur « Publier ». Les modifications suivantes restent privées jusqu’à ce que vous cliquiez sur « Mettre à jour ».",
+        q: "Comment modifier quelque chose ?",
+        a: "Cliquez sur la partie de votre site à changer et laissez un commentaire, ou demandez dans le chat. L’IA la refait. Vérifiez le résultat sur mobile et sur ordinateur avant de publier.",
       },
       {
-        q: "Quelle adresse aura mon site ?",
-        a: "Choisissez un nom disponible sur stacksgpt.com, ou connectez un nom de domaine que vous possédez déjà.",
+        q: "Mon site peut-il être dans une autre langue ?",
+        a: "Oui. Choisissez parmi 13 langues, dont le français, l’anglais, l’allemand et l’espagnol. L’IA rédige votre site dans cette langue.",
+      },
+      {
+        q: "Quelle adresse mon site utilisera-t-il ?",
+        a: "Choisissez un nom disponible pour votre site sur stacksgpt.com, ou connectez un domaine que vous possédez déjà avec une offre payante.",
       },
     ],
-    closingTitle: "Partez de l’entreprise que vous avez déjà construite.",
-    closingText: "Trouvez votre entreprise sur Google Maps. Nous transformons ses informations en un site que vous pourrez personnaliser.",
-    closingButton: "Commencer",
+    closingTitle: "Votre prochain client vous cherche en ce moment.",
+    closingText: "Faites en sorte qu’il vous trouve. Créez votre site gratuitement et publiez-le dès aujourd’hui.",
+    closingButton: "Créer mon site gratuit",
   },
+
 
   art: {
     typing: "Créer mon site",

@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { demoPlace } from "@/lib/places/demo";
 import { templateContent } from "@/lib/sites/categories";
 import { renderCustom } from "@/lib/sites/custom";
-import { activePlan, currencyFor, monthStart, PLANS, PRICES } from "@/lib/plans";
+import { activePlan, aedInUsd, currencyFor, monthStart, PLANS, PRICES } from "@/lib/plans";
+import { gatewayFor } from "@/lib/billing/config";
 
 vi.mock("@/lib/ai/freemodel", () => ({ completeText: vi.fn() }));
 vi.mock("@/lib/sites/build-steps", () => ({ buildHome: vi.fn(), buildOnePage: vi.fn(), prepareImages: vi.fn(), translateOne: vi.fn() }));
@@ -35,6 +36,8 @@ describe("plans", () => {
 
   it("show prices in the visitor's currency", () => {
     expect(currencyFor("GB", "en")).toBe("GBP");
+    expect(currencyFor("IN", "en")).toBe("INR");
+    expect(currencyFor("AE", "en")).toBe("AED");
     expect(currencyFor("de", "en")).toBe("EUR");
     expect(currencyFor("US", "de")).toBe("USD");
     expect(currencyFor(null, "fr")).toBe("EUR");
@@ -101,5 +104,21 @@ describe("plan features", () => {
     expect(PLANS.free).toMatchObject({ alerts: false, stats: false, prioritySupport: false, premiumModel: false });
     expect(PLANS.starter).toMatchObject({ alerts: true, stats: true, prioritySupport: false });
     expect(PLANS.pro).toMatchObject({ alerts: true, stats: true, prioritySupport: true, premiumModel: true });
+  });
+});
+
+describe("UAE prices", () => {
+  it("are AED 49 and 99 a month, yearly 10 months", () => {
+    expect(PRICES.starter.AED).toEqual({ monthly: 49, yearly: 490 });
+    expect(PRICES.pro.AED).toEqual({ monthly: 99, yearly: 990 });
+  });
+
+  it("charge the dollar amount at the peg", () => {
+    expect(aedInUsd(49)).toBe(13.34);
+    expect(aedInUsd(99)).toBe(26.96);
+  });
+
+  it("stay in dollars until the Paddle overrides are switched on", () => {
+    expect(gatewayFor("AE", "en")).toEqual({ gateway: "paddle", currency: "USD" });
   });
 });

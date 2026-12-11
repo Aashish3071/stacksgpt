@@ -66,6 +66,7 @@ export function SiteMenu({ siteId, name, label, published, liveUrl, addressLabel
 
   const base = `/studio/sites/${siteId}`;
   const links: [string, IconName, string][] = [
+    [`${base}/home`, "layout", t.home],
     [base, "chat", t.edit],
     [`${base}/plan`, "sliders", t.plan],
     [`${base}/stats`, "eye", t.stats],

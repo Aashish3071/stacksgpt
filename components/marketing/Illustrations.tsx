@@ -4,19 +4,14 @@
  * The businesses shown are fictional examples.
  */
 
+import Image from "next/image";
 import { fill, type Messages } from "@/lib/i18n/messages";
 
 type Art = Messages["art"];
 
 export function LogoMark({ size = 30 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <path d="M16 31.5s11.5-9.9 11.5-19A11.5 11.5 0 0 0 4.5 12.5c0 9.1 11.5 19 11.5 19z" fill="#5740b3" />
-      <path d="M9.5 9.2a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1.3h-13z" fill="#c8f19a" />
-      <path d="M9.5 10.5h13v6.3a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2z" fill="#fff" />
-      <rect x="11.5" y="12.4" width="5.5" height="1.7" rx="0.85" fill="#5740b3" />
-      <rect x="11.5" y="15.1" width="8.5" height="1.5" rx="0.75" fill="#b9c8fb" />
-    </svg>
+    <Image src="/images/stacksgpt-tab-icon.png?v=3" width={size} height={size} alt="" unoptimized />
   );
 }
 

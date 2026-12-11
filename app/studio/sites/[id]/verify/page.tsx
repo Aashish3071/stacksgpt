@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { StudioHeader } from "@/components/studio/StudioHeader";
+import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { VerifyListing } from "@/components/studio/VerifyListing";
-import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { getBuilder } from "@/lib/i18n/builder/server";
@@ -35,17 +34,13 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
   return (
     <>
       <StudioHeader user={user} />
-      <main className="st-wrap st-page st-acct">
+      <BusinessFrame site={site} userId={user.id}>
+      <main className="st-page st-acct">
         <h1>{t.title.replace("{name}", place.name)}</h1>
         <p className="st-lead st-dom-lead">{t.lead}</p>
         <VerifyListing siteId={id} businessName={place.name} options={options} support={support} />
-        <p className="st-back">
-          <Link href={`/studio/sites/${id}`}>
-            <Icon name="arrowLeft" size={16} />
-            {t.back}
-          </Link>
-        </p>
       </main>
+      </BusinessFrame>
     </>
   );
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { photoNote } from "@/lib/sites/codegen";
 import { parseKinds } from "@/lib/sites/photo-kinds";
 import type { SiteContent } from "@/lib/sites/content";
-import { imagePrompt, imageSubject, imagesToMake, photoOnly, placeNewPhotos, plannedSubjects, wantsImage } from "@/lib/sites/images";
+import { imageFailureReason, imagePrompt, imageSubject, imagesToMake, photoOnly, picturesOnPage, placeNewPhotos, plannedSubjects, redoesPictures, wantsImage } from "@/lib/sites/images";
 import type { Place } from "@/lib/places/types";
 
 const place = { id: "p1", name: "Smile Park Dental", address: "1 Road, London", area: "Shoreditch", types: [], reviews: [], photos: [] } as Place;
@@ -105,5 +105,43 @@ describe("sites without Google photos", () => {
     expect(swapped.numbers).toEqual([2]);
     expect(swapped.photos[0].url).toBe("https://x/0");
     expect(swapped.photos).toHaveLength(12);
+  });
+});
+
+describe("redoing the pictures already on a page", () => {
+  const html = `<section data-part="services"><h2>Consultations, scans and treatment</h2>
+    <article><sg-photo n="2"></sg-photo><h3>Retina consultation</h3><p>Discuss a change in your sight.</p></article>
+    <article><sg-photo n="3"></sg-photo><h3>OCT &amp; retinal imaging</h3><p>An OCT scan shows the layers of your retina.</p></article>
+    <article><sg-photo n="4"></sg-photo><h3>Laser &amp; retinal surgery</h3><p>Retinal laser treatment and macular surgery.</p></article></section>`;
+
+  it("lists each picture once with its own card and section", () => {
+    const found = picturesOnPage(html);
+    expect(found.map((p) => p.n)).toEqual([2, 3, 4]);
+    expect(found[0].card).toContain("Retina consultation");
+    expect(found[0].card).not.toContain("OCT");
+    expect(found[2].card).toContain("Laser");
+    expect(found[1].section).toBe("Consultations, scans and treatment");
+  });
+
+  it("ignores a picture number that appears twice", () => {
+    expect(picturesOnPage(`<sg-photo n="1"></sg-photo><p>a</p><sg-photo n="1"></sg-photo>`)).toHaveLength(1);
+  });
+
+  it("knows when the owner means pictures already on the page", () => {
+    expect(redoesPictures("Treatment images are not correct. First read the treatment and then generate the new images")).toBe(true);
+    expect(redoesPictures("the photos don't match the services, please fix them")).toBe(true);
+    expect(redoesPictures("Change the picture on the hero")).toBe(true);
+    expect(redoesPictures("Make the headline shorter")).toBe(false);
+  });
+
+  it("gives the owner a real reason for each kind of failure", () => {
+    expect(imageFailureReason("limit")).toMatch(/limit/i);
+    expect(imageFailureReason("timeout")).toMatch(/slow/i);
+    expect(imageFailureReason("rejected")).toMatch(/quality check/i);
+    expect(imageFailureReason("off")).toMatch(/not set up/i);
+    expect(imageFailureReason("provider")).toMatch(/error/i);
+    for (const f of ["limit", "timeout", "rejected", "off", "storage", "provider"] as const) {
+      expect(imageFailureReason(f)).not.toMatch(/^Please try again\.$/);
+    }
   });
 });

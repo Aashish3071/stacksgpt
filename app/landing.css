@@ -302,3 +302,16 @@
 /* On phones the cursors stay in the side margins, away from the text. */
 @keyframes hm-move-a-sm { 0%, 100% { translate: 1vw 120px } 50% { translate: 3vw 420px } }
 @keyframes hm-move-b-sm { 0%, 100% { translate: 92vw 380px } 50% { translate: 90vw 160px } }
+
+/* Problem-first landing: search title, "not on Google" link, trust ticks, card text. */
+.builder-landing .search-title { margin: 26px 0 10px; font-weight: 650; font-size: 17px; color: #fff }
+.builder-landing .hero-alt { margin: 14px 0 0; font-size: 15px; color: rgba(244,241,255,.85) }
+.builder-landing .hero-alt a { color: #fff; font-weight: 650; text-decoration: underline; text-underline-offset: 3px }
+.builder-landing .hero-trust { list-style: none; padding: 0; margin: 18px 0 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: rgba(244,241,255,.85) }
+.builder-landing .hero-trust li { display: flex; align-items: center; gap: 6px }
+.builder-landing .hero-trust .mark path { stroke: #8ef0b4 }
+.builder-landing .card-text { margin: 8px 8px 0; color: var(--muted); line-height: 1.55 }
+.builder-landing .problem-card, .builder-landing .map-card { padding: 22px 20px 24px }
+.builder-landing .map-card .map-to { margin-top: 0 }
+.builder-landing .card-num { display: inline-grid; place-items: center; width: 30px; height: 30px; margin: 0 8px 14px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font-weight: 700 }
+.builder-landing .hero-trust .mark { width: 18px; height: 18px }

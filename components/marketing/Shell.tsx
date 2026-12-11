@@ -7,7 +7,6 @@ import { landingPath, LOCALE_NAMES, LOCALE_PARAM, UI_LOCALES, type UiLocale } fr
 import { MESSAGES } from "@/lib/i18n/messages";
 import { PRICING } from "@/lib/i18n/pricing";
 import { blogPath } from "@/lib/blog/articles";
-import { LogoMark } from "./Illustrations";
 
 /** Header and footer shared by the marketing pages. */
 
@@ -24,7 +23,7 @@ export function MarketingHeader({
   return (
     <header className="nav wrap" lang={locale}>
       <Link href={landingPath(locale)} className="brand" aria-label={t.home}>
-        <Image src="/images/stacksgpt-logo-white.png" width={2172} height={724} className="brand-lockup" alt="" priority />
+        <Image src="/images/stacksgpt-angular-white.png" width={600} height={166} className="brand-lockup" alt="" priority />
       </Link>
       <nav className="nav-actions">
         <details className="resources-menu">
@@ -131,7 +130,7 @@ export function MarketingFooter({
   return (
     <footer className="foot wrap" lang={locale}>
       <span className="brand small">
-        <Image src="/images/stacksgpt-logo.png" width={2172} height={724} className="brand-lockup-footer" alt="StacksGPT" />
+        <Image src="/images/stacksgpt-angular.png" width={600} height={166} className="brand-lockup-footer" alt="StacksGPT" />
       </span>
       <nav className="foot-links" aria-label={t.footerNav}>
         <Link href={pricing ? "/pricing" : `/pricing?${LOCALE_PARAM}=${locale}`} aria-current={pricing ? "page" : undefined}>

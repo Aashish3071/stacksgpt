@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { SecondLanguage } from "@/components/studio/SecondLanguage";
 import { StudioHeader } from "@/components/studio/StudioHeader";
-import { Icon } from "@/components/ui/Icon";
+import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { requireUser } from "@/lib/auth";
 import { checkoutPath } from "@/lib/billing/intent";
 import { getBuilder } from "@/lib/i18n/builder/server";
@@ -30,7 +30,8 @@ export default async function LanguagesPage({ params }: { params: Promise<{ id: 
   return (
     <>
       <StudioHeader user={user} />
-      <main className="st-wrap st-page st-acct">
+      <BusinessFrame site={site} userId={user.id}>
+      <main className="st-page st-acct">
         <h1>{t.title}</h1>
         <p className="st-lead st-dom-lead">{t.lead}</p>
         {site.plan.languages < 2 ? (
@@ -45,13 +46,8 @@ export default async function LanguagesPage({ params }: { params: Promise<{ id: 
         ) : (
           <SecondLanguage siteId={id} main={siteLanguage(site.content)} initial={site.content.second?.language ?? null} status={status} />
         )}
-        <p className="st-back">
-          <Link href={`/studio/sites/${id}`}>
-            <Icon name="arrowLeft" size={16} />
-            {t.back}
-          </Link>
-        </p>
       </main>
+      </BusinessFrame>
     </>
   );
 }

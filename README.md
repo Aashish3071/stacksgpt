@@ -146,6 +146,30 @@ Setup in the Paddle dashboard (sandbox first, then the same in live):
 
 The webhook sets `site.plan`, `plan_until` (end of the paid period plus 3 days' grace, moved on by each renewal) and the Paddle ids; plans can still be set by hand in SQL for testing.
 
+## Billing in India (Razorpay)
+
+Visitors whose `x-vercel-ip-country` is `IN` see rupee prices (Starter ₹499 a
+month or ₹4,990 a year, Pro ₹999 or ₹9,990; `PRICES.*.INR` in `lib/plans.ts`)
+and pay through Razorpay Standard Checkout. Everyone else keeps Paddle. Each
+Razorpay payment buys one month or one year and does not renew on its own:
+the plan page then offers "Renew" (adds time) and upgrades (time left is
+converted at the two prices). A site with a Paddle subscription keeps using
+Paddle.
+
+Flow: `POST /api/razorpay/create-order` (amount from the price list, never the
+browser; row in `razorpay_order`) → checkout.js modal → `POST
+/api/razorpay/verify-payment` (HMAC-SHA256 of `order_id|payment_id` with the
+key secret) sets `site.plan` and `plan_until`. `POST /api/razorpay/webhook`
+(`payment.captured`, `order.paid`, `payment.failed`) does the same if the tab
+closes; a payment is applied once whichever arrives first.
+
+| Variable | Value |
+| --- | --- |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Dashboard > Account & Settings > API Keys (`rzp_test_…` or `rzp_live_…`). Rupee checkout is off until both are set |
+| `RAZORPAY_WEBHOOK_SECRET` | Secret of the webhook at `https://app.stacksgpt.com/api/razorpay/webhook` |
+| `RAZORPAY_CHECKOUT_TESTERS` | Optional: comma-separated emails. While set, only these accounts pay in rupees; others in India see Paddle's dollar prices. Test keys on production are always limited to these |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Optional: the server already passes the key id to the browser |
+
 ## Monitoring
 
 - **Errors:** set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` to a Sentry (or

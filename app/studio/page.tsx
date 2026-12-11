@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CodeFrame } from "@/components/site/CodeFrame";
 import { SiteView } from "@/components/site/SiteView";
 import { StudioHeader } from "@/components/studio/StudioHeader";
@@ -64,13 +65,24 @@ function PasteBox({ first = false, t }: { first?: boolean; t: T }) {
   );
 }
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
-  const { filter } = await searchParams;
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ filter?: string; list?: string }> }) {
+  const { filter, list } = await searchParams;
   const activeFilter = filter === "live" || filter === "unpublished" ? filter : "all";
   const user = await requireUser();
   const sites = await listSites(user.id);
+  // One business: the owner's home is that business, not a list of one card.
+  // ?list=1 is the "All websites" link from that home, so it does not lead straight back.
+  if (sites.length === 1 && activeFilter === "all" && !list) redirect(`/studio/sites/${sites[0].id}/home`);
   // Names and photos are read live from Google; they are not stored.
-  const places = await Promise.all(sites.map((s) => getPlace(s.placeId, siteLanguage(s.content)).catch(() => null)));
+  // A slow Google answer must not hold the whole dashboard (or the page a deleted site redirects to): after 4 seconds that card shows without it.
+  const places = await Promise.all(
+    sites.map((s) =>
+      Promise.race([
+        getPlace(s.placeId, siteLanguage(s.content)).catch(() => null),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 4_000)),
+      ]),
+    ),
+  );
   const liveCount = sites.filter((site) => site.published).length;
   const [stats, unread, edits] = await Promise.all([
     // Visitor stats are a Starter and Pro feature.
@@ -141,7 +153,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             const name = label ?? place?.name ?? t.untitled;
             return (
               <li key={s.id} className="st-site">
-                <Link href={`/studio/sites/${s.id}`} className="st-site-link" aria-label={t.editSite.replace("{name}", name)} />
+                <Link href={`/studio/sites/${s.id}/home`} className="st-site-link" aria-label={t.editSite.replace("{name}", name)} />
                 <SiteMenu
                   siteId={s.id}
                   name={name}

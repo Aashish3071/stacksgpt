@@ -17,78 +17,88 @@ export const nl: Messages = {
   },
 
   seo: {
-    title: "StacksGPT | Een website uit uw Google Bedrijfsprofiel",
-    description:
-      "Maak een website van uw vermelding in Google Maps. Neem foto’s, openingstijden en reviews over, vraag wijzigingen in uw eigen woorden en publiceer.",
+    title: "StacksGPT | Gevonden worden op Google, meer klanten",
+    description: "Word gevonden op Google en krijg meer klanten. StacksGPT maakt uw website van uw Google-vermelding, regelt de SEO voor u en publiceren is gratis.",
   },
+
 
   landing: {
     pastePlaceholder: "Plak een Google Maps-link of typ uw bedrijfsnaam en plaats",
     pasteLabel: "Uw Google Maps-link, of uw bedrijfsnaam en plaats",
-    pasteButton: "Maak mijn website",
+    searchTitle: "Vind uw bedrijf op Google",
+    pasteButton: "Maak mijn gratis website",
     kicker: "Voor lokale bedrijven",
-    titleLine1: "Maak van uw Google-vermelding",
-    titleLine2: "een website.",
-    lead: "Neem uw foto’s, openingstijden en reviews over uit Google Maps. Vertel ons wat u wilt veranderen en publiceer een website die u met klanten kunt delen.",
+    titleLine1: "Word gevonden op Google.",
+    titleLine2: "Krijg meer klanten.",
+    lead: "De meeste websites van lokale bedrijven staan er maar. StacksGPT maakt een website waar klanten op vertrouwen, regelt de basis voor zoekmachines en zet elke aanvraag in één inbox. Zonder kennis van SEO.",
+    heroTrust: [
+      "Gratis maken en publiceren",
+      "Geen creditcard nodig",
+      "Geen contract",
+    ],
     yourWebsite: "Uw website",
     stageNote: "Voorbeeldwebsite van een verzonnen tandartspraktijk.",
-    basicsKicker: "De basis staat er al.",
-    basicsTitle: "Geef klanten de informatie waarvoor ze komen.",
-    basicsLead: "Uw Google-vermelding beantwoordt al veel vragen die mensen hebben voordat ze langskomen.",
-    mapping: [
-      { from: "Reviews en score", to: "Laat eerdere klanten aan het woord" },
-      { from: "Openingstijden", to: "Laat zien wanneer u open bent" },
-      { from: "Foto’s", to: "Geef een kijkje binnen" },
-      { from: "Telefoonnummer", to: "Klanten bellen met één tik" },
-      { from: "Adres", to: "Help bezoekers de deur te vinden" },
-      { from: "Bedrijfscategorie", to: "Stel uw diensten voor" },
+    problemKicker: "Herkenbaar?",
+    problemTitle: "U hebt een website. De telefoon gaat nog steeds niet.",
+    problems: [
+      { title: "Uw website staat er maar", text: "Hij ging online en niemand vond hem. Een website die niemand ziet, levert geen werk op." },
+      { title: "SEO voelt als een tweede baan", text: "Titels, beschrijvingen, vermeldingen, zoekwoorden. U runt een bedrijf, geen marketingbureau." },
+      { title: "Advertenties stoppen als het geld stopt", text: "U betaalt voor elke klik, en de dag dat u stopt met betalen, stoppen ook de telefoontjes." },
     ],
-    examplesKicker: "Voorbeeldwebsites",
-    examplesTitle: "Hoe zou de uwe eruitzien?",
+    stepsKicker: "Hoe StacksGPT helpt",
+    stepsTitle: "Wij doen het deel waardoor u gevonden wordt.",
+    steps: [
+      {
+        title: "Begin met wat u al hebt",
+        text: "Begin met uw Google-bedrijfsprofiel of beschrijf uw bedrijf in een paar regels. Uw openingstijden, foto’s, reviews en diensten komen mee.",
+      },
+      {
+        title: "Een website die vertrouwen wekt",
+        text: "Een ontwerp voor uw soort bedrijf, geschreven voor de klanten die u wilt. Wijs iets aan en vertel de AI wat er anders moet.",
+      },
+      {
+        title: "Gevonden en benaderd worden",
+        text: "Paginatitels, beschrijvingen en uw bedrijfsgegevens worden voor Google ingesteld. Elke aanvraag komt in uw inbox.",
+      },
+    ],
+    examplesKicker: "Het ontwerp bewijst het",
+    examplesTitle: "Klanten oordelen in seconden. Maak een goede indruk.",
     examples: [
       { label: "Tandartsen", title: "Moderne tandzorg, dicht bij huis", button: "Controle afspreken" },
       { label: "Therapeuten", title: "Een veilige plek om te praten", button: "Sessie aanvragen" },
       { label: "Interieurontwerpers", title: "Huizen ontworpen rond hoe u leeft", button: "Bekijk onze projecten" },
     ],
-    examplesMore:
-      "Een behandeling ontdekken, een sessie aanvragen of een ontwerpproject bekijken: elk voorbeeld geeft bezoekers een eigen startpunt.",
-    listingLabel: "Begin met uw vermelding",
-    listingTitle: "De basis staat er al.",
-    listingSub: "Neem de gegevens over die u al op Google deelt.",
-    listingDetails: ["Uw adres en routebeschrijving", "Openingstijden en contactgegevens", "Foto’s en reviews uit uw vermelding"],
-    editLabel: "Maak het van u",
-    editTitle: "Vraag om een wijziging.",
-    editSub: "Probeer een opdracht zoals deze.",
-    edits: [
-      "“Zet gebitsreiniging bovenaan in mijn lijst met behandelingen.”",
-      "“Maak het welkomstbericht hartelijker.”",
-      "“Kort de introductie in tot twee zinnen.”",
-    ],
+    examplesMore: "Elke website krijgt een eigen ontwerp voor zijn soort bedrijf, met één duidelijke volgende stap voor bezoekers: bellen, boeken of vragen.",
     faqKicker: "Vragen",
     faqTitle: "Voordat u begint",
     faq: [
       {
-        q: "Waar vind ik mijn vermelding?",
-        a: "Zoek uw bedrijf in Google Maps, kies Delen en kopieer de link. U kunt ook beginnen met uw bedrijfsnaam en plaats.",
+        q: "Moet ik iets van SEO weten?",
+        a: "Nee. Wij schrijven uw paginatitels en beschrijvingen, voegen uw bedrijfsgegevens toe in het formaat dat Google leest en houden uw website snel op de telefoon. U runt uw bedrijf.",
       },
       {
-        q: "Kan ik de teksten zelf aanpassen?",
-        a: "Ja. Typ direct in de editor of vraag een wijziging in uw eigen woorden. Bekijk het resultaat op telefoon en computer voordat u publiceert.",
+        q: "Is het echt gratis?",
+        a: "Ja. Maken en publiceren op een StacksGPT-adres is gratis, met een klein badge ‘Gemaakt met StacksGPT’. U betaalt pas als u een eigen domein, e-mailmeldingen of meer AI-wijzigingen wilt.",
       },
       {
-        q: "Kan mijn website in het Nederlands?",
-        a: "Ja. U kiest uit 13 talen, waaronder Nederlands, Engels, Duits en Frans. De AI schrijft uw website in die taal.",
+        q: "Mijn bedrijf staat niet op Google. Kan ik toch een website maken?",
+        a: "Ja. Kies „Beschrijf uw bedrijf”, vul uw gegevens en eventuele foto’s in, en de AI schrijft uw website en maakt de afbeeldingen die ontbreken.",
       },
-      { q: "Wanneer gaat mijn website live?", a: "Uw website gaat live als u Publiceren kiest. Latere wijzigingen blijven privé tot u Bijwerken kiest." },
+      {
+        q: "Hoe pas ik iets aan?",
+        a: "Klik op het deel van uw website dat anders moet en laat een opmerking achter, of vraag het in de chat. De AI doet het opnieuw. Controleer het resultaat op telefoon en computer voordat u publiceert.",
+      },
+      { q: "Kan mijn website in een andere taal?", a: "Ja. Kies uit 13 talen, waaronder Nederlands, Engels, Duits en Frans. De AI schrijft uw website in die taal." },
       {
         q: "Welk adres krijgt mijn website?",
-        a: "Kies een beschikbare naam op stacksgpt.com, of koppel een domein dat u al heeft.",
+        a: "Kies een beschikbare naam voor uw website op stacksgpt.com, of koppel met een betaald abonnement een domein dat u al hebt.",
       },
     ],
-    closingTitle: "Begin met het bedrijf dat u al heeft opgebouwd.",
-    closingText: "Zoek uw bedrijf in Google Maps. Wij maken van de gegevens een website die u helemaal eigen kunt maken.",
-    closingButton: "Beginnen",
+    closingTitle: "Uw volgende klant zoekt nu.",
+    closingText: "Zorg dat hij u vindt. Maak uw website gratis en publiceer hem vandaag nog.",
+    closingButton: "Maak mijn gratis website",
   },
+
 
   art: {
     typing: "Maak mijn website",

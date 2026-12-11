@@ -7,7 +7,7 @@ import { getDb, schema } from "@/lib/db";
  * day, holding only totals. Nothing identifies a visitor.
  */
 
-export const STAT_EVENTS = ["view", "call", "directions", "whatsapp", "email"] as const;
+export const STAT_EVENTS = ["view", "call", "directions", "whatsapp", "email", "dir_view"] as const;
 export type StatEvent = (typeof STAT_EVENTS)[number];
 
 const COLUMN = {
@@ -16,10 +16,11 @@ const COLUMN = {
   directions: "directions",
   whatsapp: "whatsapp",
   email: "emails",
+  dir_view: "dirViews",
 } as const satisfies Record<StatEvent, keyof typeof schema.siteStat.$inferSelect>;
 
-export type Totals = { views: number; calls: number; directions: number; whatsapp: number; emails: number };
-export const EMPTY_TOTALS: Totals = { views: 0, calls: 0, directions: 0, whatsapp: 0, emails: 0 };
+export type Totals = { views: number; calls: number; directions: number; whatsapp: number; emails: number; dirViews: number };
+export const EMPTY_TOTALS: Totals = { views: 0, calls: 0, directions: 0, whatsapp: 0, emails: 0, dirViews: 0 };
 
 /** Crawlers, link previews and monitors are not visitors. */
 export function isBot(userAgent: string | null): boolean {
@@ -64,11 +65,13 @@ export async function totalsFor(siteIds: string[], days = 30): Promise<Map<strin
       directions: sql<number>`sum(${schema.siteStat.directions})::int`,
       whatsapp: sql<number>`sum(${schema.siteStat.whatsapp})::int`,
       emails: sql<number>`sum(${schema.siteStat.emails})::int`,
+      dirViews: sql<number>`sum(${schema.siteStat.dirViews})::int`,
     })
     .from(schema.siteStat)
     .where(and(inArray(schema.siteStat.siteId, siteIds), gte(schema.siteStat.day, since)))
     .groupBy(schema.siteStat.siteId);
-  for (const r of rows) out.set(r.siteId, { views: r.views, calls: r.calls, directions: r.directions, whatsapp: r.whatsapp, emails: r.emails });
+  for (const r of rows)
+    out.set(r.siteId, { views: r.views, calls: r.calls, directions: r.directions, whatsapp: r.whatsapp, emails: r.emails, dirViews: r.dirViews });
   return out;
 }
 
@@ -104,6 +107,7 @@ export async function dailyFor(siteId: string, days = 30): Promise<Day[]> {
       directions: schema.siteStat.directions,
       whatsapp: schema.siteStat.whatsapp,
       emails: schema.siteStat.emails,
+      dirViews: schema.siteStat.dirViews,
     })
     .from(schema.siteStat)
     .where(and(eq(schema.siteStat.siteId, siteId), gte(schema.siteStat.day, since)));

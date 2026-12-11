@@ -15,6 +15,7 @@ import type { MessageRecord } from "@/lib/sites/store";
 import { BriefPanel } from "./BriefPanel";
 import { ChatPanel, type BuildRequest, type QueuedComment } from "./ChatPanel";
 import { CommentLayer } from "./CommentLayer";
+import { DirectoryPreview } from "./DirectoryPreview";
 import { useI18n } from "./I18n";
 import { GettingStarted, GuestSavePrompt, LiveCelebration, useGuideProgress } from "./Onboarding";
 import { PlanIntentNudge } from "./PlanIntent";
@@ -70,7 +71,7 @@ export function Editor(props: Props) {
     if (content.code) trackOnce("site_built", siteId);
   }, [content.code, siteId]);
   const [category, setCategory] = useState<CategoryId>(props.initialCategory);
-  const [device, setDevice] = useState<"desktop" | "phone">("desktop");
+  const [device, setDevice] = useState<"desktop" | "phone" | "directory">("desktop");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [queued, setQueued] = useState<QueuedComment | null>(null);
   const [codeFrame, setCodeFrame] = useState<HTMLIFrameElement | null>(null);
@@ -294,7 +295,7 @@ export function Editor(props: Props) {
         <div className="ed-top-left">
           {!guest && (
             <>
-              <Link href="/studio" className="st-icon-btn" title={t.yourWebsites} aria-label={t.back}>
+              <Link href={`/studio/sites/${siteId}/home`} className="st-icon-btn" title={t.yourWebsites} aria-label={t.back}>
                 <Icon name="arrowLeft" />
               </Link>
               <span className="ed-sep" aria-hidden />
@@ -326,6 +327,15 @@ export function Editor(props: Props) {
           >
             <Icon name="phone" size={16} />
             {t.phone}
+          </button>
+          <button
+            type="button"
+            className={device === "directory" ? "is-on" : ""}
+            aria-pressed={device === "directory"}
+            onClick={() => setDevice("directory")}
+          >
+            <Icon name="globe" size={16} />
+            {t.dirTab}
           </button>
         </div>
 
@@ -381,7 +391,27 @@ export function Editor(props: Props) {
 
       <div className="ed-workspace-switch" role="group" aria-label={t.workspaceView}>
         <button aria-pressed={view === "edit"} onClick={() => setView("edit")}><Icon name="sliders" size={15} /> {t.editWebsite}</button>
-        <button aria-pressed={view === "preview"} onClick={() => setView("preview")}><Icon name="eye" size={15} /> {t.previewOnly}</button>
+        <button
+          aria-pressed={view === "preview" && !(narrow && device === "directory")}
+          onClick={() => {
+            if (narrow && device === "directory") setDevice("desktop");
+            setView("preview");
+          }}
+        >
+          <Icon name="eye" size={15} /> {narrow ? t.preview : t.previewOnly}
+        </button>
+        {/* Phones have no preview-size buttons, so the directory preview gets its own tab here. */}
+        {narrow && (
+          <button
+            aria-pressed={view === "preview" && device === "directory"}
+            onClick={() => {
+              setDevice("directory");
+              setView("preview");
+            }}
+          >
+            <Icon name="globe" size={15} /> {t.dirTab}
+          </button>
+        )}
       </div>
       <div className="ed-main">
         <aside className="ed-panel" aria-label={t.editPanel}>
@@ -476,6 +506,9 @@ export function Editor(props: Props) {
               {t.updating}
             </p>
           )}
+          {device === "directory" ? (
+            <DirectoryPreview place={place} content={shown} category={category} />
+          ) : (
           <div
             key={flash}
             className={`ed-frame is-${device} ${flash ? "is-flash" : ""}`}
@@ -535,6 +568,7 @@ export function Editor(props: Props) {
               />
             )}
           </div>
+          )}
         </section>
       </div>
       {brief && (

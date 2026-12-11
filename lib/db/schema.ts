@@ -199,6 +199,8 @@ export const siteStat = pgTable(
     directions: integer("directions").notNull().default(0),
     whatsapp: integer("whatsapp").notNull().default(0),
     emails: integer("emails").notNull().default(0),
+    /** Opens of the business's page in the StacksGPT directory. */
+    dirViews: integer("dir_views").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.siteId, t.day] })],
 );
@@ -300,4 +302,39 @@ export const listingClaim = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("listing_claim_user_place_idx").on(t.userId, t.placeId), index("listing_claim_place_idx").on(t.placeId)],
+);
+
+/**
+ * A Razorpay order: one payment for one website's plan, for owners in India
+ * who pay in rupees (lib/billing/razorpay.ts). The amount and the plan are
+ * decided here when the order is made, so the browser cannot change what is
+ * charged or what it buys. A row moves to "paid" once, whichever arrives
+ * first, the browser's verify call or Razorpay's webhook.
+ */
+export const razorpayOrder = pgTable(
+  "razorpay_order",
+  {
+    /** Razorpay's order id ("order_…"). */
+    id: text("id").primaryKey(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** "starter" | "pro". */
+    plan: text("plan").notNull(),
+    /** "monthly" | "yearly". */
+    interval: text("interval").notNull(),
+    /** Paise, as charged. */
+    amount: integer("amount").notNull(),
+    currency: text("currency").notNull().default("INR"),
+    /** "created" | "paid" | "failed". */
+    status: text("status").notNull().default("created"),
+    /** Razorpay's payment id ("pay_…"), once paid. */
+    paymentId: text("payment_id"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("razorpay_order_site_idx").on(t.siteId, t.createdAt), index("razorpay_order_user_idx").on(t.userId)],
 );

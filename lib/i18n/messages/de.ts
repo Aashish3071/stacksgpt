@@ -17,81 +17,91 @@ export const de: Messages = {
   },
 
   seo: {
-    title: "StacksGPT | Website aus Ihrem Google Unternehmensprofil",
-    description:
-      "Erstellen Sie eine Website aus Ihrem Google-Maps-Eintrag. Übernehmen Sie Fotos, Öffnungszeiten und Bewertungen und ändern Sie Texte in eigenen Worten.",
+    title: "StacksGPT | Gefunden werden. Mehr Kunden gewinnen.",
+    description: "Bei Google gefunden werden, mehr Kunden gewinnen. StacksGPT macht aus Ihrem Google-Eintrag eine Website, richtet SEO ein und stellt sie kostenlos online.",
   },
+
 
   landing: {
     pastePlaceholder: "Google-Maps-Link einfügen oder Firmenname und Ort eingeben",
     pasteLabel: "Ihr Google-Maps-Link oder Ihr Firmenname und Ort",
-    pasteButton: "Meine Website erstellen",
+    searchTitle: "Finden Sie Ihr Unternehmen bei Google",
+    pasteButton: "Kostenlose Website erstellen",
     kicker: "Für lokale Unternehmen",
-    titleLine1: "Aus Ihrem Google-Eintrag",
-    titleLine2: "wird eine Website.",
-    lead: "Übernehmen Sie Fotos, Öffnungszeiten und Bewertungen aus Google Maps. Sagen Sie uns, was Sie ändern möchten, und veröffentlichen Sie eine Website, die Sie mit Ihren Kunden teilen können.",
+    titleLine1: "Bei Google gefunden werden.",
+    titleLine2: "Mehr Kunden gewinnen.",
+    lead: "Die meisten Websites lokaler Unternehmen stehen einfach nur herum. StacksGPT erstellt Ihnen eine Website, der Kunden vertrauen, richtet die Grundlagen für Suchmaschinen für Sie ein und sammelt jede Anfrage in einem Posteingang. Ohne SEO-Kenntnisse.",
+    heroTrust: [
+      "Kostenlos erstellen und veröffentlichen",
+      "Keine Kreditkarte nötig",
+      "Keine Vertragsbindung",
+    ],
     yourWebsite: "Ihre Website",
     stageNote: "Beispiel-Website einer erfundenen Zahnarztpraxis.",
-    basicsKicker: "Das Wichtigste ist schon da.",
-    basicsTitle: "Geben Sie Kunden die Informationen, die sie suchen.",
-    basicsLead: "Ihr Google-Eintrag beantwortet bereits viele Fragen, die Kunden vor einem Besuch haben.",
-    mapping: [
-      { from: "Bewertungen und Sterne", to: "Lassen Sie frühere Kunden zu Wort kommen" },
-      { from: "Öffnungszeiten", to: "Zeigen Sie, wann Sie geöffnet haben" },
-      { from: "Fotos", to: "Gewähren Sie einen Blick hinein" },
-      { from: "Telefonnummer", to: "Kunden rufen mit einem Fingertipp an" },
-      { from: "Adresse", to: "Besucher finden direkt zu Ihnen" },
-      { from: "Branche", to: "Stellen Sie Ihre Leistungen vor" },
+    problemKicker: "Kommt Ihnen das bekannt vor?",
+    problemTitle: "Sie haben eine Website. Das Telefon klingelt trotzdem nicht.",
+    problems: [
+      { title: "Ihre Website steht nur herum", text: "Sie ging online, und niemand hat sie gefunden. Eine Website, die keiner sieht, bringt keine Aufträge." },
+      { title: "SEO fühlt sich wie ein zweiter Job an", text: "Titel, Beschreibungen, Einträge, Suchbegriffe. Sie führen ein Unternehmen, keine Werbeagentur." },
+      { title: "Werbung endet, wenn das Geld endet", text: "Sie zahlen für jeden Klick, und an dem Tag, an dem Sie aufhören, hören auch die Anrufe auf." },
     ],
-    examplesKicker: "Beispiel-Websites",
-    examplesTitle: "Wie könnte Ihre Website aussehen?",
+    stepsKicker: "So hilft StacksGPT",
+    stepsTitle: "Wir erledigen den Teil, der Sie auffindbar macht.",
+    steps: [
+      {
+        title: "Bringen Sie mit, was Sie schon haben",
+        text: "Starten Sie mit Ihrem Google-Unternehmensprofil oder beschreiben Sie Ihr Unternehmen in ein paar Zeilen. Öffnungszeiten, Fotos, Bewertungen und Leistungen kommen mit.",
+      },
+      {
+        title: "Eine Website, die Vertrauen schafft",
+        text: "Ein Design für Ihre Branche, geschrieben für die Kunden, die Sie möchten. Zeigen Sie auf etwas und sagen Sie der KI, was sie ändern soll.",
+      },
+      {
+        title: "Gefunden und kontaktiert werden",
+        text: "Seitentitel, Beschreibungen und Ihre Unternehmensdaten werden für Google eingerichtet. Jede Anfrage landet in Ihrem Posteingang.",
+      },
+    ],
+    examplesKicker: "Das Design spricht für sich",
+    examplesTitle: "Kunden urteilen in Sekunden. Überzeugen Sie auf den ersten Blick.",
     examples: [
       { label: "Zahnarztpraxen", title: "Moderne Zahnmedizin ganz in Ihrer Nähe", button: "Termin vereinbaren" },
       { label: "Therapeuten", title: "Ein geschützter Raum für offene Gespräche", button: "Gespräch anfragen" },
       { label: "Innenarchitekten", title: "Räume, die zu Ihrem Leben passen", button: "Projekte ansehen" },
     ],
-    examplesMore:
-      "Eine Behandlung entdecken, ein Gespräch anfragen oder ein Designprojekt ansehen: Jedes Beispiel bietet Besuchern einen eigenen Einstieg.",
-    listingLabel: "Ihr Eintrag als Grundlage",
-    listingTitle: "Das Wichtigste ist schon da.",
-    listingSub: "Übernehmen Sie die Angaben, die Sie bereits bei Google gemacht haben.",
-    listingDetails: ["Ihre Adresse und Wegbeschreibung", "Öffnungszeiten und Kontaktdaten", "Fotos und Bewertungen aus Ihrem Eintrag"],
-    editLabel: "Ganz nach Ihren Wünschen",
-    editTitle: "Änderungen einfach erbitten.",
-    editSub: "Versuchen Sie zum Beispiel eine dieser Anweisungen.",
-    edits: [
-      "„Setzen Sie die Zahnreinigung an den Anfang meiner Behandlungen.“",
-      "„Formulieren Sie die Begrüßung etwas herzlicher.“",
-      "„Kürzen Sie die Einleitung auf zwei Sätze.“",
-    ],
+    examplesMore: "Jede Website bekommt ein eigenes Design für ihre Branche und einen klaren nächsten Schritt für Besucher: anrufen, buchen oder anfragen.",
     faqKicker: "Fragen",
     faqTitle: "Bevor Sie loslegen",
     faq: [
       {
-        q: "Wo finde ich meinen Eintrag?",
-        a: "Suchen Sie Ihr Unternehmen in Google Maps, wählen Sie „Teilen“ und kopieren Sie den Link. Sie können auch einfach mit Firmenname und Ort beginnen.",
+        q: "Muss ich mich mit SEO auskennen?",
+        a: "Nein. Wir schreiben Ihre Seitentitel und Beschreibungen, fügen Ihre Unternehmensdaten im Format ein, das Google liest, und halten Ihre Website auf dem Handy schnell. Sie kümmern sich um Ihr Geschäft.",
       },
       {
-        q: "Kann ich die Texte selbst ändern?",
-        a: "Ja. Schreiben Sie direkt im Editor oder beschreiben Sie die Änderung in eigenen Worten. Prüfen Sie das Ergebnis auf Handy und Computer, bevor Sie veröffentlichen.",
+        q: "Ist es wirklich kostenlos?",
+        a: "Ja. Erstellen und Veröffentlichen unter einer StacksGPT-Adresse ist kostenlos, mit einem kleinen Hinweis „Erstellt mit StacksGPT“. Sie zahlen erst, wenn Sie eine eigene Domain, E-Mail-Benachrichtigungen oder mehr KI-Änderungen möchten.",
       },
       {
-        q: "Kann meine Website auf Deutsch sein?",
-        a: "Ja. Sie wählen aus 13 Sprachen, darunter Deutsch, Englisch, Französisch und Spanisch. Die KI schreibt Ihre Website in dieser Sprache.",
+        q: "Mein Unternehmen ist nicht bei Google. Kann ich trotzdem eine Website erstellen?",
+        a: "Ja. Wählen Sie „Beschreiben Sie Ihr Unternehmen“, geben Sie Ihre Angaben und vorhandene Fotos ein, und die KI schreibt Ihre Website und erstellt fehlende Bilder.",
       },
       {
-        q: "Wann geht meine Website online?",
-        a: "Ihre Website geht online, wenn Sie auf „Veröffentlichen“ klicken. Spätere Änderungen bleiben privat, bis Sie auf „Aktualisieren“ klicken.",
+        q: "Wie ändere ich etwas?",
+        a: "Klicken Sie auf den Teil Ihrer Website, den Sie ändern möchten, und hinterlassen Sie einen Kommentar, oder fragen Sie im Chat. Die KI überarbeitet ihn. Prüfen Sie das Ergebnis auf Handy und Computer, bevor Sie veröffentlichen.",
+      },
+      {
+        q: "Kann meine Website in einer anderen Sprache sein?",
+        a: "Ja. Wählen Sie aus 13 Sprachen, darunter Deutsch, Englisch, Französisch und Spanisch. Die KI schreibt Ihre Website in dieser Sprache.",
       },
       {
         q: "Unter welcher Adresse ist meine Website erreichbar?",
-        a: "Wählen Sie einen freien Namen auf stacksgpt.com oder verbinden Sie eine eigene Domain, die Sie bereits besitzen.",
+        a: "Wählen Sie einen freien Namen für Ihre Website auf stacksgpt.com oder verbinden Sie mit einem bezahlten Tarif eine Domain, die Ihnen bereits gehört.",
       },
     ],
-    closingTitle: "Beginnen Sie mit dem Unternehmen, das Sie bereits aufgebaut haben.",
-    closingText: "Suchen Sie Ihr Unternehmen in Google Maps. Wir machen aus den Angaben eine Website, die Sie ganz nach Ihren Wünschen gestalten.",
-    closingButton: "Jetzt starten",
+    closingTitle: "Ihr nächster Kunde sucht gerade.",
+    closingText: "Sorgen Sie dafür, dass er Sie findet. Erstellen Sie Ihre Website kostenlos und veröffentlichen Sie sie noch heute.",
+    closingButton: "Kostenlose Website erstellen",
   },
+
 
   art: {
     typing: "Meine Website erstellen",

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
 import { PRICING } from "@/lib/i18n/pricing";
 import { getLocale } from "@/lib/i18n/server";
-import { currencyFor, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
+import { aedInUsd, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
 import { paidSiteCount } from "@/lib/sites/store";
 import { getCurrentUser } from "@/lib/auth";
-import { checkoutFor, checkoutOpen, checkoutTesting } from "@/lib/billing/config";
+import { checkoutFor, checkoutOpen, checkoutTesting, gatewayFor } from "@/lib/billing/config";
 import { env } from "@/lib/env";
 import { upgradePath, type Interval, type PaidPlan } from "@/lib/billing/intent";
 import { CONTACT_EMAIL, SITE_NAME, siteUrl } from "../site";
@@ -37,21 +37,25 @@ async function foundingLeft(): Promise<number | null> {
 export default async function PricingPage() {
   const locale = await getLocale();
   const copy = PRICING[locale];
-  const currency = currencyFor((await headers()).get("x-vercel-ip-country"), locale);
+  const email = await getCurrentUser().then((u) => u?.email ?? null).catch(() => null);
+  // India pays in rupees through Razorpay (once it is open, or for a signed-in tester); everyone else through Paddle.
+  const { gateway, currency } = gatewayFor((await headers()).get("x-vercel-ip-country"), locale, email);
+  const rupees = gateway === "razorpay";
   const money = new Intl.NumberFormat(locale, {
     style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0,
   });
-  const left = await foundingLeft();
+  // The founding offer is a Paddle discount, so it is not shown with rupee prices.
+  const left = rupees ? 0 : await foundingLeft();
   // While checkout is limited to testers, a signed-in tester sees the real buttons
   // (on app.stacksgpt.com, where the sign-in cookie is); everyone else keeps the email button.
-  const tester = checkoutTesting && checkoutFor(await getCurrentUser().then((u) => u?.email).catch(() => null));
-  const buyable = checkoutOpen || tester;
+  const tester = checkoutTesting && checkoutFor(email);
+  const buyable = rupees || checkoutOpen || tester;
   // With checkout on, the button goes to the Studio's website picker (signing in or up first if
   // needed), which opens the checkout for this plan; the yearly price links to the yearly checkout.
   const buyHref = (plan: PaidPlan, interval: Interval) => `${env.appUrl}${upgradePath({ plan, interval })}`;
   const ask = (plan: PaidPlan, name: string) =>
     buyable ? (
-      <a className="pricing-action" href={buyHref(plan, "monthly")}>{copy.choose.replace("{plan}", name)}</a>
+      <a className="pricing-action" href={buyHref(plan, "yearly")}>{copy.choose.replace("{plan}", name)}</a>
     ) : (
       <a className="pricing-action" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`StacksGPT ${name}`)}`}>{copy.ask}</a>
     );
@@ -110,15 +114,23 @@ export default async function PricingPage() {
                   {plan.status && <span className="pricing-status">{plan.status}</span>}
                 </div>
                 <div className="pricing-rates">
-                  <p><strong>{money.format(plan.monthly)}</strong>{plan.yearly !== null && <span> {copy.monthly}</span>}</p>
-                  {plan.yearly !== null && (
-                    <p className="pricing-year">
-                      {buyable && plan.paid ? (
-                        <a href={buyHref(plan.paid, "yearly")}>{copy.yearly.replace("{price}", money.format(plan.yearly))}</a>
-                      ) : (
-                        copy.yearly.replace("{price}", money.format(plan.yearly))
-                      )}
-                    </p>
+                  {plan.yearly === null ? (
+                    <p><strong>{money.format(plan.monthly)}</strong></p>
+                  ) : (
+                    <>
+                      {/* Yearly first: it is the better deal and the default checkout. */}
+                      <p>
+                        <strong>{money.format(plan.yearly)}</strong> <span>{copy.perYear}</span>{" "}
+                        <span className="pricing-save">{copy.twoFree}</span>
+                      </p>
+                      <p className="pricing-year">
+                        {buyable && plan.paid ? (
+                          <a href={buyHref(plan.paid, "monthly")}>{copy.orMonthly.replace("{price}", money.format(plan.monthly))}</a>
+                        ) : (
+                          copy.orMonthly.replace("{price}", money.format(plan.monthly))
+                        )}
+                      </p>
+                    </>
                   )}
                 </div>
                 <ul>
@@ -128,7 +140,14 @@ export default async function PricingPage() {
               </article>
             ))}
           </div>
-          <p className="pricing-note">{currency} · {buyable ? copy.vat : copy.forthcoming}</p>
+          <p className="pricing-note">{currency} · {buyable ? (rupees ? copy.vatIn : copy.vat) : copy.forthcoming}</p>
+          {currency === "AED" && (
+            <p className="pricing-note">
+              {copy.aedNote
+                .replace("{usd}", `US$${aedInUsd(PRICES.starter.AED.monthly)} / US$${aedInUsd(PRICES.pro.AED.monthly)}`)
+                .replace("{usdYear}", `US$${aedInUsd(PRICES.starter.AED.yearly)} / US$${aedInUsd(PRICES.pro.AED.yearly)}`)}
+            </p>
+          )}
         </section>
       </main>
       <MarketingFooter locale={locale} pricing />
