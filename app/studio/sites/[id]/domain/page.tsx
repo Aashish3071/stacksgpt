@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DomainFinder } from "@/components/studio/DomainFinder";
 import { DomainManager } from "@/components/studio/DomainManager";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { BusinessFrame } from "@/components/studio/BusinessFrame";
@@ -8,6 +9,8 @@ import { checkoutPath } from "@/lib/billing/intent";
 import { domainsEnabled } from "@/lib/domains/vercel";
 import { env } from "@/lib/env";
 import { siteAddressLabel } from "@/lib/sites/address";
+import { getPlace } from "@/lib/places/client";
+import { siteLanguage } from "@/lib/sites/languages";
 import { getOwnedSite } from "@/lib/sites/store";
 import { checkDomainAction } from "./actions";
 import type { Metadata } from "next";
@@ -29,6 +32,7 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
   const initial = available && site.customDomain ? await checkDomainAction(id) : null;
   const { b } = await getBuilder();
   const t = b.domain;
+  const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
 
   return (
     <>
@@ -45,6 +49,7 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
         {!domainsEnabled() && !env.isProduction && (
           <p className="st-note">Development mode: domains are not sent to Vercel, and every domain counts as working straight away.</p>
         )}
+        <DomainFinder siteId={id} defaultQuery={place?.name ?? site.content.label ?? ""} />
         {!site.plan.customDomain ? (
           <div className="st-card st-dom-card">
             <p>{t.needsPlan}</p>

@@ -1,9 +1,13 @@
 "use server";
 
 import { requireUser } from "@/lib/auth";
+import { candidateDomains, searchDomains } from "@/lib/domains/search";
+import { getPlace } from "@/lib/places/client";
+import { siteLanguage } from "@/lib/sites/languages";
+import { reserveServiceCall } from "@/lib/usage";
 import { dnsRecordsFor, normalizeDomain, type DnsRecord } from "@/lib/domains/names";
 import { addDomain, domainsEnabled, domainStatus, removeDomain, type Verification } from "@/lib/domains/vercel";
-import { env } from "@/lib/env";
+import { aiFake, env } from "@/lib/env";
 import { domainTaken, getOwnedSite, markDomainVerified, setCustomDomain } from "@/lib/sites/store";
 
 export type DomainView = {
@@ -83,4 +87,25 @@ export async function removeDomainAction(siteId: string): Promise<DomainResult> 
     await setCustomDomain(user.id, siteId, null);
   }
   return { ok: true, view: null };
+}
+
+export type NameOffer = { domain: string; price?: number; renewalPrice?: number; premium: boolean };
+export type NameSearchResult = { ok: true; offers: NameOffer[]; taken: number } | { ok: false; message: "notFound" | "invalid" | "busy" | "failed" };
+
+/** Free names that fit the business, with prices. Nothing is bought here. */
+export async function searchNamesAction(siteId: string, query: string): Promise<NameSearchResult> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "notFound" };
+  const q = String(query ?? "").trim().slice(0, 80);
+  const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
+  const business = { name: place?.name ?? site.content.label, city: place?.city };
+  const candidates = candidateDomains(q || business.name || "", business, place?.country);
+  if (!candidates.length) return { ok: false, message: "invalid" };
+  if (!(await reserveServiceCall("domain_search"))) return { ok: false, message: "busy" };
+  // Development with AI_FAKE=1 has no network: every second name is "free".
+  const found = aiFake ? candidates.map((domain, i) => ({ domain, available: i % 2 === 0, price: 11.99, renewalPrice: 14.99, premium: false })) : await searchDomains(candidates);
+  if (!found) return { ok: false, message: "failed" };
+  const offers = found.filter((r) => r.available).map((r) => ({ domain: r.domain, price: r.price, renewalPrice: r.renewalPrice, premium: Boolean(r.premium) }));
+  return { ok: true, offers, taken: found.length - offers.length };
 }
