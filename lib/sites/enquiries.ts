@@ -32,10 +32,11 @@ export async function recentEnquiries(siteId: string, ipHash: string): Promise<n
   return row?.n ?? 0;
 }
 
-export async function addEnquiry(siteId: string, input: EnquiryInput, ipHash: string): Promise<void> {
-  await getDb()
-    .insert(schema.enquiry)
-    .values({ id: `enq_${randomBytes(9).toString("base64url")}`, siteId, ...input, ipHash });
+/** Saves an enquiry (or, with source "booking", the customer record a booking makes) and returns its id. */
+export async function addEnquiry(siteId: string, input: EnquiryInput, ipHash: string, source: "contact" | "booking" = "contact"): Promise<string> {
+  const id = `enq_${randomBytes(9).toString("base64url")}`;
+  await getDb().insert(schema.enquiry).values({ id, siteId, ...input, ipHash, source });
+  return id;
 }
 
 export async function listEnquiries(siteId: string, limit = 200): Promise<EnquiryRecord[]> {
@@ -97,15 +98,15 @@ function esc(text: string): string {
 }
 
 /** Emails one enquiry to the owner. Logs instead when Resend is not set up. */
-export async function sendEnquiryEmail(to: string, business: string, siteId: string, input: EnquiryInput): Promise<void> {
-  const link = `${env.appUrl}/studio/sites/${siteId}/enquiries`;
+export async function sendEnquiryEmail(to: string, business: string, siteId: string, input: EnquiryInput, what = "enquiry"): Promise<void> {
+  const link = `${env.appUrl}/studio/sites/${siteId}/${what === "booking" ? "bookings" : "enquiries"}`;
   const replyTo = z.email().safeParse(input.contact).success ? input.contact : undefined;
-  const subject = `New enquiry for ${business} from ${input.name}`.slice(0, 150);
+  const subject = `New ${what} for ${business} from ${input.name}`.slice(0, 150);
   const text = `${input.name} (${input.contact}) wrote:\n\n${input.message}\n\nSee all enquiries: ${link}\n\nTo stop these emails, switch them off on that page.`;
   const html = `<!doctype html><html><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
 <table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #dedbe7;border-radius:12px"><tr><td style="padding:28px">
 <p style="margin:0 0 16px;font-weight:700">StacksGPT</p>
-<h1 style="margin:0 0 6px;font-size:20px">New enquiry for ${esc(business)}</h1>
+<h1 style="margin:0 0 6px;font-size:20px">New ${esc(what)} for ${esc(business)}</h1>
 <p style="margin:0 0 18px;color:#474257">From <b>${esc(input.name)}</b>, ${esc(input.contact)}</p>
 <p style="margin:0 0 22px;padding:14px 16px;background:#f5f3fb;border-radius:8px;white-space:pre-wrap;line-height:1.5">${esc(input.message)}</p>
 <a href="${esc(link)}" style="display:inline-block;padding:11px 20px;background:#5740b3;color:#fff;text-decoration:none;border-radius:8px;font-weight:600">See all enquiries</a>

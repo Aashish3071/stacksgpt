@@ -1,4 +1,5 @@
 import { boolean, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 /* ---------- Authentication (shape required by better-auth) ---------- */
 
@@ -229,6 +230,12 @@ export const enquiry = pgTable(
     message: text("message").notNull(),
     ipHash: text("ip_hash").notNull(),
     readAt: timestamp("read_at", { withTimezone: true }),
+    /** Lead tracking: "new" | "contacted" | "quoted" | "won" | "lost" (lib/tools/leads.ts). */
+    status: text("status").notNull().default("new"),
+    /** The owner's private note about this lead. */
+    note: text("note").notNull().default(""),
+    /** Where it came from: "contact" (the enquiry form), "booking", or later "form" / "manual". */
+    source: text("source").notNull().default("contact"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("enquiry_site_idx").on(t.siteId, t.createdAt), index("enquiry_ip_idx").on(t.ipHash, t.createdAt)],
@@ -337,4 +344,46 @@ export const razorpayOrder = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("razorpay_order_site_idx").on(t.siteId, t.createdAt), index("razorpay_order_user_idx").on(t.userId)],
+);
+
+/* ---------- Online bookings (Starter and Pro) ---------- */
+
+/**
+ * Settings of a site's business tools, one row per site. For now only
+ * online booking (services, weekly hours, time zone; lib/tools/booking.ts).
+ */
+export const siteTools = pgTable("site_tools", {
+  siteId: text("site_id")
+    .primaryKey()
+    .references(() => site.id, { onDelete: "cascade" }),
+  booking: jsonb("booking"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** An appointment a customer booked on the website. */
+export const booking = pgTable(
+  "booking",
+  {
+    id: text("id").primaryKey(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "cascade" }),
+    service: text("service").notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    name: text("name").notNull(),
+    contact: text("contact").notNull(),
+    note: text("note").notNull().default(""),
+    /** "confirmed" | "cancelled". */
+    status: text("status").notNull().default("confirmed"),
+    /** The customer record (enquiry row, source "booking") this booking made. */
+    leadId: text("lead_id"),
+    ipHash: text("ip_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("booking_site_idx").on(t.siteId, t.startsAt),
+    // Two confirmed bookings can't start at the same time.
+    uniqueIndex("booking_slot_idx").on(t.siteId, t.startsAt).where(sql`status = 'confirmed'`),
+  ],
 );

@@ -27,10 +27,12 @@ type Props = {
   languages?: RenderOptions["languages"];
   /** Paid plans: floating WhatsApp and call buttons. */
   whatsappButton?: boolean;
+  /** Online booking on: the "Book online" button's link and words. */
+  book?: { href: string; label: string };
 };
 
-export function CustomPage({ place, content, slug, enquirySent, page, link, badge = true, badgeHref, languages, whatsappButton }: Props) {
-  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link, badge, badgeHref, languages, whatsappButton });
+export function CustomPage({ place, content, slug, enquirySent, page, link, badge = true, badgeHref, languages, whatsappButton, book }: Props) {
+  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link, badge, badgeHref, languages, whatsappButton, bookHref: book?.href, bookLabel: book?.label });
   const lang = siteLanguage(content);
   return (
     <>
