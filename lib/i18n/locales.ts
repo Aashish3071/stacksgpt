@@ -6,7 +6,7 @@
  * This file runs in middleware too, so it imports nothing server-only.
  */
 
-export const UI_LOCALES = ["en", "de", "fr", "es", "it", "nl", "pt", "pl"] as const;
+export const UI_LOCALES = ["en", "de", "fr", "es", "it", "nl", "pt", "pl", "ar"] as const;
 export type UiLocale = (typeof UI_LOCALES)[number];
 export const DEFAULT_LOCALE: UiLocale = "en";
 
@@ -26,7 +26,15 @@ export const LOCALE_NAMES: Record<UiLocale, string> = {
   nl: "Nederlands",
   pt: "Português",
   pl: "Polski",
+  ar: "العربية",
 };
+
+/** Languages written right to left. */
+export const RTL_LOCALES: readonly UiLocale[] = ["ar"];
+
+export function localeDir(locale: UiLocale): "ltr" | "rtl" {
+  return RTL_LOCALES.includes(locale) ? "rtl" : "ltr";
+}
 
 export function isUiLocale(value: unknown): value is UiLocale {
   return typeof value === "string" && (UI_LOCALES as readonly string[]).includes(value);
@@ -40,6 +48,8 @@ const COUNTRY_LOCALE: Record<string, UiLocale> = {
   NL: "nl", BE: "nl", SR: "nl",
   PT: "pt", BR: "pt", AO: "pt", MZ: "pt",
   PL: "pl",
+  SA: "ar", AE: "ar", QA: "ar", KW: "ar", BH: "ar", OM: "ar", YE: "ar", EG: "ar", JO: "ar", LB: "ar",
+  SY: "ar", IQ: "ar", PS: "ar", LY: "ar", SD: "ar", TN: "ar", DZ: "ar", MA: "ar", MR: "ar",
   ES: "es", MX: "es", AR: "es", CO: "es", CL: "es", PE: "es", VE: "es", EC: "es", GT: "es", CU: "es",
   BO: "es", DO: "es", HN: "es", PY: "es", SV: "es", NI: "es", CR: "es", PA: "es", UY: "es", PR: "es",
 };

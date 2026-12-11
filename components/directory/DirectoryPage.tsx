@@ -29,7 +29,7 @@ import {
   type Listing,
 } from "@/lib/directory/store";
 import { plural } from "@/lib/i18n/builder";
-import { DEFAULT_LOCALE, isUiLocale, type UiLocale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, isUiLocale, localeDir, type UiLocale } from "@/lib/i18n/locales";
 import { CATEGORIES } from "@/lib/sites/categories";
 import type { CategoryId } from "@/lib/sites/content";
 import { digits, directionsUrl, splitHours, whatsappNumber } from "@/lib/sites/live";
@@ -148,7 +148,7 @@ export async function DirectoryPage({ locale, segments, searchParams }: Props) {
   return (
     <div className="builder-landing dir">
       <MarketingHeader locale={locale} localeHref={localeHref} />
-      <main className="wrap dir-main" lang={locale}>
+      <main className="wrap dir-main" lang={locale} dir={localeDir(locale)}>
         {body}
         <OwnerCall t={t} />
       </main>

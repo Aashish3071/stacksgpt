@@ -155,7 +155,7 @@
 }
 .pricing-rates .pricing-year a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .pricing-rates .pricing-year a:hover { color: var(--ink, inherit); }
-.pricing-save { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: #e8f6ee; color: #1d6b43; font-size: 12px; font-weight: 700; vertical-align: middle; }
+.pricing-save { display: inline-block; margin-inline-start: 4px; padding: 2px 8px; border-radius: 999px; background: #e8f6ee; color: #1d6b43; font-size: 12px; font-weight: 700; vertical-align: middle; }
 
 /* Monthly / yearly switch. Monthly is checked first; the yearly prices and buttons show
    only once Yearly is picked. Browsers without :has() keep the monthly view. */
@@ -188,7 +188,7 @@
 .pricing-switch label:hover > span { color: var(--ink); }
 .pricing-switch input:checked + span { background: var(--blue-soft); color: var(--blue-dark); }
 .pricing-switch input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
-.pricing-switch .pricing-save { margin-left: 0; }
+.pricing-switch .pricing-save { margin-inline-start: 0; }
 
 .pricing-offers [data-billing="yearly"] { display: none; }
 .pricing-offers:has(.pricing-switch input[value="yearly"]:checked) [data-billing="yearly"] { display: revert; }

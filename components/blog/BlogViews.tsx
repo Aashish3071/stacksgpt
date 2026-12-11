@@ -12,8 +12,11 @@ import {
   isMultilingualSlug,
 } from "@/lib/blog/articles";
 import { BLOG_UI, type ArticleBlock, type MultilingualArticleSlug } from "@/lib/blog/localized-articles";
-import { landingPath, UI_LOCALES, type UiLocale } from "@/lib/i18n/locales";
+import { landingPath, localeDir, UI_LOCALES, type UiLocale } from "@/lib/i18n/locales";
 import "@/app/blog/blog.css";
+
+/** "Read more" arrows point the way the text runs. */
+const arrow = (locale: UiLocale) => (localeDir(locale) === "rtl" ? "←" : "→");
 
 const OG_LOCALE: Record<UiLocale, string> = {
   en: "en_US",
@@ -24,6 +27,7 @@ const OG_LOCALE: Record<UiLocale, string> = {
   nl: "nl_NL",
   pt: "pt_PT",
   pl: "pl_PL",
+  ar: "ar_AR",
 };
 
 export function blogIndexMetadata(locale: UiLocale): Metadata {
@@ -95,9 +99,9 @@ export function BlogIndexView({ locale }: { locale: UiLocale }) {
   };
 
   return (
-    <div className="builder-landing blog-page" lang={locale}>
+    <div className="builder-landing blog-page" lang={locale} dir={localeDir(locale)}>
       <MarketingHeader locale={locale} localeHref={(l) => blogPath(l)} />
-      <main lang={locale}>
+      <main lang={locale} dir={localeDir(locale)}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <section className="hero blog-hero">
           <div className="wrap hero-head">
@@ -113,7 +117,7 @@ export function BlogIndexView({ locale }: { locale: UiLocale }) {
               <h2 id="blog-latest-title">{ui.latestHeading}</h2>
             </div>
             <Link href="/resources">
-              {ui.allResources} <span aria-hidden="true">→</span>
+              {ui.allResources} <span aria-hidden="true">{arrow(locale)}</span>
             </Link>
           </div>
           {articles.map((article) => {
@@ -164,7 +168,7 @@ export function BlogIndexView({ locale }: { locale: UiLocale }) {
                     </time>
                   </p>
                   <Link href={href} className="blog-read-link">
-                    {ui.readArticle} <span aria-hidden="true">→</span>
+                    {ui.readArticle} <span aria-hidden="true">{arrow(locale)}</span>
                   </Link>
                 </div>
               </article>
@@ -178,7 +182,7 @@ export function BlogIndexView({ locale }: { locale: UiLocale }) {
               <h2>{ui.bottomTitle}</h2>
             </div>
             <Link href="/resources/quickstart">
-              {ui.bottomLink} <span aria-hidden="true">→</span>
+              {ui.bottomLink} <span aria-hidden="true">{arrow(locale)}</span>
             </Link>
           </div>
         </section>
@@ -291,9 +295,9 @@ export function LocalizedArticleView({ slug, locale }: { slug: MultilingualArtic
   ].map((item) => JSON.stringify(item).replace(/</g, "\\u003c"));
 
   return (
-    <div className="builder-landing blog-page" lang={locale}>
+    <div className="builder-landing blog-page" lang={locale} dir={localeDir(locale)}>
       <MarketingHeader locale={locale} localeHref={(l) => blogPath(l, slug)} />
-      <main lang={locale} className="blog-article-main">
+      <main lang={locale} dir={localeDir(locale)} className="blog-article-main">
         {jsonLd.map((data, i) => (
           <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: data }} />
         ))}
@@ -353,7 +357,7 @@ export function LocalizedArticleView({ slug, locale }: { slug: MultilingualArtic
               <h2>{ui.ctaTitle}</h2>
               <p>{ui.ctaBody}</p>
               <Link href="/studio/new">
-                {ui.ctaButton} <span aria-hidden="true">→</span>
+                {ui.ctaButton} <span aria-hidden="true">{arrow(locale)}</span>
               </Link>
             </aside>
 
@@ -362,9 +366,9 @@ export function LocalizedArticleView({ slug, locale }: { slug: MultilingualArtic
                 {content.topicsLabel} {content.topics}
               </p>
               <nav aria-label="Related reading">
-                <Link href="/blog/google-business-profile-vs-website">{ui.relatedGbp} →</Link>
-                <Link href="/resources/quickstart">{ui.relatedQuickstart} →</Link>
-                <Link href="/resources">{ui.relatedResources} →</Link>
+                <Link href="/blog/google-business-profile-vs-website">{ui.relatedGbp} {arrow(locale)}</Link>
+                <Link href="/resources/quickstart">{ui.relatedQuickstart} {arrow(locale)}</Link>
+                <Link href="/resources">{ui.relatedResources} {arrow(locale)}</Link>
               </nav>
             </footer>
           </div>

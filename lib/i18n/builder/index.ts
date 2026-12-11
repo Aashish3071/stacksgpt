@@ -1,5 +1,6 @@
 import type { UiLocale } from "../locales";
 import { en } from "../messages/en";
+import { builderAr } from "./ar";
 import { builderDe } from "./de";
 import { builderEn, type Builder } from "./en";
 import { builderEs } from "./es";
@@ -20,6 +21,7 @@ export const BUILDER: Record<UiLocale, Builder> = {
   nl: builderNl,
   pt: builderPt,
   pl: builderPl,
+  ar: builderAr,
 };
 
 /** "{n} visits" in the right plural form for the language. */

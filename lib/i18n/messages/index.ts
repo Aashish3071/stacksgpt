@@ -1,4 +1,5 @@
 import type { UiLocale } from "../locales";
+import { ar } from "./ar";
 import { de } from "./de";
 import { en, type ErrorKey, type Messages } from "./en";
 import { es } from "./es";
@@ -10,7 +11,7 @@ import { pt } from "./pt";
 
 export type { ErrorKey, Messages };
 
-export const MESSAGES: Record<UiLocale, Messages> = { en, de, fr, es, it, nl, pt, pl };
+export const MESSAGES: Record<UiLocale, Messages> = { en, de, fr, es, it, nl, pt, pl, ar };
 
 /** Fill `{name}`-style holes: fill("{count} reviews", { count: 3 }). */
 export function fill(text: string, values: Record<string, string | number>): string {

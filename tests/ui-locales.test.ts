@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cookieDomain, detectLocale, isBot, landingPath, localeFromLandingPath, preferredLanguages, UI_LOCALES } from "@/lib/i18n/locales";
+import { cookieDomain, detectLocale, isBot, landingPath, localeDir, localeFromLandingPath, preferredLanguages, UI_LOCALES } from "@/lib/i18n/locales";
 import { localizeError, MESSAGES } from "@/lib/i18n/messages";
 import { landingAlternates } from "@/lib/i18n/seo";
 
@@ -42,11 +42,13 @@ describe("StacksGPT page languages", () => {
       nl: "/nl",
       pt: "/pt",
       pl: "/pl",
+      ar: "/ar",
       "x-default": "/",
     });
-    expect(UI_LOCALES.map(landingPath)).toEqual(["/", "/de", "/fr", "/es", "/it", "/nl", "/pt", "/pl"]);
+    expect(UI_LOCALES.map(landingPath)).toEqual(["/", "/de", "/fr", "/es", "/it", "/nl", "/pt", "/pl", "/ar"]);
     expect(localeFromLandingPath("/de")).toBe("de");
     expect(localeFromLandingPath("/fr/")).toBe("fr");
+    expect(localeFromLandingPath("/ar")).toBe("ar");
     expect(localeFromLandingPath("/en")).toBeNull();
     expect(localeFromLandingPath("/privacy")).toBeNull();
   });
@@ -74,11 +76,15 @@ describe("choosing a visitor's language", () => {
     expect(detectLocale({ acceptLanguage: "it-IT,de;q=0.7", country: "DE" })).toBe("it");
     expect(detectLocale({ acceptLanguage: "pl-PL", country: "GB" })).toBe("pl");
     expect(detectLocale({ acceptLanguage: "ja-JP,nl;q=0.7", country: "JP" })).toBe("nl");
+    expect(detectLocale({ acceptLanguage: "ar-SA,ar;q=0.9,en;q=0.8", country: "SA" })).toBe("ar");
+    expect(detectLocale({ acceptLanguage: "ar-EG", country: "US" })).toBe("ar");
   });
 
   it("uses the region when the browser is in English or sends nothing", () => {
     expect(detectLocale({ acceptLanguage: "en-GB,en;q=0.9", country: "DE" })).toBe("de");
     expect(detectLocale({ acceptLanguage: null, country: "ES" })).toBe("es");
+    expect(detectLocale({ acceptLanguage: "en-US", country: "AE" })).toBe("ar");
+    expect(detectLocale({ acceptLanguage: "en-GB", country: "EG" })).toBe("ar");
     expect(detectLocale({ acceptLanguage: "en-US", country: "US" })).toBe("en");
     expect(detectLocale({ acceptLanguage: "en-GB", country: "GB" })).toBe("en");
     expect(detectLocale({ acceptLanguage: "hi-IN", country: "IN" })).toBe("en");
@@ -95,5 +101,12 @@ describe("choosing a visitor's language", () => {
     expect(cookieDomain("stacksgpt.com")).toBe(".stacksgpt.com");
     expect(cookieDomain("app.stacksgpt.com")).toBe(".stacksgpt.com");
     expect(cookieDomain("localhost:3000")).toBeUndefined();
+  });
+});
+
+describe("right-to-left languages", () => {
+  it("writes Arabic right to left and the rest left to right", () => {
+    expect(localeDir("ar")).toBe("rtl");
+    for (const locale of UI_LOCALES.filter((l) => l !== "ar")) expect(localeDir(locale)).toBe("ltr");
   });
 });

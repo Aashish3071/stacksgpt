@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getLocalizedArticle, isMultilingualSlug, MULTILINGUAL_ARTICLE_SLUGS } from "@/lib/blog/articles";
 import { BLOG_UI } from "@/lib/blog/localized-articles";
-import { DEFAULT_LOCALE, isUiLocale, UI_LOCALES } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, isUiLocale, localeDir, UI_LOCALES } from "@/lib/i18n/locales";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -19,7 +19,9 @@ export default async function OpenGraphImage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const loc = isUiLocale(locale) ? locale : "en";
+  // The image renderer cannot join Arabic letters or lay out right-to-left
+  // text, so right-to-left articles share the English card.
+  const loc = isUiLocale(locale) && localeDir(locale) === "ltr" ? locale : "en";
   const ui = BLOG_UI[loc];
   const title = isMultilingualSlug(slug) ? getLocalizedArticle(slug, loc).title : ui.heroTitle;
   return new ImageResponse(
