@@ -162,6 +162,7 @@ export const builderAr: Builder = {
     workspaceView: "عرض مساحة العمل",
     editWebsite: "تعديل الموقع",
     previewOnly: "معاينة فقط",
+    openPreview: "معاينة كاملة",
     editPanel: "عدّل موقعك",
     howToEdit: "طريقة التعديل",
     chat: "المحادثة",

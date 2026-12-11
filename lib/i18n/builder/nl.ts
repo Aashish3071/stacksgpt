@@ -152,6 +152,7 @@ export const builderNl: Builder = {
     workspaceView: "Weergave",
     editWebsite: "Website bewerken",
     previewOnly: "Alleen voorbeeld",
+    openPreview: "Volledig voorbeeld",
     editPanel: "Uw website bewerken",
     howToEdit: "Manier van bewerken",
     chat: "Chat",
