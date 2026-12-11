@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { checkSlugAction, publishAction, unpublishAction, type PublishState } from "@/app/studio/actions";
 import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
+import { trackOnce } from "@/lib/track";
 import { SITES_DOMAIN, slugify, slugProblem, SLUG_MAX } from "@/lib/sites/address";
 import { useI18n } from "./I18n";
 
@@ -91,6 +92,7 @@ export function PublishPanel(props: Props) {
         return;
       }
       setJustPublished(!live);
+      if (!live) trackOnce("site_published", siteId);
       onPublished(result.state);
     } catch {
       setError(t.failed);
