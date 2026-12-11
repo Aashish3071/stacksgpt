@@ -108,6 +108,8 @@ function chatReply(messages: ChatMessage[]): string {
 export async function fakeCompletion(messages: ChatMessage[]): Promise<string> {
   await new Promise((r) => setTimeout(r, 400));
   const system = messages[0]?.content ?? "";
+  if (system.startsWith("SEO_SEARCHES")) return seoSearchesReply(messages[1]?.content ?? "");
+  if (system.startsWith("SEO_REVIEW")) return seoReviewReply(messages[1]?.content ?? "");
   if (system.includes("THE SECTION KIT")) return kitReply(messages[messages.length - 1]?.content ?? "", messages.filter((m) => m.role === "user").map((m) => m.content).join("\n"));
   if (system.includes("===HTML===")) return pageReply(messages);
   return system.includes('"reply"') ? chatReply(messages) : draftReply(messages);
@@ -197,4 +199,25 @@ ${body[name]}
 </main>
 ${homeReply("").match(/<footer[\s\S]*?<\/footer>/)![0]}
 ===END===`;
+}
+
+/** SEO check (lib/seo-check/review.ts): searches from the trade and town. */
+function seoSearchesReply(user: string): string {
+  const b = (readJsonAfter(user, "Business:") ?? {}) as { trade?: string; area?: string | null; town?: string | null };
+  const t = (b.trade ?? "dentist").toLowerCase();
+  const where = [b.area, b.town].filter(Boolean) as string[];
+  return JSON.stringify({ searches: [`${t} ${where[0] ?? ""}`.trim(), `${t} near me`, `emergency ${t} ${where[1] ?? where[0] ?? ""}`.trim(), `${t} ${where[1] ?? ""}`.trim(), `family ${t} ${where[0] ?? ""}`.trim()] });
+}
+
+function seoReviewReply(user: string): string {
+  const facts = (readJsonAfter(user, "Facts:") ?? {}) as { google_positions?: { search: string; maps_position: number | null; shown_above?: { name: string; reviews?: number }[] }[] | string };
+  const positions = Array.isArray(facts.google_positions) ? facts.google_positions : [];
+  return JSON.stringify({
+    summary: "Your website is easy for Google to read, but it rarely says which area you serve. Mentioning your neighbourhood on every page is the quickest win.",
+    actions: [
+      { title: "Name your area on every page", why: "People search for a dentist in their area, and Google looks for those words.", how: "Ask the AI chat: add our area to the main heading and the page descriptions.", priority: "high" },
+      { title: "Ask happy patients for Google reviews", why: "The practices above you on Maps have more reviews.", how: "Use the review link on My business and send it after each visit.", priority: "medium" },
+    ],
+    searches: positions.map((p) => ({ q: p.search, note: p.maps_position ? `You are number ${p.maps_position} on Maps; ${p.shown_above?.[0]?.name ?? "others"} has more reviews.` : "You are not in the first results yet." })),
+  });
 }

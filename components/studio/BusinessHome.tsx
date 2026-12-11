@@ -32,6 +32,8 @@ type Props = {
   directory: { state: "notLive" } | { state: "off" } | { state: "listed"; views: number; city: string; url: string };
   /** Online booking: not on this plan, not switched on, or on with what is coming up. */
   bookings: { state: "locked" } | { state: "off" } | { state: "on"; upcoming: number; next: string | null };
+  /** SEO check: not run yet, or the latest score and the best Maps position. */
+  seo: { score: number; maps: { n: number; q: string } | null } | null;
   /** The one upgrade nudge, with a reason from the owner's own numbers; null when there is none. */
   upgrade: { title: string; text: string; price: string; note: string | null; href: string; action: string } | null;
   countLabel: (n: number, forms: Record<string, string>) => string;
@@ -91,7 +93,7 @@ const fill = (s: string, values: Record<string, string | number>) => s.replace(/
 
 /** The cards an owner sees every day, each with one real number and one next step. */
 export function BusinessHome(props: Props) {
-  const { t, te, siteId, name, planName, live, week, unread, enquiries, google, directory, bookings, upgrade, countLabel } = props;
+  const { t, te, siteId, name, planName, live, week, unread, enquiries, google, directory, bookings, seo, upgrade, countLabel } = props;
   const base = `/studio/sites/${siteId}`;
 
   const website = !live
@@ -220,6 +222,15 @@ export function BusinessHome(props: Props) {
           href={directory.state === "listed" ? directory.url : directory.state === "off" ? `${base}/directory` : base}
           external={directory.state === "listed"}
           action={directory.state === "listed" ? t.dirSee : directory.state === "off" ? t.dirList : t.dirPublish}
+        />
+
+        <Card
+          icon="search"
+          title={t.seoTitle}
+          value={seo ? t.seoScore.replace("{n}", String(seo.score)) : t.seoNone}
+          note={seo ? (seo.maps ? t.seoMaps.replace("{n}", String(seo.maps.n)).replace("{q}", seo.maps.q) : t.seoNote) : t.seoNoneNote}
+          href={`${base}/seo`}
+          action={seo ? t.seoSee : t.seoRun}
         />
 
         {bookings.state === "locked" ? (

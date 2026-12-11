@@ -21,6 +21,7 @@ import { upgradeReason } from "@/lib/upgrade";
 import { headers } from "next/headers";
 import { formatWhen } from "@/lib/tools/booking";
 import { getBookingSetup, listBookings } from "@/lib/tools/store";
+import { listSeoReports } from "@/lib/seo-check/store";
 
 export const dynamic = "force-dynamic";
 
@@ -97,6 +98,11 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
     }
   }
 
+  // SEO card: the latest score and the best Maps position among the tracked searches.
+  const [lastSeo] = await listSeoReports(site.id, 1).catch(() => []);
+  const bestMaps = lastSeo?.result.rankings?.filter((k) => k.maps).sort((a, b) => a.maps! - b.maps!)[0];
+  const seo = lastSeo ? { score: lastSeo.score, maps: bestMaps ? { n: bestMaps.maps!, q: bestMaps.q } : null } : null;
+
   const th = b.home;
   let upgrade = null;
   if (reason) {
@@ -141,6 +147,7 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
           google={google}
           directory={directory}
           bookings={bookings}
+          seo={seo}
           upgrade={upgrade}
           countLabel={count}
           formatTime={(iso) => ago(iso, locale)}

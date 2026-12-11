@@ -18,7 +18,7 @@ type ChatResponse = { choices?: { message?: { content?: string | null }; finish_
 
 const TIMEOUT_MS = 60_000;
 
-async function post(messages: WireMessage[], maxTokens: number, jsonMode: boolean, temperature: number, timeoutMs = TIMEOUT_MS): Promise<Response> {
+async function post(messages: WireMessage[], maxTokens: number, jsonMode: boolean, temperature: number, timeoutMs = TIMEOUT_MS, model = env.freemodelModel): Promise<Response> {
   if (!(await reserveServiceCall("ai"))) return new Response(null, { status: 429 });
   return fetch(`${env.freemodelBaseUrl}/chat/completions`, {
     method: "POST",
@@ -27,7 +27,7 @@ async function post(messages: WireMessage[], maxTokens: number, jsonMode: boolea
       authorization: `Bearer ${env.freemodelApiKey}`,
     },
     body: JSON.stringify({
-      model: env.freemodelModel,
+      model,
       max_tokens: maxTokens,
       temperature,
       messages,
@@ -60,6 +60,8 @@ export async function completeJson(
   maxTokens = 4000,
   temperature = 0.4,
   images: string[] = [],
+  /** Another FreeModel model than the standard one (the SEO check's). */
+  model?: string,
 ): Promise<string | null> {
   if (aiFake) return fakeCompletion(messages);
   if (!env.freemodelApiKey) return null;
@@ -73,9 +75,9 @@ export async function completeJson(
         res = null;
       }
     }
-    res ??= await post(messages, maxTokens, true, temperature);
+    res ??= await post(messages, maxTokens, true, temperature, TIMEOUT_MS, model);
     // Some models reject JSON mode; the prompts already ask for JSON.
-    if (res.status === 400) res = await post(messages, maxTokens, false, temperature);
+    if (res.status === 400) res = await post(messages, maxTokens, false, temperature, TIMEOUT_MS, model);
     if (!res.ok) {
       console.error(`FreeModel request failed (${res.status})`);
       return null;
