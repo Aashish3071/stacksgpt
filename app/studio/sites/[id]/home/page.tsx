@@ -123,7 +123,7 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
       text,
       price: th.upPrice.replace("{price}", money.format(yearly)),
       note: currency === "AED" ? th.upAedNote.replace("{usd}", `US$${aedInUsd(yearly)}`) : null,
-      href: checkoutPath(site.id, { plan: reason.to, interval: "yearly" }),
+      href: checkoutPath(site.id, { plan: reason.to, interval: "monthly" }),
       action: th.upAction.replace("{plan}", name),
     };
   }

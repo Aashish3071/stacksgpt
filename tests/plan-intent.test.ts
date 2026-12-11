@@ -3,9 +3,9 @@ import { checkoutPath, decodeIntent, encodeIntent, parseIntent, upgradePath } fr
 
 describe("plan intent", () => {
   it("accepts only paid plans and defaults to yearly", () => {
-    expect(parseIntent("starter")).toEqual({ plan: "starter", interval: "yearly" });
+    expect(parseIntent("starter")).toEqual({ plan: "starter", interval: "monthly" });
     expect(parseIntent("PRO", "yearly")).toEqual({ plan: "pro", interval: "yearly" });
-    expect(parseIntent("pro", "weekly")).toEqual({ plan: "pro", interval: "yearly" });
+    expect(parseIntent("pro", "weekly")).toEqual({ plan: "pro", interval: "monthly" });
     expect(parseIntent("pro", "monthly")).toEqual({ plan: "pro", interval: "monthly" });
     expect(parseIntent("free")).toBeNull();
     expect(parseIntent(undefined)).toBeNull();
