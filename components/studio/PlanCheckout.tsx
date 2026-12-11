@@ -67,7 +67,7 @@ export function PlanCheckout({
   clientToken,
   discountIds,
   customerId,
-  initialInterval = "yearly",
+  initialInterval = "monthly",
   autoOpen = null,
 }: {
   siteId: string;
