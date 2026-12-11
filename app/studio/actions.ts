@@ -2,6 +2,8 @@
 import { headers } from "next/headers";
 
 import { revalidatePath } from "next/cache";
+import { logInfo } from "@/lib/posthog-logs";
+import { captureServer } from "@/lib/posthog-server";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { ownerOrNewGuest, requireOwner, requireUser, type CurrentUser } from "@/lib/auth";
 import { GUEST_CHAT_LIMIT, GUEST_SITE_LIMIT } from "@/lib/guests";
@@ -231,6 +233,8 @@ async function createSite(placeId: string, category: string, language: string): 
 
   const content = await draftContent(place, category as CategoryId, language);
   const id = await insertSite({ userId: user.id, placeId: place.id, category: category as CategoryId, content });
+  await captureServer("site_created", user, { site_id: id, category, language, source: "google_listing" });
+  logInfo("Site created from a Google listing", { site_id: String(id), category, language });
   revalidatePath("/studio");
   redirect(`/studio/sites/${id}`);
 }
@@ -263,6 +267,8 @@ async function createOwnSite(details: unknown, category: string, language: strin
   if (!place) return { ok: false, message: "Something went wrong. Please try again." };
   const content = await draftContent(place, category as CategoryId, language);
   const id = await insertSite({ userId: user.id, placeId, category: category as CategoryId, content });
+  await captureServer("site_created", user, { site_id: id, category, language, source: "described_business" });
+  logInfo("Site created from a described business", { site_id: String(id), category, language });
   revalidatePath("/studio");
   redirect(`/studio/sites/${id}`);
 }
@@ -346,6 +352,7 @@ export async function deleteSiteAction(id: string): Promise<DeleteCheck> {
   // Release the owner's own domain so it can be used elsewhere (a site with none, such as an unpublished one, skips this).
   await Promise.all((await domainsOf(user.id, id)).map((domain) => removeDomain(domain).catch(() => {})));
   await deleteSite(user.id, id);
+  await captureServer("site_deleted", user, { site_id: String(id), was_live: check.live, had_paid_time: check.paidUntil !== null });
   console.log(`deleteSite: check ${checked}ms, total ${Date.now() - started}ms`);
   revalidatePath("/studio");
   redirect("/studio");
@@ -470,6 +477,7 @@ async function listOnFirstPublish(site: SiteRecord, listed: boolean): Promise<vo
 export async function unpublishAction(siteId: string): Promise<{ ok: true }> {
   const user = await requireUser();
   await unpublishSite(user.id, siteId);
+  await captureServer("site_unpublished", user, { site_id: String(siteId) });
   revalidatePath("/studio");
   return { ok: true };
 }
@@ -706,6 +714,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
     ]);
     // This message and the pages queued after it; what goes past the plan's credits comes out of packs.
     await spendPackCredits(site.id, packShare(editsUsed, period.limit, 1 + (queued ? charged : 0)));
+    await captureServer("ai_edit_completed", user, { site_id: site.id, plan: site.plan.id, page: current, attachments: attached.length, other_pages: split.others.length });
     return { ok: true, messages, content: next, ...(queued ? { followBuild: true } : {}) };
   }
   const outcome = await chatEdit({
@@ -734,6 +743,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
     },
   ]);
   await spendPackCredits(site.id, packShare(editsUsed, period.limit, 1));
+  await captureServer("ai_edit_completed", user, { site_id: site.id, plan: site.plan.id, page: "home", attachments: attached.length, other_pages: 0 });
   return { ok: true, messages, content: next };
 }
 

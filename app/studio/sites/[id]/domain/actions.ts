@@ -1,6 +1,7 @@
 "use server";
 
 import { requireUser } from "@/lib/auth";
+import { captureServer } from "@/lib/posthog-server";
 import { candidateDomains, searchDomains } from "@/lib/domains/search";
 import { getPlace } from "@/lib/places/client";
 import { siteLanguage } from "@/lib/sites/languages";
@@ -61,6 +62,7 @@ export async function connectDomainAction(siteId: string, input: string): Promis
     if (site.customDomain && site.customDomain !== domain) await removeDomain(site.customDomain);
   }
   await setCustomDomain(user.id, siteId, domain);
+  await captureServer("custom_domain_connected", user, { site_id: siteId, plan: site.plan.id });
   const view = await describe(user.id, siteId, domain);
   return { ok: true, view };
 }
