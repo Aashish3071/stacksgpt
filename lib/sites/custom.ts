@@ -79,10 +79,10 @@ export type RenderOptions = {
   /** Where the badge links: the business's directory page when listed, else stacksgpt.com. */
   badgeHref?: string;
   /**
-   * Paid plans: floating WhatsApp and call buttons on every page. Without
-   * them, the AI's own phone-only call button (.k-float) is hidden too.
+   * Paid plans: a floating WhatsApp button above the call button. Every plan
+   * gets the floating call button, which replaces the AI's own (.k-float).
    */
-  contactButtons?: boolean;
+  whatsappButton?: boolean;
   /** Pro plan: links to the site in its main and second language, shown in the footer. */
   languages?: { label: string; href: string; current: boolean; lang: string }[];
 };
@@ -207,11 +207,12 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
   ].filter(Boolean);
   if (notes.length) body += `<p class="sg-credits">${notes.join(" · ")}</p>`;
 
-  // Floating WhatsApp and call buttons (paid plans). Free sites get neither.
+  // Floating call button on every plan; WhatsApp above it on paid plans.
   let extraCss = ".k-float{display:none!important}";
-  if (options.contactButtons && (wa || phone)) {
+  const showWa = Boolean(options.whatsappButton && wa);
+  if (showWa || phone) {
     const buttons = [
-      wa ? `<a class="sg-fab sg-fab-wa" href="https://wa.me/${esc(wa)}" rel="noopener" aria-label="WhatsApp">${WA_ICON}</a>` : "",
+      showWa ? `<a class="sg-fab sg-fab-wa" href="https://wa.me/${esc(wa ?? "")}" rel="noopener" aria-label="WhatsApp">${WA_ICON}</a>` : "",
       phone ? `<a class="sg-fab sg-fab-call" href="${esc(`tel:${digits(phone)}`)}" aria-label="${esc(t.call)}">${CALL_ICON}</a>` : "",
     ].join("");
     body += `<div class="sg-fabs">${buttons}</div>`;

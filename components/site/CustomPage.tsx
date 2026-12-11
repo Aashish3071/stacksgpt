@@ -26,11 +26,11 @@ type Props = {
   /** Pro plan: the switch between the site's two languages. */
   languages?: RenderOptions["languages"];
   /** Paid plans: floating WhatsApp and call buttons. */
-  contactButtons?: boolean;
+  whatsappButton?: boolean;
 };
 
-export function CustomPage({ place, content, slug, enquirySent, page, link, badge = true, badgeHref, languages, contactButtons }: Props) {
-  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link, badge, badgeHref, languages, contactButtons });
+export function CustomPage({ place, content, slug, enquirySent, page, link, badge = true, badgeHref, languages, whatsappButton }: Props) {
+  const { fonts, html } = shadowMarkup(place, content, slug, { enquirySent, page, link, badge, badgeHref, languages, whatsappButton });
   const lang = siteLanguage(content);
   return (
     <>

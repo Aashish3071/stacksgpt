@@ -140,7 +140,7 @@ export async function PublishedPage({ slug, page, enquirySent, lang }: { slug: s
           badge={data.site.plan.badge}
           badgeHref={badgeHref}
           languages={languages}
-          contactButtons={data.site.plan.contactButtons}
+          whatsappButton={data.site.plan.whatsappButton}
         />
       ) : (
         <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={data.site.slug} badge={data.site.plan.badge} badgeHref={badgeHref} />

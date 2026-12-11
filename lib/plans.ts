@@ -26,8 +26,8 @@ export type Plan = {
   stats: boolean;
   /** Help requests are answered first. */
   prioritySupport: boolean;
-  /** Floating WhatsApp and call buttons on every page of the published site. */
-  contactButtons: boolean;
+  /** Floating WhatsApp button on every page of the published site (the call button is free). */
+  whatsappButton: boolean;
   /** Pages are designed and edited by the premium AI model (FREEMODEL_PREMIUM_*), when it is set. */
   premiumModel: boolean;
   /*
@@ -43,9 +43,9 @@ export type Plan = {
 };
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false, contactButtons: false, premiumModel: false, bookings: false, crm: false, seoCheck: "once" },
-  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false, contactButtons: true, premiumModel: false, bookings: true, crm: true, seoCheck: "monthly" },
-  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true, contactButtons: true, premiumModel: true, bookings: true, crm: true, seoCheck: "weekly" },
+  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false, whatsappButton: false, premiumModel: false, bookings: false, crm: false, seoCheck: "once" },
+  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false, whatsappButton: true, premiumModel: false, bookings: true, crm: true, seoCheck: "monthly" },
+  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true, whatsappButton: true, premiumModel: true, bookings: true, crm: true, seoCheck: "weekly" },
 };
 
 export const CURRENCIES = ["USD", "EUR", "GBP", "INR", "AED"] as const;
