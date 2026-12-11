@@ -1,14 +1,24 @@
 import "server-only";
+import { after } from "next/server";
 import { cache } from "react";
 import { getPlace, PlacesUnavailableError } from "@/lib/places/client";
+import { detailsToPlace } from "@/lib/places/details";
+import { isOwnPlaceId } from "@/lib/places/own-shared";
+import { placesDemoMode } from "@/lib/env";
 import type { Place } from "@/lib/places/types";
 import { siteAddress, slugProblem } from "./address";
 import { siteLanguage } from "./languages";
+import { noteListingFound, noteListingMissing } from "./listing-missing-send";
 import { getPublishedSite } from "./store";
 
 /**
  * A published site with its live Google listing, deduplicated per request.
- * `place` is null when Google is unreachable.
+ *
+ * When Google cannot be reached, our daily Google cap is used up, or Google
+ * says the listing is gone, the site shows the details the owner saved when
+ * publishing (`live` is then false), without Google's reviews, rating and
+ * photos. A site is never "not found" because of Google: with no saved
+ * details, `place` is null and the page shows a short break instead.
  */
 export const loadPublished = cache(async (key: string) => {
   // The middleware passes an owner's own domain (it has dots) or a slug.
@@ -16,11 +26,20 @@ export const loadPublished = cache(async (key: string) => {
   if (!byDomain && slugProblem(key)) return null;
   const site = await getPublishedSite(byDomain ? { domain: key.toLowerCase() } : { slug: key });
   if (!site) return null;
+  const saved = site.details ? detailsToPlace(site.placeId, site.details) : null;
   try {
     const place = await getPlace(site.placeId, siteLanguage(site.published.content));
-    return place ? { site, place } : null;
+    if (place) {
+      if (site.listingMissingAt) after(() => noteListingFound(site.id).catch((e) => console.error("Listing found note failed:", e)));
+      return { site, place: place as Place | null, live: true };
+    }
+    // Only a Google listing can go missing; a described business or a demo has none.
+    if (!isOwnPlaceId(site.placeId) && !placesDemoMode) {
+      after(() => noteListingMissing(site.id, Boolean(saved)).catch((e) => console.error("Listing missing note failed:", e)));
+    }
+    return { site, place: saved, live: false };
   } catch (error) {
-    if (error instanceof PlacesUnavailableError) return { site, place: null as Place | null };
+    if (error instanceof PlacesUnavailableError) return { site, place: saved, live: false };
     throw error;
   }
 });

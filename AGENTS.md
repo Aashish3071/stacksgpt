@@ -10,7 +10,10 @@ page (`app/page.tsx`) and the website builder under `app/studio` (see README).
 - Keep the SEO title under 60 characters and the meta description between
   110 and 160 characters (see `app/site.ts`).
 - Do not store Google Places content (names, addresses, reviews, photos) in
-  the database. Store the place ID and fetch details live.
+  the database. Store the place ID and fetch details live. The one exception
+  is what the owner confirms as their own: the directory profile and the
+  basic facts saved at publish (`site.details`), never reviews, ratings,
+  photos or Google's summary.
 - Website copy must not invent facts: no prices, years of experience, awards,
   "best"-style superlatives or promises of results. `lib/sites/copy.ts`
   enforces this for first drafts and `lib/sites/rules.ts` for chat edits

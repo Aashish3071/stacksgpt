@@ -155,10 +155,13 @@ export const getPlace = cache(async (placeId: string, language: string = "en"): 
   if (!/^[A-Za-z0-9_-]{10,300}$/.test(placeId)) return null;
   const lang = /^[a-z]{2}$/.test(language) ? language : "en";
   if (!env.mapsApiKey || !(await reserveServiceCall("places_details"))) throw new PlacesUnavailableError("Places details unavailable.");
+  // A slow or unreachable Google counts as unavailable, so published sites can fall back.
   const res = await fetch(`${API}/places/${encodeURIComponent(placeId)}?languageCode=${lang}`, {
     headers: headers(DETAIL_FIELDS),
     cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(8_000),
+  }).catch((error: unknown) => {
+    throw new PlacesUnavailableError(`Places details unreachable: ${error instanceof Error ? error.name : "error"}`);
   });
   if (res.status === 404 || res.status === 400) return null;
   if (!res.ok) throw new PlacesUnavailableError(`Places details failed with ${res.status}`);

@@ -14,6 +14,8 @@ export type HomeEnquiry = { id: string; name: string; contact: string; message: 
 export type GoogleState =
   | { kind: "listed"; rating: number | null; reviews: number; reviewUrl: string | null }
   | { kind: "own" }
+  /** Google says the listing is gone; the site shows the details saved at publish. */
+  | { kind: "missing" }
   | { kind: "unknown" };
 
 type Props = {
@@ -124,7 +126,9 @@ export function BusinessHome(props: Props) {
   const found =
     google.kind === "own"
       ? { value: t.foundOwn, note: t.foundOwnNote, href: "https://business.google.com/create", action: t.foundOwnAction, external: true }
-      : google.kind === "listed"
+      : google.kind === "missing"
+        ? { value: t.foundMissing, note: t.foundMissingNote, href: "https://business.google.com/", action: t.foundMissingAction, external: true }
+        : google.kind === "listed"
         ? {
             value: google.rating && google.reviews ? fill(t.foundRating, { rating: google.rating.toFixed(1) }) : t.foundNoReviews,
             note: google.reviews ? fill(t.foundReviews, { count: google.reviews }) : t.foundNoReviewsNote,

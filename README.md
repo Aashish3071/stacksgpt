@@ -37,9 +37,20 @@ owner can edit. One Next.js app serves two hosts:
    address the owner chooses. Later edits stay in the draft until the owner
    presses Update; the site can also be taken offline.
 
-Only the Google place ID is stored. Name, address, hours, rating, reviews and
-photos are fetched live from the Places API, as Google's terms require, and
-photos go through a signed proxy (`app/api/places/photo`).
+Only the Google place ID is stored from Google. Name, address, hours, rating,
+reviews and photos are fetched live from the Places API, as Google's terms
+require, and photos go through a signed proxy (`app/api/places/photo`).
+
+When the owner publishes, the business's own basic facts (name, address,
+phone, website, opening hours) are saved with the site as the owner's content
+(`site.details`, `lib/places/details.ts`); the publish panel says so, like
+the directory profile. The published site shows them only when Google can't
+be reached, the daily Google cap is used up, or Google says the listing is
+gone, and then without Google reviews, rating or photos. A missing listing
+sets `site.listing_missing_at`, emails the owner once and shows a notice on
+the Studio home; it clears when Google finds the listing again. Google
+details are not cached between requests, since Google's terms allow storing
+only the place ID (and coordinates for 30 days).
 
 StacksGPT's own pages are in English, German, French, Spanish, Italian, Dutch,
 Portuguese and Polish (`lib/i18n`). The landing page has an address per

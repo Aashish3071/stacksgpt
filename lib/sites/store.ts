@@ -1,9 +1,10 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, count, desc, eq, gt, inArray, isNotNull, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { activePlan, creditPeriod, monthStart, type CreditPeriod, type Plan, type PlanId } from "@/lib/plans";
 import { carryRate, paidUntil } from "@/lib/billing/razorpay";
+import { readDetails, type BusinessDetails } from "@/lib/places/details";
 import { extraEdits, SiteContentSchema, type CategoryId, type SiteContent } from "./content";
 
 export type Published = { content: SiteContent; category: CategoryId; at: Date };
@@ -27,6 +28,10 @@ export type SiteRecord = {
   paddleCustomerId: string | null;
   /** AI credits bought in packs and not used yet (see CREDIT_PACKS). */
   creditBalance: number;
+  /** The business's basic facts saved at publish (lib/places/details.ts), shown when Google fails. */
+  details: BusinessDetails | null;
+  /** When Google first said the listing no longer exists, or null. */
+  listingMissingAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -55,6 +60,8 @@ function toRecord(row: typeof schema.site.$inferSelect): SiteRecord {
     paddleSubscriptionId: row.paddleSubscriptionId,
     paddleCustomerId: row.paddleCustomerId,
     creditBalance: row.creditBalance ?? 0,
+    details: readDetails(row.details),
+    listingMissingAt: row.listingMissingAt ?? null,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -205,7 +212,16 @@ export async function slugTaken(slug: string, exceptSiteId?: string): Promise<bo
 }
 
 /** The live version of a site, for the public page. */
-export type PublishedSite = { id: string; placeId: string; slug: string; published: Published; domain: string | null; plan: Plan };
+export type PublishedSite = {
+  id: string;
+  placeId: string;
+  slug: string;
+  published: Published;
+  domain: string | null;
+  plan: Plan;
+  details: BusinessDetails | null;
+  listingMissingAt: Date | null;
+};
 
 /** A published site by its StacksGPT address, or by its verified own domain. */
 export async function getPublishedSite(key: { slug: string } | { domain: string }): Promise<PublishedSite | null> {
@@ -230,7 +246,40 @@ export async function getPublishedSite(key: { slug: string } | { domain: string 
     // A lapsed plan keeps the site live on its StacksGPT address, but not on the owner's domain.
     domain: record.customDomainVerified && record.plan.customDomain ? record.customDomain : null,
     plan: record.plan,
+    details: record.details,
+    listingMissingAt: record.listingMissingAt,
   };
+}
+
+/* ---------- The business's own details, for when Google fails ---------- */
+
+/** Saves the basic facts the owner confirmed by publishing. */
+export async function saveSiteDetails(siteId: string, details: BusinessDetails): Promise<void> {
+  await getDb().update(schema.site).set({ details }).where(eq(schema.site.id, siteId));
+}
+
+/**
+ * Notes that Google says the listing is gone. Returns the owner's email the
+ * first time only, so they are told once; null when it was already noted.
+ */
+export async function markListingMissing(siteId: string): Promise<{ email: string; name: string; slug: string | null } | null> {
+  const db = getDb();
+  const [row] = await db
+    .update(schema.site)
+    .set({ listingMissingAt: new Date() })
+    .where(and(eq(schema.site.id, siteId), isNull(schema.site.listingMissingAt)))
+    .returning({ userId: schema.site.userId, slug: schema.site.slug, content: schema.site.content, details: schema.site.details });
+  if (!row) return null;
+  const [owner] = await db.select({ email: schema.user.email }).from(schema.user).where(eq(schema.user.id, row.userId)).limit(1);
+  if (!owner) return null;
+  const label = (row.content as { label?: unknown } | null)?.label;
+  const name = readDetails(row.details)?.name || (typeof label === "string" && label) || "your business";
+  return { email: owner.email, name, slug: row.slug };
+}
+
+/** Clears the note once Google finds the listing again. */
+export async function markListingFound(siteId: string): Promise<void> {
+  await getDb().update(schema.site).set({ listingMissingAt: null }).where(and(eq(schema.site.id, siteId), isNotNull(schema.site.listingMissingAt)));
 }
 
 /* ---------- Owners' own domains ---------- */
