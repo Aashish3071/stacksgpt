@@ -74,6 +74,8 @@ through its API (`lib/domains/vercel.ts`, needs `VERCEL_API_TOKEN` and
 the HTTPS certificate. `middleware.ts` sends any host that is not ours to
 `/s/{domain}`, which serves the site only once the domain is verified; the
 StacksGPT address then forwards to it.
+Until both keys are set, the pricing and plan pages mark the own-domain
+feature "coming soon", and `/api/health` reports `"domains": false`.
 
 Before a site built from a Google listing can be published, the owner proves
 they run that business (`lib/ownership`, `/studio/sites/{id}/verify`): a

@@ -839,6 +839,8 @@ export const builderNl: Builder = {
     editsUsed: "{used} van {limit} gebruikt",
     editsReset: "Uw credits worden op {date} aangevuld.",
     editsLeft: "Nog {left} van {limit} AI-credits",
+    /** After a feature that is not switched on yet. */
+    soon: "binnenkort",
     features: {
       pages: "Pagina’s Home, Diensten, Over ons en Contact",
       address: "Online op uw StacksGPT-adres",

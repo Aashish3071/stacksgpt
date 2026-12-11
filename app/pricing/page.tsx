@@ -9,6 +9,7 @@ import { aedInUsd, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
 import { paidSiteCount } from "@/lib/sites/store";
 import { getCurrentUser } from "@/lib/auth";
 import { checkoutFor, checkoutOpen, checkoutTesting, gatewayFor } from "@/lib/billing/config";
+import { domainsEnabled } from "@/lib/domains/vercel";
 import { env } from "@/lib/env";
 import { upgradePath, type Interval, type PaidPlan } from "@/lib/billing/intent";
 import { CONTACT_EMAIL, SITE_NAME, siteUrl } from "../site";
@@ -76,6 +77,11 @@ export default async function PricingPage() {
     ) : (
       <a className="pricing-action" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`StacksGPT ${name}`)}`}>{copy.ask}</a>
     );
+  // Own domains need the Vercel API keys (lib/domains/vercel.ts). Until they are set, the
+  // feature is marked "coming soon" so nobody pays for something they cannot use yet.
+  const domainsOn = domainsEnabled();
+  const mark = (list: readonly string[]) =>
+    domainsOn ? list : list.map((f) => (f === copy.domainFeature ? `${f} (${copy.soon})` : f));
   const plans = [
     {
       name: PLANS.free.name,
@@ -89,7 +95,7 @@ export default async function PricingPage() {
       name: PLANS.starter.name,
       monthly: PRICES.starter[currency].monthly,
       yearly: PRICES.starter[currency].yearly,
-      features: copy.starter,
+      features: mark(copy.starter),
       paid: "starter" as PaidPlan,
       featured: true,
       status: copy.popular,
@@ -100,7 +106,7 @@ export default async function PricingPage() {
       monthly: PRICES.pro[currency].monthly,
       yearly: PRICES.pro[currency].yearly,
       paid: "pro" as PaidPlan,
-      features: copy.pro,
+      features: mark(copy.pro),
       action: ask("pro", PLANS.pro.name),
     },
   ];

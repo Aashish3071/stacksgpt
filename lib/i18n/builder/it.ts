@@ -842,6 +842,8 @@ export const builderIt: Builder = {
     editsUsed: "{used} su {limit} usate",
     editsReset: "I crediti si ricaricano il {date}.",
     editsLeft: "Ti restano {left} crediti IA su {limit}",
+    /** After a feature that is not switched on yet. */
+    soon: "in arrivo",
     features: {
       pages: "Pagine Home, Servizi, Chi siamo e Contatti",
       address: "Online sul tuo indirizzo StacksGPT",
