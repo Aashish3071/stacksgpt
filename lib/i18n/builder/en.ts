@@ -162,6 +162,8 @@ export const builderEn = {
     workspaceView: "Workspace view",
     editWebsite: "Edit website",
     previewOnly: "Preview only",
+    /** Phones: opens the site alone in a new tab, where a tap never opens the comment box. */
+    openPreview: "Full preview",
     editPanel: "Edit your website",
     howToEdit: "How to edit",
     chat: "Chat",
@@ -877,6 +879,8 @@ export const builderEn = {
     editsUsed: "{used} of {limit} used",
     editsReset: "Your credits refill on {date}.",
     editsLeft: "{left} of {limit} AI credits left",
+    /** After a feature that is not switched on yet. */
+    soon: "coming soon",
     features: {
       pages: "Home, Services, About and Contact pages",
       address: "Live on your StacksGPT address",

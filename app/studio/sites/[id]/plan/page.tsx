@@ -13,6 +13,7 @@ import { intentQuery, parseIntent } from "@/lib/billing/intent";
 import { checkoutFor, checkoutTesting, gatewayFor, paddle } from "@/lib/billing/config";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { FOUNDING_SPOTS, monthStart, PLANS, PRICES, type Plan, type PlanId } from "@/lib/plans";
+import { domainsEnabled } from "@/lib/domains/vercel";
 import { siteAddress } from "@/lib/sites/address";
 import { creditsUsed, getOwnedSite, paidSiteCount } from "@/lib/sites/store";
 import type { Builder } from "@/lib/i18n/builder";
@@ -52,6 +53,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const [{ b, locale }, { used, period }] = await Promise.all([getBuilder(), creditsUsed(site)]);
   const t = b.plan;
   const plan = site.plan;
+  const domainsOn = domainsEnabled();
   const limit = period.limit;
   const share = Math.min(100, Math.round((used / limit) * 100));
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
@@ -117,7 +119,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
             {features(plan).map(([key, on]) => (
               <li key={key} className={on ? "is-on" : "is-off"}>
                 <Icon name={on ? "check" : "lock"} size={15} />
-                {t.features[key]}
+                {key === "domain" && !domainsOn ? `${t.features.domain} (${t.soon})` : t.features[key]}
               </li>
             ))}
           </ul>

@@ -4,10 +4,12 @@ import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
 import { PRICING } from "@/lib/i18n/pricing";
 import { getLocale } from "@/lib/i18n/server";
+import { localeDir } from "@/lib/i18n/locales";
 import { aedInUsd, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
 import { paidSiteCount } from "@/lib/sites/store";
 import { getCurrentUser } from "@/lib/auth";
 import { checkoutFor, checkoutOpen, checkoutTesting, gatewayFor } from "@/lib/billing/config";
+import { domainsEnabled } from "@/lib/domains/vercel";
 import { env } from "@/lib/env";
 import { upgradePath, type Interval, type PaidPlan } from "@/lib/billing/intent";
 import { CONTACT_EMAIL, SITE_NAME, siteUrl } from "../site";
@@ -41,17 +43,21 @@ export default async function PricingPage() {
   // India pays in rupees through Razorpay (once it is open, or for a signed-in tester); everyone else through Paddle.
   const { gateway, currency } = gatewayFor((await headers()).get("x-vercel-ip-country"), locale, email);
   const rupees = gateway === "razorpay";
-  const money = new Intl.NumberFormat(locale, {
+  // In a right-to-left language a price like "15 US$" is shown as one left-to-right run,
+  // or the dollar sign jumps to the other side ("$US 15").
+  const ltr = (text: string) => localeDir(locale) === "rtl" ? `\u2066${text.replace(/\u200f/g, "")}\u2069` : text;
+  const formatter = new Intl.NumberFormat(locale, {
     style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0,
   });
+  const money = { format: (value: number) => ltr(formatter.format(value)) };
   // What a yearly price comes to each month: rupees whole, other currencies to the cent when not whole.
   const perMonth = (yearly: number) => {
     const value = yearly / 12;
     const cents = currency !== "INR" && Math.round(value * 100) % 100 !== 0;
-    return new Intl.NumberFormat(locale, {
+    return ltr(new Intl.NumberFormat(locale, {
       style: "currency", currency, currencyDisplay: "narrowSymbol",
       minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0,
-    }).format(value);
+    }).format(value));
   };
   // The founding offer is a Paddle discount, so it is not shown with rupee prices.
   const left = rupees ? 0 : await foundingLeft();
@@ -71,6 +77,11 @@ export default async function PricingPage() {
     ) : (
       <a className="pricing-action" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`StacksGPT ${name}`)}`}>{copy.ask}</a>
     );
+  // Own domains need the Vercel API keys (lib/domains/vercel.ts). Until they are set, the
+  // feature is marked "coming soon" so nobody pays for something they cannot use yet.
+  const domainsOn = domainsEnabled();
+  const mark = (list: readonly string[]) =>
+    domainsOn ? list : list.map((f) => (f === copy.domainFeature ? `${f} (${copy.soon})` : f));
   const plans = [
     {
       name: PLANS.free.name,
@@ -84,7 +95,7 @@ export default async function PricingPage() {
       name: PLANS.starter.name,
       monthly: PRICES.starter[currency].monthly,
       yearly: PRICES.starter[currency].yearly,
-      features: copy.starter,
+      features: mark(copy.starter),
       paid: "starter" as PaidPlan,
       featured: true,
       status: copy.popular,
@@ -95,7 +106,7 @@ export default async function PricingPage() {
       monthly: PRICES.pro[currency].monthly,
       yearly: PRICES.pro[currency].yearly,
       paid: "pro" as PaidPlan,
-      features: copy.pro,
+      features: mark(copy.pro),
       action: ask("pro", PLANS.pro.name),
     },
   ];

@@ -154,6 +154,7 @@ export const builderEs: Builder = {
     workspaceView: "Vista",
     editWebsite: "Editar sitio web",
     previewOnly: "Solo vista previa",
+    openPreview: "Vista completa",
     editPanel: "Editar su sitio web",
     howToEdit: "Cómo editar",
     chat: "Chat",
@@ -845,6 +846,8 @@ export const builderEs: Builder = {
     editsUsed: "{used} de {limit} usados",
     editsReset: "Sus créditos se renuevan el {date}.",
     editsLeft: "Le quedan {left} de {limit} créditos de IA",
+    /** After a feature that is not switched on yet. */
+    soon: "próximamente",
     features: {
       pages: "Páginas de inicio, servicios, quiénes somos y contacto",
       address: "Publicado en su dirección de StacksGPT",

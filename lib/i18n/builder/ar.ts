@@ -162,6 +162,7 @@ export const builderAr: Builder = {
     workspaceView: "عرض مساحة العمل",
     editWebsite: "تعديل الموقع",
     previewOnly: "معاينة فقط",
+    openPreview: "معاينة كاملة",
     editPanel: "عدّل موقعك",
     howToEdit: "طريقة التعديل",
     chat: "المحادثة",
@@ -860,6 +861,8 @@ export const builderAr: Builder = {
     editsUsed: "استُخدم {used} من {limit}",
     editsReset: "تتجدد نقاطك في {date}.",
     editsLeft: "المتبقي {left} من {limit} من نقاط الذكاء الاصطناعي",
+    /** After a feature that is not switched on yet. */
+    soon: "قريبًا",
     features: {
       pages: "صفحات الرئيسية والخدمات ومن نحن واتصل بنا",
       address: "منشور على عنوانك في StacksGPT",

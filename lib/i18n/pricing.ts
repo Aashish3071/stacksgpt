@@ -25,6 +25,10 @@ type PricingCopy = {
   /** The note under the prices for visitors in India, who pay through Razorpay. */
   vatIn: string;
   popular: string;
+  /** The Starter line about connecting an own domain, exactly as in `starter`, so it can be marked "coming soon". */
+  domainFeature: string;
+  /** Added after a feature that is not switched on yet. */
+  soon: string;
   founding: string;
   foundingAll: string;
   free: readonly string[];
@@ -54,6 +58,8 @@ export const PRICING = {
     vat: "Prices include VAT in the EU and UK. Payments are handled by Paddle.",
     vatIn: "Prices in Indian rupees. Payments are handled by Razorpay (UPI, cards, net banking). Each payment covers one month or one year and does not renew by itself. We email you a reminder before it ends.",
     popular: "Most popular",
+    domainFeature: "Connect your own domain",
+    soon: "coming soon",
     founding: "Founding offer: 50% off your first year for the first {total} businesses. {left} places left.",
     foundingAll: "Founding offer: 50% off your first year for the first {total} businesses.",
     free: ["Full website built from your Google listing: Home, Services, About and Contact", "Use your own logo", "Live at yourname.stacksgpt.com with a “Made with StacksGPT” badge", "Enquiry form and inbox", "10 AI credits when you sign up, then 5 every week", "One free AI SEO check of your website", "No card required"],
@@ -81,6 +87,8 @@ export const PRICING = {
     vat: "Preise in der EU und im Vereinigten Königreich inkl. MwSt. Zahlungen über Paddle.",
     vatIn: "Preise in indischen Rupien. Zahlungen über Razorpay (UPI, Karten, Netbanking). Jede Zahlung gilt für einen Monat oder ein Jahr und verlängert sich nicht automatisch. Vor dem Ablauf erinnern wir Sie per E-Mail.",
     popular: "Am beliebtesten",
+    domainFeature: "Eigene Domain verbinden",
+    soon: "bald verfügbar",
     founding: "Gründerangebot: 50 % Rabatt im ersten Jahr für die ersten {total} Unternehmen. Noch {left} Plätze frei.",
     foundingAll: "Gründerangebot: 50 % Rabatt im ersten Jahr für die ersten {total} Unternehmen.",
     free: ["Komplette Website aus Ihrem Google-Eintrag: Startseite, Leistungen, Über uns und Kontakt", "Ihr eigenes Logo", "Online unter ihrname.stacksgpt.com mit dem Hinweis „Erstellt mit StacksGPT“", "Anfrageformular und Posteingang", "10 KI-Credits bei der Anmeldung, danach 5 pro Woche", "Ein kostenloser KI-SEO-Check Ihrer Website", "Keine Kreditkarte erforderlich"],
@@ -108,6 +116,8 @@ export const PRICING = {
     vat: "Prix TTC dans l’UE et au Royaume-Uni. Paiements gérés par Paddle.",
     vatIn: "Prix en roupies indiennes. Paiements gérés par Razorpay (UPI, cartes, banque en ligne). Chaque paiement couvre un mois ou un an et ne se renouvelle pas automatiquement. Nous vous envoyons un rappel par e-mail avant la fin.",
     popular: "Le plus choisi",
+    domainFeature: "Connexion de votre propre domaine",
+    soon: "bientôt disponible",
     founding: "Offre fondateurs : 50 % de réduction la première année pour les {total} premières entreprises. Encore {left} places.",
     foundingAll: "Offre fondateurs : 50 % de réduction la première année pour les {total} premières entreprises.",
     free: ["Site complet créé à partir de votre fiche Google : Accueil, Services, À propos et Contact", "Votre propre logo", "En ligne sur votrenom.stacksgpt.com avec la mention « Créé avec StacksGPT »", "Formulaire de contact et boîte de réception", "10 crédits IA à l’inscription, puis 5 chaque semaine", "Un bilan SEO par IA gratuit de votre site", "Sans carte bancaire"],
@@ -135,6 +145,8 @@ export const PRICING = {
     vat: "Precios con IVA incluido en la UE y el Reino Unido. Pagos gestionados por Paddle.",
     vatIn: "Precios en rupias indias. Pagos gestionados por Razorpay (UPI, tarjetas, banca en línea). Cada pago cubre un mes o un año y no se renueva automáticamente. Le enviamos un recordatorio por correo antes de que termine.",
     popular: "El más elegido",
+    domainFeature: "Conexión de su propio dominio",
+    soon: "próximamente",
     founding: "Oferta fundadores: 50 % de descuento el primer año para las primeras {total} empresas. Quedan {left} plazas.",
     foundingAll: "Oferta fundadores: 50 % de descuento el primer año para las primeras {total} empresas.",
     free: ["Sitio completo creado a partir de su ficha de Google: inicio, servicios, quiénes somos y contacto", "Su propio logotipo", "Publicado en sunombre.stacksgpt.com con la mención «Hecho con StacksGPT»", "Formulario de contacto y bandeja de entrada", "10 créditos de IA al registrarse y luego 5 cada semana", "Una revisión SEO con IA gratis de su sitio", "Sin tarjeta bancaria"],
@@ -162,6 +174,8 @@ export const PRICING = {
     vat: "Prezzi IVA inclusa in UE e Regno Unito. Pagamenti gestiti da Paddle.",
     vatIn: "Prezzi in rupie indiane. Pagamenti gestiti da Razorpay (UPI, carte, home banking). Ogni pagamento copre un mese o un anno e non si rinnova automaticamente. Ti inviamo un promemoria via email prima della scadenza.",
     popular: "Il più scelto",
+    domainFeature: "Collegamento del tuo dominio",
+    soon: "in arrivo",
     founding: "Offerta fondatori: 50% di sconto il primo anno per le prime {total} attività. Restano {left} posti.",
     foundingAll: "Offerta fondatori: 50% di sconto il primo anno per le prime {total} attività.",
     free: ["Sito completo creato dalla tua scheda Google: Home, Servizi, Chi siamo e Contatti", "Il tuo logo", "Online su tuonome.stacksgpt.com con la dicitura “Creato con StacksGPT”", "Modulo di contatto e posta in arrivo", "10 crediti IA all’iscrizione, poi 5 ogni settimana", "Un controllo SEO con IA gratuito del tuo sito", "Nessuna carta richiesta"],
@@ -189,6 +203,8 @@ export const PRICING = {
     vat: "Prijzen in de EU en het VK zijn inclusief btw. Betalingen via Paddle.",
     vatIn: "Prijzen in Indiase roepies. Betalingen via Razorpay (UPI, kaarten, internetbankieren). Elke betaling geldt voor één maand of één jaar en wordt niet automatisch verlengd. We sturen u een herinnering per e-mail voordat die afloopt.",
     popular: "Meest gekozen",
+    domainFeature: "Uw eigen domein koppelen",
+    soon: "binnenkort",
     founding: "Oprichtersaanbod: 50% korting in het eerste jaar voor de eerste {total} bedrijven. Nog {left} plaatsen.",
     foundingAll: "Oprichtersaanbod: 50% korting in het eerste jaar voor de eerste {total} bedrijven.",
     free: ["Complete website uit uw Google-profiel: Home, Diensten, Over ons en Contact", "Uw eigen logo", "Online op uwnaam.stacksgpt.com met de vermelding ‘Gemaakt met StacksGPT’", "Contactformulier en inbox", "10 AI-credits bij aanmelding, daarna 5 per week", "Eén gratis AI-SEO-check van uw website", "Geen creditcard nodig"],
@@ -216,6 +232,8 @@ export const PRICING = {
     vat: "Preços com IVA incluído na UE e no Reino Unido. Pagamentos processados pela Paddle.",
     vatIn: "Preços em rupias indianas. Pagamentos processados pela Razorpay (UPI, cartões, banco online). Cada pagamento cobre um mês ou um ano e não é renovado automaticamente. Enviamos um lembrete por e-mail antes de terminar.",
     popular: "O mais escolhido",
+    domainFeature: "Ligação ao seu próprio domínio",
+    soon: "em breve",
     founding: "Oferta fundadores: 50% de desconto no primeiro ano para as primeiras {total} empresas. Restam {left} lugares.",
     foundingAll: "Oferta fundadores: 50% de desconto no primeiro ano para as primeiras {total} empresas.",
     free: ["Site completo criado a partir do seu perfil Google: início, serviços, sobre e contactos", "O seu próprio logótipo", "Online em onome.stacksgpt.com com a menção “Feito com StacksGPT”", "Formulário de contacto e caixa de entrada", "10 créditos de IA ao registar-se, depois 5 por semana", "Uma análise SEO com IA gratuita do seu site", "Não requer cartão"],
@@ -243,6 +261,8 @@ export const PRICING = {
     vat: "Ceny w UE i Wielkiej Brytanii zawierają VAT. Płatności obsługuje Paddle.",
     vatIn: "Ceny w rupiach indyjskich. Płatności obsługuje Razorpay (UPI, karty, bankowość internetowa). Każda płatność obejmuje miesiąc lub rok i nie odnawia się automatycznie. Przed końcem okresu wyślemy przypomnienie e-mailem.",
     popular: "Najczęściej wybierany",
+    domainFeature: "Podłączenie własnej domeny",
+    soon: "wkrótce",
     founding: "Oferta dla pierwszych: 50% zniżki na pierwszy rok dla pierwszych {total} firm. Zostało {left} miejsc.",
     foundingAll: "Oferta dla pierwszych: 50% zniżki na pierwszy rok dla pierwszych {total} firm.",
     free: ["Pełna strona z Twojej wizytówki Google: strona główna, usługi, o nas i kontakt", "Twoje własne logo", "Online pod adresem twojanazwa.stacksgpt.com z dopiskiem „Stworzone w StacksGPT”", "Formularz kontaktowy i skrzynka zapytań", "10 kredytów AI przy rejestracji, potem 5 co tydzień", "Jedna bezpłatna kontrola SEO strony przez AI", "Karta płatnicza nie jest wymagana"],
@@ -270,6 +290,8 @@ export const PRICING = {
     vat: "الأسعار تشمل ضريبة القيمة المضافة في الاتحاد الأوروبي والمملكة المتحدة. تتولى Paddle معالجة المدفوعات.",
     vatIn: "الأسعار بالروبية الهندية. تتولى Razorpay معالجة المدفوعات (UPI، البطاقات، الخدمات المصرفية عبر الإنترنت). تغطي كل دفعة شهرًا أو سنة ولا تتجدد تلقائيًا. نرسل إليك تذكيرًا بالبريد الإلكتروني قبل انتهائها.",
     popular: "الأكثر اختيارًا",
+    domainFeature: "ربط نطاقك الخاص",
+    soon: "قريبًا",
     founding: "عرض المؤسسين: خصم 50% على السنة الأولى لأول {total} من الأنشطة التجارية. الأماكن المتبقية: {left}.",
     foundingAll: "عرض المؤسسين: خصم 50% على السنة الأولى لأول {total} من الأنشطة التجارية.",
     free: ["موقع كامل مبني من ملفك التجاري على Google: الرئيسية والخدمات ومن نحن واتصل بنا", "استخدام شعارك الخاص", "منشور على yourname.stacksgpt.com مع شارة «صُنع باستخدام StacksGPT»", "نموذج استفسار وصندوق وارد", "10 أرصدة ذكاء اصطناعي عند التسجيل، ثم 5 كل أسبوع", "فحص SEO مجاني واحد لموقعك بالذكاء الاصطناعي", "دون بطاقة دفع"],

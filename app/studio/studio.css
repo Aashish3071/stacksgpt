@@ -3548,7 +3548,11 @@ a.st-brand-tag:hover { background:#e4dff6 }
 
 /* Disabled gradient buttons keep readable text. */
 .st-btn:disabled { color: rgba(255, 255, 255, .85) }
-@media (max-width: 900px) { .cmt-hint { top: auto; bottom: 12px; left: 12px; right: 12px; justify-content: center } }
+/* Phones: the comment hint and the full-preview link sit above the site, so they cover none of it (like its call button). */
+.ed-phone-bar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 10px; padding: 8px 10px; background: #fff; border: 1px solid var(--st-line); border-radius: 10px }
+.ed-phone-hint { display: flex; flex: 1; align-items: flex-start; gap: 6px; min-width: 0; margin: 0; font-size: 12px; line-height: 1.35; color: #5d566b }
+.ed-phone-hint svg { flex: none; margin-top: 1px }
+.ed-phone-preview { flex: none; white-space: nowrap }
 /* Safari on iPhone sends a tap's click to the comment layer's listener only on parts that look clickable. */
 .ed-frame:has(> .cmt) [data-edit] { cursor: pointer; -webkit-tap-highlight-color: transparent }
 

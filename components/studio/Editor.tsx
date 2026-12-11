@@ -309,6 +309,9 @@ export function Editor(props: Props) {
       ? { target: "publish", title: tt.edSaveTitle, text: tt.edSaveText }
       : { target: "publish", title: tt.edPublishTitle, text: tt.edPublishText },
   ];
+  // The site alone, in a new tab: no comment layer, so taps work like on the live site.
+  const previewHref = `/studio/sites/${siteId}/preview${page === "home" ? "" : `?page=${page}`}`;
+  const commentsOn = aiEnabled && !pageMissing && commenting && !previewContent;
   const tourReady =
     aiEnabled && Boolean(content.code) && !aiWorking && !brief && !publishOpen && !celebrate && !guestPrompt && !previewContent && (!content.job || Boolean(content.job.done));
 
@@ -370,7 +373,7 @@ export function Editor(props: Props) {
             <span>{statusText}</span>
           </p>
           <Link
-            href={`/studio/sites/${siteId}/preview${page === "home" ? "" : `?page=${page}`}`}
+            href={previewHref}
             className="st-btn st-btn-ghost st-btn-sm ed-preview-link"
             data-tour="preview"
             target="_blank"
@@ -542,6 +545,24 @@ export function Editor(props: Props) {
           {device === "directory" ? (
             <DirectoryPreview place={place} content={shown} category={category} />
           ) : (
+          <>
+          {/* Phones: the hint sits above the site instead of over it (it hid the site's call button),
+              and the site can be opened alone, where a tap never opens the comment box. It is
+              outside the frame, whose click handler stops links. */}
+          {narrow && (
+            <div className="ed-phone-bar">
+              {commentsOn && (
+                <p className="ed-phone-hint">
+                  <Icon name="chat" size={14} />
+                  {all.comment.hintTap}
+                </p>
+              )}
+              <Link href={previewHref} className="st-btn st-btn-ghost st-btn-sm ed-phone-preview" target="_blank" onClick={() => markGuide({ checked: true })}>
+                <Icon name="external" size={15} />
+                {t.openPreview}
+              </Link>
+            </div>
+          )}
           <div
             key={flash}
             data-tour="comment"
@@ -587,10 +608,11 @@ export function Editor(props: Props) {
             ) : (
               <SiteView place={place} content={shown} category={category} editable={aiEnabled} />
             )}
-            {aiEnabled && !pageMissing && commenting && !previewContent && (
+            {commentsOn && (
               <CommentLayer
                 key={shown.code ? "code" : "blocks"}
                 touch={narrow}
+                hint={!narrow}
                 frame={shown.code ? codeFrame : undefined}
                 onImage={shown.code && props.uploadsEnabled ? swapImage : undefined}
                 disabled={aiWorking}
@@ -602,6 +624,7 @@ export function Editor(props: Props) {
               />
             )}
           </div>
+          </>
           )}
         </section>
       </div>
