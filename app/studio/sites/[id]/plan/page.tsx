@@ -132,7 +132,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
                 yearly: money.format(PRICES[p][currency].yearly),
                 renew: p === plan.id,
               }))}
-              initialInterval={intent?.interval ?? "monthly"}
+              initialInterval={intent?.interval ?? "yearly"}
               autoOpen={intent && query.checkout === "1" ? intent.plan : null}
             />
             <p>
@@ -165,7 +165,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
                 yearly: foundingOpen ? paddle.foundingDiscountIds.yearly ?? null : null,
               }}
               customerId={site.paddleCustomerId}
-              initialInterval={intent?.interval ?? "monthly"}
+              initialInterval={intent?.interval ?? "yearly"}
               autoOpen={intent && query.checkout === "1" && !paid ? intent.plan : null}
             />
             <p>

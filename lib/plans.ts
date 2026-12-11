@@ -28,22 +28,58 @@ export type Plan = {
   prioritySupport: boolean;
   /** Pages are designed and edited by the premium AI model (FREEMODEL_PREMIUM_*), when it is set. */
   premiumModel: boolean;
+  /*
+   * Flags for the paid features of journey stage 7. They are decided here so
+   * every screen agrees, but nothing reads them until each feature ships.
+   * (The WhatsApp and call buttons get their flag, contactButtons, on the
+   * whatsapp-button branch.)
+   */
+  /** Online bookings: customers pick a time; each booking becomes a customer record. */
+  bookings: boolean;
+  /** Customer records beyond the free enquiries inbox (notes, status, history). */
+  crm: boolean;
+  /** The AI SEO check of the live site: one free check, then monthly, Pro also weekly with a report. */
+  seoCheck: "once" | "monthly" | "weekly";
 };
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false, premiumModel: false },
-  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false, premiumModel: false },
-  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true, premiumModel: true },
+  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false, premiumModel: false, bookings: false, crm: false, seoCheck: "once" },
+  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false, premiumModel: false, bookings: true, crm: true, seoCheck: "monthly" },
+  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true, premiumModel: true, bookings: true, crm: true, seoCheck: "weekly" },
 };
 
-export const CURRENCIES = ["USD", "EUR", "GBP", "INR"] as const;
+export const CURRENCIES = ["USD", "EUR", "GBP", "INR", "AED"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
 /** Whole units per month, and per year (two months free). */
 export const PRICES: Record<Exclude<PlanId, "free">, Record<Currency, { monthly: number; yearly: number }>> = {
-  starter: { USD: { monthly: 15, yearly: 150 }, EUR: { monthly: 15, yearly: 150 }, GBP: { monthly: 13, yearly: 130 }, INR: { monthly: 499, yearly: 4990 } },
-  pro: { USD: { monthly: 29, yearly: 290 }, EUR: { monthly: 29, yearly: 290 }, GBP: { monthly: 25, yearly: 250 }, INR: { monthly: 999, yearly: 9990 } },
+  starter: { USD: { monthly: 15, yearly: 150 }, EUR: { monthly: 15, yearly: 150 }, GBP: { monthly: 13, yearly: 130 }, INR: { monthly: 499, yearly: 4990 }, AED: { monthly: 49, yearly: 490 } },
+  pro: { USD: { monthly: 29, yearly: 290 }, EUR: { monthly: 29, yearly: 290 }, GBP: { monthly: 25, yearly: 250 }, INR: { monthly: 999, yearly: 9990 }, AED: { monthly: 99, yearly: 990 } },
 };
+
+/**
+ * Paddle cannot charge in dirhams, so UAE prices are charged in US dollars
+ * at the fixed peg (1 USD = 3.6725 AED). The live Paddle prices need a
+ * United Arab Emirates (AE) override with exactly these dollar amounts
+ * before PADDLE_AED_PRICING is turned on (lib/billing/config.ts).
+ */
+export const AED_PER_USD = 3.6725;
+export function aedInUsd(aed: number): number {
+  return Math.round((aed / AED_PER_USD) * 100) / 100;
+}
+
+/**
+ * Credit packs, for when a site's AI credits run out before they refill
+ * (owner's choice, 2026-12-11: 20 for ₹99, 60 for ₹249). Shown on the
+ * credits-used-up card as "coming soon" until a pack checkout exists
+ * (CREDIT_PACKS_ON). Priced in rupees only for now, so they show only to
+ * visitors who see rupee prices.
+ */
+export const CREDIT_PACKS: readonly { credits: number; price: Partial<Record<Currency, number>> }[] = [
+  { credits: 20, price: { INR: 99 } },
+  { credits: 60, price: { INR: 249 } },
+];
+export const CREDIT_PACKS_ON = false;
 
 /** Founding offer: 50% off the first year for the first paying businesses. */
 export const FOUNDING_SPOTS = 10;
@@ -68,6 +104,7 @@ const EURO_COUNTRIES = new Set([
 export function currencyFor(country: string | null | undefined, locale: string): Currency {
   const c = (country ?? "").toUpperCase();
   if (c === "IN") return "INR";
+  if (c === "AE") return "AED";
   if (c === "GB" || c === "GG" || c === "JE" || c === "IM") return "GBP";
   if (EURO_COUNTRIES.has(c)) return "EUR";
   if (c) return "USD";

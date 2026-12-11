@@ -115,6 +115,9 @@ export function razorpayFor(email: string | null | undefined): boolean {
 
 export type Gateway = "paddle" | "razorpay";
 
+/** UAE visitors see dirham prices once the live Paddle prices have their AE dollar overrides (see aedInUsd in lib/plans.ts). */
+export const aedPricing = read("PADDLE_AED_PRICING") === "1";
+
 /**
  * Which gateway and currency a visitor gets: India pays in rupees through
  * Razorpay, everyone else through Paddle. Where rupee checkout is not open
@@ -123,6 +126,7 @@ export type Gateway = "paddle" | "razorpay";
  */
 export function gatewayFor(country: string | null | undefined, locale: string, email?: string | null): { gateway: Gateway; currency: Currency } {
   const currency = currencyFor(country, locale);
+  if (currency === "AED") return { gateway: "paddle", currency: aedPricing ? "AED" : "USD" };
   if (currency !== "INR") return { gateway: "paddle", currency };
   return razorpayFor(email) ? { gateway: "razorpay", currency } : { gateway: "paddle", currency: "USD" };
 }

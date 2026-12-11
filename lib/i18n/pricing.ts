@@ -6,6 +6,11 @@ type PricingCopy = {
   intro: string;
   monthly: string;
   yearly: string;
+  perYear: string;
+  orMonthly: string;
+  twoFree: string;
+  /** UAE: shown in dirhams, charged in dollars by Paddle. */
+  aedNote: string;
   start: string;
   ask: string;
   forthcoming: string;
@@ -28,6 +33,10 @@ export const PRICING = {
     intro: "Turn your Google listing into a finished website and put it live on a free StacksGPT address. Upgrade when you want your own domain.",
     monthly: "per month",
     yearly: "or {price} per year (2 months free)",
+    perYear: "per year",
+    orMonthly: "or {price} per month",
+    twoFree: "2 months free",
+    aedNote: "Charged in US dollars at checkout ({usd} a month, {usdYear} a year).",
     start: "Build my free website",
     ask: "Ask about this plan",
     forthcoming: "Paid checkout opens soon. Prices include VAT in the EU and UK.",
@@ -47,6 +56,10 @@ export const PRICING = {
     intro: "Machen Sie aus Ihrem Google-Eintrag eine fertige Website und stellen Sie sie kostenlos unter einer StacksGPT-Adresse online. Wechseln Sie den Tarif, wenn Sie eine eigene Domain möchten.",
     monthly: "pro Monat",
     yearly: "oder {price} pro Jahr (2 Monate gratis)",
+    perYear: "pro Jahr",
+    orMonthly: "oder {price} pro Monat",
+    twoFree: "2 Monate gratis",
+    aedNote: "Abgerechnet in US-Dollar ({usd} pro Monat, {usdYear} pro Jahr).",
     start: "Kostenlose Website erstellen",
     ask: "Nach diesem Tarif fragen",
     forthcoming: "Bezahlte Tarife sind bald buchbar. Preise in der EU und im Vereinigten Königreich inkl. MwSt.",
@@ -66,6 +79,10 @@ export const PRICING = {
     intro: "Transformez votre fiche Google en site complet et mettez-le en ligne gratuitement sur une adresse StacksGPT. Passez à une offre payante pour utiliser votre propre domaine.",
     monthly: "par mois",
     yearly: "ou {price} par an (2 mois offerts)",
+    perYear: "par an",
+    orMonthly: "ou {price} par mois",
+    twoFree: "2 mois offerts",
+    aedNote: "Facturé en dollars US ({usd} par mois, {usdYear} par an).",
     start: "Créer mon site gratuit",
     ask: "Se renseigner sur cette offre",
     forthcoming: "Le paiement en ligne arrive bientôt. Prix TTC dans l’UE et au Royaume-Uni.",
@@ -85,6 +102,10 @@ export const PRICING = {
     intro: "Convierta su ficha de Google en un sitio web completo y publíquelo gratis en una dirección de StacksGPT. Cambie de plan cuando quiera usar su propio dominio.",
     monthly: "al mes",
     yearly: "o {price} al año (2 meses gratis)",
+    perYear: "al año",
+    orMonthly: "o {price} al mes",
+    twoFree: "2 meses gratis",
+    aedNote: "Se cobra en dólares estadounidenses ({usd} al mes, {usdYear} al año).",
     start: "Crear mi sitio gratis",
     ask: "Consultar sobre este plan",
     forthcoming: "El pago en línea llegará pronto. Precios con IVA incluido en la UE y el Reino Unido.",
@@ -104,6 +125,10 @@ export const PRICING = {
     intro: "Trasforma la tua scheda Google in un sito completo e pubblicalo gratis su un indirizzo StacksGPT. Passa a un piano a pagamento quando vuoi il tuo dominio.",
     monthly: "al mese",
     yearly: "oppure {price} all’anno (2 mesi gratis)",
+    perYear: "all’anno",
+    orMonthly: "oppure {price} al mese",
+    twoFree: "2 mesi gratis",
+    aedNote: "Addebitato in dollari USA ({usd} al mese, {usdYear} all’anno).",
     start: "Crea il mio sito gratis",
     ask: "Chiedi informazioni su questo piano",
     forthcoming: "Il pagamento online arriverà a breve. Prezzi IVA inclusa in UE e Regno Unito.",
@@ -123,6 +148,10 @@ export const PRICING = {
     intro: "Maak van uw Google-bedrijfsprofiel een complete website en zet die gratis online op een StacksGPT-adres. Stap over op een betaald abonnement voor uw eigen domein.",
     monthly: "per maand",
     yearly: "of {price} per jaar (2 maanden gratis)",
+    perYear: "per jaar",
+    orMonthly: "of {price} per maand",
+    twoFree: "2 maanden gratis",
+    aedNote: "Afgerekend in Amerikaanse dollars ({usd} per maand, {usdYear} per jaar).",
     start: "Maak mijn gratis website",
     ask: "Vraag naar dit abonnement",
     forthcoming: "Online betalen komt binnenkort. Prijzen in de EU en het VK zijn inclusief btw.",
@@ -142,6 +171,10 @@ export const PRICING = {
     intro: "Transforme o seu Perfil da Empresa no Google num site completo e publique-o gratuitamente num endereço StacksGPT. Mude de plano quando quiser o seu próprio domínio.",
     monthly: "por mês",
     yearly: "ou {price} por ano (2 meses grátis)",
+    perYear: "por ano",
+    orMonthly: "ou {price} por mês",
+    twoFree: "2 meses grátis",
+    aedNote: "Cobrado em dólares americanos ({usd} por mês, {usdYear} por ano).",
     start: "Criar o meu site grátis",
     ask: "Pedir informações sobre este plano",
     forthcoming: "O pagamento online chega em breve. Preços com IVA incluído na UE e no Reino Unido.",
@@ -161,6 +194,10 @@ export const PRICING = {
     intro: "Zamień wizytówkę Google w gotową stronę i opublikuj ją bezpłatnie pod adresem StacksGPT. Przejdź na płatny plan, gdy zechcesz własną domenę.",
     monthly: "miesięcznie",
     yearly: "lub {price} rocznie (2 miesiące gratis)",
+    perYear: "rocznie",
+    orMonthly: "lub {price} miesięcznie",
+    twoFree: "2 miesiące gratis",
+    aedNote: "Płatność w dolarach USA ({usd} miesięcznie, {usdYear} rocznie).",
     start: "Utwórz darmową stronę",
     ask: "Zapytaj o ten plan",
     forthcoming: "Płatności online wkrótce. Ceny w UE i Wielkiej Brytanii zawierają VAT.",

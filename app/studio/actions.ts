@@ -1,10 +1,11 @@
 "use server";
+import { headers } from "next/headers";
 
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { ownerOrNewGuest, requireOwner, requireUser, type CurrentUser } from "@/lib/auth";
 import { GUEST_CHAT_LIMIT, GUEST_SITE_LIMIT } from "@/lib/guests";
-import { FREE_WEEKLY_CREDITS, type CreditPeriod, type Plan } from "@/lib/plans";
+import { CREDIT_PACKS, CREDIT_PACKS_ON, FREE_WEEKLY_CREDITS, PLANS, type CreditPeriod, type Plan } from "@/lib/plans";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, aiImagesEnabled, listingVerificationRequired, placesDemoMode } from "@/lib/env";
@@ -21,7 +22,7 @@ import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
 import { CATEGORY_IDS, MAX_OWNER_PHOTOS, SiteContentSchema, withExtraEdits, type CategoryId, type SiteContent } from "@/lib/sites/content";
 import { removeDomain } from "@/lib/domains/vercel";
-import { paddle } from "@/lib/billing/config";
+import { gatewayFor, paddle } from "@/lib/billing/config";
 import { subscriptionRenews } from "@/lib/billing/events";
 import { getSubscription } from "@/lib/billing/paddle";
 import { isLanguage, siteLanguage } from "@/lib/sites/languages";
@@ -464,14 +465,41 @@ export type { ChatActionResult };
  * new messages (with an AI reply among them) and the saved content. Lets
  * the editor recover a reply after its connection dropped mid-request.
  */
+/** The credit packs this owner would pay for, priced in their currency. */
+async function creditPacksFor(email: string): Promise<{ credits: number; price: string }[]> {
+  const [h, locale] = await Promise.all([headers(), getLocale()]);
+  const { currency } = gatewayFor(h.get("x-vercel-ip-country"), locale, email);
+  const money = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
+  return CREDIT_PACKS.flatMap((p) => (p.price[currency] ? [{ credits: p.credits, price: money.format(p.price[currency]!) }] : []));
+}
+
 /** The site's AI credit use in its current period, for the line above the chat box. */
-export async function creditsAction(siteId: string): Promise<{ used: number; limit: number; resets: string } | null> {
+export async function creditsAction(
+  siteId: string,
+): Promise<{
+  used: number;
+  limit: number;
+  resets: string;
+  next: { plan: "starter" | "pro"; name: string; limit: number } | null;
+  /** Credit packs priced in the owner's currency (none where there is no price), and whether they can be bought yet. */
+  packs: { credits: number; price: string }[];
+  packsOn: boolean;
+} | null> {
   try {
     const user = await requireOwner();
     const site = await getOwnedSite(user.id, String(siteId));
     if (!site) return null;
     const { used, period } = await creditsUsed(site);
-    return { used: Math.min(used, period.limit), limit: period.limit, resets: period.resets.toISOString() };
+    // The plan to offer when they run out: Free goes to Starter, Starter to Pro.
+    const to = site.plan.id === "free" ? "starter" : site.plan.id === "starter" ? "pro" : null;
+    return {
+      used: Math.min(used, period.limit),
+      limit: period.limit,
+      resets: period.resets.toISOString(),
+      next: to ? { plan: to, name: PLANS[to].name, limit: PLANS[to].editsPerMonth } : null,
+      packs: await creditPacksFor(user.email),
+      packsOn: CREDIT_PACKS_ON,
+    };
   } catch {
     return null;
   }

@@ -30,6 +30,8 @@ type Props = {
   google: GoogleState;
   /** The business's place in the public directory: not live yet, turned off, or listed with this week's page views. */
   directory: { state: "notLive" } | { state: "off" } | { state: "listed"; views: number; city: string; url: string };
+  /** The one upgrade nudge, with a reason from the owner's own numbers; null when there is none. */
+  upgrade: { title: string; text: string; price: string; note: string | null; href: string; action: string } | null;
   countLabel: (n: number, forms: Record<string, string>) => string;
   formatTime: (iso: string) => string;
 };
@@ -87,7 +89,7 @@ const fill = (s: string, values: Record<string, string | number>) => s.replace(/
 
 /** The cards an owner sees every day, each with one real number and one next step. */
 export function BusinessHome(props: Props) {
-  const { t, te, siteId, name, planName, live, week, unread, enquiries, google, directory, countLabel } = props;
+  const { t, te, siteId, name, planName, live, week, unread, enquiries, google, directory, upgrade, countLabel } = props;
   const base = `/studio/sites/${siteId}`;
 
   const website = !live
@@ -138,6 +140,20 @@ export function BusinessHome(props: Props) {
           </Link>
         </p>
       </header>
+
+      {upgrade && (
+        <section className="bh-up" aria-label={upgrade.title}>
+          <p className="bh-up-title">{upgrade.title}</p>
+          <p>{upgrade.text}</p>
+          <div className="bh-up-row">
+            <Link href={upgrade.href} className="st-btn st-btn-sm">
+              {upgrade.action}
+            </Link>
+            <span className="bh-up-price">{upgrade.price}</span>
+          </div>
+          {upgrade.note && <p className="bh-note">{upgrade.note}</p>}
+        </section>
+      )}
 
       <div className="bh-cards">
         <Card

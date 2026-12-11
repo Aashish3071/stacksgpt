@@ -155,3 +155,4 @@
 }
 .pricing-rates .pricing-year a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .pricing-rates .pricing-year a:hover { color: var(--ink, inherit); }
+.pricing-save { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: #e8f6ee; color: #1d6b43; font-size: 12px; font-weight: 700; vertical-align: middle; }
