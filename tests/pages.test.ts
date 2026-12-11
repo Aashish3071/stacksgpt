@@ -157,12 +157,13 @@ describe("inHomeFrame", () => {
     expect(inHomeFrame(home, "<section>x</section>")).toBe("<header>menu</header><section>x</section><footer>foot</footer>");
   });
 
-  it("adds WhatsApp and call buttons only for paid plans", () => {
+  it("adds the call button on every plan and WhatsApp only on paid plans", () => {
     const content = { ...base, code };
     const free = renderCustom(place, content, "smile");
-    expect(free.body).not.toContain("sg-fabs");
+    expect(free.body).toContain("sg-fab-call");
+    expect(free.body).not.toContain("sg-fab-wa");
     expect(free.css).toContain(".k-float{display:none!important}");
-    const paid = renderCustom(place, content, "smile", { contactButtons: true });
+    const paid = renderCustom(place, content, "smile", { whatsappButton: true });
     expect(paid.body).toContain("sg-fab-call");
     expect(paid.body).toContain('href="tel:');
   });
