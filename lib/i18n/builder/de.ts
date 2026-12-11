@@ -835,6 +835,7 @@ export const builderDe: Builder = {
     lead: "Tarife gelten pro Website. Hier sehen Sie, was diese Website umfasst und wie viel Sie diesen Monat genutzt haben.",
     current: "Aktueller Tarif",
     until: "Bezahlt bis {date}",
+    graceUntil: "Abgelaufen am {date}. Verlängern Sie bis {end}, um ihn zu behalten",
     edits: "KI-Credits",
     editsUsed: "{used} von {limit} genutzt",
     editsReset: "Ihre Credits werden am {date} aufgefüllt.",

@@ -58,6 +58,7 @@ const columns = {
   customDomainVerifiedAt: schema.site.customDomainVerifiedAt,
   plan: schema.site.plan,
   planUntil: schema.site.planUntil,
+  paddleSubscriptionId: schema.site.paddleSubscriptionId,
 };
 
 type Row = {
@@ -76,6 +77,7 @@ type Row = {
   customDomainVerifiedAt: Date | null;
   plan: string;
   planUntil: Date | null;
+  paddleSubscriptionId: string | null;
 };
 
 function toListing(row: Row): Listing {

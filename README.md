@@ -166,6 +166,14 @@ the plan page then offers "Renew" (adds time) and upgrades (time left is
 converted at the two prices). A site with a Paddle subscription keeps using
 Paddle.
 
+`plan_until` is the real end of the paid time. A plan paid this way keeps
+working for 3 more days after it (`RENEWAL_GRACE_DAYS` in `lib/plans.ts`), and
+a renewal in those days starts from the day of payment. The daily cron
+`/api/cron/renewals` (09:00 India time, needs `CRON_SECRET`) emails the owner
+7 days before the end, the day before, and once it has ended; `plan_reminder`
+makes sure each email goes once. Without `RESEND_API_KEY` the emails are only
+logged.
+
 Flow: `POST /api/razorpay/create-order` (amount from the price list, never the
 browser; row in `razorpay_order`) → checkout.js modal → `POST
 /api/razorpay/verify-payment` (HMAC-SHA256 of `order_id|payment_id` with the

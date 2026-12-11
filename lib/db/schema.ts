@@ -421,3 +421,23 @@ export const seoReport = pgTable(
   },
   (t) => [index("seo_report_site_idx").on(t.siteId, t.createdAt)],
 );
+
+/**
+ * Renewal reminders sent for plans paid by a one-off payment (Razorpay),
+ * which do not renew on their own (lib/billing/reminders.ts). One row per
+ * site, paid period and stage ("7d", "1d", "ended"), so each reminder goes
+ * out once even if the daily job runs twice.
+ */
+export const planReminder = pgTable(
+  "plan_reminder",
+  {
+    siteId: text("site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "cascade" }),
+    /** The site's plan_until when the reminder was sent: a renewal moves it, so the next period gets its own reminders. */
+    planUntil: timestamp("plan_until", { withTimezone: true }).notNull(),
+    stage: text("stage").notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.planUntil, t.stage] })],
+);

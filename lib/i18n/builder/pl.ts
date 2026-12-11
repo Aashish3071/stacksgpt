@@ -841,6 +841,7 @@ export const builderPl: Builder = {
     lead: "Plany dotyczą pojedynczej strony. Oto co obejmuje ta strona i ile wykorzystałeś w tym miesiącu.",
     current: "Obecny plan",
     until: "Opłacony do {date}",
+    graceUntil: "Wygasł {date}. Odnów do {end}, aby go zachować",
     edits: "Kredyty AI",
     editsUsed: "Wykorzystano {used} z {limit}",
     editsReset: "Kredyty odnowią się {date}.",

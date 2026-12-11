@@ -99,7 +99,7 @@ export async function unreadCounts(siteIds: string[]): Promise<Map<string, numbe
  */
 export async function alertEmail(siteId: string): Promise<string | null> {
   const [row] = await getDb()
-    .select({ email: schema.user.email, content: schema.site.content, plan: schema.site.plan, planUntil: schema.site.planUntil })
+    .select({ email: schema.user.email, content: schema.site.content, plan: schema.site.plan, planUntil: schema.site.planUntil, paddleSubscriptionId: schema.site.paddleSubscriptionId })
     .from(schema.site)
     .innerJoin(schema.user, eq(schema.user.id, schema.site.userId))
     .where(eq(schema.site.id, siteId))

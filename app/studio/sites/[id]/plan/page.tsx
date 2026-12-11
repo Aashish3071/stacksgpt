@@ -17,6 +17,7 @@ import { domainsEnabled } from "@/lib/domains/vercel";
 import { siteAddress } from "@/lib/sites/address";
 import { creditsUsed, getOwnedSite, paidSiteCount } from "@/lib/sites/store";
 import type { Builder } from "@/lib/i18n/builder";
+import { inGrace, RENEWAL_GRACE_DAYS } from "@/lib/plans";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { b } = await getBuilder();
@@ -95,7 +96,13 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
           <p className="st-plan-label">{t.current}</p>
           <p className="st-plan-name">
             {plan.name}
-            {plan.id !== "free" && site.planUntil && <span>{t.until.replace("{date}", date.format(site.planUntil))}</span>}
+            {plan.id !== "free" && site.planUntil && (
+              <span>
+                {inGrace({ plan: plan.id, planUntil: site.planUntil, paddleSubscriptionId: site.paddleSubscriptionId })
+                  ? t.graceUntil.replace("{date}", date.format(site.planUntil)).replace("{end}", date.format(new Date(site.planUntil.getTime() + RENEWAL_GRACE_DAYS * 86_400_000)))
+                  : t.until.replace("{date}", date.format(site.planUntil))}
+              </span>
+            )}
           </p>
 
           <div className="st-plan-usage">
