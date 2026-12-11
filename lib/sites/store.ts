@@ -4,6 +4,7 @@ import { and, count, desc, eq, gt, inArray, isNotNull, ne, sql } from "drizzle-o
 import { getDb, schema } from "@/lib/db";
 import { activePlan, creditPeriod, monthStart, type CreditPeriod, type Plan, type PlanId } from "@/lib/plans";
 import { carryRate, paidUntil } from "@/lib/billing/razorpay";
+import { deleteSitesFilesLater } from "@/lib/blob-cleanup";
 import { extraEdits, SiteContentSchema, type CategoryId, type SiteContent } from "./content";
 
 export type Published = { content: SiteContent; category: CategoryId; at: Date };
@@ -129,7 +130,12 @@ export async function updateSiteContent(
 }
 
 export async function deleteSite(userId: string, id: string): Promise<void> {
-  await getDb().delete(schema.site).where(and(eq(schema.site.id, id), eq(schema.site.userId, userId)));
+  const gone = await getDb()
+    .delete(schema.site)
+    .where(and(eq(schema.site.id, id), eq(schema.site.userId, userId)))
+    .returning({ id: schema.site.id });
+  // Its photos, documents and AI pictures go too, after the response.
+  deleteSitesFilesLater(gone.map((s) => s.id));
 }
 
 /**

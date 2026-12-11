@@ -187,6 +187,24 @@ are used only after the plan's own credits for the period, do not expire, and
 are handed back if a page they paid for could not be changed. Set
 `CREDIT_PACKS_ON` to `false` to show them as "coming soon" again.
 
+## Files owners upload
+
+Chat attachments and photos go to the Vercel Blob store under
+`sites/{siteId}/`. The store is public, so anyone with a file's address can
+open it. To keep that short for documents:
+
+- **Chat documents** (PDF, Word, text, Markdown, CSV) are read once by the
+  AI and deleted right after the message works. If the message fails they
+  are kept, so the owner can send it again.
+- **Photos** stay, because they can be on the website.
+- **Deleting** a site, an account or an old guest also deletes everything
+  the site stored (photos, documents, AI pictures), after the response.
+
+Documents attached before this was added can be listed, then deleted, with
+`BLOB_READ_WRITE_TOKEN=... node scripts/delete-chat-documents.mjs` (add
+`--delete` to delete them). Moving documents to a private Blob store, so
+they never have a public address at all, is a possible next step.
+
 ## Monitoring
 
 - **Errors:** set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` to a Sentry (or

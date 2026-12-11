@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
+import { deleteSitesFilesLater } from "@/lib/blob-cleanup";
 import { removeDomain } from "@/lib/domains/vercel";
 import { domainsOf } from "@/lib/sites/store";
 
@@ -59,12 +60,15 @@ export async function renameUser(userId: string, name: string): Promise<void> {
 /**
  * Deletes the owner and, through the database's cascades, their sign-in
  * records, sessions, websites (published ones go offline at once) and chat
- * history.
+ * history. Their stored files are deleted right after.
  */
 export async function deleteAccount(userId: string): Promise<void> {
   // Release owners' own domains so they can be used elsewhere.
   for (const domain of await domainsOf(userId)) await removeDomain(domain).catch(() => {});
+  const sites = await getDb().select({ id: schema.site.id }).from(schema.site).where(eq(schema.site.userId, userId));
   await getDb().delete(schema.user).where(eq(schema.user.id, userId));
+  // The sites' stored files (photos, documents, AI pictures) go after the response.
+  deleteSitesFilesLater(sites.map((s) => s.id));
 }
 
 /** Whether the owner has set a password (an email-and-password account). */

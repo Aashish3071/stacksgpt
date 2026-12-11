@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { and, count, eq, gt, inArray, lt } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
+import { deleteSitesFilesLater } from "@/lib/blob-cleanup";
 import { env } from "@/lib/env";
 
 /**
@@ -94,14 +95,17 @@ async function resumeBuilds(userId: string, sites: { id: string; content: unknow
 
 /** Deletes a guest account (its sessions and any sites still on it go too). */
 export async function deleteGuest(guestId: string): Promise<void> {
+  const sites = await guestSites([guestId]);
   await getDb()
     .delete(schema.user)
     .where(and(eq(schema.user.id, guestId), eq(schema.user.isAnonymous, true)));
+  deleteSitesFilesLater(sites);
 }
 
 /**
  * Deletes guests older than GUEST_DAYS, a batch at a time. Runs when a new
- * guest starts, so no scheduled job is needed.
+ * guest starts, so no scheduled job is needed. Their sites go with them (a
+ * database cascade), and the sites' stored files right after.
  */
 export async function removeOldGuests(batch = 50): Promise<number> {
   const db = getDb();
@@ -112,8 +116,21 @@ export async function removeOldGuests(batch = 50): Promise<number> {
     .where(and(eq(schema.user.isAnonymous, true), lt(schema.user.createdAt, before)))
     .limit(batch);
   if (!old.length) return 0;
-  await db.delete(schema.user).where(and(eq(schema.user.isAnonymous, true), inArray(schema.user.id, old.map((u) => u.id))));
+  const ids = old.map((u) => u.id);
+  const sites = await guestSites(ids);
+  await db.delete(schema.user).where(and(eq(schema.user.isAnonymous, true), inArray(schema.user.id, ids)));
+  deleteSitesFilesLater(sites);
   return old.length;
+}
+
+/** The sites guests still own, read before the guests are deleted. A claimed site has moved on and is not among them. */
+async function guestSites(guestIds: string[]): Promise<string[]> {
+  const rows = await getDb()
+    .select({ id: schema.site.id })
+    .from(schema.site)
+    .innerJoin(schema.user, eq(schema.user.id, schema.site.userId))
+    .where(and(inArray(schema.site.userId, guestIds), eq(schema.user.isAnonymous, true)));
+  return rows.map((r) => r.id);
 }
 
 /* ---------- Claim links ---------- */
