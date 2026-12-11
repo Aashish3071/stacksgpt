@@ -3964,3 +3964,42 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
   .bk-day-name { padding-top: 0 }
   .bk-row { grid-template-columns: 1fr }
 }
+
+/* ---------- SEO check (/studio/sites/{id}/seo) ---------- */
+.seo-page .st-card { padding: 20px; margin-bottom: 16px }
+.seo-top { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between }
+.seo-score { display: flex; gap: 14px; align-items: center }
+.seo-score p { margin: 0 }
+.seo-score-label { font-weight: 600; color: var(--st-ink) }
+.seo-ring { --c: #b42318; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c) calc(var(--p) * 1%), #ece9f3 0); position: relative; flex: none }
+.seo-ring::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #fff }
+.seo-ring b { position: relative; font-size: 20px }
+.seo-ring.is-ok { --c: #c27a00 }
+.seo-ring.is-good { --c: #0f766e }
+.seo-run { display: grid; gap: 8px; justify-items: start }
+.seo-err, .bk-err { color: #b42318 }
+.seo-block h2 { font-size: 18px; margin: 0 0 10px }
+.seo-block h3 { font-size: 15px; margin: 18px 0 8px }
+.seo-block > p { margin: 0 0 8px }
+.seo-actions { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px }
+.seo-actions li { padding: 12px 14px; border: 1px solid var(--st-line, #e6e3ee); border-radius: 12px }
+.seo-actions p { margin: 4px 0 0 }
+.seo-how { color: var(--st-muted, #5b5670) }
+.seo-pri { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-right: 8px; background: #ece9f3 }
+.seo-pri.is-high { background: #fde8e6; color: #8a1c12 }
+.seo-pri.is-medium { background: #fff1d6; color: #7a4d00 }
+.seo-ranks, .seo-issues, .seo-history { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px }
+.seo-ranks li, .seo-issues li { padding: 12px 14px; border: 1px solid var(--st-line, #e6e3ee); border-radius: 12px }
+.seo-ranks p, .seo-issues p { margin: 4px 0 0 }
+.seo-q { font-weight: 600; margin: 0 !important }
+.seo-pos { display: flex; gap: 16px; flex-wrap: wrap }
+.seo-note { color: var(--st-ink) }
+.seo-issues li { border-left-width: 4px }
+.seo-issues li.is-high { border-left-color: #b42318 }
+.seo-issues li.is-medium { border-left-color: #c27a00 }
+.seo-issues li.is-low { border-left-color: #9a96a8 }
+.seo-ok { display: flex; gap: 8px; align-items: center; color: #0f766e }
+.seo-history li { display: flex; justify-content: space-between; border-top: 1px solid var(--st-line, #e6e3ee); padding-top: 8px }
+.seo-searches { display: grid; gap: 8px }
+.seo-search-row { display: flex; gap: 6px; align-items: center }
+.seo-search-row input { flex: 1; font: inherit; padding: 9px 12px; border: 1px solid var(--st-line, #dedbe7); border-radius: 10px; min-width: 0 }

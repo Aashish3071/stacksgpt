@@ -84,6 +84,12 @@ export async function listLabSites(userId: string): Promise<SiteRecord[]> {
   return rows.map(toRecord);
 }
 
+/** A site by id, whoever owns it: for scheduled jobs only, never for a request from a person. */
+export async function getSiteForJob(id: string): Promise<SiteRecord | null> {
+  const [row] = await getDb().select().from(schema.site).where(eq(schema.site.id, id)).limit(1);
+  return row ? toRecord(row) : null;
+}
+
 /** Only returns the site if it belongs to this user. */
 export async function getOwnedSite(userId: string, id: string): Promise<SiteRecord | null> {
   const [row] = await getDb()

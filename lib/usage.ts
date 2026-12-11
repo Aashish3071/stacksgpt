@@ -16,6 +16,8 @@ const defaults = {
   // Ownership codes by text or call (Twilio Verify, paid per code).
   phone_verify: 100,
   upload: 300,
+  // Google results for the SEO check (Serper.dev, paid per search).
+  serp: 1_000,
 };
 
 type Service = keyof typeof defaults;

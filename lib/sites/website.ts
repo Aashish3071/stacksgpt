@@ -106,7 +106,7 @@ export async function downloadPublic(url: URL, maxBytes: number, timeout: number
 }
 
 /** Fetches one HTML page, following up to three redirects, each checked again. */
-async function fetchPage(start: URL): Promise<{ url: URL; html: string } | null> {
+export async function fetchPage(start: URL): Promise<{ url: URL; html: string } | null> {
   let url = start;
   for (let hop = 0; hop < 4; hop++) {
     const res = await downloadPublic(url, MAX_BYTES, TIMEOUT_MS, "text/html");
@@ -125,7 +125,7 @@ async function fetchPage(start: URL): Promise<{ url: URL; html: string } | null>
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", hellip: "…", copy: "©", pound: "£", euro: "€", reg: "®", trade: "™" };
 
-function decode(text: string): string {
+export function decode(text: string): string {
   return text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, code: string) => {
     if (code[0] === "#") {
       const n = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);

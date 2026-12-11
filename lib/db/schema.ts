@@ -357,6 +357,8 @@ export const siteTools = pgTable("site_tools", {
     .primaryKey()
     .references(() => site.id, { onDelete: "cascade" }),
   booking: jsonb("booking"),
+  /** The SEO check's customer searches (lib/seo-check), as the owner left them. */
+  seoSearches: jsonb("seo_searches"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -386,4 +388,28 @@ export const booking = pgTable(
     // Two confirmed bookings can't start at the same time.
     uniqueIndex("booking_slot_idx").on(t.siteId, t.startsAt).where(sql`status = 'confirmed'`),
   ],
+);
+
+/**
+ * One SEO check of a published website (lib/seo-check): the pages read,
+ * the problems found, Google positions for the owner's searches and the
+ * AI's review. Kept so the owner sees the score move over time.
+ */
+export const seoReport = pgTable(
+  "seo_report",
+  {
+    id: text("id").primaryKey(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => site.id, { onDelete: "cascade" }),
+    /** "owner" (run from the Studio) or "schedule" (the monthly or weekly re-check). */
+    trigger: text("trigger").notNull(),
+    score: integer("score").notNull(),
+    /** The address that was read. */
+    url: text("url").notNull(),
+    searches: jsonb("searches").notNull(),
+    result: jsonb("result").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("seo_report_site_idx").on(t.siteId, t.createdAt)],
 );

@@ -1,0 +1,39 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/auth";
+import { getLocale } from "@/lib/i18n/server";
+import { cleanSearches, nextCheck } from "@/lib/seo-check/core";
+import { runSeoCheck } from "@/lib/seo-check/run";
+import { listSeoReports, saveSeoSearches } from "@/lib/seo-check/store";
+import { isLanguage, LANGUAGES } from "@/lib/sites/languages";
+import { getOwnedSite } from "@/lib/sites/store";
+
+export type SeoActionResult = { ok: true } | { ok: false; message: "notFound" | "notLive" | "unreachable" | "notYet" | "invalid" };
+
+/** Runs a check now, when the plan allows one (Free: the first; Starter: monthly; Pro: weekly). */
+export async function runSeoCheckAction(siteId: string): Promise<SeoActionResult> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "notFound" };
+  if (!site.published) return { ok: false, message: "notLive" };
+  const [last] = await listSeoReports(site.id, 1);
+  if (!nextCheck(site.plan.seoCheck, last?.createdAt ?? null).allowed) return { ok: false, message: "notYet" };
+  const locale = await getLocale();
+  const result = await runSeoCheck(site, "owner", isLanguage(locale) ? LANGUAGES[locale].english : "English");
+  revalidatePath(`/studio/sites/${site.id}/seo`);
+  return result.ok ? { ok: true } : { ok: false, message: result.reason };
+}
+
+/** The owner's own list of customer searches, used from the next check on. */
+export async function saveSearchesAction(siteId: string, searches: string[]): Promise<SeoActionResult> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false, message: "notFound" };
+  if (!Array.isArray(searches)) return { ok: false, message: "invalid" };
+  const list = cleanSearches(searches.map(String));
+  if (!list.length) return { ok: false, message: "invalid" };
+  await saveSeoSearches(site.id, list);
+  revalidatePath(`/studio/sites/${site.id}/seo`);
+  return { ok: true };
+}

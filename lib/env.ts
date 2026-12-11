@@ -54,6 +54,12 @@ export const env = {
   gatewayImageModel: read("AI_GATEWAY_IMAGE_MODEL") ?? "recraft/recraft-v4.1-flash-v2",
   // Sign-in emails are sent through Resend (resend.com).
   resendApiKey: read("RESEND_API_KEY"),
+  /** Serper.dev: Google web and Maps results for the SEO check's positions. */
+  serperApiKey: read("SERPER_API_KEY"),
+  /** The model the SEO check's review runs on; the standard FreeModel model when unset. */
+  seoModel: read("FREEMODEL_SEO_MODEL"),
+  /** Vercel Cron sends it as a bearer token to /api/cron/*. */
+  cronSecret: read("CRON_SECRET"),
   emailFrom: read("EMAIL_FROM") ?? "StacksGPT <support@stacksgpt.com>",
   // Vercel Blob store for files owners attach in chat (photos, documents).
   // Vercel sets this when a Blob store is connected to the project.
