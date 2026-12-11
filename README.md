@@ -223,11 +223,20 @@ Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
 ## Provider usage limits
 
-Apply the database migration before deploying this version. The app reserves
-each provider attempt in Postgres before dispatch, including AI retries. Limits
-are shared across instances and reset at midnight UTC. Set a limit to 0 to
-pause the corresponding service. The app refuses provider calls when it
-cannot reserve capacity.
+Every provider attempt, AI retries included, is taken from the day's total
+in Postgres (`service_usage`) before it is made, so the limits are hard caps
+shared by all server instances. They reset at midnight UTC. To keep requests
+fast, each instance takes a small block of calls at a time (about 1% of the
+limit, 1 to 25) with one conditional `UPDATE` that never goes past the limit,
+and hands them out from memory (`lib/usage.ts`). Calls an instance took but
+did not use still count, so on a busy day a service can stop a few calls
+before its limit, never after it.
+
+If the database can't be reached, an instance tries 3 times (pauses of 0.1
+and 0.4 seconds, 3 seconds at most each) and then refuses the call, and keeps
+refusing for 30 seconds before it asks again. Once a limit is reached it
+refuses without asking the database for a minute. Set a limit to 0 to pause
+the corresponding service.
 
 | Environment variable | Default daily limit |
 | --- | ---: |
