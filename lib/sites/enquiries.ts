@@ -21,7 +21,7 @@ export type EnquiryInput = z.infer<typeof EnquirySchema>;
 /** One sender may send this many enquiries to one site in an hour. */
 export const HOURLY_ENQUIRY_LIMIT = 5;
 
-export type EnquiryRecord = { id: string; name: string; contact: string; message: string; read: boolean; createdAt: Date };
+export type EnquiryRecord = { id: string; name: string; contact: string; message: string; read: boolean; createdAt: Date; status: string; note: string; source: string };
 
 export async function recentEnquiries(siteId: string, ipHash: string): Promise<number> {
   const since = new Date(Date.now() - 60 * 60 * 1000);
@@ -46,7 +46,23 @@ export async function listEnquiries(siteId: string, limit = 200): Promise<Enquir
     .where(eq(schema.enquiry.siteId, siteId))
     .orderBy(desc(schema.enquiry.createdAt))
     .limit(limit);
-  return rows.map((r) => ({ id: r.id, name: r.name, contact: r.contact, message: r.message, read: Boolean(r.readAt), createdAt: r.createdAt }));
+  return rows.map((r) => ({ id: r.id, name: r.name, contact: r.contact, message: r.message, read: Boolean(r.readAt), createdAt: r.createdAt, status: r.status, note: r.note, source: r.source }));
+}
+
+/** Moves a lead along (new, contacted, quoted, won, lost) and/or saves the owner's private note. */
+export async function updateLead(siteId: string, id: string, change: { status?: string; note?: string }): Promise<void> {
+  const set: { status?: string; note?: string } = {};
+  if (change.status !== undefined) set.status = change.status;
+  if (change.note !== undefined) set.note = change.note.slice(0, 2000);
+  if (!Object.keys(set).length) return;
+  await getDb().update(schema.enquiry).set(set).where(and(eq(schema.enquiry.id, id), eq(schema.enquiry.siteId, siteId)));
+}
+
+/** A customer the owner adds by hand (a phone call, a walk-in). Already read. */
+export async function addManualLead(siteId: string, input: { name: string; contact: string; note: string }): Promise<string> {
+  const id = `enq_${randomBytes(9).toString("base64url")}`;
+  await getDb().insert(schema.enquiry).values({ id, siteId, name: input.name, contact: input.contact, message: input.note, note: "", ipHash: "manual", source: "manual", readAt: new Date() });
+  return id;
 }
 
 export async function markEnquiriesRead(siteId: string): Promise<void> {
@@ -123,4 +139,38 @@ export async function sendEnquiryEmail(to: string, business: string, siteId: str
     cache: "no-store",
   });
   if (!res.ok) console.error(`Enquiry email failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
+}
+
+/**
+ * Emails the customer that their booking is in. Sent only when the contact
+ * they gave is an email address; words follow the website's language.
+ * Never throws: a failed email must not undo a booking.
+ */
+export async function sendBookingConfirmation(to: string, business: string, line: string, note: string, phone?: string, language = "en"): Promise<void> {
+  if (!z.email().safeParse(to).success) return;
+  const subject = `${business}: ${line}`.slice(0, 150);
+  const contact = phone ? `\n${phone}` : "";
+  const text = `${line}\n\n${note}${contact}\n\n${business}`;
+  const html = `<!doctype html><html lang="${esc(language)}"><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
+<table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #dedbe7;border-radius:12px"><tr><td style="padding:28px">
+<h1 style="margin:0 0 12px;font-size:20px;line-height:1.3">${esc(line)}</h1>
+<p style="margin:0 0 16px;line-height:1.5;color:#474257">${esc(note)}</p>
+${phone ? `<p style="margin:0 0 16px;font-weight:600">${esc(phone)}</p>` : ""}
+<p style="margin:0;color:#666071">${esc(business)}</p>
+</td></tr></table></body></html>`;
+  if (!env.resendApiKey) {
+    console.info(`[booking confirmation for ${to}] ${subject}`);
+    return;
+  }
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.resendApiKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: env.emailFrom, to: [to], subject, html, text }),
+      cache: "no-store",
+    });
+    if (!res.ok) console.error(`Booking confirmation failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
+  } catch (error) {
+    console.error("Booking confirmation failed:", error);
+  }
 }

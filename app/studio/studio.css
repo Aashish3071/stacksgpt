@@ -4038,3 +4038,14 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .bh-head .tour-replay { margin-top:8px; font-size:13px }
 .ob-guide .tour-replay { margin-top:8px; font-size:13px }
 @media (prefers-reduced-motion:reduce) { .tour-shade,.tour-card { animation:none } .tour-spot { transition:none } }
+/* ---------- Leads: status, notes, add by hand ---------- */
+.lead-controls { display: grid; gap: 10px; margin: 0 0 12px }
+.lead-controls label { display: grid; gap: 4px; font-size: 13px; color: #666071 }
+.lead-controls select, .lead-controls textarea, .lead-add input, .lead-add textarea { font: inherit; padding: 8px 10px; border: 1px solid #dedbe7; border-radius: 8px; background: #fff; width: 100% }
+.lead-status select { max-width: 220px }
+.lead-add { display: grid; gap: 10px; margin: 0 0 14px }
+.lead-error { margin: 0; color: #b3261e; font-size: 13px }
+.enq-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; align-items: center }
+.enq-filters a { padding: 6px 12px; border: 1px solid #dedbe7; border-radius: 999px; font-size: 13px; color: #474257; text-decoration: none }
+.enq-filters a.is-on { background: #5740b3; border-color: #5740b3; color: #fff }
+.enq-source { font-size: 12px; color: #666071 }
