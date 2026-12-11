@@ -162,6 +162,8 @@ export const builderEn = {
     workspaceView: "Workspace view",
     editWebsite: "Edit website",
     previewOnly: "Preview only",
+    /** Phones: opens the site alone in a new tab, where a tap never opens the comment box. */
+    openPreview: "Full preview",
     editPanel: "Edit your website",
     howToEdit: "How to edit",
     chat: "Chat",

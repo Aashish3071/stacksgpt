@@ -154,6 +154,7 @@ export const builderPt: Builder = {
     workspaceView: "Vista",
     editWebsite: "Editar site",
     previewOnly: "Só pré-visualização",
+    openPreview: "Ver site completo",
     editPanel: "Editar o seu site",
     howToEdit: "Como editar",
     chat: "Chat",

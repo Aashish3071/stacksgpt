@@ -29,6 +29,8 @@ type Props = {
   onImage?: (target: string, change: { file?: File; describe?: string; context?: string }) => Promise<string | null>;
   /** A touch screen: the hint says tap instead of click. */
   touch?: boolean;
+  /** False when the editor shows the hint itself, above the site (phones), so it covers nothing. */
+  hint?: boolean;
 };
 
 /** A picture or the brand (logo) in an AI-coded page, if that is what was clicked. */
@@ -75,7 +77,7 @@ function boxOf(el: Element, frame: Element): Box {
   return { top: r.top - f.top, left: r.left - f.left, width: r.width, height: r.height };
 }
 
-export function CommentLayer({ disabled, onSend, frame: codeFrame, onImage, touch }: Props) {
+export function CommentLayer({ disabled, onSend, frame: codeFrame, onImage, touch, hint = true }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [swapping, setSwapping] = useState(false);
   const [swapError, setSwapError] = useState<string | null>(null);
@@ -259,10 +261,12 @@ export function CommentLayer({ disabled, onSend, frame: codeFrame, onImage, touc
 
   return (
     <div ref={ref} className="cmt" aria-live="polite">
-      <p className="cmt-hint">
-        <Icon name="chat" size={14} />
-        {touch ? t.hintTap : t.hint}
-      </p>
+      {hint && (
+        <p className="cmt-hint">
+          <Icon name="chat" size={14} />
+          {touch ? t.hintTap : t.hint}
+        </p>
+      )}
       {hover && hover.target !== picked?.target && (
         <div className="cmt-box is-hover" style={hover.box} aria-hidden>
           <span className="cmt-tag">{label(hover.target)}</span>
