@@ -30,8 +30,9 @@ async function directoryHref(slug: string, language: string): Promise<string | u
  * A published customer website, one page of it. Served at
  * {slug}.stacksgpt.com (rewritten here by the middleware), at /services,
  * /about and /contact for the other pages. The listing is read live from
- * Google on each request, as Google's terms require; only the place ID is
- * stored.
+ * Google on each request, as Google's terms require; Google's content is
+ * never stored. When Google fails, the site shows the basic details the
+ * owner saved when publishing (lib/sites/published.ts).
  */
 
 const pageName = (t: SiteText, page: PageId) => ({ services: t.pageServices, about: t.pageAbout, contact: t.pageContact })[page];
@@ -50,7 +51,8 @@ async function load(slug: string, page: PageKey, lang?: LanguageId) {
   if (data.site.plan.languages < 2 || data.site.published.content.second?.language !== lang) return null;
   const content = inSecondLanguage(data.site.published.content);
   if (!content) return null;
-  const place = data.place ? await getPlace(data.site.placeId, lang).catch(() => data.place) : null;
+  // The listing in the second language, only while Google is answering; else the saved details.
+  const place = data.place && data.live ? await getPlace(data.site.placeId, lang).catch(() => data.place) : data.place;
   return { ...data, place, content };
 }
 

@@ -112,6 +112,17 @@ export const site = pgTable(
      * are used up, and they do not expire.
      */
     creditBalance: integer("credit_balance").notNull().default(0),
+    /**
+     * The business's own basic facts (name, address, phone, website,
+     * opening hours; lib/places/details.ts), saved when the owner publishes.
+     * Like the directory profile, they are the owner's own content: taken
+     * from the live listing and confirmed by publishing, never Google's
+     * reviews, ratings or photos. The published site shows them only when
+     * Google cannot be reached or the listing is gone.
+     */
+    details: jsonb("details"),
+    /** When Google first said the site's listing no longer exists; cleared once it answers again. */
+    listingMissingAt: timestamp("listing_missing_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

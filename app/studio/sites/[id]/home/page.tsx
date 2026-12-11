@@ -68,7 +68,9 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
   // Rating and review count are read live from Google, never stored.
   const google: GoogleState = own
     ? { kind: "own" }
-    : place
+    : site.listingMissingAt && !place
+      ? { kind: "missing" }
+      : place
       ? {
           kind: "listed",
           rating: place.rating ?? null,

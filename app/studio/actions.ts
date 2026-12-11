@@ -14,6 +14,7 @@ import { imageBrief, imageFailureReason, kindOf, makeImageResult, placeNewPhotos
 import { pictureRequest } from "@/lib/sites/picture-request";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
 import { getPlace, PlacesUnavailableError, searchPlaces } from "@/lib/places/client";
+import { detailsFromPlace } from "@/lib/places/details";
 import { isAddressOnly } from "@/lib/places/kind";
 import { resolveInput } from "@/lib/places/resolve";
 import { createOwnBusiness, getOwnPlace, updateOwnBusiness } from "@/lib/places/own";
@@ -54,6 +55,7 @@ import {
   insertSite,
   listMessages,
   publishSite,
+  saveSiteDetails,
   sitesCreatedToday,
   slugTaken,
   unpublishSite,
@@ -411,6 +413,8 @@ export async function publishAction(siteId: string, slug: string, directory?: bo
   }
   const site = await getOwnedSite(user.id, siteId);
   if (!site?.published) return { ok: false, message: "This website could not be found." };
+  // The business's basic facts, confirmed by publishing, so the site stays up when Google fails.
+  await saveDetailsOnPublish(site).catch((e) => console.error("Saving business details failed:", e));
   // First publish: the owner ticked (or unticked) "List my business in the directory".
   if (directory !== undefined) await listOnFirstPublish(site, directory).catch((e) => console.error("Directory listing failed:", e));
   revalidatePath("/studio");
@@ -424,6 +428,20 @@ export async function publishAction(siteId: string, slug: string, directory?: bo
       category: site.published.category,
     },
   };
+}
+
+/**
+ * Saves the business's name, address, phone, website and opening hours from
+ * the live listing with the site. The publish panel says so; the owner
+ * confirms them by publishing, as with the directory profile. Kept as they
+ * were when Google cannot be reached. A described business (own_) already
+ * keeps its own details.
+ */
+async function saveDetailsOnPublish(site: SiteRecord): Promise<void> {
+  if (isOwnPlaceId(site.placeId)) return;
+  const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
+  const details = place ? detailsFromPlace(place) : null;
+  if (details) await saveSiteDetails(site.id, details);
 }
 
 /**
