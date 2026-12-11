@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import posthog from "posthog-js";
 import { sendToSentry } from "@/lib/monitoring/sentry";
 
 /** Last-resort error page, used when the root layout itself fails. */
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
+    posthog.captureException(error);
     void sendToSentry(process.env.NEXT_PUBLIC_SENTRY_DSN, error, {
       platform: "javascript",
       url: location.origin + location.pathname,

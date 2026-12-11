@@ -2,6 +2,7 @@ import "server-only";
 import { aiFake, env } from "@/lib/env";
 import { reserveServiceCall } from "@/lib/usage";
 import { fakeCompletion } from "./fake";
+import { newTraceId, recordGeneration } from "./observe";
 
 /**
  * Minimal client for FreeModel's OpenAI-compatible chat API. Returns the
@@ -14,12 +15,46 @@ export type ChatMessage = { role: "system" | "user" | "assistant"; content: stri
 type ContentPart = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
 type WireMessage = { role: ChatMessage["role"]; content: string | ContentPart[] };
 
-type ChatResponse = { choices?: { message?: { content?: string | null }; finish_reason?: string }[] };
+type ChatResponse = { choices?: { message?: { content?: string | null }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
 
 const TIMEOUT_MS = 60_000;
 
-async function post(messages: WireMessage[], maxTokens: number, jsonMode: boolean, temperature: number, timeoutMs = TIMEOUT_MS, model = env.freemodelModel): Promise<Response> {
+async function post(messages: WireMessage[], maxTokens: number, jsonMode: boolean, temperature: number, timeoutMs = TIMEOUT_MS, model = env.freemodelModel, traceId = newTraceId(), spanName = "complete_json"): Promise<Response> {
   if (!(await reserveServiceCall("ai"))) return new Response(null, { status: 429 });
+  const started = Date.now();
+  const record = (extra: { output?: string | null; inputTokens?: number; outputTokens?: number; httpStatus?: number; error?: string; stopReason?: string }) =>
+    recordGeneration({ ...extra, traceId, spanName, model, baseUrl: env.freemodelBaseUrl, messages, output: extra.output ?? null, latencyMs: Date.now() - started, temperature, maxTokens, stream: false });
+  let res: Response;
+  try {
+    res = await rawPost(messages, maxTokens, jsonMode, temperature, timeoutMs, model);
+  } catch (error) {
+    record({ error: error instanceof Error ? error.message : "request failed" });
+    throw error;
+  }
+  // Observe a copy of the reply; the caller reads the original untouched.
+  try {
+    const copy = res.clone();
+    const httpStatus = res.status;
+    if (res.ok) {
+      void copy
+        .json()
+        .then((data: ChatResponse) =>
+          record({ httpStatus, output: data.choices?.[0]?.message?.content ?? null, inputTokens: data.usage?.prompt_tokens, outputTokens: data.usage?.completion_tokens, stopReason: data.choices?.[0]?.finish_reason }),
+        )
+        .catch(() => record({ httpStatus }));
+    } else {
+      void copy
+        .text()
+        .then((detail) => record({ httpStatus, error: detail.slice(0, 300) || `HTTP ${httpStatus}` }))
+        .catch(() => record({ httpStatus, error: `HTTP ${httpStatus}` }));
+    }
+  } catch {
+    // Observability must never break the model call.
+  }
+  return res;
+}
+
+function rawPost(messages: WireMessage[], maxTokens: number, jsonMode: boolean, temperature: number, timeoutMs: number, model: string): Promise<Response> {
   return fetch(`${env.freemodelBaseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -65,19 +100,20 @@ export async function completeJson(
 ): Promise<string | null> {
   if (aiFake) return fakeCompletion(messages);
   if (!env.freemodelApiKey) return null;
+  const traceId = newTraceId();
   try {
     let res: Response | null = null;
     if (images.length > 0) {
       // Not every model can see pictures; without vision, ask again with text only.
-      res = await post(withImages(messages, images), maxTokens, true, temperature);
+      res = await post(withImages(messages, images), maxTokens, true, temperature, TIMEOUT_MS, env.freemodelModel, traceId);
       if (!res.ok) {
         console.error(`FreeModel rejected the photos (${res.status}); retrying without them`);
         res = null;
       }
     }
-    res ??= await post(messages, maxTokens, true, temperature, TIMEOUT_MS, model);
+    res ??= await post(messages, maxTokens, true, temperature, TIMEOUT_MS, model, traceId);
     // Some models reject JSON mode; the prompts already ask for JSON.
-    if (res.status === 400) res = await post(messages, maxTokens, false, temperature, TIMEOUT_MS, model);
+    if (res.status === 400) res = await post(messages, maxTokens, false, temperature, TIMEOUT_MS, model, traceId);
     if (!res.ok) {
       console.error(`FreeModel request failed (${res.status})`);
       return null;
@@ -111,6 +147,8 @@ export async function completeText(
   if (!env.freemodelApiKey) return { ok: false, reason: "no API key" };
   // Paid plans' pages use the premium key and model, when both are set.
   let premium = Boolean(options.premium && env.freemodelPremiumApiKey && env.freemodelPremiumModel && !options.model);
+  // One trace for the whole call; its retries are further generations in it.
+  const traceId = newTraceId();
   const attempt = async (wire: WireMessage[], maxTokens: number): Promise<TextResult & { status?: number; empty?: boolean }> => {
     const key = premium ? env.freemodelPremiumApiKey : env.freemodelApiKey;
     const model = premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel;
@@ -122,6 +160,10 @@ export async function completeText(
     let text = "";
     let finish: string | undefined;
     let streamError = "";
+    const started = Date.now();
+    let httpStatus: number | undefined;
+    let failure: string | undefined;
+    let usage: ChatResponse["usage"];
     try {
       const res = await fetch(`${env.freemodelBaseUrl}/chat/completions`, {
         method: "POST",
@@ -130,8 +172,10 @@ export async function completeText(
         signal: controller.signal,
         cache: "no-store",
       });
+      httpStatus = res.status;
       if (!res.ok || !res.body) {
         const detail = (await res.text()).slice(0, 300);
+        failure = detail || `HTTP ${res.status}`;
         console.error(`FreeModel request failed (${res.status})`);
         const reason = res.status === 400 && /token/i.test(detail)
           ? "the AI service rejected the requested token limit"
@@ -143,6 +187,7 @@ export async function completeText(
         const data = (await res.json()) as ChatResponse;
         text = data.choices?.[0]?.message?.content ?? "";
         finish = data.choices?.[0]?.finish_reason;
+        usage = data.usage;
       } else {
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -157,7 +202,8 @@ export async function completeText(
             const data = line.replace(/^data:\s*/, "").trim();
             if (!line.startsWith("data:") || !data || data === "[DONE]") continue;
             try {
-              const chunk = JSON.parse(data) as { choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[]; error?: { message?: string } | string };
+              const chunk = JSON.parse(data) as { choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[]; error?: { message?: string } | string; usage?: ChatResponse["usage"] };
+              if (chunk.usage) usage = chunk.usage;
               if (chunk.error) streamError = typeof chunk.error === "string" ? chunk.error : chunk.error.message ?? "error";
               text += chunk.choices?.[0]?.delta?.content ?? "";
               finish = chunk.choices?.[0]?.finish_reason ?? finish;
@@ -177,6 +223,7 @@ export async function completeText(
       }
       return { ok: true, text };
     } catch (error) {
+      failure = controller.signal.aborted ? "timed out" : error instanceof Error ? error.message : "request failed";
       if (controller.signal.aborted) {
         console.error(`FreeModel reply took too long (${text.length} characters received)`);
         return { ok: false, reason: "the AI took too long to write the page" };
@@ -185,6 +232,23 @@ export async function completeText(
       return { ok: false, reason: "the AI service could not be reached" };
     } finally {
       clearTimeout(timer);
+      recordGeneration({
+        traceId,
+        spanName: "complete_text",
+        model: model ?? env.freemodelModel,
+        baseUrl: env.freemodelBaseUrl,
+        messages: wire,
+        output: text || null,
+        inputTokens: usage?.prompt_tokens,
+        outputTokens: usage?.completion_tokens,
+        latencyMs: Date.now() - started,
+        httpStatus,
+        error: failure,
+        temperature: options.temperature,
+        maxTokens,
+        stream: true,
+        stopReason: finish,
+      });
     }
   };
 

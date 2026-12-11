@@ -4,17 +4,27 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import posthog from "posthog-js";
 import { authClient } from "@/lib/auth-client";
 
 type Labels = { menu: string; yourWebsites: string; editProfile: string; accountSettings: string; signOut: string; help: string; subscription: string };
 
 /** The signed-in owner's menu in the Studio header: websites, profile and account, sign out. */
-export function UserMenu({ name, email, t }: { name: string; email: string; t: Labels }) {
+export function UserMenu({ id, guest = false, name, email, t }: { id: string; guest?: boolean; name: string; email: string; t: Labels }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const display = name || email.split("@")[0];
+
+  // Tell PostHog who the owner is, by account id. This header renders on every signed-in
+  // page, so it covers a fresh sign-in (Google and email-link redirects too) and a refresh.
+  // Guests stay anonymous: signing up then merges their activity into the new account.
+  useEffect(() => {
+    if (guest || !id || !posthog.__loaded) return;
+    if (posthog.get_distinct_id() === id) return;
+    posthog.identify(id, { email, ...(name ? { name } : {}) });
+  }, [id, guest, email, name]);
 
   useEffect(() => {
     if (!open) return;
@@ -31,6 +41,8 @@ export function UserMenu({ name, email, t }: { name: string; email: string; t: L
   async function signOut() {
     setBusy(true);
     await authClient.signOut();
+    // Start the next visitor on this browser as a fresh anonymous user.
+    if (posthog.__loaded) posthog.reset();
     router.push("/studio/sign-in");
     router.refresh();
   }

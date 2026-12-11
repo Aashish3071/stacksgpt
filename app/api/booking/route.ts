@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { addEnquiry, alertEmail, HOURLY_ENQUIRY_LIMIT, recentEnquiries, sendBookingConfirmation, sendEnquiryEmail } from "@/lib/sites/enquiries";
 import { fill, siteLanguage } from "@/lib/sites/languages";
+import { capturePersonless } from "@/lib/posthog-server";
+import { logEvent } from "@/lib/posthog-logs";
 import { loadPublished } from "@/lib/sites/published";
 import { hashIp } from "@/lib/sites/reports";
 import { bookable, formatWhen, freeTimes, zonedTime } from "@/lib/tools/booking";
@@ -68,6 +70,8 @@ export async function POST(req: Request) {
 
   const made = await createBooking(data.site.id, { service: service.name, startsAt, endsAt, name: input.name, contact: input.contact, note: input.note, ipHash });
   if (!made.ok) return back({ ...pick, error: "taken" });
+  await capturePersonless("booking_created", { site_id: data.site.id, plan: data.site.plan.id, duration_minutes: service.minutes });
+  logEvent("Booking created", { route: "/api/booking", site_id: data.site.id, plan: data.site.plan.id, duration_minutes: service.minutes });
 
   // Every booking is also a customer record in the owner's enquiries.
   const when = formatWhen(startsAt, setup.timeZone, siteLanguage(data.site.published.content));

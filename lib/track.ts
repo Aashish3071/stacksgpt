@@ -8,6 +8,8 @@
  * purchases, so ad conversions for paid plans do not count packs).
  * Only our own pages load GTM, never published customer sites.
  */
+import posthog from "posthog-js";
+
 export type TrackEvent = "business_search" | "sign_up" | "site_built" | "site_published" | "begin_checkout" | "purchase" | "credits_purchase";
 
 type Layer = { dataLayer?: Record<string, unknown>[] };
@@ -17,6 +19,8 @@ export function track(event: TrackEvent, params: Record<string, string | number 
   const w = window as unknown as Layer;
   w.dataLayer = w.dataLayer || [];
   w.dataLayer.push({ event, ...params });
+  // The same funnel events go to PostHog under the same names.
+  if (posthog.__loaded) posthog.capture(event, params);
 }
 
 /** Like `track`, but only once per browser for the given key (e.g. a site id). */

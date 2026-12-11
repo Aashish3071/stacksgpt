@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { razorpay } from "@/lib/billing/config";
 import { verifyCheckoutSignature } from "@/lib/billing/razorpay";
+import { captureForUser } from "@/lib/posthog-server";
 import { getRazorpayOrder, payRazorpayOrder } from "@/lib/sites/store";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +33,19 @@ export async function POST(request: Request) {
   if (!order || order.userId !== user.id) return NextResponse.json({ ok: false, error: "Payment not found." }, { status: 404 });
 
   try {
-    await payRazorpayOrder(orderId, paymentId);
+    const paid = await payRazorpayOrder(orderId, paymentId);
+    if (paid.applied) {
+      await captureForUser(user, "payment_confirmed", {
+        gateway: "razorpay",
+        source: "browser_verify",
+        site_id: order.siteId,
+        plan: order.plan,
+        interval: order.interval,
+        credits: order.credits ?? undefined,
+        amount: order.amount,
+        currency: order.currency,
+      });
+    }
     return NextResponse.json({ ok: true, siteId: order.siteId, plan: order.plan, credits: order.credits ?? undefined });
   } catch (error) {
     console.error(`Razorpay verify ${orderId} failed`, error);

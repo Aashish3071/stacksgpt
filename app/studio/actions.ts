@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { ownerOrNewGuest, requireOwner, requireUser, type CurrentUser } from "@/lib/auth";
+import { captureForUser } from "@/lib/posthog-server";
 import { GUEST_CHAT_LIMIT, GUEST_SITE_LIMIT } from "@/lib/guests";
 import { CREDIT_PACKS, CREDIT_PACKS_ON, FREE_WEEKLY_CREDITS, packShare, PLANS, type CreditPeriod, type Plan } from "@/lib/plans";
 import { localizeError } from "@/lib/i18n/messages";
@@ -231,6 +232,7 @@ async function createSite(placeId: string, category: string, language: string): 
 
   const content = await draftContent(place, category as CategoryId, language);
   const id = await insertSite({ userId: user.id, placeId: place.id, category: category as CategoryId, content });
+  await captureForUser(user, "site_created", { site_id: id, category, language, source: "google_listing" });
   revalidatePath("/studio");
   redirect(`/studio/sites/${id}`);
 }
@@ -263,6 +265,7 @@ async function createOwnSite(details: unknown, category: string, language: strin
   if (!place) return { ok: false, message: "Something went wrong. Please try again." };
   const content = await draftContent(place, category as CategoryId, language);
   const id = await insertSite({ userId: user.id, placeId, category: category as CategoryId, content });
+  await captureForUser(user, "site_created", { site_id: id, category, language, source: "described_business" });
   revalidatePath("/studio");
   redirect(`/studio/sites/${id}`);
 }
@@ -347,6 +350,7 @@ export async function deleteSiteAction(id: string): Promise<DeleteCheck> {
   await Promise.all((await domainsOf(user.id, id)).map((domain) => removeDomain(domain).catch(() => {})));
   await deleteSite(user.id, id);
   console.log(`deleteSite: check ${checked}ms, total ${Date.now() - started}ms`);
+  await captureForUser(user, "site_deleted", { site_id: id, was_live: check.live, had_paid_time: Boolean(check.paidUntil) });
   revalidatePath("/studio");
   redirect("/studio");
 }
@@ -541,6 +545,14 @@ export async function recoverAction(siteId: string, knownIds: string[]): Promise
 
 export async function chatAction(siteId: string, message: string, target?: string, files?: unknown, page?: string): Promise<ChatActionResult> {
   const result = await safely("chatAction", () => chatInner(siteId, message, target, files, page));
+  if (result.ok) {
+    await captureForUser(await requireOwner(), "ai_edit_completed", {
+      site_id: String(siteId),
+      attachment_count: Array.isArray(files) ? files.length : 0,
+      page: typeof page === "string" ? page : "home",
+      has_target: Boolean(target),
+    });
+  }
   // Documents are read once. After a message that worked they are deleted, so a
   // PDF or price list never stays at a public address. On a failed message they
   // are kept, because the chat offers to send them again. Photos are kept: they

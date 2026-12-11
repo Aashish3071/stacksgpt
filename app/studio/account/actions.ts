@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { APIError } from "better-auth/api";
 import { deleteAccount, hasPassword, renameUser } from "@/lib/account";
 import { getAuth, requireUser } from "@/lib/auth";
+import { captureForUser } from "@/lib/posthog-server";
 
 export type AccountState = { ok: boolean; message: string } | null;
 
@@ -30,6 +31,7 @@ export async function deleteAccountAction(_prev: AccountState, form: FormData): 
   // Sign out first so the browser's session cookie is cleared, then delete.
   await getAuth().api.signOut({ headers: await headers() });
   await deleteAccount(user.id);
+  await captureForUser(user, "account_deleted");
   redirect("/studio/sign-in?deleted=1");
 }
 

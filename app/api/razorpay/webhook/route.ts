@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { razorpay } from "@/lib/billing/config";
 import { verifyWebhookSignature } from "@/lib/billing/razorpay";
+import { captureForUser } from "@/lib/posthog-server";
+import { logEvent } from "@/lib/posthog-logs";
 import { failRazorpayOrder, getRazorpayOrder, payRazorpayOrder } from "@/lib/sites/store";
 
 export const dynamic = "force-dynamic";
@@ -42,10 +44,24 @@ export async function POST(request: Request) {
       console.error(`Razorpay ${type} ${payment.id}: paid ${payment.amount} ${payment.currency}, order ${order.id} is ${order.amount} ${order.currency}.`);
       return NextResponse.json({ ok: true, ignored: true });
     }
-    await payRazorpayOrder(order.id, payment.id);
+    const paid = await payRazorpayOrder(order.id, payment.id);
+    if (paid.applied) {
+      logEvent("Razorpay payment applied from webhook", { route: "/api/razorpay/webhook", webhook_event: type, site_id: order.siteId, plan: order.plan, interval: order.interval });
+      await captureForUser({ id: order.userId }, "payment_confirmed", {
+        gateway: "razorpay",
+        source: "webhook",
+        site_id: order.siteId,
+        plan: order.plan,
+        interval: order.interval,
+        credits: order.credits ?? undefined,
+        amount: order.amount,
+        currency: order.currency,
+      });
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error(`Razorpay webhook ${type} ${payment.id} failed`, error);
+    logEvent("Razorpay webhook failed", { route: "/api/razorpay/webhook", webhook_event: type }, "error");
     return NextResponse.json({ error: "failed" }, { status: 500 });
   }
 }

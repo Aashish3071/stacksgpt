@@ -1,5 +1,7 @@
 import { slugProblem } from "@/lib/sites/address";
 import { addEnquiry, alertEmail, EnquirySchema, HOURLY_ENQUIRY_LIMIT, recentEnquiries, sendEnquiryEmail } from "@/lib/sites/enquiries";
+import { capturePersonless } from "@/lib/posthog-server";
+import { logEvent } from "@/lib/posthog-logs";
 import { loadPublished } from "@/lib/sites/published";
 import { hashIp } from "@/lib/sites/reports";
 
@@ -41,6 +43,8 @@ export async function POST(req: Request) {
   if ((await recentEnquiries(data.site.id, ipHash)) >= HOURLY_ENQUIRY_LIMIT) return back("sent");
 
   await addEnquiry(data.site.id, parsed.data, ipHash);
+  await capturePersonless("enquiry_received", { site_id: data.site.id, plan: data.site.plan.id });
+  logEvent("Enquiry received", { route: "/api/enquiry", site_id: data.site.id, plan: data.site.plan.id });
   const to = await alertEmail(data.site.id);
   if (to) await sendEnquiryEmail(to, data.place?.name ?? slug, data.site.id, parsed.data).catch((e) => console.error("Enquiry email failed:", e));
   return back("sent");

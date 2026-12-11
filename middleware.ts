@@ -44,7 +44,7 @@ const SITE_FILES = /^\/(?:robots\.txt|sitemap\.xml|og\.png)$/;
 // Public assets must keep their original path on every StacksGPT host. Without
 // this, app.stacksgpt.com rewrites /images/* to /studio/images/* and the Studio
 // header logo (and any future shared artwork) returns 404.
-const PASSTHROUGH = /^\/(?:api|_next|demo|images|favicon\.ico|logo\.jpg|robots\.txt|sitemap\.xml|retired-sitemap\.xml|llms\.txt)(?:\/|$)/;
+const PASSTHROUGH = /^\/(?:api|_next|ingest|demo|images|favicon\.ico|logo\.jpg|robots\.txt|sitemap\.xml|retired-sitemap\.xml|llms\.txt)(?:\/|$)/;
 
 /** Tells a published site it is on its own address (see OWN_ADDRESS_HEADER). */
 function onOwnAddress(request: NextRequest): Headers {
