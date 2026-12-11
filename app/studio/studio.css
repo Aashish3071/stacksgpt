@@ -4003,3 +4003,14 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .seo-searches { display: grid; gap: 8px }
 .seo-search-row { display: flex; gap: 6px; align-items: center }
 .seo-search-row input { flex: 1; font: inherit; padding: 9px 12px; border: 1px solid var(--st-line, #dedbe7); border-radius: 10px; min-width: 0 }
+
+/* ---------- Domain name finder (/studio/sites/{id}/domain) ---------- */
+.dom-find { margin-bottom: 16px; display: grid; gap: 10px }
+.dom-find h2 { font-size: 18px; margin: 0 }
+.dom-find-form { display: flex; gap: 8px }
+.dom-find-form input { flex: 1; min-width: 0; font: inherit; padding: 10px 12px; border: 1px solid var(--st-line, #dedbe7); border-radius: 10px }
+.dom-offers { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px }
+.dom-offers li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--st-line, #e6e3ee); border-radius: 12px }
+.dom-offers li b { overflow-wrap: anywhere }
+.dom-price { grid-column: 1; color: var(--st-muted, #5b5670); font-size: 14px }
+.dom-offers li button { grid-column: 2; grid-row: 1 / span 2 }

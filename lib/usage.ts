@@ -18,6 +18,8 @@ const defaults = {
   upload: 300,
   // Google results for the SEO check (Serper.dev, paid per search).
   serp: 1_000,
+  // Domain name look-ups (Vercel registrar search; free, capped against misuse).
+  domain_search: 2_000,
 };
 
 type Service = keyof typeof defaults;
