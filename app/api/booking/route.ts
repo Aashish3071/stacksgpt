@@ -1,9 +1,10 @@
 import { z } from "zod";
-import { addEnquiry, alertEmail, HOURLY_ENQUIRY_LIMIT, recentEnquiries, sendEnquiryEmail } from "@/lib/sites/enquiries";
-import { siteLanguage } from "@/lib/sites/languages";
+import { addEnquiry, alertEmail, HOURLY_ENQUIRY_LIMIT, recentEnquiries, sendBookingConfirmation, sendEnquiryEmail } from "@/lib/sites/enquiries";
+import { fill, siteLanguage } from "@/lib/sites/languages";
 import { loadPublished } from "@/lib/sites/published";
 import { hashIp } from "@/lib/sites/reports";
 import { bookable, formatWhen, freeTimes, zonedTime } from "@/lib/tools/booking";
+import { TOOLS_TEXT } from "@/lib/tools/site-text";
 import { busyBetween, createBooking, getBookingSetup, linkBookingLead } from "@/lib/tools/store";
 
 export const dynamic = "force-dynamic";
@@ -79,5 +80,9 @@ export async function POST(req: Request) {
   }
   const to = await alertEmail(data.site.id);
   if (to) await sendEnquiryEmail(to, data.place?.name ?? data.site.slug, data.site.id, lead, "booking").catch((e) => console.error("Booking email failed:", e));
+  // The customer gets a confirmation when they left an email address.
+  const lang = siteLanguage(data.site.published.content);
+  const t = TOOLS_TEXT[lang];
+  await sendBookingConfirmation(input.contact, data.place?.name ?? data.site.slug, fill(t.booked, { service: service.name, when }), t.bookedNote, data.place?.phone, lang);
   return back({ ...pick, time: input.time, booked: "1" });
 }

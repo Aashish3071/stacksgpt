@@ -134,6 +134,7 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
       <BusinessFrame site={site} userId={user.id}>
         <BusinessHome
           t={b.home}
+          tour={b.tour}
           te={b.enquiries}
           siteId={site.id}
           name={site.content.label || place?.name || b.dashboard.untitled}

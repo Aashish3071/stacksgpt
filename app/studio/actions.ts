@@ -938,5 +938,13 @@ export async function setEnquiryEmailsAction(siteId: string, on: boolean): Promi
   const user = await requireUser();
   const site = await getOwnedSite(user.id, String(siteId));
   if (!site || !site.plan.alerts) return false;
-  return updateSiteContent(user.id, site.id, { ...site.content, alerts: { enquiryEmails: Boolean(on) } });
+  return updateSiteContent(user.id, site.id, { ...site.content, alerts: { ...site.content.alerts, enquiryEmails: Boolean(on) } });
+}
+
+/** Switches the Monday summary email on or off (Starter and Pro). */
+export async function setWeeklyEmailAction(siteId: string, on: boolean): Promise<boolean> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site || !site.plan.stats) return false;
+  return updateSiteContent(user.id, site.id, { ...site.content, alerts: { enquiryEmails: site.content.alerts?.enquiryEmails !== false, weeklyEmail: Boolean(on) } });
 }

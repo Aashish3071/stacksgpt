@@ -69,3 +69,12 @@ describe("booking page text", () => {
     for (const lang of LANGUAGE_IDS) expect(Object.keys(TOOLS_TEXT[lang]).sort()).toEqual(keys);
   });
 });
+
+describe("booking confirmation email", () => {
+  it("has the confirmation words in every website language", () => {
+    for (const id of LANGUAGE_IDS) {
+      expect(TOOLS_TEXT[id].booked).toContain("{when}");
+      expect(TOOLS_TEXT[id].bookedNote.length).toBeGreaterThan(5);
+    }
+  });
+});

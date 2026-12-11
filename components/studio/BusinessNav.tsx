@@ -21,7 +21,7 @@ export function BusinessNav({ items, label, back }: { items: NavItem[]; label: s
         <Icon name="arrowLeft" size={15} />
         {back.label}
       </Link>
-      <ul>
+      <ul data-tour="menu">
         {items.map((item) => {
           const on = path === bare(item.href);
           return (

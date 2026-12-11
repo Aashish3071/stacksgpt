@@ -539,7 +539,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
           </div>
         )}
         {credits && (
-          <p className={`chat-credits${credits.used >= credits.limit + credits.extra ? " is-out" : credits.limit + credits.extra - credits.used <= 2 ? " is-low" : ""}`}>
+          <p data-tour="credits" className={`chat-credits${credits.used >= credits.limit + credits.extra ? " is-out" : credits.limit + credits.extra - credits.used <= 2 ? " is-low" : ""}`}>
             {t.creditsUsed
               .replace("{used}", String(credits.used))
               .replace("{limit}", String(credits.limit))
@@ -554,6 +554,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
         )}
         {enabled ? (
           <div
+            data-tour="chat"
             className={`chat-box${dragging ? " is-drop" : ""}`}
             onDragOver={onDragOver}
             onDragLeave={() => setDragging(false)}

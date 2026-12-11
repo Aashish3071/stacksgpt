@@ -21,6 +21,7 @@ import { GettingStarted, GuestSavePrompt, LiveCelebration, useGuideProgress } fr
 import { PlanIntentNudge } from "./PlanIntent";
 import { PublishPanel } from "./PublishPanel";
 import { SettingsPanel } from "./SettingsPanel";
+import { Tour, TourReplay, type TourStep } from "./Tour";
 
 /**
  * The editor: the AI builds and changes the site. The owner chats on the
@@ -289,6 +290,28 @@ export function Editor(props: Props) {
   const publishLabel = !live ? t.publish : hasChanges ? t.update : t.live;
   const address = live ? live.url.replace(/^https?:\/\//, "") : t.unpublished;
 
+  // First-time tour: once the site is built and nothing else is on screen.
+  const tt = all.tour;
+  const showEdit = () => narrow && setView("edit");
+  const showSite = () => {
+    if (!narrow) return;
+    setDevice((d) => (d === "directory" ? "desktop" : d));
+    setView("preview");
+  };
+  const tourSteps: TourStep[] = [
+    { title: tt.edWelcomeTitle, text: tt.edWelcomeText },
+    { target: "chat", title: tt.edChatTitle, text: tt.edChatText, before: showEdit },
+    { target: "comment", title: tt.edCommentTitle, text: narrow ? tt.edCommentTextTouch : tt.edCommentText, before: showSite },
+    { target: "credits", title: tt.edCreditsTitle, text: guest ? tt.edCreditsGuest : tt.edCreditsText, before: showEdit },
+    { target: "preview", title: tt.edPreviewTitle, text: tt.edPreviewText, before: showEdit },
+    { target: "directory", title: tt.edDirTitle, text: tt.edDirText },
+    guest
+      ? { target: "publish", title: tt.edSaveTitle, text: tt.edSaveText }
+      : { target: "publish", title: tt.edPublishTitle, text: tt.edPublishText },
+  ];
+  const tourReady =
+    aiEnabled && Boolean(content.code) && !aiWorking && !brief && !publishOpen && !celebrate && !guestPrompt && !previewContent && (!content.job || Boolean(content.job.done));
+
   return (
     <div className="ed" data-view={view}>
       <header className="ed-top">
@@ -330,6 +353,7 @@ export function Editor(props: Props) {
           </button>
           <button
             type="button"
+            data-tour="directory"
             className={device === "directory" ? "is-on" : ""}
             aria-pressed={device === "directory"}
             onClick={() => setDevice("directory")}
@@ -348,6 +372,7 @@ export function Editor(props: Props) {
           <Link
             href={`/studio/sites/${siteId}/preview${page === "home" ? "" : `?page=${page}`}`}
             className="st-btn st-btn-ghost st-btn-sm ed-preview-link"
+            data-tour="preview"
             target="_blank"
             onClick={() => markGuide({ checked: true })}
           >
@@ -356,7 +381,7 @@ export function Editor(props: Props) {
           </Link>
           {guest ? (
             // Guests save the site by signing up; publishing opens straight after.
-            <Link href={saveHref} className="st-btn st-btn-sm ed-publish-btn ed-save-btn">
+            <Link href={saveHref} className="st-btn st-btn-sm ed-publish-btn ed-save-btn" data-tour="publish">
               <Icon name="check" size={16} />
               {all.guest.save}
             </Link>
@@ -364,6 +389,7 @@ export function Editor(props: Props) {
           <div className="ed-publish">
             <button
               type="button"
+              data-tour="publish"
               className={`st-btn st-btn-sm ed-publish-btn ${live && !hasChanges ? "is-live" : ""}`}
               aria-expanded={publishOpen}
               onClick={() => setPublishOpen((o) => !o)}
@@ -392,6 +418,7 @@ export function Editor(props: Props) {
       <div className="ed-workspace-switch" role="group" aria-label={t.workspaceView}>
         <button aria-pressed={view === "edit"} onClick={() => setView("edit")}><Icon name="sliders" size={15} /> {t.editWebsite}</button>
         <button
+          data-tour="preview"
           aria-pressed={view === "preview" && !(narrow && device === "directory")}
           onClick={() => {
             if (narrow && device === "directory") setDevice("desktop");
@@ -403,6 +430,7 @@ export function Editor(props: Props) {
         {/* Phones have no preview-size buttons, so the directory preview gets its own tab here. */}
         {narrow && (
           <button
+            data-tour="directory"
             aria-pressed={view === "preview" && device === "directory"}
             onClick={() => {
               setDevice("directory");
@@ -425,7 +453,12 @@ export function Editor(props: Props) {
             </div>
           )}
           {!guest && firstRun && !live && !guide.hidden && (
-            <GettingStarted progress={guide} onHide={() => markGuide({ hidden: true })} onPublish={() => setPublishOpen(true)} />
+            <GettingStarted
+              progress={guide}
+              onHide={() => markGuide({ hidden: true })}
+              onPublish={() => setPublishOpen(true)}
+              tour={<TourReplay id="editor" label={all.tour.replay} />}
+            />
           )}
           <div className="ed-panel-bar">
             <p className="ed-panel-title">
@@ -511,6 +544,7 @@ export function Editor(props: Props) {
           ) : (
           <div
             key={flash}
+            data-tour="comment"
             className={`ed-frame is-${device} ${flash ? "is-flash" : ""}`}
             onClickCapture={(e) => {
               // Links in the preview should not leave the editor.
@@ -588,6 +622,7 @@ export function Editor(props: Props) {
       )}
       {!guest && <PlanIntentNudge siteId={siteId} ready={Boolean(content.code) && !aiWorking && !brief} />}
       {guest && guestPrompt && <GuestSavePrompt saveHref={saveHref} onClose={closeGuestPrompt} />}
+      <Tour id="editor" steps={tourSteps} ready={tourReady} labels={tt} />
       {celebrate && live && <LiveCelebration siteId={siteId} name={place.name} url={live.url} onClose={closeCelebration} />}
     </div>
   );
