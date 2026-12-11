@@ -12,10 +12,11 @@ import { requireUser } from "@/lib/auth";
 import { intentQuery, parseIntent } from "@/lib/billing/intent";
 import { checkoutFor, checkoutTesting, gatewayFor, paddle } from "@/lib/billing/config";
 import { getBuilder } from "@/lib/i18n/builder/server";
-import { FOUNDING_SPOTS, inGrace, monthStart, PLANS, PRICES, RENEWAL_GRACE_DAYS, type Plan, type PlanId } from "@/lib/plans";
+import { FOUNDING_SPOTS, monthStart, PLANS, PRICES, type Plan, type PlanId } from "@/lib/plans";
 import { siteAddress } from "@/lib/sites/address";
 import { creditsUsed, getOwnedSite, paidSiteCount } from "@/lib/sites/store";
 import type { Builder } from "@/lib/i18n/builder";
+import { inGrace, RENEWAL_GRACE_DAYS } from "@/lib/plans";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { b } = await getBuilder();
