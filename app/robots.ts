@@ -8,11 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       // pages are also "noindex", for links that reach them anyway.
       { userAgent: "*", allow: "/", disallow: ["/api/", "/studio/"] },
     ],
-    sitemap: [
-      siteUrl("/sitemap.xml"),
-      // Old news-site addresses that now answer 410, so crawlers drop them
-      // sooner. Remove once Search Console no longer lists them.
-      siteUrl("/retired-sitemap.xml"),
-    ],
+    sitemap: siteUrl("/sitemap.xml"),
   };
 }
