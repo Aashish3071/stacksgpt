@@ -15,7 +15,8 @@ export const INTENT_KEY = "sg_plan_intent";
 export function parseIntent(plan: unknown, interval?: unknown): PlanIntent | null {
   const p = typeof plan === "string" ? plan.toLowerCase() : "";
   if (p !== "starter" && p !== "pro") return null;
-  const i = typeof interval === "string" && interval.toLowerCase() === "yearly" ? "yearly" : "monthly";
+  // Yearly unless monthly is asked for: yearly is the default everywhere we sell.
+  const i = typeof interval === "string" && interval.toLowerCase() === "monthly" ? "monthly" : "yearly";
   return { plan: p, interval: i };
 }
 

@@ -60,7 +60,7 @@ function Avatar() {
 export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onPreview, onWorking, queued, build, uploads = false, presigned = false, page = "home" }: Props) {
   const [messages, setMessages] = useState<MessageRecord[]>(initialMessages);
   const [draft, setDraft] = useState("");
-  const [credits, setCredits] = useState<{ used: number; limit: number; resets: string } | null>(null);
+  const [credits, setCredits] = useState<Awaited<ReturnType<typeof creditsAction>>>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -515,6 +515,33 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       </div>
 
       <form className="chat-compose" onSubmit={onSubmit}>
+        {credits && credits.used >= credits.limit && (
+          // Out of credits: one card with the way forward, instead of a red count.
+          <div className="chat-out" role="status">
+            <p className="chat-out-title">{t.outTitle}</p>
+            <p>
+              {credits.next ? t.outUpgrade.replace("{plan}", credits.next.name).replace("{limit}", String(credits.next.limit)) : null}{" "}
+              {(credits.next ? t.outWait : t.outWaitPaid).replace(
+                "{date}",
+                new Date(credits.resets).toLocaleDateString(locale, { day: "numeric", month: "short" }),
+              )}
+            </p>
+            <div className="chat-out-actions">
+              {credits.next && (
+                <a className="st-btn st-btn-sm" href={`/studio/sites/${siteId}/plan?plan=${credits.next.plan}&interval=yearly&checkout=1`}>
+                  {t.outAction.replace("{plan}", credits.next.name)}
+                </a>
+              )}
+              {credits.packs.map((p) => (
+                // A pack checkout is not built yet: the packs show as "coming soon" (lib/plans.ts CREDIT_PACKS_ON).
+                <span key={p.credits} className="chat-pack">
+                  {t.pack.replace("{credits}", String(p.credits)).replace("{price}", p.price)}
+                  {!credits.packsOn && <small>{t.packSoon}</small>}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
         {credits && (
           <p className={`chat-credits${credits.used >= credits.limit ? " is-out" : credits.limit - credits.used <= 2 ? " is-low" : ""}`}>
             {t.creditsUsed

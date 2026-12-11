@@ -3918,3 +3918,18 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .bh-enq-list .enq-actions { margin: 0; display: flex; flex-wrap: wrap; gap: 8px }
 .enq-whatsapp { background: #1f9d55 }
 .enq-whatsapp:hover { background: #188346 }
+
+/* AI credits used up: the way forward, in the chat. */
+.chat-out { margin: 0 0 10px; padding: 12px 14px; border: 1px solid #d9cfee; border-radius: 12px; background: #f7f4ff; font-size: 14px; color: #3d3a4c }
+.chat-out p { margin: 0 0 8px }
+.chat-out-title { font-weight: 700; color: #201e31 }
+.chat-out-actions { display: flex; flex-wrap: wrap; gap: 8px }
+.chat-pack { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px dashed #c9bdf0; border-radius: 8px; background: #fff; font-size: 13px; font-weight: 600; color: #41308b }
+.chat-pack small { font-weight: 600; font-size: 11px; color: #807c8f }
+
+/* The upgrade nudge on "My business": one reason from the owner's own numbers. */
+.bh-up { display: grid; gap: 8px; padding: 18px 20px; border-radius: 14px; background: linear-gradient(120deg, #f1ecff, #fbf9ff); border: 1px solid #d9cfee }
+.bh-up-title { margin: 0; font-weight: 700; font-size: 16px; color: #201e31 }
+.bh-up p { margin: 0; color: #3d3a4c; font-size: 14px; line-height: 1.5 }
+.bh-up-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px }
+.bh-up-price { font-weight: 650; color: #41308b; font-size: 14px }

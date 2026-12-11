@@ -4,7 +4,7 @@ import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
 import { PRICING } from "@/lib/i18n/pricing";
 import { getLocale } from "@/lib/i18n/server";
-import { FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
+import { aedInUsd, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
 import { paidSiteCount } from "@/lib/sites/store";
 import { getCurrentUser } from "@/lib/auth";
 import { checkoutFor, checkoutOpen, checkoutTesting, gatewayFor } from "@/lib/billing/config";
@@ -55,7 +55,7 @@ export default async function PricingPage() {
   const buyHref = (plan: PaidPlan, interval: Interval) => `${env.appUrl}${upgradePath({ plan, interval })}`;
   const ask = (plan: PaidPlan, name: string) =>
     buyable ? (
-      <a className="pricing-action" href={buyHref(plan, "monthly")}>{copy.choose.replace("{plan}", name)}</a>
+      <a className="pricing-action" href={buyHref(plan, "yearly")}>{copy.choose.replace("{plan}", name)}</a>
     ) : (
       <a className="pricing-action" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`StacksGPT ${name}`)}`}>{copy.ask}</a>
     );
@@ -114,15 +114,23 @@ export default async function PricingPage() {
                   {plan.status && <span className="pricing-status">{plan.status}</span>}
                 </div>
                 <div className="pricing-rates">
-                  <p><strong>{money.format(plan.monthly)}</strong>{plan.yearly !== null && <span> {copy.monthly}</span>}</p>
-                  {plan.yearly !== null && (
-                    <p className="pricing-year">
-                      {buyable && plan.paid ? (
-                        <a href={buyHref(plan.paid, "yearly")}>{copy.yearly.replace("{price}", money.format(plan.yearly))}</a>
-                      ) : (
-                        copy.yearly.replace("{price}", money.format(plan.yearly))
-                      )}
-                    </p>
+                  {plan.yearly === null ? (
+                    <p><strong>{money.format(plan.monthly)}</strong></p>
+                  ) : (
+                    <>
+                      {/* Yearly first: it is the better deal and the default checkout. */}
+                      <p>
+                        <strong>{money.format(plan.yearly)}</strong> <span>{copy.perYear}</span>{" "}
+                        <span className="pricing-save">{copy.twoFree}</span>
+                      </p>
+                      <p className="pricing-year">
+                        {buyable && plan.paid ? (
+                          <a href={buyHref(plan.paid, "monthly")}>{copy.orMonthly.replace("{price}", money.format(plan.monthly))}</a>
+                        ) : (
+                          copy.orMonthly.replace("{price}", money.format(plan.monthly))
+                        )}
+                      </p>
+                    </>
                   )}
                 </div>
                 <ul>
@@ -133,6 +141,13 @@ export default async function PricingPage() {
             ))}
           </div>
           <p className="pricing-note">{currency} · {buyable ? (rupees ? copy.vatIn : copy.vat) : copy.forthcoming}</p>
+          {currency === "AED" && (
+            <p className="pricing-note">
+              {copy.aedNote
+                .replace("{usd}", `US$${aedInUsd(PRICES.starter.AED.monthly)} / US$${aedInUsd(PRICES.pro.AED.monthly)}`)
+                .replace("{usdYear}", `US$${aedInUsd(PRICES.starter.AED.yearly)} / US$${aedInUsd(PRICES.pro.AED.yearly)}`)}
+            </p>
+          )}
         </section>
       </main>
       <MarketingFooter locale={locale} pricing />

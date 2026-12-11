@@ -12,8 +12,13 @@ import { getPlace } from "@/lib/places/client";
 import { listEnquiries, unreadCounts } from "@/lib/sites/enquiries";
 import { siteLanguage } from "@/lib/sites/languages";
 import { siteAddress, siteAddressLabel } from "@/lib/sites/address";
-import { getOwnedSite } from "@/lib/sites/store";
+import { creditsUsed, getOwnedSite } from "@/lib/sites/store";
 import { EMPTY_TOTALS, totalsFor } from "@/lib/sites/stats";
+import { gatewayFor } from "@/lib/billing/config";
+import { checkoutPath } from "@/lib/billing/intent";
+import { aedInUsd, PLANS, PRICES } from "@/lib/plans";
+import { upgradeReason } from "@/lib/upgrade";
+import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -38,13 +43,15 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
   const own = site.placeId.startsWith("own_");
-  const [place, unread, enquiries, stats, listing, { b, count, locale }] = await Promise.all([
+  const [place, unread, enquiries, stats, listing, { b, count, locale }, credits, h] = await Promise.all([
     getPlace(site.placeId, siteLanguage(site.content)).catch(() => null),
     unreadCounts([site.id]),
     listEnquiries(site.id, 3).catch(() => []),
     site.published ? totalsFor([site.id], 7) : Promise.resolve(new Map()),
     getOwnListing(site.id).catch(() => null),
     getBuilder(),
+    creditsUsed(site),
+    headers(),
   ]);
 
   const week = stats.get(site.id) ?? EMPTY_TOTALS;
@@ -67,6 +74,41 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
         }
       : { kind: "unknown" };
 
+  // One upgrade reason, from this owner's own numbers (lib/upgrade.ts), priced yearly in their currency.
+  const reason = upgradeReason({
+    plan: site.plan,
+    published: Boolean(live),
+    address: live ? siteAddressLabel(site.slug!) : null,
+    weekViews: week.views,
+    unread: unread.get(site.id) ?? 0,
+    credits: { used: credits.used, limit: credits.period.limit, resets: credits.period.resets },
+    nextLimit: (to) => PLANS[to].editsPerMonth,
+  });
+  const th = b.home;
+  let upgrade = null;
+  if (reason) {
+    const { currency } = gatewayFor(h.get("x-vercel-ip-country"), locale, user.email);
+    const money = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
+    const name = PLANS[reason.to].name;
+    const yearly = PRICES[reason.to][currency].yearly;
+    const text =
+      reason.kind === "credits"
+        ? th.upCredits.replace("{limit}", String(reason.limit)).replace("{plan}", name).replace("{next}", String(reason.nextLimit))
+        : reason.kind === "enquiries"
+          ? th.upEnquiries.replace("{n}", String(reason.n))
+          : reason.kind === "visits"
+            ? th.upVisits.replace("{n}", String(reason.n))
+            : th.upDomain.replace("{address}", reason.address);
+    upgrade = {
+      title: th.upTitle.replace("{plan}", name),
+      text,
+      price: th.upPrice.replace("{price}", money.format(yearly)),
+      note: currency === "AED" ? th.upAedNote.replace("{usd}", `US$${aedInUsd(yearly)}`) : null,
+      href: checkoutPath(site.id, { plan: reason.to, interval: "yearly" }),
+      action: th.upAction.replace("{plan}", name),
+    };
+  }
+
   return (
     <>
       <StudioHeader user={user} />
@@ -85,6 +127,7 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
           enquiries={enquiries.map((e) => ({ id: e.id, name: e.name, contact: e.contact, message: e.message, read: e.read, at: e.createdAt.toISOString() }))}
           google={google}
           directory={directory}
+          upgrade={upgrade}
           countLabel={count}
           formatTime={(iso) => ago(iso, locale)}
         />

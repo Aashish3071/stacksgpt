@@ -52,7 +52,7 @@ export function RazorpayCheckout({
   name,
   email,
   offers,
-  initialInterval = "monthly",
+  initialInterval = "yearly",
   autoOpen = null,
 }: {
   siteId: string;
