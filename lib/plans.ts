@@ -70,16 +70,35 @@ export function aedInUsd(aed: number): number {
 
 /**
  * Credit packs, for when a site's AI credits run out before they refill
- * (owner's choice, 2026-12-11: 20 for ₹99, 60 for ₹249). Shown on the
- * credits-used-up card as "coming soon" until a pack checkout exists
- * (CREDIT_PACKS_ON). Priced in rupees only for now, so they show only to
- * visitors who see rupee prices.
+ * (owner's choice, 2026-12-11: 20 for ₹99, 60 for ₹249). Bought on the
+ * credits-used-up card through Razorpay (one-off payments), so priced in
+ * rupees only and shown only to owners who pay in rupees. Pack credits are
+ * kept per site (site.credit_balance), used only after the plan's own
+ * credits for the period, and do not expire. CREDIT_PACKS_ON false shows
+ * them as "coming soon" again.
  */
 export const CREDIT_PACKS: readonly { credits: number; price: Partial<Record<Currency, number>> }[] = [
   { credits: 20, price: { INR: 99 } },
   { credits: 60, price: { INR: 249 } },
 ];
-export const CREDIT_PACKS_ON = false;
+export const CREDIT_PACKS_ON = true;
+
+/** The pack that adds `credits`, if there is one. */
+export function creditPack(credits: unknown): (typeof CREDIT_PACKS)[number] | null {
+  return CREDIT_PACKS.find((p) => p.credits === credits) ?? null;
+}
+
+/**
+ * How many pack credits a change in credit use takes (positive) or gives
+ * back (negative). `used` counts every credit used in the period, from the
+ * plan and from packs alike; only use past the plan's `limit` comes out of
+ * packs. So a message that takes the owner from 9 to 12 of 10 takes 2 pack
+ * credits, and handing back 3 of those 12 gives the 2 back to the pack.
+ */
+export function packShare(used: number, limit: number, delta: number): number {
+  const over = (n: number) => Math.max(0, n - limit);
+  return over(Math.max(0, used + delta)) - over(used);
+}
 
 /** Founding offer: 50% off the first year for the first paying businesses. */
 export const FOUNDING_SPOTS = 10;

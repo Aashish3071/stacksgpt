@@ -170,6 +170,15 @@ closes; a payment is applied once whichever arrives first.
 | `RAZORPAY_CHECKOUT_TESTERS` | Optional: comma-separated emails. While set, only these accounts pay in rupees; others in India see Paddle's dollar prices. Test keys on production are always limited to these |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Optional: the server already passes the key id to the browser |
 
+Credit packs (`CREDIT_PACKS` in `lib/plans.ts`: 20 AI credits for ₹99, 60 for
+₹249) are sold the same way, from the card the chat shows when a site's
+credits run out, to owners who pay in rupees. `POST /api/razorpay/create-order`
+with `{ siteId, pack }` makes the order (`razorpay_order.credits` set, plan
+`credits`); once paid, the credits go to `site.credit_balance`. Pack credits
+are used only after the plan's own credits for the period, do not expire, and
+are handed back if a page they paid for could not be changed. Set
+`CREDIT_PACKS_ON` to `false` to show them as "coming soon" again.
+
 ## Monitoring
 
 - **Errors:** set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` to a Sentry (or

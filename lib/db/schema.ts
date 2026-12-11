@@ -106,6 +106,12 @@ export const site = pgTable(
     paddleCustomerId: text("paddle_customer_id"),
     /** occurred_at of the last Paddle event applied, so older events arriving late are ignored. */
     billingEventAt: timestamp("billing_event_at", { withTimezone: true }),
+    /**
+     * AI credits bought in packs (lib/plans.ts CREDIT_PACKS) and not used
+     * yet. They are spent only once the plan's own credits for the period
+     * are used up, and they do not expire.
+     */
+    creditBalance: integer("credit_balance").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -329,10 +335,12 @@ export const razorpayOrder = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    /** "starter" | "pro". */
+    /** "starter" | "pro", or "credits" for a credit pack. */
     plan: text("plan").notNull(),
-    /** "monthly" | "yearly". */
+    /** "monthly" | "yearly", or "once" for a credit pack. */
     interval: text("interval").notNull(),
+    /** AI credits a credit pack adds; null for plan payments. */
+    credits: integer("credits"),
     /** Paise, as charged. */
     amount: integer("amount").notNull(),
     currency: text("currency").notNull().default("INR"),
