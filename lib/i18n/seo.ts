@@ -37,8 +37,8 @@ export function landingMetadata(locale: UiLocale): Metadata {
       url: path,
       locale: OG_LOCALE[locale],
       alternateLocale: UI_LOCALES.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
-      images: [{ url: "/logo.jpg", alt: SITE_NAME }],
+      images: [{ url: "/images/stacksgpt-mark-v4.jpg", alt: SITE_NAME }],
     },
-    twitter: { card: "summary", title, description, images: ["/logo.jpg"] },
+    twitter: { card: "summary", title, description, images: ["/images/stacksgpt-mark-v4.jpg"] },
   };
 }

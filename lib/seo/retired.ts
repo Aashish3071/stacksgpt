@@ -15,7 +15,7 @@ export function isRetiredPath(pathname: string): boolean {
 
 /** A small page for people who follow an old link. Search engines only read the status. */
 export function retiredPage(): Response {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>This page has been removed | StacksGPT</title></head><body style="font-family:system-ui,sans-serif;max-width:36rem;margin:15vh auto;padding:0 1.5rem;line-height:1.5"><h1>This page has been removed</h1><p>StacksGPT used to publish AI news here. We now build websites that help local businesses get found on Google.</p><p><a href="/">Go to the homepage</a> · <a href="/blog">Read the blog</a></p></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>This page has been removed | StacksGPT</title></head><body style="font-family:system-ui,sans-serif;max-width:36rem;margin:15vh auto;padding:0 1.5rem;line-height:1.5"><h1>This page has been removed</h1><p>This page is no longer available.</p><p><a href="/">Go to the homepage</a> · <a href="/blog">Read the blog</a></p></body></html>`;
   return new Response(html, {
     status: 410,
     headers: { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=86400" },

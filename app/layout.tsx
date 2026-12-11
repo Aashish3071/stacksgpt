@@ -22,20 +22,20 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: SEO_TITLE,
     description: SEO_DESCRIPTION,
-    images: [{ url: "/logo.jpg", alt: SITE_NAME }],
+    images: [{ url: "/images/stacksgpt-mark-v4.jpg", alt: SITE_NAME }],
   },
   twitter: {
     card: "summary",
     title: SEO_TITLE,
     description: SEO_DESCRIPTION,
-    images: ["/logo.jpg"],
+    images: ["/images/stacksgpt-mark-v4.jpg"],
   },
   icons: {
     icon: [
-      { url: "/favicon.ico?v=3", type: "image/x-icon", sizes: "16x16 32x32 64x64" },
-      { url: "/images/stacksgpt-tab-icon.png?v=3", type: "image/png", sizes: "64x64" },
+      { url: "/images/stacksgpt-favicon-v4.ico", type: "image/x-icon", sizes: "16x16 32x32 64x64" },
+      { url: "/images/stacksgpt-tab-icon-v4.png", type: "image/png", sizes: "64x64" },
     ],
-    apple: { url: "/images/stacksgpt-touch-icon.png?v=3", sizes: "180x180" },
+    apple: { url: "/images/stacksgpt-touch-icon-v4.png", sizes: "180x180" },
   },
 };
 

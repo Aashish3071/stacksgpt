@@ -11,7 +11,7 @@ type Art = Messages["art"];
 
 export function LogoMark({ size = 30 }: { size?: number }) {
   return (
-    <Image src="/images/stacksgpt-tab-icon.png?v=3" width={size} height={size} alt="" unoptimized />
+    <Image src="/images/stacksgpt-tab-icon-v4.png" width={size} height={size} alt="" unoptimized />
   );
 }
 

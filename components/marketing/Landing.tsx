@@ -285,7 +285,7 @@ function landingJsonLd(locale: UiLocale) {
         "@id": org,
         name: SITE_NAME,
         url: home,
-        logo: siteUrl("/logo.jpg"),
+        logo: siteUrl("/images/stacksgpt-mark-v4.jpg"),
         description: MESSAGES.en.seo.description,
       },
       {

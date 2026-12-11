@@ -63,7 +63,7 @@ export async function directoryMetadata({ locale, segments, searchParams }: Prop
   const t = DIRECTORY[locale];
   const path = (...s: string[]) => ({ canonical: siteUrl(directoryPath(locale, ...s)), languages: absolute(directoryAlternates(...s)) });
   const og = (title: string, description: string, url: string) => ({
-    openGraph: { type: "website" as const, siteName: SITE_NAME, title, description, url, images: [{ url: "/logo.jpg", alt: SITE_NAME }] },
+    openGraph: { type: "website" as const, siteName: SITE_NAME, title, description, url, images: [{ url: "/images/stacksgpt-mark-v4.jpg", alt: SITE_NAME }] },
   });
 
   switch (route.kind) {
