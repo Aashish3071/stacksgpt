@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <DocPage title="Privacy Policy" updated="9 December 2026">
+    <DocPage title="Privacy Policy" updated="11 December 2026">
       <p>
         StacksGPT helps local businesses build a website from their Google Maps listing. This policy explains what we collect, why,
         who we share it with and the choices you have. It applies to stacksgpt.com, the builder at app.stacksgpt.com and the websites
@@ -44,6 +44,12 @@ export default function Privacy() {
         Published websites do not use advertising or tracking cookies. To show owners simple statistics, we count page views and taps
         on the call and directions buttons per day. These counts are not linked to you, and we do not store your IP address with them.
         Our hosting provider keeps short-lived technical logs, including IP addresses, to run and protect the service.
+      </p>
+
+      <h2>StacksGPT website analytics</h2>
+      <p>
+        We use PostHog to count visits to our public marketing pages. We send the page address without its query string,
+        and use no analytics cookies or session recordings for this measurement.
       </p>
 
       <h2>Reports</h2>
