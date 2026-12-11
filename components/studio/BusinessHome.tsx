@@ -4,6 +4,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import type { Builder } from "@/lib/i18n/builder";
 import type { Totals } from "@/lib/sites/stats";
 import { EnquiryActions } from "./EnquiryActions";
+import { Tour, TourReplay, type TourStep } from "./Tour";
 
 type T = Builder["home"];
 
@@ -17,6 +18,8 @@ export type GoogleState =
 
 type Props = {
   t: T;
+  /** Texts of the first-time tour. */
+  tour: Builder["tour"];
   te: Builder["enquiries"];
   siteId: string;
   name: string;
@@ -50,6 +53,7 @@ function Card({
   locked = false,
   alert = false,
   external = false,
+  tour,
   children,
 }: {
   icon: IconName;
@@ -62,10 +66,12 @@ function Card({
   alert?: boolean;
   /** Opens a page outside the Studio (directory, WhatsApp, Google) in a new tab. */
   external?: boolean;
+  /** Name the first-time tour points at. */
+  tour?: string;
   children?: ReactNode;
 }) {
   return (
-    <section className={`bh-card ${alert ? "is-alert" : ""} ${locked ? "is-locked" : ""}`}>
+    <section className={`bh-card ${alert ? "is-alert" : ""} ${locked ? "is-locked" : ""}`} data-tour={tour}>
       <p className="bh-card-head">
         <Icon name={icon} size={17} />
         {title}
@@ -95,6 +101,16 @@ const fill = (s: string, values: Record<string, string | number>) => s.replace(/
 export function BusinessHome(props: Props) {
   const { t, te, siteId, name, planName, live, week, unread, enquiries, google, directory, bookings, seo, upgrade, countLabel } = props;
   const base = `/studio/sites/${siteId}`;
+  const tt = props.tour;
+  const tourSteps: TourStep[] = [
+    { title: tt.homeWelcomeTitle, text: tt.homeWelcomeText },
+    { target: "home-website", title: tt.homeWebsiteTitle, text: tt.homeWebsiteText },
+    { target: "home-enquiries", title: tt.homeEnquiriesTitle, text: tt.homeEnquiriesText },
+    { target: "home-directory", title: tt.homeDirTitle, text: tt.homeDirText },
+    { target: "home-seo", title: tt.homeSeoTitle, text: tt.homeSeoText },
+    { target: "menu", title: tt.homeMenuTitle, text: tt.homeMenuText },
+    { target: "plan", title: tt.homePlanTitle, text: tt.homePlanText },
+  ];
 
   const website = !live
     ? { value: t.websiteNotLive, note: t.websiteNotLiveNote }
@@ -139,11 +155,13 @@ export function BusinessHome(props: Props) {
           ) : (
             <span className="st-badge">{t.notLive}</span>
           )}
-          <Link href={`${base}/plan`} className="bh-plan">
+          <Link href={`${base}/plan`} className="bh-plan" data-tour="plan">
             {planName}
           </Link>
         </p>
+        <TourReplay id="home" label={tt.replay} />
       </header>
+      <Tour id="home" steps={tourSteps} ready labels={tt} />
 
       {upgrade && (
         <section className="bh-up" aria-label={upgrade.title}>
@@ -162,6 +180,7 @@ export function BusinessHome(props: Props) {
       <div className="bh-cards">
         <Card
           icon="layout"
+          tour="home-website"
           title={t.websiteTitle}
           value={website.value}
           note={website.note}
@@ -169,7 +188,7 @@ export function BusinessHome(props: Props) {
           action={live ? t.websiteAction : t.websitePublish}
         />
 
-        <section className={`bh-card bh-enq ${unread > 0 ? "is-alert" : ""}`}>
+        <section className={`bh-card bh-enq ${unread > 0 ? "is-alert" : ""}`} data-tour="home-enquiries">
           <p className="bh-card-head">
             <Icon name="mail" size={17} />
             {t.enquiriesTitle}
@@ -204,6 +223,7 @@ export function BusinessHome(props: Props) {
 
         <Card
           icon="globe"
+          tour="home-directory"
           title={t.dirTitle}
           value={
             directory.state === "listed"
@@ -226,6 +246,7 @@ export function BusinessHome(props: Props) {
 
         <Card
           icon="search"
+          tour="home-seo"
           title={t.seoTitle}
           value={seo ? t.seoScore.replace("{n}", String(seo.score)) : t.seoNone}
           note={seo ? (seo.maps ? t.seoMaps.replace("{n}", String(seo.maps.n)).replace("{q}", seo.maps.q) : t.seoNote) : t.seoNoneNote}

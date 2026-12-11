@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
 import { useI18n } from "./I18n";
 
@@ -45,10 +45,13 @@ export function GettingStarted({
   progress,
   onHide,
   onPublish,
+  tour,
 }: {
   progress: GuideProgress;
   onHide: () => void;
   onPublish: () => void;
+  /** "Show me around": starts the first-time tour again. */
+  tour?: ReactNode;
 }) {
   const { t: all } = useI18n();
   const t = all.onboarding;
@@ -100,6 +103,7 @@ export function GettingStarted({
           </li>
         ))}
       </ol>
+      {open && tour}
     </section>
   );
 }
