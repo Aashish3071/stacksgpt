@@ -12,7 +12,7 @@ import { requireUser } from "@/lib/auth";
 import { intentQuery, parseIntent } from "@/lib/billing/intent";
 import { checkoutFor, checkoutTesting, gatewayFor, paddle } from "@/lib/billing/config";
 import { getBuilder } from "@/lib/i18n/builder/server";
-import { FOUNDING_SPOTS, monthStart, PLANS, PRICES, type Plan, type PlanId } from "@/lib/plans";
+import { FOUNDING_SPOTS, inGrace, monthStart, PLANS, PRICES, RENEWAL_GRACE_DAYS, type Plan, type PlanId } from "@/lib/plans";
 import { siteAddress } from "@/lib/sites/address";
 import { creditsUsed, getOwnedSite, paidSiteCount } from "@/lib/sites/store";
 import type { Builder } from "@/lib/i18n/builder";
@@ -93,7 +93,13 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
           <p className="st-plan-label">{t.current}</p>
           <p className="st-plan-name">
             {plan.name}
-            {plan.id !== "free" && site.planUntil && <span>{t.until.replace("{date}", date.format(site.planUntil))}</span>}
+            {plan.id !== "free" && site.planUntil && (
+              <span>
+                {inGrace({ plan: plan.id, planUntil: site.planUntil, paddleSubscriptionId: site.paddleSubscriptionId })
+                  ? t.graceUntil.replace("{date}", date.format(site.planUntil)).replace("{end}", date.format(new Date(site.planUntil.getTime() + RENEWAL_GRACE_DAYS * 86_400_000)))
+                  : t.until.replace("{date}", date.format(site.planUntil))}
+              </span>
+            )}
           </p>
 
           <div className="st-plan-usage">

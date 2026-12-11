@@ -9,7 +9,7 @@ import { hasActivity, splitWeeks, weeklyEmail, type Week } from "./weekly";
 /** Published paid sites whose owner has not switched the Monday email off. */
 async function recipients() {
   const rows = await getDb()
-    .select({ id: schema.site.id, slug: schema.site.slug, plan: schema.site.plan, planUntil: schema.site.planUntil, content: schema.site.content, email: schema.user.email })
+    .select({ id: schema.site.id, slug: schema.site.slug, plan: schema.site.plan, planUntil: schema.site.planUntil, paddleSubscriptionId: schema.site.paddleSubscriptionId, content: schema.site.content, email: schema.user.email })
     .from(schema.site)
     .innerJoin(schema.user, eq(schema.user.id, schema.site.userId))
     .where(and(isNotNull(schema.site.publishedContent), ne(schema.site.plan, "free")));

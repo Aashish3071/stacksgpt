@@ -852,6 +852,7 @@ export const builderAr: Builder = {
     lead: "الخطط لكل موقع على حدة. هذا ما يتضمنه هذا الموقع، وما استخدمته هذا الشهر.",
     current: "الخطة الحالية",
     until: "مدفوعة حتى {date}",
+    graceUntil: "انتهت في {date}. جدّدها قبل {end} للاحتفاظ بها",
     edits: "نقاط الذكاء الاصطناعي",
     editsUsed: "استُخدم {used} من {limit}",
     editsReset: "تتجدد نقاطك في {date}.",

@@ -837,6 +837,7 @@ export const builderFr: Builder = {
     lead: "Les offres s’appliquent par site. Voici ce que comprend ce site et ce que vous avez utilisé ce mois-ci.",
     current: "Offre actuelle",
     until: "Payé jusqu’au {date}",
+    graceUntil: "Terminé le {date}. Renouvelez avant le {end} pour le garder",
     edits: "Crédits IA",
     editsUsed: "{used} sur {limit} utilisées",
     editsReset: "Vos crédits se renouvellent le {date}.",

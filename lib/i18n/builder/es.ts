@@ -837,6 +837,7 @@ export const builderEs: Builder = {
     lead: "Los planes son por sitio web. Esto es lo que incluye este sitio y lo que ha usado este mes.",
     current: "Plan actual",
     until: "Pagado hasta el {date}",
+    graceUntil: "Terminó el {date}. Renueve antes del {end} para conservarlo",
     edits: "Créditos de IA",
     editsUsed: "{used} de {limit} usados",
     editsReset: "Sus créditos se renuevan el {date}.",

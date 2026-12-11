@@ -869,6 +869,7 @@ export const builderEn = {
     lead: "Plans are per website. This is what this website includes and how much you have used this month.",
     current: "Current plan",
     until: "Paid until {date}",
+    graceUntil: "Ended on {date}. Renew by {end} to keep it",
     edits: "AI credits",
     editsUsed: "{used} of {limit} used",
     editsReset: "Your credits refill on {date}.",

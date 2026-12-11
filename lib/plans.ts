@@ -108,11 +108,33 @@ export function isPlan(value: unknown): value is PlanId {
   return typeof value === "string" && (PLAN_IDS as readonly string[]).includes(value);
 }
 
-/** The plan a site is on now: a paid plan past its end date counts as Free. */
-export function activePlan(site: { plan?: string | null; planUntil?: Date | null }, now = new Date()): Plan {
+/**
+ * Days a plan paid by a one-off payment (Razorpay in India) keeps working
+ * after its paid time ends, so the owner can renew without their own domain
+ * or paid features stopping. Paddle plans already carry the same 3 days in
+ * plan_until (lib/billing/events.ts).
+ */
+export const RENEWAL_GRACE_DAYS = 3;
+const DAY_MS = 86_400_000;
+
+/**
+ * The plan a site is on now: a paid plan past its end date counts as Free.
+ * Pass `paddleSubscriptionId` (null when there is none) to give one-off
+ * payments their grace days; without it no grace is added.
+ */
+export function activePlan(site: { plan?: string | null; planUntil?: Date | null; paddleSubscriptionId?: string | null }, now = new Date()): Plan {
   const id = isPlan(site.plan) ? site.plan : "free";
-  if (id !== "free" && site.planUntil && site.planUntil.getTime() < now.getTime()) return PLANS.free;
+  if (id !== "free" && site.planUntil) {
+    const grace = "paddleSubscriptionId" in site && !site.paddleSubscriptionId ? RENEWAL_GRACE_DAYS * DAY_MS : 0;
+    if (site.planUntil.getTime() + grace < now.getTime()) return PLANS.free;
+  }
   return PLANS[id];
+}
+
+/** True while a one-off plan's paid time is over but its grace days are not. */
+export function inGrace(site: { plan?: string | null; planUntil?: Date | null; paddleSubscriptionId?: string | null }, now = new Date()): boolean {
+  return Boolean(site.planUntil && !site.paddleSubscriptionId && isPlan(site.plan) && site.plan !== "free" &&
+    site.planUntil.getTime() < now.getTime() && site.planUntil.getTime() + RENEWAL_GRACE_DAYS * DAY_MS >= now.getTime());
 }
 
 const EURO_COUNTRIES = new Set([

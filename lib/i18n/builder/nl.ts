@@ -834,6 +834,7 @@ export const builderNl: Builder = {
     lead: "Abonnementen gelden per website. Dit is wat deze website bevat en hoeveel u deze maand hebt gebruikt.",
     current: "Huidig abonnement",
     until: "Betaald tot {date}",
+    graceUntil: "Afgelopen op {date}. Verleng vóór {end} om het te houden",
     edits: "AI-credits",
     editsUsed: "{used} van {limit} gebruikt",
     editsReset: "Uw credits worden op {date} aangevuld.",
