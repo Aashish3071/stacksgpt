@@ -33,7 +33,7 @@ export async function POST(request: Request) {
 
   try {
     await payRazorpayOrder(orderId, paymentId);
-    return NextResponse.json({ ok: true, siteId: order.siteId, plan: order.plan });
+    return NextResponse.json({ ok: true, siteId: order.siteId, plan: order.plan, credits: order.credits ?? undefined });
   } catch (error) {
     console.error(`Razorpay verify ${orderId} failed`, error);
     return NextResponse.json({ ok: false, error: "Your payment went through but your plan did not update yet. It will update within a few minutes." }, { status: 500 });

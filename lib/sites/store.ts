@@ -25,6 +25,8 @@ export type SiteRecord = {
   /** The Paddle subscription paying for the plan, if any. */
   paddleSubscriptionId: string | null;
   paddleCustomerId: string | null;
+  /** AI credits bought in packs and not used yet (see CREDIT_PACKS). */
+  creditBalance: number;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -52,6 +54,7 @@ function toRecord(row: typeof schema.site.$inferSelect): SiteRecord {
     planUntil: row.planUntil,
     paddleSubscriptionId: row.paddleSubscriptionId,
     paddleCustomerId: row.paddleCustomerId,
+    creditBalance: row.creditBalance ?? 0,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -383,6 +386,19 @@ export async function creditsUsed(site: Pick<SiteRecord, "id" | "plan" | "create
   return { used, period };
 }
 
+/**
+ * Takes pack credits from a site (positive `n`) or gives them back
+ * (negative). The balance never goes below zero. See packShare in
+ * lib/plans.ts for how many a change in credit use takes.
+ */
+export async function spendPackCredits(siteId: string, n: number): Promise<void> {
+  if (!n) return;
+  await getDb()
+    .update(schema.site)
+    .set({ creditBalance: sql`greatest(0, ${schema.site.creditBalance} - ${Math.trunc(n)})` })
+    .where(eq(schema.site.id, siteId));
+}
+
 /** AI credits used per site in each one's current period, for the dashboard. */
 export async function creditsUsedFor(sites: Pick<SiteRecord, "id" | "plan" | "createdAt" | "content">[]): Promise<Map<string, { used: number; period: CreditPeriod }>> {
   const now = new Date();
@@ -440,9 +456,11 @@ export async function recordRazorpayOrder(input: {
   id: string;
   siteId: string;
   userId: string;
-  plan: Exclude<PlanId, "free">;
-  interval: "monthly" | "yearly";
+  plan: Exclude<PlanId, "free"> | "credits";
+  interval: "monthly" | "yearly" | "once";
   amount: number;
+  /** For a credit pack: the credits it adds. */
+  credits?: number;
 }): Promise<void> {
   await getDb().insert(schema.razorpayOrder).values(input);
 }
@@ -453,7 +471,8 @@ export async function getRazorpayOrder(id: string): Promise<RazorpayOrderRow | n
 }
 
 /**
- * Marks a verified payment as paid and puts the site on the plan it bought,
+ * Marks a verified payment as paid and puts the site on the plan it bought
+ * (or, for a credit pack, adds the pack's credits to the site),
  * for the month or year it paid for. Paid time it already has is kept, so a
  * renewal adds on; time on the other plan is converted at the two prices.
  * Plans without an end date (a Paddle subscription, or set by hand) carry
@@ -469,6 +488,14 @@ export async function payRazorpayOrder(orderId: string, paymentId: string, now =
     .where(and(eq(schema.razorpayOrder.id, orderId), ne(schema.razorpayOrder.status, "paid")))
     .returning();
   if (!order) return { applied: false, order: await getRazorpayOrder(orderId) };
+  // A credit pack adds its credits and leaves the plan as it is.
+  if (order.credits) {
+    await db
+      .update(schema.site)
+      .set({ creditBalance: sql`${schema.site.creditBalance} + ${order.credits}` })
+      .where(eq(schema.site.id, order.siteId));
+    return { applied: true, order };
+  }
   const [site] = await db.select({ plan: schema.site.plan, planUntil: schema.site.planUntil }).from(schema.site).where(eq(schema.site.id, order.siteId)).limit(1);
   if (!site) return { applied: false, order };
   const bought = order.plan === "pro" ? "pro" : "starter";

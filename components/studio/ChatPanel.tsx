@@ -9,6 +9,7 @@ import { type PageId, type SiteContent } from "@/lib/sites/content";
 import type { PageKey } from "@/lib/sites/pages";
 import type { MessageRecord } from "@/lib/sites/store";
 import { IMAGE_TYPES, MAX_FILES_PER_MESSAGE, MAX_UPLOAD_BYTES, uploadType, type Attachment } from "@/lib/upload-types";
+import { CreditPacks } from "./CreditPacks";
 import { useI18n } from "./I18n";
 
 /**
@@ -155,14 +156,15 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages, pending]);
 
-  // AI credits used, refreshed whenever the conversation changes (every credit adds a reply).
+  // AI credits used, refreshed whenever the conversation changes (every credit adds a reply), and after a pack is bought.
+  const [creditsVersion, setCreditsVersion] = useState(0);
   useEffect(() => {
     let live = true;
     void creditsAction(siteId).then((c) => live && setCredits(c)).catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [siteId, messages.length]);
+  }, [siteId, messages.length, creditsVersion]);
 
   // The newest AI change is the one that can be undone; earlier ones can be restored.
   const undoId = [...messages].reverse().find((m) => m.role === "assistant" && m.canUndo)?.id;
@@ -515,7 +517,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       </div>
 
       <form className="chat-compose" onSubmit={onSubmit}>
-        {credits && credits.used >= credits.limit && (
+        {credits && credits.used >= credits.limit && credits.extra <= 0 && (
           // Out of credits: one card with the way forward, instead of a red count.
           <div className="chat-out" role="status">
             <p className="chat-out-title">{t.outTitle}</p>
@@ -532,22 +534,17 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
                   {t.outAction.replace("{plan}", credits.next.name)}
                 </a>
               )}
-              {credits.packs.map((p) => (
-                // A pack checkout is not built yet: the packs show as "coming soon" (lib/plans.ts CREDIT_PACKS_ON).
-                <span key={p.credits} className="chat-pack">
-                  {t.pack.replace("{credits}", String(p.credits)).replace("{price}", p.price)}
-                  {!credits.packsOn && <small>{t.packSoon}</small>}
-                </span>
-              ))}
+              <CreditPacks siteId={siteId} packs={credits.packs} on={credits.packsOn} onPaid={() => setCreditsVersion((v) => v + 1)} />
             </div>
           </div>
         )}
         {credits && (
-          <p className={`chat-credits${credits.used >= credits.limit ? " is-out" : credits.limit - credits.used <= 2 ? " is-low" : ""}`}>
+          <p className={`chat-credits${credits.used >= credits.limit + credits.extra ? " is-out" : credits.limit + credits.extra - credits.used <= 2 ? " is-low" : ""}`}>
             {t.creditsUsed
               .replace("{used}", String(credits.used))
               .replace("{limit}", String(credits.limit))
               .replace("{date}", new Date(credits.resets).toLocaleDateString(locale, { day: "numeric", month: "short" }))}
+            {credits.extra > 0 && <> · {t.creditsExtra.replace("{n}", String(credits.extra))}</>}
           </p>
         )}
         {error && (

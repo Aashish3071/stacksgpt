@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { ownerOrNewGuest, requireOwner, requireUser, type CurrentUser } from "@/lib/auth";
 import { GUEST_CHAT_LIMIT, GUEST_SITE_LIMIT } from "@/lib/guests";
-import { CREDIT_PACKS, CREDIT_PACKS_ON, FREE_WEEKLY_CREDITS, PLANS, type CreditPeriod, type Plan } from "@/lib/plans";
+import { CREDIT_PACKS, CREDIT_PACKS_ON, FREE_WEEKLY_CREDITS, packShare, PLANS, type CreditPeriod, type Plan } from "@/lib/plans";
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, aiImagesEnabled, listingVerificationRequired, placesDemoMode } from "@/lib/env";
@@ -44,6 +44,7 @@ import {
   addMessages,
   chatMessagesToday,
   creditsUsed,
+  spendPackCredits,
   deleteSite,
   domainsOf,
   renameSite,
@@ -484,6 +485,8 @@ export async function creditsAction(
   /** Credit packs priced in the owner's currency (none where there is no price), and whether they can be bought yet. */
   packs: { credits: number; price: string }[];
   packsOn: boolean;
+  /** Pack credits not used yet; they are used after `limit`. */
+  extra: number;
 } | null> {
   try {
     const user = await requireOwner();
@@ -499,6 +502,7 @@ export async function creditsAction(
       next: to ? { plan: to, name: PLANS[to].name, limit: PLANS[to].editsPerMonth } : null,
       packs: await creditPacksFor(user.email),
       packsOn: CREDIT_PACKS_ON,
+      extra: site.creditBalance,
     };
   } catch {
     return null;
@@ -537,7 +541,9 @@ async function chatInner(siteId: string, message: string, target?: string, files
     return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
   }
   const { used: editsUsed, period } = await creditsUsed(site);
-  if (editsUsed >= period.limit) return { ok: false, message: outOfCredits(site.plan, period) };
+  // Pack credits count after the plan's own: the limit for this message is both together.
+  const allowed = period.limit + site.creditBalance;
+  if (editsUsed >= allowed) return { ok: false, message: outOfCredits(site.plan, period) };
 
   let place;
   try {
@@ -559,7 +565,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
   // in a background job (one page after another), so nothing asked is dropped.
   const asked = site.content.code && typed && !isRunning(site.content.job) ? await splitRequest(typed, current) : { here: typed, others: [] };
   // Each page a message changes uses one edit; this message is one. Pages past the plan's edits are left out.
-  const freeEdits = Math.max(0, period.limit - editsUsed - 1);
+  const freeEdits = Math.max(0, allowed - editsUsed - 1);
   const pagesOnly = asked.others.length > 0 && !asked.here.trim() && images.length === 0;
   const fits = Math.min(asked.others.length, freeEdits + (pagesOnly ? 1 : 0));
   const split = { here: asked.here, others: asked.others.slice(0, fits) };
@@ -665,6 +671,8 @@ async function chatInner(siteId: string, message: string, target?: string, files
         contentBefore: changedPage ? site.content : null,
       },
     ]);
+    // This message and the pages queued after it; what goes past the plan's credits comes out of packs.
+    await spendPackCredits(site.id, packShare(editsUsed, period.limit, 1 + (queued ? charged : 0)));
     return { ok: true, messages, content: next, ...(queued ? { followBuild: true } : {}) };
   }
   const outcome = await chatEdit({
@@ -692,6 +700,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
       contentBefore: next ? site.content : null,
     },
   ]);
+  await spendPackCredits(site.id, packShare(editsUsed, period.limit, 1));
   return { ok: true, messages, content: next };
 }
 

@@ -9,7 +9,7 @@
  * charged again on its own.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { PRICES } from "@/lib/plans";
+import { creditPack, PRICES } from "@/lib/plans";
 import type { Interval, PaidPlan } from "./intent";
 
 /** Razorpay refuses anything smaller. */
@@ -18,6 +18,12 @@ export const MIN_PAISE = 100;
 /** What a plan costs in paise (Razorpay's smallest unit), from the INR price list. */
 export function orderAmount(plan: PaidPlan, interval: Interval): number {
   return PRICES[plan].INR[interval] * 100;
+}
+
+/** What a credit pack costs in paise, or null when there is no such pack in rupees. */
+export function packAmount(credits: unknown): number | null {
+  const rupees = creditPack(credits)?.price.INR;
+  return rupees ? rupees * 100 : null;
 }
 
 function equals(a: string, b: string): boolean {

@@ -8,8 +8,8 @@ import { useI18n } from "./I18n";
 type PaidPlan = "starter" | "pro";
 type Interval = "monthly" | "yearly";
 
-type RazorpayResponse = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string };
-type RazorpayFailure = { error?: { description?: string; reason?: string } };
+export type RazorpayResponse = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string };
+export type RazorpayFailure = { error?: { description?: string; reason?: string } };
 type RazorpayInstance = { open: () => void; on: (event: "payment.failed", cb: (r: RazorpayFailure) => void) => void };
 type RazorpayCtor = new (options: Record<string, unknown>) => RazorpayInstance;
 
@@ -22,7 +22,7 @@ declare global {
 let loading: Promise<RazorpayCtor> | null = null;
 
 /** Loads checkout.js once. */
-function loadRazorpay(): Promise<RazorpayCtor> {
+export function loadRazorpay(): Promise<RazorpayCtor> {
   if (loading) return loading;
   loading = new Promise((resolve, reject) => {
     if (window.Razorpay) return resolve(window.Razorpay);

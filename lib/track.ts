@@ -3,10 +3,12 @@
  * to `window.dataLayer`; the ad pixels (Meta, Google Ads) are set up inside
  * GTM against these event names, not in code.
  *
- * Events: business_search, sign_up, site_built, begin_checkout, purchase.
+ * Events: business_search, sign_up, site_built, begin_checkout, purchase,
+ * and credits_purchase for a credit pack (kept apart from plan purchases,
+ * so ad conversions for paid plans do not count packs).
  * Only our own pages load GTM, never published customer sites.
  */
-export type TrackEvent = "business_search" | "sign_up" | "site_built" | "begin_checkout" | "purchase";
+export type TrackEvent = "business_search" | "sign_up" | "site_built" | "begin_checkout" | "purchase" | "credits_purchase";
 
 type Layer = { dataLayer?: Record<string, unknown>[] };
 

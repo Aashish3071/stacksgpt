@@ -3,10 +3,10 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { env } from "@/lib/env";
 import { isPageId, pageHtml, PAGE_KEYS, type PageKey } from "./pages";
 import { PAGE_IDS, type PageId } from "./content";
-import { creditPeriod } from "@/lib/plans";
+import { packShare } from "@/lib/plans";
 import { withExtraEdits, type SiteContent } from "./content";
 import { buildHome, buildOnePage, editOnePage, prepareImages, translateOne } from "./build-steps";
-import { addMessages, getOwnedSite, updateSiteContent } from "./store";
+import { addMessages, creditsUsed, getOwnedSite, spendPackCredits, updateSiteContent } from "./store";
 
 /**
  * Builds a whole site on the server, one step per function call: pictures,
@@ -167,7 +167,12 @@ export async function runStep(call: StepCall): Promise<void> {
       // Edits are used only for pages that were really changed.
       const missed = job.steps.filter((s, i) => editTarget(s) && !job.results?.[i]).length;
       const refund = Math.min(missed, job.charged ?? 0);
-      if (refund) await updateSiteContent(userId, siteId, withExtraEdits(site.content, -refund, creditPeriod(site.plan, site.createdAt).key));
+      if (refund) {
+        // Credits handed back go first to packs, if this period had dipped into them.
+        const { used, period } = await creditsUsed(site);
+        await updateSiteContent(userId, siteId, withExtraEdits(site.content, -refund, period.key));
+        await spendPackCredits(siteId, packShare(used, period.limit, -refund));
+      }
     } else if (editTarget(step)) {
       const page = editTarget(step)!;
       const result = await editOnePage(userId, siteId, page, job.tasks?.[index] ?? "", !lastTry);
