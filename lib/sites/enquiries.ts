@@ -21,7 +21,7 @@ export type EnquiryInput = z.infer<typeof EnquirySchema>;
 /** One sender may send this many enquiries to one site in an hour. */
 export const HOURLY_ENQUIRY_LIMIT = 5;
 
-export type EnquiryRecord = { id: string; name: string; contact: string; message: string; read: boolean; createdAt: Date };
+export type EnquiryRecord = { id: string; name: string; contact: string; message: string; read: boolean; createdAt: Date; status: string; note: string; source: string };
 
 export async function recentEnquiries(siteId: string, ipHash: string): Promise<number> {
   const since = new Date(Date.now() - 60 * 60 * 1000);
@@ -46,7 +46,23 @@ export async function listEnquiries(siteId: string, limit = 200): Promise<Enquir
     .where(eq(schema.enquiry.siteId, siteId))
     .orderBy(desc(schema.enquiry.createdAt))
     .limit(limit);
-  return rows.map((r) => ({ id: r.id, name: r.name, contact: r.contact, message: r.message, read: Boolean(r.readAt), createdAt: r.createdAt }));
+  return rows.map((r) => ({ id: r.id, name: r.name, contact: r.contact, message: r.message, read: Boolean(r.readAt), createdAt: r.createdAt, status: r.status, note: r.note, source: r.source }));
+}
+
+/** Moves a lead along (new, contacted, quoted, won, lost) and/or saves the owner's private note. */
+export async function updateLead(siteId: string, id: string, change: { status?: string; note?: string }): Promise<void> {
+  const set: { status?: string; note?: string } = {};
+  if (change.status !== undefined) set.status = change.status;
+  if (change.note !== undefined) set.note = change.note.slice(0, 2000);
+  if (!Object.keys(set).length) return;
+  await getDb().update(schema.enquiry).set(set).where(and(eq(schema.enquiry.id, id), eq(schema.enquiry.siteId, siteId)));
+}
+
+/** A customer the owner adds by hand (a phone call, a walk-in). Already read. */
+export async function addManualLead(siteId: string, input: { name: string; contact: string; note: string }): Promise<string> {
+  const id = `enq_${randomBytes(9).toString("base64url")}`;
+  await getDb().insert(schema.enquiry).values({ id, siteId, name: input.name, contact: input.contact, message: input.note, note: "", ipHash: "manual", source: "manual", readAt: new Date() });
+  return id;
 }
 
 export async function markEnquiriesRead(siteId: string): Promise<void> {

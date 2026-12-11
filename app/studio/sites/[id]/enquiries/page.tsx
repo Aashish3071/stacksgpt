@@ -5,6 +5,9 @@ import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { EnquiryAlerts } from "@/components/studio/EnquiryAlerts";
 import { Icon } from "@/components/ui/Icon";
 import { EnquiryActions } from "@/components/studio/EnquiryActions";
+import { AddLead } from "@/components/studio/AddLead";
+import { LeadControls } from "@/components/studio/LeadControls";
+import { isOpen } from "@/lib/tools/leads";
 import { requireUser } from "@/lib/auth";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { getPlace } from "@/lib/places/client";
@@ -19,8 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = "force-dynamic";
 
-export default async function EnquiriesPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EnquiriesPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ show?: string }> }) {
   const { id } = await params;
+  const { show } = await searchParams;
   const user = await requireUser(`/studio/sites/${id}/enquiries`);
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
@@ -32,6 +36,11 @@ export default async function EnquiriesPage({ params }: { params: Promise<{ id: 
   // Opening the page counts as reading them; the ones new until now stay marked for this view.
   if (enquiries.some((e) => !e.read)) await markEnquiriesRead(site.id);
   const t = b.enquiries;
+  const filter = show === "open" || show === "won" || show === "lost" ? show : "all";
+  const shown = enquiries.filter((e) => (filter === "all" ? true : filter === "open" ? isOpen(e.status) : e.status === filter));
+  const crm = site.plan.crm;
+  const base = `/studio/sites/${site.id}/enquiries`;
+  const sources: Record<string, string> = { booking: t.srcBooking, manual: t.srcManual };
   const hasForm = Boolean(site.content.code?.html.includes("<sg-enquiry")) || Boolean(site.published?.content.code?.html.includes("<sg-enquiry"));
 
   return (
@@ -63,14 +72,23 @@ export default async function EnquiriesPage({ params }: { params: Promise<{ id: 
         {!site.published && <p className="enq-note">{t.notLive}</p>}
         {site.published && !hasForm && <p className="enq-note">{t.noForm}</p>}
 
-        {enquiries.length === 0 ? (
+        <div className="enq-filters">
+          {([["all", t.filterAll, ""], ["open", t.filterOpen, "?show=open"], ["won", t.st_won, "?show=won"], ["lost", t.st_lost, "?show=lost"]] as const).map(([key, label, query]) => (
+            <Link key={key} href={`${base}${query}`} className={filter === key ? "is-on" : ""}>
+              {label}
+            </Link>
+          ))}
+          {crm ? <AddLead siteId={site.id} /> : <small className="enq-source">{t.crmLocked}</small>}
+        </div>
+
+        {shown.length === 0 ? (
           <div className="st-card enq-empty">
             <Icon name="mail" size={22} />
             <p>{t.empty}</p>
           </div>
         ) : (
           <ul className="enq-list">
-            {enquiries.map((e) => {
+            {shown.map((e) => {
               return (
                 <li key={e.id} className={`st-card enq-item ${e.read ? "" : "is-new"}`}>
                   <div className="enq-item-head">
@@ -82,7 +100,9 @@ export default async function EnquiriesPage({ params }: { params: Promise<{ id: 
                       {e.createdAt.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}
                     </time>
                   </div>
+                  {sources[e.source] && <p className="enq-source">{sources[e.source]}</p>}
                   <p className="enq-message">{e.message}</p>
+                  <LeadControls siteId={site.id} id={e.id} status={e.status} note={e.note} canNote={crm} />
                   <p className="enq-actions">
                     <EnquiryActions contact={e.contact} name={e.name} business={place?.name ?? ""} businessPhone={place?.phone} t={t} />
                   </p>
