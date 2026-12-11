@@ -156,3 +156,45 @@
 .pricing-rates .pricing-year a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .pricing-rates .pricing-year a:hover { color: var(--ink, inherit); }
 .pricing-save { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: #e8f6ee; color: #1d6b43; font-size: 12px; font-weight: 700; vertical-align: middle; }
+
+/* Monthly / yearly switch. Monthly is checked first; the yearly prices and buttons show
+   only once Yearly is picked. Browsers without :has() keep the monthly view. */
+.pricing-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pricing-switch {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 20px;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.pricing-switch label { position: relative; display: block; cursor: pointer; }
+.pricing-switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.pricing-switch label > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.pricing-switch label:hover > span { color: var(--ink); }
+.pricing-switch input:checked + span { background: var(--blue-soft); color: var(--blue-dark); }
+.pricing-switch input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pricing-switch .pricing-save { margin-left: 0; }
+
+.pricing-offers [data-billing="yearly"] { display: none; }
+.pricing-offers:has(.pricing-switch input[value="yearly"]:checked) [data-billing="yearly"] { display: revert; }
+.pricing-offers:has(.pricing-switch input[value="yearly"]:checked) a.pricing-action[data-billing="yearly"] { display: grid; }
+.pricing-offers:has(.pricing-switch input[value="yearly"]:checked) [data-billing="monthly"] { display: none; }
+
+@media (max-width: 420px) {
+  .pricing-switch label > span { padding-inline: 12px; font-size: 14px; }
+}

@@ -44,6 +44,15 @@ export default async function PricingPage() {
   const money = new Intl.NumberFormat(locale, {
     style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0,
   });
+  // What a yearly price comes to each month: rupees whole, other currencies to the cent when not whole.
+  const perMonth = (yearly: number) => {
+    const value = yearly / 12;
+    const cents = currency !== "INR" && Math.round(value * 100) % 100 !== 0;
+    return new Intl.NumberFormat(locale, {
+      style: "currency", currency, currencyDisplay: "narrowSymbol",
+      minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0,
+    }).format(value);
+  };
   // The founding offer is a Paddle discount, so it is not shown with rupee prices.
   const left = rupees ? 0 : await foundingLeft();
   // While checkout is limited to testers, a signed-in tester sees the real buttons
@@ -51,11 +60,14 @@ export default async function PricingPage() {
   const tester = checkoutTesting && checkoutFor(email);
   const buyable = rupees || checkoutOpen || tester;
   // With checkout on, the button goes to the Studio's website picker (signing in or up first if
-  // needed), which opens the checkout for this plan; the yearly price links to the yearly checkout.
+  // needed), which opens the checkout for this plan at the billing the visitor picked on the switch.
   const buyHref = (plan: PaidPlan, interval: Interval) => `${env.appUrl}${upgradePath({ plan, interval })}`;
   const ask = (plan: PaidPlan, name: string) =>
     buyable ? (
-      <a className="pricing-action" href={buyHref(plan, "yearly")}>{copy.choose.replace("{plan}", name)}</a>
+      <>
+        <a className="pricing-action" data-billing="monthly" href={buyHref(plan, "monthly")}>{copy.choose.replace("{plan}", name)}</a>
+        <a className="pricing-action" data-billing="yearly" href={buyHref(plan, "yearly")}>{copy.choose.replace("{plan}", name)}</a>
+      </>
     ) : (
       <a className="pricing-action" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`StacksGPT ${name}`)}`}>{copy.ask}</a>
     );
@@ -106,6 +118,19 @@ export default async function PricingPage() {
         </section>
         <section className="wrap pricing-offers" aria-label={copy.title}>
           {founding && <p className="pricing-founding">{founding}</p>}
+          {/* Monthly first, so the lower price is what people see; the yearly option shows the saving.
+              The switch is plain radio buttons and CSS (pricing.css), so it works without JavaScript. */}
+          <fieldset className="pricing-switch">
+            <legend className="pricing-hidden">{copy.billing}</legend>
+            <label>
+              <input type="radio" name="billing" value="monthly" defaultChecked />
+              <span>{copy.monthlyOption}</span>
+            </label>
+            <label>
+              <input type="radio" name="billing" value="yearly" />
+              <span>{copy.yearlyOption} <span className="pricing-save">{copy.twoFree}</span></span>
+            </label>
+          </fieldset>
           <div className="pricing-grid">
             {plans.map((plan) => (
               <article className={`pricing-card${plan.featured ? " pricing-featured" : ""}`} key={plan.name}>
@@ -118,18 +143,13 @@ export default async function PricingPage() {
                     <p><strong>{money.format(plan.monthly)}</strong></p>
                   ) : (
                     <>
-                      {/* Yearly first: it is the better deal and the default checkout. */}
-                      <p>
-                        <strong>{money.format(plan.yearly)}</strong> <span>{copy.perYear}</span>{" "}
-                        <span className="pricing-save">{copy.twoFree}</span>
-                      </p>
-                      <p className="pricing-year">
-                        {buyable && plan.paid ? (
-                          <a href={buyHref(plan.paid, "monthly")}>{copy.orMonthly.replace("{price}", money.format(plan.monthly))}</a>
-                        ) : (
-                          copy.orMonthly.replace("{price}", money.format(plan.monthly))
-                        )}
-                      </p>
+                      <div data-billing="monthly">
+                        <p><strong>{money.format(plan.monthly)}</strong> <span>{copy.monthly}</span></p>
+                      </div>
+                      <div data-billing="yearly">
+                        <p><strong>{money.format(plan.yearly)}</strong> <span>{copy.perYear}</span></p>
+                        <p className="pricing-year">{copy.perMonthYearly.replace("{price}", perMonth(plan.yearly))}</p>
+                      </div>
                     </>
                   )}
                 </div>
