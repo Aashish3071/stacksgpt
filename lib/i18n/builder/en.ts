@@ -873,6 +873,8 @@ export const builderEn = {
     editsUsed: "{used} of {limit} used",
     editsReset: "Your credits refill on {date}.",
     editsLeft: "{left} of {limit} AI credits left",
+    /** After a feature that is not switched on yet. */
+    soon: "coming soon",
     features: {
       pages: "Home, Services, About and Contact pages",
       address: "Live on your StacksGPT address",
