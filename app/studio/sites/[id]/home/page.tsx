@@ -12,6 +12,8 @@ import { siteAddress, siteAddressLabel } from "@/lib/sites/address";
 import { getOwnedSite } from "@/lib/sites/store";
 import { EMPTY_TOTALS, totalsFor } from "@/lib/sites/stats";
 import { getOwnListing } from "@/lib/directory/store";
+import { directoryPath } from "@/lib/directory/core";
+import { siteUrl } from "@/app/site";
 
 export const dynamic = "force-dynamic";
 
@@ -29,10 +31,20 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
   const [place, unread, stats, listing, { b, count }] = await Promise.all([
     getPlace(site.placeId, siteLanguage(site.content)).catch(() => null),
     unreadCounts([site.id]),
-    site.published && site.plan.stats ? totalsFor([site.id], 7) : Promise.resolve(new Map()),
+    // Website visits are a paid feature; directory page views show on every plan.
+    site.published ? totalsFor([site.id], 7) : Promise.resolve(new Map()),
     getOwnListing(site.id).catch(() => null),
     getBuilder(),
   ]);
+
+  const week = stats.get(site.id) ?? EMPTY_TOTALS;
+  const live = site.published && site.slug;
+  const directory =
+    !live
+      ? ({ state: "notLive" } as const)
+      : listing?.exists && listing.listed && listing.city && listing.country
+        ? ({ state: "listed", views: week.dirViews, city: listing.city, url: siteUrl(directoryPath("en", "b", site.slug!)) } as const)
+        : ({ state: "off" } as const);
 
   return (
     <>
@@ -43,10 +55,10 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
         name={site.content.label || place?.name || b.dashboard.untitled}
         planName={site.plan.name}
         live={site.published && site.slug ? { url: siteAddress(site.slug), label: siteAddressLabel(site.slug) } : null}
-        visits={stats.get(site.id)?.views ?? EMPTY_TOTALS.views}
+        visits={week.views}
         showVisits={site.plan.stats}
         unread={unread.get(site.id) ?? 0}
-        listed={Boolean(listing?.exists && listing.listed)}
+        directory={directory}
         countLabel={count}
       />
     </>

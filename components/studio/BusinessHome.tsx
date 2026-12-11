@@ -13,7 +13,8 @@ type Props = {
   visits: number;
   showVisits: boolean;
   unread: number;
-  listed: boolean;
+  /** The business's place in the public directory: not live yet, turned off, or listed with this week's page views. */
+  directory: { state: "notLive" } | { state: "off" } | { state: "listed"; views: number; city: string; url: string };
   countLabel: (n: number, forms: Record<string, string>) => string;
 };
 
@@ -26,6 +27,7 @@ function Card({
   action,
   locked = false,
   alert = false,
+  external = false,
 }: {
   icon: IconName;
   title: string;
@@ -35,6 +37,8 @@ function Card({
   action: string;
   locked?: boolean;
   alert?: boolean;
+  /** Opens a public page (the directory) in a new tab. */
+  external?: boolean;
 }) {
   return (
     <section className={`bh-card ${alert ? "is-alert" : ""} ${locked ? "is-locked" : ""}`}>
@@ -45,16 +49,23 @@ function Card({
       </p>
       <p className="bh-value">{value}</p>
       {note && <p className="bh-note">{note}</p>}
-      <Link href={href} className="bh-action">
-        {action}
-        <Icon name="arrowRight" size={15} />
-      </Link>
+      {external ? (
+        <a href={href} className="bh-action" target="_blank" rel="noreferrer">
+          {action}
+          <Icon name="arrowRight" size={15} />
+        </a>
+      ) : (
+        <Link href={href} className="bh-action">
+          {action}
+          <Icon name="arrowRight" size={15} />
+        </Link>
+      )}
     </section>
   );
 }
 
 /** The four cards an owner sees every day, each with one number and one next step. */
-export function BusinessHome({ t, siteId, name, planName, live, visits, showVisits, unread, listed, countLabel }: Props) {
+export function BusinessHome({ t, siteId, name, planName, live, visits, showVisits, unread, directory, countLabel }: Props) {
   const base = `/studio/sites/${siteId}`;
   const menu: [string, IconName, string][] = [
     [`${base}/directory`, "search", t.menuDirectory],
@@ -126,12 +137,25 @@ export function BusinessHome({ t, siteId, name, planName, live, visits, showVisi
           action={t.bookingsAction}
         />
         <Card
-          icon="search"
-          title={t.foundTitle}
-          value={listed ? t.foundListed : t.foundNotListed}
-          note={t.foundNote}
-          href={`${base}/directory`}
-          action={listed ? t.foundAction : t.foundList}
+          icon="globe"
+          title={t.dirTitle}
+          value={
+            directory.state === "listed"
+              ? t.dirViews.replace("{n}", String(directory.views))
+              : directory.state === "off"
+                ? t.dirNotListed
+                : t.dirNotLive
+          }
+          note={
+            directory.state === "listed"
+              ? t.dirListedNote.replace("{city}", directory.city)
+              : directory.state === "off"
+                ? t.dirNotListedNote
+                : t.dirNotLiveNote
+          }
+          href={directory.state === "listed" ? directory.url : directory.state === "off" ? `${base}/directory` : base}
+          external={directory.state === "listed"}
+          action={directory.state === "listed" ? t.dirSee : directory.state === "off" ? t.dirList : t.dirPublish}
         />
       </div>
 

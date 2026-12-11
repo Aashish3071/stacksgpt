@@ -199,6 +199,8 @@ export const siteStat = pgTable(
     directions: integer("directions").notNull().default(0),
     whatsapp: integer("whatsapp").notNull().default(0),
     emails: integer("emails").notNull().default(0),
+    /** Opens of the business's page in the StacksGPT directory. */
+    dirViews: integer("dir_views").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.siteId, t.day] })],
 );
