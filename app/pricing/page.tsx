@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
 import { PRICING } from "@/lib/i18n/pricing";
 import { getLocale } from "@/lib/i18n/server";
+import { localeDir } from "@/lib/i18n/locales";
 import { aedInUsd, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
 import { paidSiteCount } from "@/lib/sites/store";
 import { getCurrentUser } from "@/lib/auth";
@@ -41,17 +42,21 @@ export default async function PricingPage() {
   // India pays in rupees through Razorpay (once it is open, or for a signed-in tester); everyone else through Paddle.
   const { gateway, currency } = gatewayFor((await headers()).get("x-vercel-ip-country"), locale, email);
   const rupees = gateway === "razorpay";
-  const money = new Intl.NumberFormat(locale, {
+  // In a right-to-left language a price like "15 US$" is shown as one left-to-right run,
+  // or the dollar sign jumps to the other side ("$US 15").
+  const ltr = (text: string) => localeDir(locale) === "rtl" ? `\u2066${text.replace(/\u200f/g, "")}\u2069` : text;
+  const formatter = new Intl.NumberFormat(locale, {
     style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0,
   });
+  const money = { format: (value: number) => ltr(formatter.format(value)) };
   // What a yearly price comes to each month: rupees whole, other currencies to the cent when not whole.
   const perMonth = (yearly: number) => {
     const value = yearly / 12;
     const cents = currency !== "INR" && Math.round(value * 100) % 100 !== 0;
-    return new Intl.NumberFormat(locale, {
+    return ltr(new Intl.NumberFormat(locale, {
       style: "currency", currency, currencyDisplay: "narrowSymbol",
       minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0,
-    }).format(value);
+    }).format(value));
   };
   // The founding offer is a Paddle discount, so it is not shown with rupee prices.
   const left = rupees ? 0 : await foundingLeft();
