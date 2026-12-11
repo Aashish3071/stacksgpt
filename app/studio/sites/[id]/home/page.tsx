@@ -19,6 +19,8 @@ import { checkoutPath } from "@/lib/billing/intent";
 import { aedInUsd, PLANS, PRICES } from "@/lib/plans";
 import { upgradeReason } from "@/lib/upgrade";
 import { headers } from "next/headers";
+import { formatWhen } from "@/lib/tools/booking";
+import { getBookingSetup, listBookings } from "@/lib/tools/store";
 
 export const dynamic = "force-dynamic";
 
@@ -84,6 +86,17 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
     credits: { used: credits.used, limit: credits.period.limit, resets: credits.period.resets },
     nextLimit: (to) => PLANS[to].editsPerMonth,
   });
+  // Bookings card: locked on Free, a setup nudge until switched on, else what is coming up.
+  let bookings: { state: "locked" } | { state: "off" } | { state: "on"; upcoming: number; next: string | null } = { state: "locked" };
+  if (site.plan.bookings) {
+    const setup = await getBookingSetup(site.id).catch(() => null);
+    if (!setup?.enabled) bookings = { state: "off" };
+    else {
+      const soon = (await listBookings(site.id, new Date(), 100).catch(() => [])).filter((x) => x.status === "confirmed");
+      bookings = { state: "on", upcoming: soon.length, next: soon[0] ? formatWhen(soon[0].startsAt, setup.timeZone, locale) : null };
+    }
+  }
+
   const th = b.home;
   let upgrade = null;
   if (reason) {
@@ -127,6 +140,7 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
           enquiries={enquiries.map((e) => ({ id: e.id, name: e.name, contact: e.contact, message: e.message, read: e.read, at: e.createdAt.toISOString() }))}
           google={google}
           directory={directory}
+          bookings={bookings}
           upgrade={upgrade}
           countLabel={count}
           formatTime={(iso) => ago(iso, locale)}

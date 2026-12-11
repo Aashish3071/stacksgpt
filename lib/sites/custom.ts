@@ -83,6 +83,10 @@ export type RenderOptions = {
    * gets the floating call button, which replaces the AI's own (.k-float).
    */
   whatsappButton?: boolean;
+  /** Starter and Pro with online booking on: a "Book online" button on every page, linking here. */
+  bookHref?: string;
+  /** The button's words, in the site's language. */
+  bookLabel?: string;
   /** Pro plan: links to the site in its main and second language, shown in the footer. */
   languages?: { label: string; href: string; current: boolean; lang: string }[];
 };
@@ -219,12 +223,20 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
     extraCss += FAB_CSS;
   }
 
+  // Online booking (Starter and Pro): a pill at the bottom left, clear of the round buttons.
+  if (options.bookHref) {
+    body += `<a class="sg-book" href="${esc(options.bookHref)}">${CAL_ICON}<span>${esc(options.bookLabel ?? "Book online")}</span></a>`;
+    extraCss += BOOK_CSS;
+  }
+
   if (code.kit) return { fonts: fontsHref(code.fonts), css: BASE_CSS + KIT_CSS + code.css + extraCss, body: ICON_SPRITE + body };
   return { fonts: fontsHref(code.fonts), css: BASE_CSS + code.css + extraCss, body };
 }
 
 const WA_ICON = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3z"/></svg>`;
 const CALL_ICON = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>`;
+const CAL_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2zm12 8H5v9h14v-9zM7 12h4v4H7v-4z"/></svg>`;
+const BOOK_CSS = `.sg-book{position:fixed;left:16px;bottom:16px;z-index:50;display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:999px;background:#1b1b1b;color:#fff;font:600 15px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.22)}.sg-book:hover{transform:scale(1.03)}@media print{.sg-book{display:none}}`;
 const FAB_CSS = `.sg-fabs{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:12px}.sg-fab{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.22);text-decoration:none;transition:transform .15s}.sg-fab:hover{transform:scale(1.06)}.sg-fab-wa{background:#25d366}.sg-fab-call{background:#1f6feb}@media print{.sg-fabs{display:none}}`;
 
 /**

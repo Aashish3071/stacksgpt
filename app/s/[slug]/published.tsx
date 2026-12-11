@@ -16,6 +16,9 @@ import { siteUrl } from "@/app/site";
 import { directoryPath } from "@/lib/directory/core";
 import { listingBySlug } from "@/lib/directory/store";
 import { isUiLocale } from "@/lib/i18n/locales";
+import { bookable } from "@/lib/tools/booking";
+import { TOOLS_TEXT } from "@/lib/tools/site-text";
+import { getBookingSetup } from "@/lib/tools/store";
 
 /** The business's page in the directory, in the language closest to the site's, or undefined when it is not listed. */
 async function directoryHref(slug: string, language: string): Promise<string | undefined> {
@@ -125,6 +128,8 @@ export async function PublishedPage({ slug, page, enquirySent, lang }: { slug: s
   const languages = data.site.plan.languages >= 2 ? languageLinks(data.site.published.content, base, page, lang) : undefined;
   const pageBase = lang ? `${base}/${lang}` : base;
   // Free sites' "Made with StacksGPT" badge links to their directory page when listed.
+  const bookOn = data.site.plan.bookings && bookable(await getBookingSetup(data.site.id).catch(() => null));
+  const book = bookOn ? { href: `${base}/book`, label: TOOLS_TEXT[siteLanguage(data.site.published.content)].bookOnline } : undefined;
   const badgeHref = data.site.plan.badge ? await directoryHref(data.site.slug, siteLanguage(data.site.published.content)) : undefined;
   return (
     <>
@@ -141,6 +146,7 @@ export async function PublishedPage({ slug, page, enquirySent, lang }: { slug: s
           badgeHref={badgeHref}
           languages={languages}
           whatsappButton={data.site.plan.whatsappButton}
+          book={book}
         />
       ) : (
         <SiteView place={data.place} content={data.site.published.content} category={data.site.published.category} slug={data.site.slug} badge={data.site.plan.badge} badgeHref={badgeHref} />

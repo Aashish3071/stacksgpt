@@ -25,6 +25,7 @@ export async function BusinessFrame({ site, userId, children }: { site: SiteReco
     { href: `${base}/home`, icon: "layout", label: t.navHome },
     { href: base, icon: "sparkle", label: t.navWebsite },
     { href: `${base}/enquiries`, icon: "mail", label: t.navEnquiries, badge: unread.get(site.id) ?? 0 },
+    { href: `${base}/bookings`, icon: "calendar", label: t.navBookings },
     { href: `${base}/directory`, icon: "search", label: t.menuDirectory },
     { href: `${base}/domain`, icon: "link", label: t.menuDomain },
     { href: `${base}/stats`, icon: "eye", label: t.menuStats },

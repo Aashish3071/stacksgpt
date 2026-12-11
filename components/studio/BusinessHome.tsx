@@ -30,6 +30,8 @@ type Props = {
   google: GoogleState;
   /** The business's place in the public directory: not live yet, turned off, or listed with this week's page views. */
   directory: { state: "notLive" } | { state: "off" } | { state: "listed"; views: number; city: string; url: string };
+  /** Online booking: not on this plan, not switched on, or on with what is coming up. */
+  bookings: { state: "locked" } | { state: "off" } | { state: "on"; upcoming: number; next: string | null };
   /** The one upgrade nudge, with a reason from the owner's own numbers; null when there is none. */
   upgrade: { title: string; text: string; price: string; note: string | null; href: string; action: string } | null;
   countLabel: (n: number, forms: Record<string, string>) => string;
@@ -89,7 +91,7 @@ const fill = (s: string, values: Record<string, string | number>) => s.replace(/
 
 /** The cards an owner sees every day, each with one real number and one next step. */
 export function BusinessHome(props: Props) {
-  const { t, te, siteId, name, planName, live, week, unread, enquiries, google, directory, upgrade, countLabel } = props;
+  const { t, te, siteId, name, planName, live, week, unread, enquiries, google, directory, bookings, upgrade, countLabel } = props;
   const base = `/studio/sites/${siteId}`;
 
   const website = !live
@@ -220,15 +222,20 @@ export function BusinessHome(props: Props) {
           action={directory.state === "listed" ? t.dirSee : directory.state === "off" ? t.dirList : t.dirPublish}
         />
 
-        <Card
-          icon="calendar"
-          title={t.bookingsTitle}
-          value={t.bookingsOff}
-          note={t.bookingsNote}
-          locked
-          href={`${base}/plan`}
-          action={t.bookingsAction}
-        />
+        {bookings.state === "locked" ? (
+          <Card icon="calendar" title={t.bookingsTitle} value={t.bookingsOff} note={t.bookingsNote} locked href={`${base}/plan`} action={t.bookingsAction} />
+        ) : bookings.state === "off" ? (
+          <Card icon="calendar" title={t.bookingsTitle} value={t.bookingsSetUp} note={t.bookingsSetUpNote} href={`${base}/bookings`} action={t.bookingsSetUpAction} />
+        ) : (
+          <Card
+            icon="calendar"
+            title={t.bookingsTitle}
+            value={countLabel(bookings.upcoming, t.bookingsUpcoming)}
+            note={bookings.next ? t.bookingsNext.replace("{when}", bookings.next) : t.bookingsNone}
+            href={`${base}/bookings`}
+            action={t.bookingsManage}
+          />
+        )}
       </div>
     </main>
   );

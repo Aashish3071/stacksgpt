@@ -3933,3 +3933,34 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .bh-up p { margin: 0; color: #3d3a4c; font-size: 14px; line-height: 1.5 }
 .bh-up-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px }
 .bh-up-price { font-weight: 650; color: #41308b; font-size: 14px }
+
+/* ---------- Bookings (/studio/sites/{id}/bookings) ---------- */
+.bk-setup { display: grid; gap: 18px; margin-bottom: 24px; padding: 20px }
+.bk-fs { border: 0; padding: 0; margin: 0; display: grid; gap: 10px }
+.bk-fs legend { font-weight: 600; color: var(--st-ink); margin-bottom: 8px; padding: 0 }
+.bk-service { display: grid; grid-template-columns: 1fr 110px auto; gap: 10px; align-items: end }
+.bk-remove { height: 40px }
+.bk-day-row { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--st-line, #e6e3ee) }
+.bk-day-name { font-weight: 500; padding-top: 8px; text-transform: capitalize }
+.bk-ranges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.bk-closed { color: var(--st-muted, #6b6680); padding: 8px 0 }
+.bk-range { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--st-line, #dedbe7); border-radius: 10px; background: #fff }
+.bk-range input { font: inherit; border: 0; background: transparent; padding: 4px; min-width: 0 }
+.bk-x, .bk-add { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 14px; border: 0; background: none; color: var(--st-muted, #6b6680); cursor: pointer; padding: 6px }
+.bk-add { color: var(--st-accent, #5740b3) }
+.bk-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.bk-row select { max-width: 100% }
+.bk-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+.bk-ok { color: #0f766e }
+.bk-err { color: #b42318 }
+.bk-h2 { font-size: 18px; margin: 24px 0 10px }
+.bk-item .enq-message { white-space: pre-wrap }
+.bk-item.is-cancelled { opacity: .6 }
+.bk-cancel.is-armed { border-color: #b42318; color: #b42318 }
+.bk-locked { display: flex; max-width: 520px }
+@media (max-width: 600px) {
+  .bk-service { grid-template-columns: 1fr 90px auto }
+  .bk-day-row { grid-template-columns: 1fr }
+  .bk-day-name { padding-top: 0 }
+  .bk-row { grid-template-columns: 1fr }
+}
