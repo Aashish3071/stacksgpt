@@ -530,7 +530,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
             </p>
             <div className="chat-out-actions">
               {credits.next && (
-                <a className="st-btn st-btn-sm" href={`/studio/sites/${siteId}/plan?plan=${credits.next.plan}&interval=yearly&checkout=1`}>
+                <a className="st-btn st-btn-sm" href={`/studio/sites/${siteId}/plan?plan=${credits.next.plan}&interval=monthly&checkout=1`}>
                   {t.outAction.replace("{plan}", credits.next.name)}
                 </a>
               )}
