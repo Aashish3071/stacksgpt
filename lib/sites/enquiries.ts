@@ -124,3 +124,37 @@ export async function sendEnquiryEmail(to: string, business: string, siteId: str
   });
   if (!res.ok) console.error(`Enquiry email failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
 }
+
+/**
+ * Emails the customer that their booking is in. Sent only when the contact
+ * they gave is an email address; words follow the website's language.
+ * Never throws: a failed email must not undo a booking.
+ */
+export async function sendBookingConfirmation(to: string, business: string, line: string, note: string, phone?: string, language = "en"): Promise<void> {
+  if (!z.email().safeParse(to).success) return;
+  const subject = `${business}: ${line}`.slice(0, 150);
+  const contact = phone ? `\n${phone}` : "";
+  const text = `${line}\n\n${note}${contact}\n\n${business}`;
+  const html = `<!doctype html><html lang="${esc(language)}"><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
+<table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #dedbe7;border-radius:12px"><tr><td style="padding:28px">
+<h1 style="margin:0 0 12px;font-size:20px;line-height:1.3">${esc(line)}</h1>
+<p style="margin:0 0 16px;line-height:1.5;color:#474257">${esc(note)}</p>
+${phone ? `<p style="margin:0 0 16px;font-weight:600">${esc(phone)}</p>` : ""}
+<p style="margin:0;color:#666071">${esc(business)}</p>
+</td></tr></table></body></html>`;
+  if (!env.resendApiKey) {
+    console.info(`[booking confirmation for ${to}] ${subject}`);
+    return;
+  }
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.resendApiKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: env.emailFrom, to: [to], subject, html, text }),
+      cache: "no-store",
+    });
+    if (!res.ok) console.error(`Booking confirmation failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
+  } catch (error) {
+    console.error("Booking confirmation failed:", error);
+  }
+}
