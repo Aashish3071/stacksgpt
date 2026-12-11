@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { OwnDetailsEditor } from "@/components/studio/OwnDetailsEditor";
 import { StudioHeader } from "@/components/studio/StudioHeader";
-import { Icon } from "@/components/ui/Icon";
+import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { requireUser } from "@/lib/auth";
 import { getMessages } from "@/lib/i18n/server";
 import { getOwnBusinessFor } from "@/lib/places/own";
@@ -29,19 +28,15 @@ export default async function OwnDetailsPage({ params }: { params: Promise<{ id:
   return (
     <>
       <StudioHeader user={user} />
-      <main className="st-wrap st-page st-acct">
+      <BusinessFrame site={site} userId={user.id}>
+      <main className="st-page st-acct">
         <h1>{t.newSite.detailsTitle}</h1>
         <p className="st-lead st-dom-lead">{t.newSite.detailsLead}</p>
         <section className="st-card st-flow-card">
           <OwnDetailsEditor siteId={site.id} t={t.newSite} locale={locale} initial={{ ...row, hours }} />
         </section>
-        <p className="st-back">
-          <Link href={`/studio/sites/${id}`}>
-            <Icon name="arrowLeft" size={16} />
-            {t.newSite.back}
-          </Link>
-        </p>
       </main>
+      </BusinessFrame>
     </>
   );
 }

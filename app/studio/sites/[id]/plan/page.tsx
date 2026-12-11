@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { PlanCheckout } from "@/components/studio/PlanCheckout";
 import { RazorpayCheckout } from "@/components/studio/RazorpayCheckout";
 import { StudioHeader } from "@/components/studio/StudioHeader";
+import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { Icon } from "@/components/ui/Icon";
 import { CONTACT_EMAIL } from "@/app/site";
 import { requireUser } from "@/lib/auth";
@@ -83,7 +84,8 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   return (
     <>
       <StudioHeader user={user} />
-      <main className="st-wrap st-page st-acct st-plan">
+      <BusinessFrame site={site} userId={user.id}>
+      <main className="st-page st-acct st-plan">
         <h1>{t.title}</h1>
         <p className="st-lead st-dom-lead">{t.lead}</p>
 
@@ -187,14 +189,8 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
             </p>
           </section>
         ) : null}
-
-        <p className="st-back">
-          <Link href={`/studio/sites/${id}`}>
-            <Icon name="arrowLeft" size={16} />
-            {t.back}
-          </Link>
-        </p>
       </main>
+      </BusinessFrame>
     </>
   );
 }

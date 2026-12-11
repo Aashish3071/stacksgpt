@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DomainManager } from "@/components/studio/DomainManager";
 import { StudioHeader } from "@/components/studio/StudioHeader";
-import { Icon } from "@/components/ui/Icon";
+import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { requireUser } from "@/lib/auth";
 import { checkoutPath } from "@/lib/billing/intent";
 import { domainsEnabled } from "@/lib/domains/vercel";
@@ -33,7 +33,8 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
   return (
     <>
       <StudioHeader user={user} />
-      <main className="st-wrap st-page st-acct">
+      <BusinessFrame site={site} userId={user.id}>
+      <main className="st-page st-acct">
         <h1>{t.title}</h1>
         <p className="st-lead st-dom-lead">
           {t.leadBefore} {site.slug ? siteAddressLabel(site.slug) : t.leadFallback}.
@@ -56,13 +57,8 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
         ) : (
           <p className="st-card st-dom-card">{t.unavailable}</p>
         )}
-        <p className="st-back">
-          <Link href={`/studio/sites/${id}`}>
-            <Icon name="arrowLeft" size={16} />
-            {t.back}
-          </Link>
-        </p>
       </main>
+      </BusinessFrame>
     </>
   );
 }
