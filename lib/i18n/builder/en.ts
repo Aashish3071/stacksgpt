@@ -535,6 +535,8 @@ export const builderEn = {
     reply: "Reply",
     call: "Call",
     isNew: "New",
+    weeklyToggle: "Email me a weekly summary",
+    weeklyHint: "Visits, calls and new customers, every Monday",
     st_new: "New",
     st_contacted: "Contacted",
     st_quoted: "Quoted",

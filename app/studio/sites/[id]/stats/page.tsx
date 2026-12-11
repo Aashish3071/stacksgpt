@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { StudioHeader } from "@/components/studio/StudioHeader";
+import { WeeklyEmailToggle } from "@/components/studio/WeeklyEmailToggle";
 import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { requireUser } from "@/lib/auth";
 import { checkoutPath } from "@/lib/billing/intent";
@@ -50,6 +51,7 @@ export default async function StatsPage({ params }: { params: Promise<{ id: stri
           <p className="st-card st-dom-card">{t.notLive}</p>
         ) : (
           <>
+            <WeeklyEmailToggle siteId={site.id} on={site.content.alerts?.weeklyEmail !== false} />
             <ul className="st-stats-tiles">
               {KEYS.map((k) => (
                 <li key={k} className="st-card">
