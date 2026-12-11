@@ -507,6 +507,8 @@ export const builderPl: Builder = {
     reply: "Odpowiedz",
     call: "Zadzwoń",
     isNew: "Nowe",
+    weeklyToggle: "Tygodniowe podsumowanie e-mailem",
+    weeklyHint: "Odwiedziny, telefony i nowi klienci, w każdy poniedziałek",
   },
   brief: {
     eyebrow: "Zanim zbudujemy",

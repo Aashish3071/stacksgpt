@@ -504,6 +504,8 @@ export const builderIt: Builder = {
     reply: "Rispondi",
     call: "Chiama",
     isNew: "Nuova",
+    weeklyToggle: "Ricevere un riepilogo settimanale via e-mail",
+    weeklyHint: "Visite, chiamate e nuovi clienti, ogni lunedì",
   },
   brief: {
     eyebrow: "Prima di costruire",

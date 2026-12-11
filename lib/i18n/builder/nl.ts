@@ -501,6 +501,8 @@ export const builderNl: Builder = {
     reply: "Beantwoorden",
     call: "Bellen",
     isNew: "Nieuw",
+    weeklyToggle: "Wekelijks overzicht per e-mail",
+    weeklyHint: "Bezoeken, oproepen en nieuwe klanten, elke maandag",
   },
   brief: {
     eyebrow: "Voordat we bouwen",
