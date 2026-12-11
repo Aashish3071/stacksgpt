@@ -12,7 +12,7 @@ import {
   WebsiteMock,
 } from "@/components/marketing/Illustrations";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
-import { landingPath, type UiLocale } from "@/lib/i18n/locales";
+import { landingPath, localeDir, type UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES, type Messages } from "@/lib/i18n/messages";
 import { SITE_NAME, siteUrl } from "@/app/site";
 import { PRICES } from "@/lib/plans";
@@ -138,7 +138,7 @@ export function Landing({ locale }: { locale: UiLocale }) {
   const t = m.landing;
   const jsonLd = landingJsonLd(locale);
   return (
-    <div className="builder-landing" lang={locale}>
+    <div className="builder-landing" lang={locale} dir={localeDir(locale)}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
       <MarketingHeader locale={locale} />

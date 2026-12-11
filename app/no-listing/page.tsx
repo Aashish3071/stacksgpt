@@ -15,6 +15,7 @@ const TITLE: Record<UiLocale, string> = {
   nl: "Nog geen Google-vermelding?",
   pt: "Ainda não tem ficha no Google?",
   pl: "Nie masz jeszcze wizytówki Google?",
+  ar: "ليس لنشاطك صفحة على Google بعد؟",
 };
 
 const DESCRIPTION: Record<UiLocale, string> = {
@@ -26,6 +27,7 @@ const DESCRIPTION: Record<UiLocale, string> = {
   nl: "Zo zet u uw bedrijf op Google Maps met een gratis Bedrijfsprofiel, ook als u vanuit huis werkt of bij klanten langsgaat, en wanneer u terugkomt.",
   pt: "Como colocar a sua empresa no Google Maps com um Perfil da Empresa gratuito, mesmo que trabalhe em casa ou vá ter com os clientes, e quando voltar.",
   pl: "Jak dodać firmę do Map Google z bezpłatnym Profilem Firmy, także jeśli pracujesz z domu lub dojeżdżasz do klientów, i kiedy tu wrócić.",
+  ar: "طريقة إضافة نشاطك التجاري إلى خرائط Google عبر ملف نشاط تجاري مجاني، حتى لو كان عملك من المنزل أو في أماكن العملاء، وموعد العودة إلى هنا.",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -465,6 +467,63 @@ const BODY: Record<UiLocale, ReactNode> = {
       <p>
         <Link href="/studio/new">Zbuduj moją stronę</Link>
       </p>
+    </>
+  ),
+  ar: (
+    <>
+    <p>
+      يبني StacksGPT موقعك الإلكتروني من صفحة نشاطك التجاري على خرائط Google. إذا لم يكن نشاطك على خرائط Google بعد، يمكنك
+      إضافته من خلال ملف نشاط تجاري مجاني على Google. ويساعد هذا الملف الناس أيضًا في العثور عليك في بحث Google وخرائط Google.
+    </p>
+
+    <h2>1. تأكّد أولًا أن نشاطك غير مُدرج بالفعل</h2>
+    <p>
+      ابحث عن اسم نشاطك ومدينتك في <a href="https://www.google.com/maps">خرائط Google</a>. أحيانًا يضيف العملاء أو Google النشاط
+      قبل أن يضيفه صاحبه. إذا وجدته، افتح صفحته واختر الخيار الذي يتيح لك المطالبة بملكيته لتتمكن من إدارته.
+    </p>
+
+    <h2>2. أنشئ ملف نشاطك التجاري</h2>
+    <ol>
+      <li>
+        انتقل إلى <a href="https://www.google.com/business/">google.com/business</a> وسجّل الدخول بحساب Google ستواصل استخدامه
+        للنشاط.
+      </li>
+      <li>أدخل اسم نشاطك واختر الفئة الأنسب له، مثل «طبيب أسنان» أو «مصمم ديكور داخلي».</li>
+      <li>أضف العنوان الذي يزورك فيه العملاء، أو المناطق التي تخدمها إن كنت تذهب إليهم.</li>
+      <li>أضف رقم هاتفك وساعات العمل، لتظهر على موقعك الإلكتروني أيضًا.</li>
+    </ol>
+    <p>
+      تجد التفاصيل في دليل Google نفسه: <a href="https://support.google.com/business/answer/2911778?hl=ar">إضافة ملف نشاطك التجاري أو المطالبة بملكيته</a>.
+    </p>
+
+    <h2>3. أكمل التحقق من الملكية</h2>
+    <p>
+      تطلب منك Google إثبات أن النشاط ملكك، مثلًا عبر الهاتف أو البريد الإلكتروني أو فيديو قصير. وإلى أن يتم التحقق، قد لا تظهر
+      صفحتك على خرائط Google. وقد يستغرق التحقق بضعة أيام. اطّلع على{" "}
+      <a href="https://support.google.com/business/answer/7107242?hl=ar">طريقة عمل التحقق</a>.
+    </p>
+
+    <h2>4. اجعل صفحتك جديرة بالزيارة</h2>
+    <ul>
+      <li>أضف بعض الصور الواضحة للمكان من الخارج والداخل ولأعمالك.</li>
+      <li>اكتب وصفًا قصيرًا لما تقدّمه.</li>
+      <li>اطلب من عملائك الراضين كتابة مراجعة.</li>
+    </ul>
+    <p>كل ما تضيفه على Google يظهر تلقائيًا على موقعك في StacksGPT، ويبقى محدَّثًا عندما تغيّره هناك.</p>
+
+    <h2>عملك من المنزل أو في أماكن العملاء؟</h2>
+    <p>
+      يظل بإمكانك إنشاء ملف. اختر أنك تخدم العملاء في أماكنهم، وحدّد المناطق التي تغطيها، وأخفِ عنوان منزلك.
+    </p>
+
+    <h2>بعد أن تظهر صفحة نشاطك</h2>
+    <p>
+      ابحث عن نشاطك على خرائط Google، واختر <b>مشاركة</b>، ثم انسخ الرابط والصقه في StacksGPT. يمكنك أيضًا كتابة اسم نشاطك
+      ومدينتك.
+    </p>
+    <p>
+      <Link href="/studio/new">إنشاء موقعي الإلكتروني</Link>
+    </p>
     </>
   ),
 };

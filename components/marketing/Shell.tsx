@@ -3,7 +3,7 @@ import "@/app/landing.css";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { landingPath, LOCALE_NAMES, LOCALE_PARAM, UI_LOCALES, type UiLocale } from "@/lib/i18n/locales";
+import { landingPath, localeDir, LOCALE_NAMES, LOCALE_PARAM, UI_LOCALES, type UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES } from "@/lib/i18n/messages";
 import { PRICING } from "@/lib/i18n/pricing";
 import { blogPath } from "@/lib/blog/articles";
@@ -21,7 +21,7 @@ export function MarketingHeader({
 }) {
   const t = MESSAGES[locale].common;
   return (
-    <header className="nav wrap" lang={locale}>
+    <header className="nav wrap" lang={locale} dir={localeDir(locale)}>
       <Link href={landingPath(locale)} className="brand" aria-label={t.home}>
         <Image src="/images/stacksgpt-angular-white.png" width={600} height={166} className="brand-lockup" alt="" priority />
       </Link>
@@ -128,7 +128,7 @@ export function MarketingFooter({
 }) {
   const t = MESSAGES[locale].common;
   return (
-    <footer className="foot wrap" lang={locale}>
+    <footer className="foot wrap" lang={locale} dir={localeDir(locale)}>
       <span className="brand small">
         <Image src="/images/stacksgpt-angular.png" width={600} height={166} className="brand-lockup-footer" alt="StacksGPT" />
       </span>
@@ -172,7 +172,7 @@ export function DocPage({
   return (
     <div className="builder-landing">
       <MarketingHeader locale={locale} />
-      <main className="wrap doc" lang={locale}>
+      <main className="wrap doc" lang={locale} dir={localeDir(locale)}>
         <h1>{title}</h1>
         {updated && <p className="doc-updated">Last updated {updated}</p>}
         {children}

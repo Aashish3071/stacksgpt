@@ -9,7 +9,7 @@
   --blue-dark: #41308b;
   --blue-soft: #eeebfa;
   --navy: #272337;
-  --display: "Inter Variable", Arial, sans-serif;
+  --display: "Inter Variable", "Noto Sans Arabic Variable", Arial, sans-serif;
   --font: var(--display);
   --shadow: 0 1px 2px #2723370a, 0 12px 28px -18px #38304b40;
   background: var(--bg);
@@ -63,7 +63,7 @@
 .builder-landing .doc p,
 .builder-landing .doc li { font-size: 16px; line-height: 1.65; color: #3d3a4a }
 .builder-landing .doc ul,
-.builder-landing .doc ol { padding-left: 22px; margin: 8px 0 16px }
+.builder-landing .doc ol { padding-inline-start: 22px; margin: 8px 0 16px }
 .builder-landing .doc li { margin: 4px 0 }
 .builder-landing .doc a { color: var(--blue) }
 .builder-landing .doc-updated { color: #6b6878; font-size: 14px; margin: 0 0 28px }
@@ -95,7 +95,7 @@
 .builder-landing .lang-menu summary:hover,
 .builder-landing .lang-menu[open] summary { background: var(--blue-soft) }
 .builder-landing .lang-menu ul {
-  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 160px; margin: 0; padding: 6px;
+  position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 20; min-width: 160px; margin: 0; padding: 6px;
   list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
 }
 .builder-landing .lang-menu a { display: block; padding: 8px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 15px }
@@ -159,7 +159,7 @@
 .builder-landing .resources-chevron { font-size: 16px; transition: transform .16s ease; }
 .builder-landing .resources-menu[open] .resources-chevron { transform: rotate(180deg); }
 .builder-landing .resources-menu > summary:hover, .builder-landing .resources-menu[open] > summary { background: rgba(255,255,255,.14); }
-.builder-landing .resources-dropdown { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; min-width: 190px; margin: 0; padding: 6px; list-style: none; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: #30216f; box-shadow: 0 14px 35px #130b3640; }
+.builder-landing .resources-dropdown { position: absolute; z-index: 30; top: calc(100% + 8px); inset-inline-start: 0; min-width: 190px; margin: 0; padding: 6px; list-style: none; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: #30216f; box-shadow: 0 14px 35px #130b3640; }
 .builder-landing .resources-menu:hover .resources-dropdown, .builder-landing .resources-menu:focus-within .resources-dropdown { display: block; }
 .builder-landing .resources-dropdown a { display: block; padding: 10px 12px; border-radius: 7px; color: #fff; font-size: 14px; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .builder-landing .resources-dropdown a:hover, .builder-landing .resources-dropdown a:focus-visible { background: rgba(255,255,255,.14); outline: none; }
@@ -195,20 +195,20 @@
   .builder-landing .mobile-header-actions > .lang-menu { position: relative; }
   .builder-landing .mobile-header-actions > .lang-menu summary { display: flex; width: 44px; height: 44px; justify-content: center; align-items: center; padding: 0; border: 1px solid rgba(255,255,255,.25); border-radius: 10px; color: #fff; }
   .builder-landing .mobile-header-actions > .lang-menu summary span { display: none; }
-  .builder-landing .mobile-header-actions > .lang-menu ul { right: 0; }
+  .builder-landing .mobile-header-actions > .lang-menu ul { inset-inline-end: 0; }
   .builder-landing .mobile-menu { position: relative; display: block; flex: 0 0 auto; }
   .builder-landing .mobile-menu > summary { display: flex; width: 44px; height: 44px; flex-direction: column; justify-content: center; align-items: center; gap: 5px; border: 1px solid rgba(255,255,255,.25); border-radius: 10px; background: rgba(255,255,255,.08); color: #fff; list-style: none; cursor: pointer; }
   .builder-landing .mobile-menu > summary::-webkit-details-marker { display: none; }
   .builder-landing .mobile-menu > summary span { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
   .builder-landing .mobile-menu > summary:focus-visible, .builder-landing .mobile-header-actions > .lang-menu summary:focus-visible { outline: 3px solid #b9f6cf; outline-offset: 3px; }
-  .builder-landing .mobile-menu-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; display: flex; width: min(310px, calc(100vw - 36px)); flex-direction: column; padding: 8px 14px; border: 1px solid #ffffff2e; border-radius: 14px; background: #30216f; box-shadow: 0 18px 42px #10092970; }
+  .builder-landing .mobile-menu-panel { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 50; display: flex; width: min(310px, calc(100vw - 36px)); flex-direction: column; padding: 8px 14px; border: 1px solid #ffffff2e; border-radius: 14px; background: #30216f; box-shadow: 0 18px 42px #10092970; }
   .builder-landing .mobile-menu-group { display: grid; gap: 3px; padding: 10px 0; }
   .builder-landing .mobile-menu-group + .mobile-menu-group { border-top: 1px solid #ffffff35; }
   .builder-landing .mobile-menu-group h2 { margin: 0 10px 3px; color: #b9f6cf; font-size: 11px; font-weight: 800; letter-spacing: .1em; line-height: 1.4; text-transform: uppercase; }
   .builder-landing .mobile-menu-group > a { display: flex; min-height: 44px; align-items: center; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; color: #fff; font-size: 15px; font-weight: 650; text-decoration: none; }
   .builder-landing .mobile-menu-panel > a:hover, .builder-landing .mobile-menu-panel > a:focus-visible { background: rgba(255,255,255,.12); outline: none; }
   .builder-landing .mobile-menu-group > a:hover, .builder-landing .mobile-menu-group > a:focus-visible { background: rgba(255,255,255,.12); outline: none; }
-  .builder-landing .mobile-menu-group > a.mobile-menu-signin { min-height: 44px; padding-left: 10px; color: #fff; font-weight: 650; }
+  .builder-landing .mobile-menu-group > a.mobile-menu-signin { min-height: 44px; padding-inline-start: 10px; color: #fff; font-weight: 650; }
   .builder-landing .mobile-menu-group > a.mobile-menu-signin:hover, .builder-landing .mobile-menu-group > a.mobile-menu-signin:focus-visible { background: rgba(255,255,255,.12); text-decoration: underline; text-underline-offset: 4px; }
   .builder-landing .mobile-menu-group > a.mobile-menu-cta { justify-content: center; margin-top: 3px; background: #fff; color: #30216f; font-weight: 800; }
   .builder-landing .mobile-menu-group > a[aria-current="page"] { box-shadow: inset 3px 0 #b9f6cf; }

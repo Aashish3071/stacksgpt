@@ -12,6 +12,7 @@ const OG_LOCALE: Record<UiLocale, string> = {
   nl: "nl_NL",
   pt: "pt_PT",
   pl: "pl_PL",
+  ar: "ar_AR",
 };
 
 /** Every language of the landing page, so search engines show each visitor theirs. */

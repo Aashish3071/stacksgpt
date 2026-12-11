@@ -9,7 +9,13 @@ describe("signInEmail", () => {
     expect(de.subject).toBe("Ihr Anmeldelink für StacksGPT");
     expect(de.text).toContain(url);
     expect(de.html).toContain(url.replace(/&/g, "&amp;"));
-    expect(de.html).toContain('lang="de"');
+    expect(de.html).toContain('lang="de" dir="ltr"');
+  });
+
+  it("runs right to left in Arabic", () => {
+    const ar = signInEmail("https://app.stacksgpt.com/x", "ar");
+    expect(ar.html).toContain('lang="ar" dir="rtl"');
+    expect(ar.html).toContain("text-align:right");
   });
 
   it("escapes the link in HTML", () => {

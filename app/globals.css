@@ -13,8 +13,9 @@
   --navy: #0f1b2d;
   --radius: 18px;
   --shadow: 0 1px 2px rgba(15, 27, 45, 0.05), 0 12px 32px -10px rgba(15, 27, 45, 0.16);
-  --font: "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --display: "Schibsted Grotesk Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Noto Sans Arabic only has to cover Arabic letters; Latin text keeps the brand fonts. */
+  --font: "Atkinson Hyperlegible Next Variable", "Noto Sans Arabic Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Schibsted Grotesk Variable", "Noto Sans Arabic Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 *,
@@ -224,7 +225,7 @@ h2 {
   border-radius: 16px;
   padding: 8px 8px 8px 16px;
   box-shadow: var(--shadow);
-  text-align: left;
+  text-align: start;
 }
 
 .paste-icon {
@@ -306,7 +307,7 @@ h2 {
   position: relative;
   z-index: 1;
   margin-top: 18px;
-  text-align: right;
+  text-align: end;
   font-size: 14px;
   color: var(--muted);
 }
@@ -688,7 +689,7 @@ h2 {
 }
 
 .site-info > div + div {
-  border-left: 1px solid #eef1f6;
+  border-inline-start: 1px solid #eef1f6;
 }
 
 .lbl {
@@ -1476,4 +1477,24 @@ h2 {
   .paste-form .paste-btn {
     width: 100%;
   }
+}
+
+/*
+ * Right-to-left pages (Arabic). Most layout follows the direction by itself:
+ * flex and grid rows run right to left and spacing uses logical properties.
+ * These are the few things that need a hand.
+ */
+
+/* Arabic letters are joined; letter spacing pulls them apart. */
+:lang(ar) {
+  letter-spacing: normal !important;
+}
+
+/* The listing-to-website picture keeps its left-to-right flow (the arrow and
+ * the moving chips are drawn that way); the cards in it read right to left. */
+[dir="rtl"] .stage {
+  direction: ltr;
+}
+[dir="rtl"] .stage > :not(.lane) {
+  direction: rtl;
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { env } from "@/lib/env";
 import { reserveServiceCall } from "@/lib/usage";
-import type { UiLocale } from "@/lib/i18n/locales";
+import { localeDir, type UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES } from "@/lib/i18n/messages";
 import { BUILDER } from "@/lib/i18n/builder";
 
@@ -28,9 +28,9 @@ export function verifyEmail(url: string, locale: UiLocale) {
 
 function buildEmail(kind: EmailKind, url: string, locale: UiLocale) {
   const t = MESSAGES[locale][kind];
-  const html = `<!doctype html><html lang="${locale}"><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
+  const html = `<!doctype html><html lang="${locale}" dir="${localeDir(locale)}"><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
-<table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border:1px solid #dedbe7;border-radius:12px" cellspacing="0" cellpadding="0"><tr><td style="padding:32px 28px">
+<table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border:1px solid #dedbe7;border-radius:12px" cellspacing="0" cellpadding="0"><tr><td style="padding:32px 28px;text-align:${localeDir(locale) === "rtl" ? "right" : "left"}">
 <p style="margin:0 0 20px;font-weight:700;font-size:16px">StacksGPT</p>
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">${escape(t.heading)}</h1>
 <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:#474257">${escape(t.intro)}</p>
@@ -77,9 +77,9 @@ async function send(to: string, url: string, { subject, html, text }: { subject:
 export function ownershipCodeEmail(code: string, businessName: string, locale: UiLocale) {
   const t = BUILDER[locale].verify.email;
   const fill = (text: string) => text.replace(/\{name\}/g, businessName).replace(/\{code\}/g, code);
-  const html = `<!doctype html><html lang="${locale}"><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
+  const html = `<!doctype html><html lang="${locale}" dir="${localeDir(locale)}"><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
-<table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border:1px solid #dedbe7;border-radius:12px" cellspacing="0" cellpadding="0"><tr><td style="padding:32px 28px">
+<table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border:1px solid #dedbe7;border-radius:12px" cellspacing="0" cellpadding="0"><tr><td style="padding:32px 28px;text-align:${localeDir(locale) === "rtl" ? "right" : "left"}">
 <p style="margin:0 0 20px;font-weight:700;font-size:16px">StacksGPT</p>
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">${escape(fill(t.heading))}</h1>
 <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#474257">${escape(fill(t.intro))}</p>
