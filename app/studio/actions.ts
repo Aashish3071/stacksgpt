@@ -40,6 +40,8 @@ import { BRIEF_FIELDS } from "@/lib/sites/brief";
 import { readWebsite } from "@/lib/sites/website";
 import { changedParts } from "@/lib/sites/rules";
 import { documentText, isImage, isOwnUpload, readAttachments } from "@/lib/uploads";
+import { deleteFiles, deleteLater } from "@/lib/blob-cleanup";
+import { isChatDocument } from "@/lib/blob-files";
 import { buildHome, buildOnePage, DAILY_CHAT_LIMIT, prepareImages, type ChatActionResult } from "@/lib/sites/build-steps";
 import {
   addMessages,
@@ -538,7 +540,20 @@ export async function recoverAction(siteId: string, knownIds: string[]): Promise
 }
 
 export async function chatAction(siteId: string, message: string, target?: string, files?: unknown, page?: string): Promise<ChatActionResult> {
-  return safely("chatAction", () => chatInner(siteId, message, target, files, page));
+  const result = await safely("chatAction", () => chatInner(siteId, message, target, files, page));
+  // Documents are read once. After a message that worked they are deleted, so a
+  // PDF or price list never stays at a public address. On a failed message they
+  // are kept, because the chat offers to send them again. Photos are kept: they
+  // may be on the website.
+  if (result.ok) deleteChatDocuments(files, String(siteId));
+  return result;
+}
+
+function deleteChatDocuments(files: unknown, siteId: string): void {
+  const urls = readAttachments(files, siteId)
+    .filter((a) => !isImage(a) && isChatDocument(decodeURIComponent(new URL(a.url).pathname.slice(1)), a.contentType))
+    .map((a) => a.url);
+  if (urls.length) deleteLater(() => deleteFiles(urls), "chat documents");
 }
 
 async function chatInner(siteId: string, message: string, target?: string, files?: unknown, page?: string): Promise<ChatActionResult> {
