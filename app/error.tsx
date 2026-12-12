@@ -6,6 +6,10 @@ import { sendToSentry } from "@/lib/monitoring/sentry";
 /** Shown when a page fails to render. The error is reported if Sentry is set up. */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
+    // Loaded on demand so customer sites never download PostHog; it only sends where it was started.
+    void import("posthog-js").then(({ default: posthog }) => {
+      if (posthog.__loaded) posthog.captureException(error);
+    });
     void sendToSentry(process.env.NEXT_PUBLIC_SENTRY_DSN, error, {
       platform: "javascript",
       url: location.origin + location.pathname,

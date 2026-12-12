@@ -1,6 +1,7 @@
 import "server-only";
 import { aiFake, env } from "@/lib/env";
 import { reserveServiceCall } from "@/lib/usage";
+import { captureGeneration, type GenerationCapture } from "@/lib/posthog-server";
 import { fakeCompletion } from "./fake";
 
 /**
@@ -14,12 +15,50 @@ export type ChatMessage = { role: "system" | "user" | "assistant"; content: stri
 type ContentPart = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
 type WireMessage = { role: ChatMessage["role"]; content: string | ContentPart[] };
 
-type ChatResponse = { choices?: { message?: { content?: string | null }; finish_reason?: string }[] };
+type ChatResponse = { choices?: { message?: { content?: string | null }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
 
 const TIMEOUT_MS = 60_000;
 
-async function post(messages: WireMessage[], maxTokens: number, jsonMode: boolean, temperature: number, timeoutMs = TIMEOUT_MS, model = env.freemodelModel): Promise<Response> {
+/** Reports one model call to PostHog AI Observability (the text of the messages; photos are left out). */
+function record(traceId: string, spanName: string, wire: WireMessage[], rest: Pick<GenerationCapture, "model" | "latencySeconds"> & Partial<GenerationCapture>): Promise<void> {
+  const input = wire.map((m) => ({
+    role: m.role,
+    content: typeof m.content === "string" ? m.content : m.content.map((p) => (p.type === "text" ? p.text : "[image]")).join("\n"),
+  }));
+  return captureGeneration({ traceId, spanName, provider: "freemodel", baseUrl: env.freemodelBaseUrl, input, ...rest });
+}
+
+async function post(messages: WireMessage[], maxTokens: number, jsonMode: boolean, temperature: number, timeoutMs = TIMEOUT_MS, model = env.freemodelModel, traceId?: string): Promise<Response> {
   if (!(await reserveServiceCall("ai"))) return new Response(null, { status: 429 });
+  const started = Date.now();
+  const seconds = () => (Date.now() - started) / 1000;
+  let res: Response;
+  try {
+    res = await request(messages, maxTokens, jsonMode, temperature, timeoutMs, model);
+  } catch (error) {
+    if (traceId) await record(traceId, "complete_json", messages, { model, latencySeconds: seconds(), temperature, maxTokens, error: error instanceof Error ? error.message : "request failed" });
+    throw error;
+  }
+  if (traceId) {
+    let data: ChatResponse | null = null;
+    if (res.ok) data = (await res.clone().json().catch(() => null)) as ChatResponse | null;
+    await record(traceId, "complete_json", messages, {
+      model,
+      latencySeconds: seconds(),
+      httpStatus: res.status,
+      temperature,
+      maxTokens,
+      error: res.ok ? undefined : `FreeModel answered ${res.status}`,
+      output: data?.choices?.[0]?.message?.content,
+      stopReason: data?.choices?.[0]?.finish_reason,
+      inputTokens: data?.usage?.prompt_tokens,
+      outputTokens: data?.usage?.completion_tokens,
+    });
+  }
+  return res;
+}
+
+function request(messages: WireMessage[], maxTokens: number, jsonMode: boolean, temperature: number, timeoutMs: number, model: string): Promise<Response> {
   return fetch(`${env.freemodelBaseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -65,19 +104,21 @@ export async function completeJson(
 ): Promise<string | null> {
   if (aiFake) return fakeCompletion(messages);
   if (!env.freemodelApiKey) return null;
+  // One trace for this operation: the first try and its retries share it.
+  const traceId = crypto.randomUUID();
   try {
     let res: Response | null = null;
     if (images.length > 0) {
       // Not every model can see pictures; without vision, ask again with text only.
-      res = await post(withImages(messages, images), maxTokens, true, temperature);
+      res = await post(withImages(messages, images), maxTokens, true, temperature, TIMEOUT_MS, undefined, traceId);
       if (!res.ok) {
         console.error(`FreeModel rejected the photos (${res.status}); retrying without them`);
         res = null;
       }
     }
-    res ??= await post(messages, maxTokens, true, temperature, TIMEOUT_MS, model);
+    res ??= await post(messages, maxTokens, true, temperature, TIMEOUT_MS, model, traceId);
     // Some models reject JSON mode; the prompts already ask for JSON.
-    if (res.status === 400) res = await post(messages, maxTokens, false, temperature, TIMEOUT_MS, model);
+    if (res.status === 400) res = await post(messages, maxTokens, false, temperature, TIMEOUT_MS, model, traceId);
     if (!res.ok) {
       console.error(`FreeModel request failed (${res.status})`);
       return null;
@@ -111,7 +152,10 @@ export async function completeText(
   if (!env.freemodelApiKey) return { ok: false, reason: "no API key" };
   // Paid plans' pages use the premium key and model, when both are set.
   let premium = Boolean(options.premium && env.freemodelPremiumApiKey && env.freemodelPremiumModel && !options.model);
-  const attempt = async (wire: WireMessage[], maxTokens: number): Promise<TextResult & { status?: number; empty?: boolean }> => {
+  // One trace for this operation: the first try and its retries share it.
+  const traceId = crypto.randomUUID();
+  let requestSent = false;
+  const attemptOnce = async (wire: WireMessage[], maxTokens: number): Promise<TextResult & { status?: number; empty?: boolean }> => {
     const key = premium ? env.freemodelPremiumApiKey : env.freemodelApiKey;
     const model = premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel;
     if (!(await reserveServiceCall("ai"))) return { ok: false, reason: "the AI is temporarily unavailable" };
@@ -123,6 +167,7 @@ export async function completeText(
     let finish: string | undefined;
     let streamError = "";
     try {
+      requestSent = true;
       const res = await fetch(`${env.freemodelBaseUrl}/chat/completions`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
@@ -186,6 +231,25 @@ export async function completeText(
     } finally {
       clearTimeout(timer);
     }
+  };
+  /** Runs one try and reports it to PostHog AI Observability when a request went out. */
+  const attempt = async (wire: WireMessage[], maxTokens: number): Promise<TextResult & { status?: number; empty?: boolean }> => {
+    requestSent = false;
+    const started = Date.now();
+    const result = await attemptOnce(wire, maxTokens);
+    if (requestSent) {
+      await record(traceId, "complete_text", wire, {
+        model: (premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel) ?? "unknown",
+        latencySeconds: (Date.now() - started) / 1000,
+        httpStatus: result.status,
+        stream: true,
+        temperature: options.temperature,
+        maxTokens,
+        output: result.ok ? result.text : undefined,
+        error: result.ok ? undefined : result.reason,
+      });
+    }
+    return result;
   };
 
   const images = options.images ?? [];
