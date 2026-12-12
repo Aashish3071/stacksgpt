@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "@/components/marketing/Shell";
-import { CONTACT_EMAIL, LEGAL_NAME, siteUrl } from "../site";
+import { LegalContact } from "@/components/marketing/LegalContact";
+import { LEGAL_NAME, siteUrl } from "../site";
 
 export const metadata: Metadata = {
   title: "Terms of Service | StacksGPT",
   description:
-    "The rules for using StacksGPT to build and publish a website for your business: your responsibilities, Google Maps content and what we may remove.",
+    "The rules for using StacksGPT to build and publish a business website: your responsibilities, payments and renewals, Google Maps content and removals.",
   alternates: { canonical: siteUrl("/terms") },
 };
 
 export default function Terms() {
   return (
-    <DocPage title="Terms of Service" updated="9 December 2026">
+    <DocPage title="Terms of Service" updated="12 December 2026">
       <p>
         These terms apply when you use StacksGPT to build or publish a website. StacksGPT is run by {LEGAL_NAME} (“we”, “us”), and
         these terms are an agreement between you and us. By signing in or continuing to use StacksGPT, you agree to them. If you use
@@ -26,7 +27,7 @@ export default function Terms() {
           You are responsible for what your website says. Check it before you publish, including text written by the AI editor, which
           can make mistakes.
         </li>
-        <li>Keep your Google sign-in secure. You are responsible for what happens in your account.</li>
+        <li>Keep your sign-in secure, whether you use a Google account or links sent to your email. You are responsible for what happens in your account.</li>
       </ul>
 
       <h2>What is not allowed</h2>
@@ -68,15 +69,44 @@ export default function Terms() {
 
       <h2>Paid plans and payment</h2>
       <p>
-        Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders.
-        Paddle provides all customer service inquiries and handles returns. When you buy a paid plan, you buy it from Paddle, and{" "}
+        The Free plan costs nothing. The Starter and Pro plans are paid monthly or yearly in advance, at the price shown on our{" "}
+        <Link href="/pricing">pricing page</Link> when you pay. How you pay, and whether your plan renews by itself, depends on where
+        you are.
+      </p>
+
+      <h3>Paying in Indian rupees (Razorpay)</h3>
+      <p>
+        If you pay in Indian rupees, you buy the plan from us, and Razorpay processes the payment (UPI, cards or net banking).
+      </p>
+      <ul>
+        <li>
+          Each payment covers one month or one year of the plan. It does not renew by itself, and we never charge you again
+          automatically.
+        </li>
+        <li>
+          We email you a reminder 7 days before your paid time ends and again the day before. To keep the plan, pay again from your
+          website’s plan page. If you pay before the time ends, the new period is added on to the time you have left.
+        </li>
+        <li>
+          If you do not pay again, your paid features keep working for 3 more days. After that your website moves to the Free plan.
+        </li>
+        <li>
+          If you switch between Starter and Pro, the time you have already paid for is converted at the two plans’ prices, so you
+          neither lose nor gain money’s worth.
+        </li>
+        <li>If we change our prices, the new price applies only to payments you make after the change.</li>
+      </ul>
+
+      <h3>Paying in other currencies (Paddle)</h3>
+      <p>
+        Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all these orders.
+        Paddle provides all customer service inquiries and handles returns. When you buy a paid plan in any currency other than Indian
+        rupees, you buy it from Paddle, and{" "}
         <a href="https://www.paddle.com/legal/checkout-buyer-terms-2022">Paddle’s buyer terms</a> apply to the payment.
       </p>
       <ul>
         <li>
-          Paid plans are subscriptions, billed monthly or yearly in advance at the price shown on our{" "}
-          <Link href="/pricing">pricing page</Link> when you buy. Prices in the EU and UK include VAT; elsewhere Paddle adds any sales
-          tax due at checkout.
+          These plans are subscriptions. Prices in the EU and UK include VAT; elsewhere Paddle adds any sales tax due at checkout.
         </li>
         <li>
           Your plan renews automatically at the end of each period until you cancel. You can cancel at any time and keep the plan until
@@ -86,11 +116,25 @@ export default function Terms() {
           If we change the price of your plan, we will tell you before it applies, and you can cancel before you are charged the new
           price.
         </li>
-        <li>
-          Refunds follow our <Link href="/refund-policy">Refund Policy</Link>, which includes a 30-day money-back guarantee.
-        </li>
         <li>If a payment fails and is not fixed, your website moves to the Free plan.</li>
       </ul>
+
+      <h3>AI credit packs</h3>
+      <p>
+        If you pay in Indian rupees, you can also buy extra AI credits in packs when your plan’s credits for the period run out. Each
+        pack is a one-off payment through Razorpay, at the price shown when you buy it.
+      </p>
+      <ul>
+        <li>Pack credits belong to the website you bought them for, and are used only after that website’s plan credits for the period.</li>
+        <li>They do not expire, but they cannot be moved to another website or exchanged for money.</li>
+        <li>If you delete the website, any pack credits it has left are deleted with it.</li>
+      </ul>
+
+      <h3>Refunds</h3>
+      <p>
+        Refunds for plans and credit packs follow our <Link href="/refund-policy">Refund Policy</Link>, which includes a 30-day
+        money-back guarantee on plans.
+      </p>
 
       <h2>The service</h2>
       <p>
@@ -109,9 +153,7 @@ export default function Terms() {
       <p>If we make important changes to these terms, we will tell signed-in owners before they take effect.</p>
 
       <h2>Contact</h2>
-      <p>
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-      </p>
+      <LegalContact />
     </DocPage>
   );
 }

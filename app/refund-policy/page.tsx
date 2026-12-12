@@ -1,46 +1,54 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "@/components/marketing/Shell";
-import { CONTACT_EMAIL, LEGAL_NAME, siteUrl } from "../site";
+import { LegalContact } from "@/components/marketing/LegalContact";
+import { CONTACT_EMAIL, siteUrl } from "../site";
 
 export const metadata: Metadata = {
   title: "Refund Policy | StacksGPT",
   description:
-    "How refunds work for StacksGPT paid plans: a 30-day money-back guarantee, how to cancel, and how to ask for a refund through Paddle, our reseller.",
+    "How refunds work for StacksGPT paid plans and credit packs: a 30-day money-back guarantee, how to stop a plan, and how to ask for a refund.",
   alternates: { canonical: siteUrl("/refund-policy") },
 };
 
 export default function RefundPolicy() {
   return (
-    <DocPage title="Refund Policy" updated="9 December 2026">
+    <DocPage title="Refund Policy" updated="12 December 2026">
       <p>
-        We want you to be happy with your website. If a paid plan is not right for you, you can cancel at any time and, within the
-        periods below, get your money back. This policy applies to the Starter and Pro plans, paid monthly or yearly. The Free plan
-        costs nothing, so there is nothing to refund.
+        We want you to be happy with your website. If a paid plan is not right for you, you can stop at any time and, within the
+        periods below, get your money back. This policy applies to the Starter and Pro plans, paid monthly or yearly, and to AI credit
+        packs. The Free plan costs nothing, so there is nothing to refund.
       </p>
 
       <h2>Who handles your payment</h2>
-      <p>
-        Our order process is conducted by our online reseller <a href="https://www.paddle.com">Paddle.com</a>. Paddle.com is the
-        Merchant of Record for all our orders. Paddle takes the payment, sends your receipt, handles sales tax and VAT, and issues
-        refunds. Your purchase is also covered by{" "}
-        <a href="https://www.paddle.com/legal/checkout-buyer-terms-2022">Paddle’s buyer terms</a> and{" "}
-        <a href="https://www.paddle.com/legal/refund-policy">Paddle’s refund policy</a>.
-      </p>
+      <ul>
+        <li>
+          <b>In Indian rupees.</b> You buy from us, and <a href="https://razorpay.com">Razorpay</a> processes the payment. We issue
+          refunds through Razorpay.
+        </li>
+        <li>
+          <b>In any other currency.</b> Our order process is conducted by our online reseller{" "}
+          <a href="https://www.paddle.com">Paddle.com</a>. Paddle.com is the Merchant of Record for these orders. Paddle takes the
+          payment, sends your receipt, handles sales tax and VAT, and issues refunds. Your purchase is also covered by{" "}
+          <a href="https://www.paddle.com/legal/checkout-buyer-terms-2022">Paddle’s buyer terms</a> and{" "}
+          <a href="https://www.paddle.com/legal/refund-policy">Paddle’s refund policy</a>.
+        </li>
+      </ul>
 
-      <h2>30-day money-back guarantee</h2>
+      <h2>30-day money-back guarantee on plans</h2>
+      <p>These rules are the same whichever way you paid.</p>
       <ul>
         <li>
           <b>Your first payment.</b> If you ask within 30 days of your first payment for a paid plan, we will refund it in full. You do
           not need to give a reason.
         </li>
         <li>
-          <b>Yearly renewals.</b> If your plan renews for another year and you ask within 30 days of the renewal, we will refund that
-          renewal in full.
+          <b>Later yearly payments.</b> If you pay for another year (a renewal) and ask within 30 days of that payment, we will refund it
+          in full.
         </li>
         <li>
-          <b>Monthly renewals.</b> If your plan renews for another month and you ask within 14 days of the renewal, we will refund that
-          month in full.
+          <b>Later monthly payments.</b> If you pay for another month and ask within 14 days of that payment, we will refund that month
+          in full.
         </li>
         <li>
           <b>Charged by mistake.</b> If you were charged twice, charged after you cancelled, or charged the wrong amount, we will refund
@@ -48,32 +56,54 @@ export default function RefundPolicy() {
         </li>
       </ul>
       <p>
-        Refunds are for the amount you actually paid, including any discount such as the founding offer, and including tax.
+        Refunds are for the amount you actually paid, including any discount such as the founding offer, and including tax. When we
+        refund a plan payment, the time it paid for ends and your website moves to the Free plan.
       </p>
+
+      <h2>AI credit packs</h2>
+      <ul>
+        <li>
+          If you ask within 30 days of buying a credit pack and have not used any of its credits, we will refund it in full.
+        </li>
+        <li>Once you have started using a pack’s credits, we do not refund it, except where it was charged by mistake.</li>
+        <li>
+          Pack credits are deleted with the website they belong to, so if you want a refund, ask before you delete the website.
+        </li>
+      </ul>
 
       <h2>How to ask for a refund</h2>
-      <ol>
-        <li>
-          Go to <a href="https://paddle.net">paddle.net</a> and look up your order with the email address you paid with, or use the link
-          in the receipt email from Paddle. From there you can ask for a refund and manage or cancel your subscription.
-        </li>
-        <li>
-          Or write to us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with the email address you paid with and, if you have
-          it, the order number from your receipt. We reply within two working days and ask Paddle to issue the refund.
-        </li>
-      </ol>
       <p>
-        Paddle returns the money to the card or account you paid with. It usually shows within 5 to 10 working days, depending on your
-        bank.
+        <b>If you paid in Indian rupees:</b> write to us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from the email
+        address of your StacksGPT account, and say which website and payment it is about. The payment ID from your Razorpay receipt
+        helps, if you have it. We reply within two working days.
+      </p>
+      <p>
+        <b>If you paid through Paddle:</b> go to <a href="https://paddle.net">paddle.net</a> and look up your order with the email
+        address you paid with, or use the link in the receipt email from Paddle. From there you can ask for a refund and manage or
+        cancel your subscription. Or write to us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with the email address you
+        paid with and, if you have it, the order number from your receipt. We reply within two working days and ask Paddle to issue
+        the refund.
+      </p>
+      <p>
+        The money goes back to the card, UPI account or bank account you paid with. It usually shows within 5 to 10 working days,
+        depending on your bank.
       </p>
 
-      <h2>Cancelling</h2>
+      <h2>Stopping a plan</h2>
+      <ul>
+        <li>
+          <b>Paid in Indian rupees:</b> there is nothing to cancel, because each payment covers one month or one year and does not
+          renew by itself. If you do not pay again, the plan ends at the end of the time you paid for, plus 3 days’ grace.
+        </li>
+        <li>
+          <b>Paid through Paddle:</b> you can cancel at any time, through <a href="https://paddle.net">paddle.net</a> or by writing to
+          us. When you cancel without asking for a refund, you keep the paid plan until the end of the period you have paid for, and
+          you are not charged again.
+        </li>
+      </ul>
       <p>
-        You can cancel a paid plan at any time, through <a href="https://paddle.net">paddle.net</a> or by writing to us. When you
-        cancel without asking for a refund, you keep the paid plan until the end of the period you have paid for, and you are not
-        charged again. After a refund, or once a cancelled plan ends, your website moves to the Free plan: it stays live at its
-        StacksGPT address with the “Made with StacksGPT” badge, and a connected domain stops pointing to it. Your website and its
-        content are not deleted.
+        Once a plan ends, or after a plan refund, your website moves to the Free plan: it stays live at its StacksGPT address with the
+        “Made with StacksGPT” badge, and a connected domain stops pointing to it. Your website and its content are not deleted.
       </p>
 
       <h2>When we may decline</h2>
@@ -90,9 +120,9 @@ export default function RefundPolicy() {
       </p>
 
       <h2>Contact</h2>
+      <LegalContact />
       <p>
-        {LEGAL_NAME}, <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. See also our <Link href="/terms">Terms of Service</Link>{" "}
-        and <Link href="/privacy">Privacy Policy</Link>.
+        See also our <Link href="/terms">Terms of Service</Link> and <Link href="/privacy">Privacy Policy</Link>.
       </p>
     </DocPage>
   );
