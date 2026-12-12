@@ -60,7 +60,7 @@ export default function Privacy() {
       <p>
         If you send a business an enquiry or book an appointment through its website, we keep your name, the email address or phone
         number you give, your message or booking details and a scrambled (hashed) form of your IP address, which we use only to stop
-        the forms being abused. We keep them for the business that runs the website, which decides how to use them and can delete
+        the forms being abused. We count how many enquiries and bookings each website receives, without your details. We keep them for the business that runs the website, which decides how to use them and can delete
         them. Our hosting provider keeps short-lived technical logs, including IP addresses, to run and protect the service.
       </p>
 
@@ -80,13 +80,16 @@ export default function Privacy() {
           and the <a href="https://www.facebook.com/privacy/policy/">Meta Privacy Policy</a>.
         </li>
         <li>
-          <b>Visit counts.</b> We use PostHog to count visits to our public marketing pages. We send the page address without its
-          query string, and use no cookies or session recordings for this.
+          <b>Product analytics.</b> We use PostHog to understand how people use StacksGPT and to find problems. On these pages
+          PostHog records the pages you visit, what you click or tap, and steps you take, such as searching for your business, signing up, building, editing,
+          publishing or deleting a website, connecting a domain, starting a checkout or paying. When you are signed in, this is
+          linked to your account, including your name and email address. PostHog may set cookies or store an identifier in your
+          browser for this. We also send PostHog error reports from your browser and our servers.
         </li>
       </ul>
       <p>
-        You can block or delete cookies in your browser settings, and manage the ads you see in your Google and Meta account
-        settings.
+        Published websites do not load PostHog, Google Tag Manager or these advertising tags. You can block or delete cookies in your
+        browser settings, and manage the ads you see in your Google and Meta account settings.
       </p>
 
       <h2>Reports</h2>
@@ -112,7 +115,7 @@ export default function Privacy() {
           To email you about your account and websites, such as sign-in links, enquiry alerts, booking confirmations, weekly
           summaries and plan reminders.
         </li>
-        <li>To measure and improve our own advertising, as described above.</li>
+        <li>To understand how owners use StacksGPT, improve it and fix errors, and to measure our own advertising, as described above.</li>
         <li>To keep the service secure, prevent abuse and fix problems.</li>
         <li>To answer you when you contact us.</li>
       </ul>
@@ -147,10 +150,13 @@ export default function Privacy() {
           details. Paddle’s use of data is covered by the <a href="https://www.paddle.com/legal/privacy">Paddle Privacy Notice</a>.
         </li>
         <li>
+          <b>PostHog</b>, for product analytics and error reports on our own pages and servers, as described above.
+        </li>
+        <li>
           <b>Email and text message providers</b>, which send our emails and the codes that confirm you run a business.
         </li>
         <li>
-          <b>Hosting, database, file storage, analytics and error-monitoring providers</b>, which run the service and tell us when
+          <b>Hosting, database, file storage and error-monitoring providers</b>, which run the service and tell us when
           something breaks.
         </li>
       </ul>
