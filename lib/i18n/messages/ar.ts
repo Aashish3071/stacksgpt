@@ -34,7 +34,6 @@ export const ar: Messages = {
     heroTrust: [
       "الإنشاء والنشر مجانًا",
       "دون بطاقة دفع",
-      "دون التزام",
     ],
     yourWebsite: "موقعك",
     stageNote: "موقع توضيحي لعيادة أسنان خيالية.",

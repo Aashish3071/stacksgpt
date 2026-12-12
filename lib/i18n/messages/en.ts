@@ -40,7 +40,6 @@ export const en = {
     heroTrust: [
       "Free to build and publish",
       "No card needed",
-      "No lock-in",
     ],
     yourWebsite: "Your website",
     stageNote: "Example website for a fictional dental clinic.",

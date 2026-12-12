@@ -34,7 +34,6 @@ export const it: Messages = {
     heroTrust: [
       "Creazione e pubblicazione gratuite",
       "Nessuna carta richiesta",
-      "Nessun vincolo",
     ],
     yourWebsite: "Il Suo sito",
     stageNote: "Sito di esempio per uno studio dentistico immaginario.",

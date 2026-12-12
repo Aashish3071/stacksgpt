@@ -34,7 +34,6 @@ export const fr: Messages = {
     heroTrust: [
       "Création et publication gratuites",
       "Sans carte bancaire",
-      "Sans engagement",
     ],
     yourWebsite: "Votre site",
     stageNote: "Exemple de site pour un cabinet dentaire fictif.",

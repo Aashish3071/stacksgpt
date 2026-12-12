@@ -34,7 +34,6 @@ export const pt: Messages = {
     heroTrust: [
       "Criar e publicar é grátis",
       "Sem cartão",
-      "Sem fidelização",
     ],
     yourWebsite: "O seu site",
     stageNote: "Site de exemplo de uma clínica dentária fictícia.",

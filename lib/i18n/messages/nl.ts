@@ -34,7 +34,6 @@ export const nl: Messages = {
     heroTrust: [
       "Gratis maken en publiceren",
       "Geen creditcard nodig",
-      "Geen contract",
     ],
     yourWebsite: "Uw website",
     stageNote: "Voorbeeldwebsite van een verzonnen tandartspraktijk.",
