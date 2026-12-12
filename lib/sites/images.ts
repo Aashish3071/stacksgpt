@@ -9,6 +9,7 @@ import { CATEGORIES } from "./categories";
 import type { CategoryId, SiteContent } from "./content";
 import { isFeatureKind, type PhotoKind } from "./photo-kinds";
 import { completeJson } from "@/lib/ai/freemodel";
+import { captureGeneration } from "@/lib/posthog-server";
 import { MAX_OWNER_PHOTOS } from "./content";
 
 /**
@@ -339,6 +340,8 @@ function imageType(bytes: Buffer): { type: string; ext: string } {
 async function looksRight(url: string, business: string, subject: string): Promise<boolean | null> {
   try {
     if (!(await reserveServiceCall("ai"))) return null;
+    const question = `This picture is for the website of a ${business}. It should show: ${subject}. Answer YES only if all of these are true: it looks like a real photograph (not an illustration, vector, cartoon, diagram, anatomy drawing or 3D render); it clearly shows that subject and fits that business; it shows no readable text, logos or anything disturbing. Otherwise answer NO. Reply with one word.`;
+    const started = Date.now();
     const res = await fetch(`${env.freemodelBaseUrl}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${env.freemodelApiKey}` },
@@ -352,7 +355,7 @@ async function looksRight(url: string, business: string, subject: string): Promi
             content: [
               {
                 type: "text",
-                text: `This picture is for the website of a ${business}. It should show: ${subject}. Answer YES only if all of these are true: it looks like a real photograph (not an illustration, vector, cartoon, diagram, anatomy drawing or 3D render); it clearly shows that subject and fits that business; it shows no readable text, logos or anything disturbing. Otherwise answer NO. Reply with one word.`,
+                text: question,
               },
               { type: "image_url", image_url: { url } },
             ],
@@ -362,8 +365,25 @@ async function looksRight(url: string, business: string, subject: string): Promi
       signal: AbortSignal.timeout(30_000),
       cache: "no-store",
     });
+    const data = res.ok ? ((await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } }) : null;
+    const answer = data?.choices?.[0]?.message?.content ?? "";
+    await captureGeneration({
+      traceId: crypto.randomUUID(),
+      spanName: "check_picture",
+      model: env.freemodelModel,
+      provider: "freemodel",
+      baseUrl: env.freemodelBaseUrl,
+      input: [{ role: "user", content: `${question}\n[image]` }],
+      output: answer,
+      latencySeconds: (Date.now() - started) / 1000,
+      httpStatus: res.status,
+      error: res.ok ? undefined : `FreeModel answered ${res.status}`,
+      temperature: 0,
+      maxTokens: 20,
+      inputTokens: data?.usage?.prompt_tokens,
+      outputTokens: data?.usage?.completion_tokens,
+    });
     if (!res.ok) return null;
-    const answer = ((await res.json()) as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message?.content ?? "";
     if (/\byes\b/i.test(answer)) return true;
     if (/\bno\b/i.test(answer)) return false;
     return null;

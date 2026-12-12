@@ -1,6 +1,7 @@
 import "server-only";
 import { aiFake, env } from "@/lib/env";
 import { reserveServiceCall } from "@/lib/usage";
+import { captureGeneration } from "@/lib/posthog-server";
 import type { Place } from "@/lib/places/types";
 import { KIND_QUESTION, parseKinds, type PhotoKind } from "./photo-kinds";
 
@@ -43,6 +44,8 @@ async function askAboutPhotos(place: Place, business: string, photos: Place["pho
   let kinds: (PhotoKind | null)[] | null = null;
   try {
     if (await reserveServiceCall("ai")) {
+      const question = KIND_QUESTION(business, photos.length);
+      const started = Date.now();
       const res = await fetch(`${env.freemodelBaseUrl}/chat/completions`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${env.freemodelApiKey}` },
@@ -54,7 +57,7 @@ async function askAboutPhotos(place: Place, business: string, photos: Place["pho
             {
               role: "user",
               content: [
-                { type: "text", text: KIND_QUESTION(business, photos.length) },
+                { type: "text", text: question },
                 ...photos.map((p) => ({ type: "image_url", image_url: { url: absolute(p.url) } })),
               ],
             },
@@ -63,8 +66,25 @@ async function askAboutPhotos(place: Place, business: string, photos: Place["pho
         signal: AbortSignal.timeout(20_000),
         cache: "no-store",
       });
-      if (res.ok) {
-        const text = ((await res.json()) as { choices?: { message?: { content?: string | null } }[] }).choices?.[0]?.message?.content ?? "";
+      const data = res.ok ? ((await res.json()) as { choices?: { message?: { content?: string | null } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } }) : null;
+      await captureGeneration({
+        traceId: crypto.randomUUID(),
+        spanName: "look_at_photos",
+        model: env.freemodelModel,
+        provider: "freemodel",
+        baseUrl: env.freemodelBaseUrl,
+        input: [{ role: "user", content: `${question}\n[${photos.length} images]` }],
+        output: data?.choices?.[0]?.message?.content,
+        latencySeconds: (Date.now() - started) / 1000,
+        httpStatus: res.status,
+        error: res.ok ? undefined : `FreeModel answered ${res.status}`,
+        temperature: 0,
+        maxTokens: 300,
+        inputTokens: data?.usage?.prompt_tokens,
+        outputTokens: data?.usage?.completion_tokens,
+      });
+      if (data) {
+        const text = data.choices?.[0]?.message?.content ?? "";
         kinds = parseKinds(text, photos.length);
       } else {
         console.error(`Photo check failed (${res.status})`);

@@ -49,3 +49,4 @@ Agent Templates, Guides & Tools/
 All n8n Guides, templates & extra tools./
 ANTIGRAVITY_BUILD_BLUEPRINTS.md
 docs/blueprint-drafts/
+.env.local

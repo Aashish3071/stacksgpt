@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { captureServer } from "@/lib/posthog-server";
 import { addEnquiry, alertEmail, HOURLY_ENQUIRY_LIMIT, recentEnquiries, sendBookingConfirmation, sendEnquiryEmail } from "@/lib/sites/enquiries";
 import { fill, siteLanguage } from "@/lib/sites/languages";
 import { loadPublished } from "@/lib/sites/published";
@@ -68,6 +69,7 @@ export async function POST(req: Request) {
 
   const made = await createBooking(data.site.id, { service: service.name, startsAt, endsAt, name: input.name, contact: input.contact, note: input.note, ipHash });
   if (!made.ok) return back({ ...pick, error: "taken" });
+  await captureServer("booking_created", null, { site_id: data.site.id, service_minutes: service.minutes });
 
   // Every booking is also a customer record in the owner's enquiries.
   const when = formatWhen(startsAt, setup.timeZone, siteLanguage(data.site.published.content));

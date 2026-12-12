@@ -23,7 +23,7 @@ export async function StudioHeader({ user }: { user?: CurrentUser | null }) {
         </div>
         <div className="st-header-end">
           <LanguageMenu locale={locale} landing={false} />
-          {user && <UserMenu name={user.name} email={user.email} t={t.studio} />}
+          {user && <UserMenu id={user.isAnonymous ? undefined : user.id} name={user.name} email={user.email} t={t.studio} />}
         </div>
       </div>
     </header>

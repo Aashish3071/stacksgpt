@@ -3,18 +3,26 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import { Icon } from "@/components/ui/Icon";
 import { authClient } from "@/lib/auth-client";
 
 type Labels = { menu: string; yourWebsites: string; editProfile: string; accountSettings: string; signOut: string; help: string; subscription: string };
 
 /** The signed-in owner's menu in the Studio header: websites, profile and account, sign out. */
-export function UserMenu({ name, email, t }: { name: string; email: string; t: Labels }) {
+export function UserMenu({ id, name, email, t }: { id?: string; name: string; email: string; t: Labels }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const display = name || email.split("@")[0];
+
+  // The header only renders for a known owner, so this covers every way in
+  // (password, Google, email link) and page refreshes. Guests pass no id.
+  useEffect(() => {
+    if (!id || !posthog.__loaded) return;
+    posthog.identify(id, { email, name });
+  }, [id, email, name]);
 
   useEffect(() => {
     if (!open) return;
@@ -31,6 +39,7 @@ export function UserMenu({ name, email, t }: { name: string; email: string; t: L
   async function signOut() {
     setBusy(true);
     await authClient.signOut();
+    if (posthog.__loaded) posthog.reset();
     router.push("/studio/sign-in");
     router.refresh();
   }

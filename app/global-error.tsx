@@ -6,6 +6,10 @@ import { sendToSentry } from "@/lib/monitoring/sentry";
 /** Last-resort error page, used when the root layout itself fails. */
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
+    // Loaded on demand so customer sites never download PostHog; it only sends where it was started.
+    void import("posthog-js").then(({ default: posthog }) => {
+      if (posthog.__loaded) posthog.captureException(error);
+    });
     void sendToSentry(process.env.NEXT_PUBLIC_SENTRY_DSN, error, {
       platform: "javascript",
       url: location.origin + location.pathname,

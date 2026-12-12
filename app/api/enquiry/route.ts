@@ -1,3 +1,5 @@
+import { logInfo } from "@/lib/posthog-logs";
+import { captureServer } from "@/lib/posthog-server";
 import { slugProblem } from "@/lib/sites/address";
 import { addEnquiry, alertEmail, EnquirySchema, HOURLY_ENQUIRY_LIMIT, recentEnquiries, sendEnquiryEmail } from "@/lib/sites/enquiries";
 import { loadPublished } from "@/lib/sites/published";
@@ -41,6 +43,8 @@ export async function POST(req: Request) {
   if ((await recentEnquiries(data.site.id, ipHash)) >= HOURLY_ENQUIRY_LIMIT) return back("sent");
 
   await addEnquiry(data.site.id, parsed.data, ipHash);
+  await captureServer("enquiry_received", null, { site_id: data.site.id });
+  logInfo("Enquiry received on a published site", { site_id: data.site.id, route: "/api/enquiry" });
   const to = await alertEmail(data.site.id);
   if (to) await sendEnquiryEmail(to, data.place?.name ?? slug, data.site.id, parsed.data).catch((e) => console.error("Enquiry email failed:", e));
   return back("sent");
