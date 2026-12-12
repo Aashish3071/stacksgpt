@@ -34,7 +34,6 @@ export const es: Messages = {
     heroTrust: [
       "Crear y publicar es gratis",
       "Sin tarjeta",
-      "Sin permanencia",
     ],
     yourWebsite: "Su sitio web",
     stageNote: "Sitio web de ejemplo para una clínica dental ficticia.",

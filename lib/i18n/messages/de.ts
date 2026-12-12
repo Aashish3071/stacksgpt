@@ -34,7 +34,6 @@ export const de: Messages = {
     heroTrust: [
       "Kostenlos erstellen und veröffentlichen",
       "Keine Kreditkarte nötig",
-      "Keine Vertragsbindung",
     ],
     yourWebsite: "Ihre Website",
     stageNote: "Beispiel-Website einer erfundenen Zahnarztpraxis.",
