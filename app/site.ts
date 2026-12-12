@@ -27,3 +27,12 @@ export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "support@s
  * NEXT_PUBLIC_LEGAL_NAME once it is known.
  */
 export const LEGAL_NAME = process.env.NEXT_PUBLIC_LEGAL_NAME || "StacksGPT";
+
+/**
+ * The business's postal address, shown with LEGAL_NAME on the terms,
+ * privacy and refund pages. Payment providers and consumer law expect it.
+ * Set NEXT_PUBLIC_LEGAL_ADDRESS (one line) once it is known; until then the
+ * pages leave the address out.
+ */
+export const LEGAL_ADDRESS = process.env.NEXT_PUBLIC_LEGAL_ADDRESS?.trim() || "";
+

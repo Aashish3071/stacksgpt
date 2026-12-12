@@ -1,55 +1,92 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "@/components/marketing/Shell";
+import { LegalContact } from "@/components/marketing/LegalContact";
 import { CONTACT_EMAIL, LEGAL_NAME, siteUrl } from "../site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | StacksGPT",
   description:
-    "What StacksGPT collects when you build a website from your Google listing, why we need it, who we share it with and how to see or delete your data.",
+    "What StacksGPT collects, including payments and advertising tags on our own pages, why we need it, who we share it with and how to see or delete your data.",
   alternates: { canonical: siteUrl("/privacy") },
 };
 
 export default function Privacy() {
   return (
-    <DocPage title="Privacy Policy" updated="11 December 2026">
+    <DocPage title="Privacy Policy" updated="12 December 2026">
       <p>
         StacksGPT helps local businesses build a website from their Google Maps listing. This policy explains what we collect, why,
         who we share it with and the choices you have. It applies to stacksgpt.com, the builder at app.stacksgpt.com and the websites
-        owners publish with us. StacksGPT is run by {LEGAL_NAME}, which is responsible for your data.
+        owners publish with us. StacksGPT is run by {LEGAL_NAME}, which is responsible for your data. Our contact details are at the
+        end of this policy.
       </p>
 
       <h2>What we collect from website owners</h2>
       <ul>
         <li>
-          <b>Your account.</b> When you sign in with Google we receive your name, email address and profile picture. We keep a record
-          of your signed-in sessions, including the IP address and browser they came from, to keep your account secure.
+          <b>Your account.</b> When you sign in with Google we receive your name, email address and profile picture. When you sign in
+          with a link sent to your email, we keep your email address. We keep a record of your signed-in sessions, including the IP
+          address and browser they came from, to keep your account secure.
         </li>
         <li>
-          <b>Your websites.</b> The Google place ID of your business, the type of business you chose, the words and settings of your
-          website, its web address and when you published it.
+          <b>Your websites.</b> The Google place ID of your business, the type of business you chose, the words, pictures and settings
+          of your website, its web address and when you published it. When you publish, we also save your business’s basic facts
+          (name, address, phone number, website and opening hours) as you confirmed them, so your website keeps working if Google
+          cannot be reached.
         </li>
         <li>
-          <b>Your chat with the AI editor.</b> The messages you send and the replies, and earlier versions of your website so you can
-          undo a change.
+          <b>Proof that you run the business.</b> Before you publish, we send a code by text message, phone call or email to confirm
+          that the listing is yours, and keep a record that it was confirmed.
+        </li>
+        <li>
+          <b>Your directory listing.</b> If your website is listed in the StacksGPT business directory, the name, city, area and
+          summary you save there are public.
+        </li>
+        <li>
+          <b>Your chat with the AI editor.</b> The messages you send and the replies, earlier versions of your website so you can undo
+          a change, and photos you upload. Documents you share in the chat are deleted once the AI editor has used them.
         </li>
       </ul>
       <p>
-        We do not store your Google listing itself. Your business name, address, opening hours, photos, rating and reviews are fetched
-        from Google each time your website is shown, and only the place ID is kept.
+        We do not store your Google listing’s reviews, ratings or photos. They are fetched from Google each time your website is
+        shown.
       </p>
 
       <h2>What we collect from visitors to published websites</h2>
       <p>
         Published websites do not use advertising or tracking cookies. To show owners simple statistics, we count page views and taps
         on the call and directions buttons per day. These counts are not linked to you, and we do not store your IP address with them.
-        Our hosting provider keeps short-lived technical logs, including IP addresses, to run and protect the service.
+      </p>
+      <p>
+        If you send a business an enquiry or book an appointment through its website, we keep your name, the email address or phone
+        number you give, your message or booking details and a scrambled (hashed) form of your IP address, which we use only to stop
+        the forms being abused. We keep them for the business that runs the website, which decides how to use them and can delete
+        them. Our hosting provider keeps short-lived technical logs, including IP addresses, to run and protect the service.
       </p>
 
-      <h2>StacksGPT website analytics</h2>
+      <h2>Analytics and advertising on StacksGPT’s own pages</h2>
       <p>
-        We use PostHog to count visits to our public marketing pages. We send the page address without its query string,
-        and use no analytics cookies or session recordings for this measurement.
+        This section is about stacksgpt.com and the builder at app.stacksgpt.com, not the websites owners publish.
+      </p>
+      <ul>
+        <li>
+          <b>Advertising and measurement tags.</b> We use Google Tag Manager to load advertising tags from Google (Google Ads) and Meta
+          (Facebook and Instagram). These tags may set cookies or similar identifiers, and send Google and Meta your IP address,
+          browser and device details, the pages you visit and actions you take, such as searching for your business, signing up,
+          publishing a website or buying a plan or credit pack (with the plan, billing period and payment provider, never card
+          details). We use this to measure how well our ads work and to show our ads to people who may be interested, which can
+          include people who have visited our pages. Google and Meta use this data under their own policies:{" "}
+          <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from sites that use its services</a>{" "}
+          and the <a href="https://www.facebook.com/privacy/policy/">Meta Privacy Policy</a>.
+        </li>
+        <li>
+          <b>Visit counts.</b> We use PostHog to count visits to our public marketing pages. We send the page address without its
+          query string, and use no cookies or session recordings for this.
+        </li>
+      </ul>
+      <p>
+        You can block or delete cookies in your browser settings, and manage the ads you see in your Google and Meta account
+        settings.
       </p>
 
       <h2>Reports</h2>
@@ -58,41 +95,63 @@ export default function Privacy() {
         IP address, which we use only to stop the form being abused.
       </p>
 
-      <h2>If you buy a paid plan</h2>
+      <h2>If you buy a paid plan or credit pack</h2>
       <p>
-        We keep which plan your website is on, until when it is paid, and the order and customer references Paddle gives us, so we can
-        turn paid features on and off and answer questions about your order.
+        We keep which plan your website is on, until when it is paid, how many pack credits it has, and the payment references our
+        payment providers give us (for rupee payments: the order, amount and whether it was paid; for Paddle: the order and customer
+        references). We use them to turn paid features on and off, to send renewal reminders and to answer questions about your
+        payments.
       </p>
 
       <h2>How we use it</h2>
       <ul>
         <li>To build, show and publish your website, and to let you edit it.</li>
-        <li>To manage your paid plan, payments and refunds with Paddle.</li>
-        <li>To write and edit website text with an AI model, when you ask for it.</li>
+        <li>To manage your paid plan, payments, renewal reminders and refunds.</li>
+        <li>To write and edit website text and pictures with an AI model, when you ask for it.</li>
+        <li>
+          To email you about your account and websites, such as sign-in links, enquiry alerts, booking confirmations, weekly
+          summaries and plan reminders.
+        </li>
+        <li>To measure and improve our own advertising, as described above.</li>
         <li>To keep the service secure, prevent abuse and fix problems.</li>
         <li>To answer you when you contact us.</li>
       </ul>
-      <p>We do not sell your personal data and we do not use it for advertising.</p>
+      <p>
+        We do not sell your personal data. We do not use your websites, chats, enquiries or bookings for advertising.
+      </p>
 
       <h2>Who we share it with</h2>
-      <p>We use these kinds of service providers, who process data for us under contract:</p>
+      <p>We use these kinds of service providers, who process data for us:</p>
       <ul>
         <li>
-          <b>Google</b>, for sign-in and for business details from Google Maps. Google’s use of data is covered by the{" "}
-          <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.
+          <b>Google</b>, for sign-in, for business details from Google Maps and for advertising measurement. Google’s use of data is
+          covered by the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.
         </li>
         <li>
-          <b>Our AI provider</b>, which receives the details from your Google listing and your chat messages so it can write and edit
-          website text.
+          <b>Meta</b>, for advertising measurement on our own pages, as described above.
         </li>
         <li>
-          <b>Paddle</b> (Paddle.com Market Limited and its group), our reseller and Merchant of Record. When you buy a paid plan, Paddle
-          collects your name, email address, billing country and payment details to take the payment, work out tax, send receipts,
-          handle refunds and prevent fraud. We do not see or store your full card details. Paddle’s use of data is covered by the{" "}
-          <a href="https://www.paddle.com/legal/privacy">Paddle Privacy Notice</a>.
+          <b>Our AI provider</b>, which receives the details from your Google listing, your chat messages and what you upload to the
+          chat, so it can write and edit your website.
         </li>
         <li>
-          <b>Hosting, database and error-monitoring providers</b>, which run the service and tell us when something breaks.
+          <b>Razorpay</b> (Razorpay Software Private Limited), which processes payments in Indian rupees. Razorpay collects your
+          payment details, such as your UPI ID, card or bank, and may collect your phone number and email address, to take the
+          payment and prevent fraud. We do not see or store your full card or bank details. Razorpay’s use of data is covered by
+          the <a href="https://razorpay.com/privacy/">Razorpay Privacy Policy</a>.
+        </li>
+        <li>
+          <b>Paddle</b> (Paddle.com Market Limited and its group), our reseller and Merchant of Record for payments in other
+          currencies. When you buy through Paddle, Paddle collects your name, email address, billing country and payment details to
+          take the payment, work out tax, send receipts, handle refunds and prevent fraud. We do not see or store your full card
+          details. Paddle’s use of data is covered by the <a href="https://www.paddle.com/legal/privacy">Paddle Privacy Notice</a>.
+        </li>
+        <li>
+          <b>Email and text message providers</b>, which send our emails and the codes that confirm you run a business.
+        </li>
+        <li>
+          <b>Hosting, database, file storage, analytics and error-monitoring providers</b>, which run the service and tell us when
+          something breaks.
         </li>
       </ul>
       <p>
@@ -102,17 +161,18 @@ export default function Privacy() {
 
       <h2>How long we keep it</h2>
       <p>
-        We keep your account, websites and chat history until you delete them. When you delete your account, we delete your websites,
-        chat history and sign-in records, and your published websites go offline. Reports are kept until we have dealt with them and
-        for as long as we need a record of the decision.
+        We keep your account, websites and chat history until you delete them. When you delete a website, we delete its pages, files,
+        enquiries, bookings and any pack credits it has left. When you delete your account, we delete your websites, chat history and
+        sign-in records, and your published websites go offline. Razorpay and Paddle keep their own records of your payments, as
+        the law requires them to. Reports are kept until we have dealt with them and for as long as we need a record of the decision.
       </p>
 
       <h2>Your choices and rights</h2>
       <p>
-        Depending on where you live (for example under the GDPR in the European Union and the UK, or under privacy laws in other
-        countries and US states), you may have the right to see, correct, export or delete your personal data, and to object to or
-        restrict how we use it. You can delete a website at any time in the builder, and delete your whole account in{" "}
-        <Link href="/studio/account">Account settings</Link>. For anything else, write to us at{" "}
+        Depending on where you live (for example under the GDPR in the European Union and the UK, India’s Digital Personal Data
+        Protection Act, or privacy laws in other countries and US states), you may have the right to see, correct, export or delete
+        your personal data, and to object to or restrict how we use it. You can delete a website at any time in the builder, and
+        delete your whole account in <Link href="/studio/account">Account settings</Link>. For anything else, write to us at{" "}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. You can also complain to your local data protection authority.
       </p>
 
@@ -123,9 +183,8 @@ export default function Privacy() {
       <p>If we make important changes to this policy, we will tell signed-in owners before they take effect.</p>
 
       <h2>Contact</h2>
-      <p>
-        Questions about privacy: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-      </p>
+      <p>Questions about privacy:</p>
+      <LegalContact />
     </DocPage>
   );
 }
