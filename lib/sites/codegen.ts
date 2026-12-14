@@ -184,6 +184,25 @@ export function cleanHtml(html: string): string {
     .slice(0, MAX_CODE_HTML);
 }
 
+/**
+ * The stored page code cleaned again before it is shown to visitors: every
+ * page, its CSS and the second-language pages. The AI's output is cleaned
+ * when it is saved; this second pass means nothing that reached the
+ * database another way (an old bug, a hand-edited row) can run on a
+ * published site.
+ */
+export function cleanStoredCode<T extends Pick<SiteContent, "code" | "second">>(content: T): T {
+  const code = content.code;
+  const second = content.second;
+  return {
+    ...content,
+    ...(code
+      ? { code: { ...code, html: cleanHtml(code.html), css: cleanCss(code.css), ...(code.pages ? { pages: code.pages.map((p) => ({ ...p, html: cleanHtml(p.html) })) } : {}) } }
+      : {}),
+    ...(second ? { second: { ...second, pages: second.pages.map((p) => ({ ...p, html: cleanHtml(p.html) })) } } : {}),
+  };
+}
+
 export function cleanCss(css: string): string {
   return css
     .replace(/<\/?\s*style[^>]*>/gi, "")
