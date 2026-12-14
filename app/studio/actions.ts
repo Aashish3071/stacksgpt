@@ -568,8 +568,22 @@ export async function recoverAction(siteId: string, knownIds: string[]): Promise
   return { ok: true, messages: fresh, content: site.content };
 }
 
+const chatsRunning = new Set<string>();
+
 export async function chatAction(siteId: string, message: string, target?: string, files?: unknown, page?: string): Promise<ChatActionResult> {
-  const result = await safely("chatAction", () => chatInner(siteId, message, target, files, page));
+  // One AI message at a time per website on this server. The credit check
+  // runs before the AI answers, so messages sent together would all pass it
+  // and go past the plan's credits. (The daily request and AI caps still
+  // bound what could be spent across servers.)
+  const key = String(siteId);
+  if (chatsRunning.has(key)) return { ok: false, message: "Your last message is still being worked on. Please wait for the reply first." };
+  chatsRunning.add(key);
+  let result: ChatActionResult;
+  try {
+    result = await safely("chatAction", () => chatInner(siteId, message, target, files, page));
+  } finally {
+    chatsRunning.delete(key);
+  }
   // Documents are read once. After a message that worked they are deleted, so a
   // PDF or price list never stays at a public address. On a failed message they
   // are kept, because the chat offers to send them again. Photos are kept: they
