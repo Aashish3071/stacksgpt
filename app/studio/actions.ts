@@ -3,9 +3,9 @@ import { headers } from "next/headers";
 
 import { revalidatePath } from "next/cache";
 import { logInfo } from "@/lib/posthog-logs";
-import { captureServer } from "@/lib/posthog-server";
+import { captureStudio } from "@/lib/posthog-server";
 import { redirect, unstable_rethrow } from "next/navigation";
-import { ownerOrNewGuest, requireOwner, requireUser, type CurrentUser } from "@/lib/auth";
+import { getSessionUser, ownerOrNewGuest, requireOwner, requireUser, type CurrentUser } from "@/lib/auth";
 import { GUEST_CHAT_LIMIT, GUEST_SITE_LIMIT } from "@/lib/guests";
 import { CREDIT_PACKS, CREDIT_PACKS_ON, FREE_WEEKLY_CREDITS, packShare, PLANS, type CreditPeriod, type Plan } from "@/lib/plans";
 import { localizeError } from "@/lib/i18n/messages";
@@ -163,7 +163,13 @@ async function pickAllowed(user: CurrentUser): Promise<boolean> {
 
 /** Step 1: a pasted link or a typed name becomes one place or a short list. */
 export async function lookupAction(input: string): Promise<LookupResult> {
-  return localized(await lookup(input));
+  const result = await lookup(input);
+  await captureStudio("business_lookup", await getSessionUser().catch(() => null), {
+    input_kind: typeof input === "string" && /^https?:\/\//i.test(input.trim()) ? "link" : "name",
+    outcome: result.ok ? ("place" in result ? "one_business" : "list") : "error",
+    ...(result.ok ? {} : { error: result.message }),
+  });
+  return localized(result);
 }
 
 async function lookup(input: string): Promise<LookupResult> {
@@ -204,7 +210,9 @@ async function lookup(input: string): Promise<LookupResult> {
 
 /** Step 1b: the owner picked one business from the list. */
 export async function choosePlaceAction(placeId: string): Promise<LookupResult> {
-  return localized(await choosePlace(placeId));
+  const result = await choosePlace(placeId);
+  await captureStudio("business_picked", await getSessionUser().catch(() => null), { outcome: result.ok ? "ok" : "error" });
+  return localized(result);
 }
 
 async function choosePlace(placeId: string): Promise<LookupResult> {
@@ -254,7 +262,7 @@ async function createSite(placeId: string, category: string, language: string): 
 
   const content = await draftContent(place, category as CategoryId, language);
   const id = await insertSite({ userId: user.id, placeId: place.id, category: category as CategoryId, content });
-  await captureServer("site_created", user, { site_id: id, category, language, source: "google_listing" });
+  await captureStudio("site_created", user, { site_id: id, category, language, source: "google_listing", is_guest: Boolean(user.isAnonymous) });
   logInfo("Site created from a Google listing", { site_id: String(id), category, language });
   revalidatePath("/studio");
   redirect(`/studio/sites/${id}`);
@@ -288,7 +296,7 @@ async function createOwnSite(details: unknown, category: string, language: strin
   if (!place) return { ok: false, message: "Something went wrong. Please try again." };
   const content = await draftContent(place, category as CategoryId, language);
   const id = await insertSite({ userId: user.id, placeId, category: category as CategoryId, content });
-  await captureServer("site_created", user, { site_id: id, category, language, source: "described_business" });
+  await captureStudio("site_created", user, { site_id: id, category, language, source: "described_business", is_guest: Boolean(user.isAnonymous) });
   logInfo("Site created from a described business", { site_id: String(id), category, language });
   revalidatePath("/studio");
   redirect(`/studio/sites/${id}`);
@@ -374,7 +382,7 @@ export async function deleteSiteAction(id: string): Promise<DeleteCheck> {
   // Release the owner's own domain so it can be used elsewhere (a site with none, such as an unpublished one, skips this).
   await Promise.all((await domainsOf(user.id, id)).map((domain) => removeDomain(domain).catch(() => {})));
   await deleteSite(user.id, id);
-  await captureServer("site_deleted", user, { site_id: String(id), was_live: check.live, had_paid_time: check.paidUntil !== null });
+  await captureStudio("site_deleted", user, { site_id: String(id), was_live: check.live, had_paid_time: check.paidUntil !== null });
   console.log(`deleteSite: check ${checked}ms, total ${Date.now() - started}ms`);
   revalidatePath("/studio");
   redirect("/studio");
@@ -448,6 +456,13 @@ export async function publishAction(siteId: string, slug: string, directory?: bo
   await saveDetailsOnPublish(site).catch((e) => console.error("Saving business details failed:", e));
   // First publish: the owner ticked (or unticked) "List my business in the directory".
   if (directory !== undefined) await listOnFirstPublish(site, directory).catch((e) => console.error("Directory listing failed:", e));
+  await captureStudio("site_published_server", user, {
+    site_id: site.id,
+    first_publish: !owned.published,
+    directory_ticked: directory ?? null,
+    plan: site.plan.id,
+    custom_domain: Boolean(site.customDomainVerified && site.customDomain),
+  });
   revalidatePath("/studio");
   return {
     ok: true,
@@ -499,7 +514,7 @@ async function listOnFirstPublish(site: SiteRecord, listed: boolean): Promise<vo
 export async function unpublishAction(siteId: string): Promise<{ ok: true }> {
   const user = await requireUser();
   await unpublishSite(user.id, siteId);
-  await captureServer("site_unpublished", user, { site_id: String(siteId) });
+  await captureStudio("site_unpublished", user, { site_id: String(siteId) });
   revalidatePath("/studio");
   return { ok: true };
 }
@@ -620,7 +635,10 @@ async function chatInner(siteId: string, message: string, target?: string, files
   const { used: editsUsed, period } = await creditsUsed(site);
   // Pack credits count after the plan's own: the limit for this message is both together.
   const allowed = period.limit + site.creditBalance;
-  if (editsUsed >= allowed) return { ok: false, message: outOfCredits(site.plan, period) };
+  if (editsUsed >= allowed) {
+    await captureStudio("credits_ran_out", user, { site_id: site.id, plan: site.plan.id, is_guest: Boolean(user.isAnonymous) });
+    return { ok: false, message: outOfCredits(site.plan, period) };
+  }
 
   let place;
   try {
@@ -750,7 +768,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
     ]);
     // This message and the pages queued after it; what goes past the plan's credits comes out of packs.
     await spendPackCredits(site.id, packShare(editsUsed, period.limit, 1 + (queued ? charged : 0)));
-    await captureServer("ai_edit_completed", user, { site_id: site.id, plan: site.plan.id, page: current, attachments: attached.length, other_pages: split.others.length });
+    await captureStudio("ai_edit_completed", user, { site_id: site.id, plan: site.plan.id, page: current, attachments: attached.length, other_pages: split.others.length, via: clicked ? "comment" : "chat" });
     return { ok: true, messages, content: next, ...(queued ? { followBuild: true } : {}) };
   }
   const outcome = await chatEdit({
@@ -779,7 +797,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
     },
   ]);
   await spendPackCredits(site.id, packShare(editsUsed, period.limit, 1));
-  await captureServer("ai_edit_completed", user, { site_id: site.id, plan: site.plan.id, page: "home", attachments: attached.length, other_pages: 0 });
+  await captureStudio("ai_edit_completed", user, { site_id: site.id, plan: site.plan.id, page: "home", attachments: attached.length, other_pages: 0, via: clicked ? "comment" : "chat" });
   return { ok: true, messages, content: next };
 }
 
@@ -802,6 +820,7 @@ export async function undoChatAction(siteId: string, messageId: string): Promise
       contentBefore: site.content,
     },
   ]);
+  await captureStudio("ai_edit_undone", user, { site_id: site.id });
   return { ok: true, messages, content: restored };
 }
 
@@ -836,6 +855,7 @@ export async function restoreVersionAction(siteId: string, messageId: string): P
       contentBefore: site.content,
     },
   ]);
+  await captureStudio("version_restored", user, { site_id: site.id });
   return { ok: true, messages, content: restored };
 }
 
@@ -905,6 +925,13 @@ export async function startBuildAction(siteId: string, request?: string, page?: 
     await updateSiteContent(user.id, site.id, { ...site.content, job: { ...job, done: true } });
     return { ok: false, message: "The build could not be started. Please try again in a moment." };
   }
+  await captureStudio("build_started", user, {
+    site_id: site.id,
+    kind: one ? "one_page" : redesign ? "redesign" : "first_build",
+    page: one ?? null,
+    with_request: Boolean(message),
+    is_guest: Boolean(user.isAnonymous),
+  });
   return { ok: true };
 }
 
@@ -955,6 +982,7 @@ export async function saveBriefAction(siteId: string, answers: Record<string, un
 
   const next: SiteContent = { ...site.content, brief: { ...parsed.data, ...(website ? { website } : {}) } };
   await updateSiteContent(user.id, site.id, next);
+  await captureStudio("brief_saved", user, { site_id: site.id, answered: Object.values(parsed.data).filter((v) => typeof v === "string" && v.trim()).length, website_read: Boolean(website) });
   return { ok: true, content: next, websiteRead: Boolean(website) };
 }
 
@@ -992,6 +1020,7 @@ export async function swapImageAction(siteId: string, target: string, change: { 
     if (!upload) return { ok: false, message: "Please upload your logo." };
     const next: SiteContent = { ...site.content, logo: { url: upload } };
     await updateSiteContent(user.id, site.id, next);
+    await captureStudio("logo_uploaded", user, { site_id: site.id });
     return { ok: true, content: next };
   }
 
@@ -1029,6 +1058,7 @@ export async function swapImageAction(siteId: string, target: string, change: { 
   const next = charge ? withExtraEdits(swapped, 1, charge.key) : swapped;
   await updateSiteContent(user.id, site.id, next);
   if (charge) await spendPackCredits(site.id, packShare(charge.used, charge.limit, 1));
+  await captureStudio("picture_swapped", user, { site_id: site.id, how: upload ? "upload" : "ai" });
   return { ok: true, content: next };
 }
 

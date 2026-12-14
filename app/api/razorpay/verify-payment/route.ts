@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { razorpay } from "@/lib/billing/config";
 import { verifyCheckoutSignature } from "@/lib/billing/razorpay";
+import { captureStudio } from "@/lib/posthog-server";
 import { getRazorpayOrder, payRazorpayOrder } from "@/lib/sites/store";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,13 @@ export async function POST(request: Request) {
 
   try {
     await payRazorpayOrder(orderId, paymentId);
+    await captureStudio("payment_completed", user, {
+      site_id: order.siteId,
+      gateway: "razorpay",
+      kind: order.credits ? "credit_pack" : "plan",
+      plan: order.plan ?? null,
+      credits: order.credits ?? null,
+    });
     return NextResponse.json({ ok: true, siteId: order.siteId, plan: order.plan, credits: order.credits ?? undefined });
   } catch (error) {
     console.error(`Razorpay verify ${orderId} failed`, error);

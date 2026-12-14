@@ -1,6 +1,7 @@
 "use server";
 
 import { requireUser } from "@/lib/auth";
+import { captureStudio } from "@/lib/posthog-server";
 import { paddle } from "@/lib/billing/config";
 import { changeSubscription, portalUrl } from "@/lib/billing/paddle";
 import { getOwnedSite } from "@/lib/sites/store";
@@ -15,6 +16,7 @@ export async function changePlanAction(siteId: string, plan: string, interval: s
   if ((plan !== "starter" && plan !== "pro") || (interval !== "monthly" && interval !== "yearly")) return { ok: false };
   try {
     await changeSubscription(site.paddleSubscriptionId, plan, interval);
+    await captureStudio("plan_changed", user, { site_id: site.id, from_plan: site.plan.id, plan, interval });
     return { ok: true };
   } catch (error) {
     console.error("changePlanAction", error);

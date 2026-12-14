@@ -2,6 +2,7 @@
 
 import { takeDailyQuota } from "@/lib/usage";
 import { requireUser } from "@/lib/auth";
+import { captureStudio } from "@/lib/posthog-server";
 import { aiCopyEnabled } from "@/lib/env";
 import { dispatch, isRunning, newJob, translateSteps } from "@/lib/sites/build-job";
 import { isLanguage, siteLanguage } from "@/lib/sites/languages";
@@ -39,6 +40,7 @@ export async function setSecondLanguageAction(siteId: string, language: string):
     await updateSiteContent(user.id, site.id, { ...site.content, second, job: { ...job, done: true } });
     return { ok: false, message: "The translation could not be started. Please try again in a moment." };
   }
+  await captureStudio("second_language_started", user, { site_id: site.id, language, pages: pages.length });
   return { ok: true };
 }
 

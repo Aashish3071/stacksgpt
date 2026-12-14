@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { captureStudio } from "@/lib/posthog-server";
 import { getLocale } from "@/lib/i18n/server";
 import { cleanSearches, nextCheck } from "@/lib/seo-check/core";
 import { runSeoCheck } from "@/lib/seo-check/run";
@@ -22,6 +23,7 @@ export async function runSeoCheckAction(siteId: string): Promise<SeoActionResult
   const locale = await getLocale();
   const result = await runSeoCheck(site, "owner", isLanguage(locale) ? LANGUAGES[locale].english : "English");
   revalidatePath(`/studio/sites/${site.id}/seo`);
+  await captureStudio("seo_check_run", user, { site_id: site.id, plan: site.plan.id, ok: result.ok, ...(result.ok ? {} : { reason: result.reason }) });
   return result.ok ? { ok: true } : { ok: false, message: result.reason };
 }
 
@@ -34,6 +36,7 @@ export async function saveSearchesAction(siteId: string, searches: string[]): Pr
   const list = cleanSearches(searches.map(String));
   if (!list.length) return { ok: false, message: "invalid" };
   await saveSeoSearches(site.id, list);
+  await captureStudio("seo_searches_saved", user, { site_id: site.id, searches: list.length });
   revalidatePath(`/studio/sites/${site.id}/seo`);
   return { ok: true };
 }

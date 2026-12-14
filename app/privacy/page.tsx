@@ -84,7 +84,9 @@ export default function Privacy() {
           PostHog records the pages you visit, what you click or tap, and steps you take, such as searching for your business, signing up, building, editing,
           publishing or deleting a website, connecting a domain, starting a checkout or paying. When you are signed in, this is
           linked to your account, including your name and email address. PostHog may set cookies or store an identifier in your
-          browser for this. We also send PostHog error reports from your browser and our servers.
+          browser for this. PostHog may also make session recordings: a replay of how you moved through these pages. Anything you
+          type into a form, including passwords and email addresses, is hidden in these recordings. We also send PostHog error
+          reports from your browser and our servers.
         </li>
       </ul>
       <p>
