@@ -156,15 +156,16 @@ export function middleware(request: NextRequest) {
   const pass = (response: NextResponse) => (pathLocale && !saved ? remember(response, pathLocale, host) : response);
 
   if (onApp) {
+    const keep = (response: NextResponse) => keepHandoff(request, response);
     // Shared pages, linked from the builder and from published sites.
-    if (SHARED_PAGES.test(pathname)) return NextResponse.next({ request: { headers } });
+    if (SHARED_PAGES.test(pathname)) return keep(NextResponse.next({ request: { headers } }));
     if (pathname === "/studio" || pathname.startsWith("/studio/")) {
       const clean = pathname.slice("/studio".length) || "/";
       return NextResponse.redirect(new URL(`${clean}${search}`, request.url), 308);
     }
     const url = request.nextUrl.clone();
     url.pathname = `/studio${pathname === "/" ? "" : pathname}`;
-    return NextResponse.rewrite(url, { request: { headers } });
+    return keep(NextResponse.rewrite(url, { request: { headers } }));
   }
 
   const onMarketingProd = APP_HOST && (host === "stacksgpt.com" || host === "www.stacksgpt.com");
@@ -174,6 +175,28 @@ export function middleware(request: NextRequest) {
   }
 
   return pass(NextResponse.next({ request: { headers } }));
+}
+
+/**
+ * A visitor coming from stacksgpt.com brings their PostHog ids in the address
+ * (ph_did, ph_sid; see instrumentation-client.ts). A page that redirects
+ * (sign-in for a signed-out visitor) would drop them, so they are also kept
+ * for two minutes in a cookie on the app host, which the page reads once.
+ */
+const HANDOFF_COOKIE = "sg_ph";
+const SAFE_ID = /^[A-Za-z0-9_-]{8,100}$/;
+
+function keepHandoff(request: NextRequest, response: NextResponse): NextResponse {
+  const id = request.nextUrl.searchParams.get("ph_did");
+  if (!id || !SAFE_ID.test(id)) return response;
+  const session = request.nextUrl.searchParams.get("ph_sid");
+  response.cookies.set(HANDOFF_COOKIE, session && SAFE_ID.test(session) ? `${id}.${session}` : id, {
+    path: "/",
+    maxAge: 120,
+    sameSite: "lax",
+    secure: request.nextUrl.protocol === "https:",
+  });
+  return response;
 }
 
 /** Remember a visitor's language for a year, on both stacksgpt.com and app.stacksgpt.com. */
