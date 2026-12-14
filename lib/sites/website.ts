@@ -77,7 +77,8 @@ export async function downloadPublic(url: URL, maxBytes: number, timeout: number
         const status = res.statusCode ?? 0;
         const location = res.headers.location;
         const type = res.headers["content-type"] ?? "";
-        if (status !== 200 || !type.startsWith(accept === "text/html" ? "text/html" : "image/")) {
+        const wanted = accept === "text/html" ? ["text/html"] : accept === "xml" ? ["application/xml", "text/xml", "text/plain", "application/xhtml+xml"] : ["image/"];
+        if (status !== 200 || !wanted.some((w) => type.startsWith(w))) {
           res.destroy();
           resolve({ status, location, type, body: Buffer.alloc(0) });
           return;
@@ -103,6 +104,26 @@ export async function downloadPublic(url: URL, maxBytes: number, timeout: number
   } catch {
     return null;
   }
+}
+
+/**
+ * Whether a public file such as /sitemap.xml exists, fetched with the same
+ * checks as page reading: public addresses only, each redirect checked again.
+ */
+export async function publicFileExists(start: URL): Promise<boolean> {
+  let url = start;
+  for (let hop = 0; hop < 4; hop++) {
+    const res = await downloadPublic(url, 3_000_000, 8_000, "xml");
+    if (!res) return false;
+    if (res.status >= 300 && res.status < 400) {
+      const target = res.location ? parseWebsiteUrl(new URL(res.location, url).toString()) : null;
+      if (!target) return false;
+      url = target;
+      continue;
+    }
+    return res.status === 200 && res.body.length > 0;
+  }
+  return false;
 }
 
 /** Fetches one HTML page, following up to three redirects, each checked again. */

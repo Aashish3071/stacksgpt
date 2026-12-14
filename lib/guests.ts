@@ -37,6 +37,28 @@ export function clientIp(headers: Headers): string | null {
   return forwarded || headers.get("x-real-ip")?.trim() || null;
 }
 
+/**
+ * The network an address belongs to, for the per-address guest limit. An
+ * IPv4 address is its own network. An IPv6 home or mobile connection is
+ * given a whole /64 (billions of addresses), so counting each full address
+ * would let one connection make endless guests; its first four groups
+ * (the /64) are the key instead. Null when it is not an IP address.
+ */
+export function ipNetwork(ip: string | null | undefined): string | null {
+  const value = (ip ?? "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/%.*$/, "");
+  if (!value) return null;
+  const mapped = value.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (mapped) return mapped[1];
+  if (!value.includes(":")) return value;
+  const [head, tail = null] = value.split("::");
+  const front = head ? head.split(":") : [];
+  const back = tail === null ? [] : tail ? tail.split(":") : [];
+  if (tail === null && front.length !== 8) return null;
+  const groups = tail === null ? front : [...front, ...Array(Math.max(0, 8 - front.length - back.length)).fill("0"), ...back];
+  if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+  return groups.slice(0, 4).map((g) => g.padStart(4, "0")).join(":") + "::/64";
+}
+
 export type GuestBlock = "ip" | "busy";
 
 /** Why a new guest account may not be started now, or null when it may. */
@@ -50,12 +72,16 @@ export async function guestBlocked(ip: string | null): Promise<GuestBlock | null
   if ((all?.n ?? 0) >= dailyGuestLimit()) return "busy";
   // Without an address (local development) only the overall limit applies.
   if (!ip) return null;
-  const [fromIp] = await db
-    .select({ n: count() })
+  const network = ipNetwork(ip);
+  if (!network) return null;
+  // Today's guest sessions are few (the daily guest limit), so they are
+  // grouped by network here, which also matches IPv6 spelt differently.
+  const sessions = await db
+    .select({ ip: schema.session.ipAddress })
     .from(schema.session)
     .innerJoin(schema.user, eq(schema.user.id, schema.session.userId))
-    .where(and(eq(schema.user.isAnonymous, true), eq(schema.session.ipAddress, ip), gt(schema.session.createdAt, since)));
-  return (fromIp?.n ?? 0) >= GUEST_PER_IP_DAILY ? "ip" : null;
+    .where(and(eq(schema.user.isAnonymous, true), gt(schema.session.createdAt, since)));
+  return sessions.filter((r) => ipNetwork(r.ip) === network).length >= GUEST_PER_IP_DAILY ? "ip" : null;
 }
 
 /** Moves every site of a guest account to `userId`. Returns how many moved. */

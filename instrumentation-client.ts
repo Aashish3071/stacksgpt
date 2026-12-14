@@ -28,7 +28,11 @@ if (posthogToken && typeof window !== "undefined" && onOurPage()) {
   // Loaded only here, so customer sites never download it.
   void import("posthog-js")
     .then(({ default: posthog }) => {
+      // Visitors from the EU, UK and Switzerland have not said yes yet (the layout
+      // marks the page): nothing is stored or sent until they accept, which reloads the page.
+      const waiting = document.documentElement.dataset.consent === "pending";
       posthog.init(posthogToken, {
+        ...(waiting ? { opt_out_capturing_by_default: true, persistence: "memory" as const, disable_session_recording: true } : {}),
         api_host: "/ingest",
         ui_host: process.env.NEXT_PUBLIC_POSTHOG_HOST?.includes("eu.") ? "https://eu.posthog.com" : "https://us.posthog.com",
         defaults: "2026-08-30",

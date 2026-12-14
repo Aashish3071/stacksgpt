@@ -37,6 +37,43 @@ export async function exportAccount(userId: string) {
     .from(schema.account)
     .where(eq(schema.account.userId, userId));
 
+  // Everything else held for the owner's websites: their customers (enquiries,
+  // notes and bookings), directory listings, booking setup, SEO reports and
+  // the businesses they described themselves.
+  const inSites = ids.length ? inArray(schema.enquiry.siteId, ids) : undefined;
+  const customers = inSites
+    ? await db
+        .select({ siteId: schema.enquiry.siteId, name: schema.enquiry.name, contact: schema.enquiry.contact, message: schema.enquiry.message, status: schema.enquiry.status, note: schema.enquiry.note, source: schema.enquiry.source, receivedAt: schema.enquiry.createdAt })
+        .from(schema.enquiry)
+        .where(inSites)
+    : [];
+  const bookings = ids.length
+    ? await db
+        .select({ siteId: schema.booking.siteId, service: schema.booking.service, startsAt: schema.booking.startsAt, endsAt: schema.booking.endsAt, name: schema.booking.name, contact: schema.booking.contact, note: schema.booking.note, status: schema.booking.status })
+        .from(schema.booking)
+        .where(inArray(schema.booking.siteId, ids))
+    : [];
+  const listings = ids.length
+    ? await db
+        .select({ siteId: schema.directoryListing.siteId, listed: schema.directoryListing.listed, name: schema.directoryListing.name, country: schema.directoryListing.country, city: schema.directoryListing.city, area: schema.directoryListing.area, summary: schema.directoryListing.summary })
+        .from(schema.directoryListing)
+        .where(inArray(schema.directoryListing.siteId, ids))
+    : [];
+  const tools = ids.length
+    ? await db.select({ siteId: schema.siteTools.siteId, booking: schema.siteTools.booking, seoSearches: schema.siteTools.seoSearches }).from(schema.siteTools).where(inArray(schema.siteTools.siteId, ids))
+    : [];
+  const seoReports = ids.length
+    ? await db
+        .select({ siteId: schema.seoReport.siteId, score: schema.seoReport.score, url: schema.seoReport.url, searches: schema.seoReport.searches, result: schema.seoReport.result, createdAt: schema.seoReport.createdAt })
+        .from(schema.seoReport)
+        .where(inArray(schema.seoReport.siteId, ids))
+    : [];
+  const ownBusinesses = await db
+    .select({ name: schema.ownBusiness.name, typeLabel: schema.ownBusiness.typeLabel, address: schema.ownBusiness.address, city: schema.ownBusiness.city, country: schema.ownBusiness.country, phone: schema.ownBusiness.phone, website: schema.ownBusiness.website, summary: schema.ownBusiness.summary, hours: schema.ownBusiness.hours })
+    .from(schema.ownBusiness)
+    .where(eq(schema.ownBusiness.userId, userId));
+  const forSite = <T extends { siteId: string }>(rows: T[], id: string) => rows.filter((r) => r.siteId === id).map(({ siteId: _siteId, ...r }) => r);
+
   return {
     exportedAt: new Date().toISOString(),
     profile,
@@ -52,7 +89,13 @@ export async function exportAccount(userId: string) {
       createdAt: s.createdAt,
       updatedAt: s.updatedAt,
       chat: messages.filter((m) => m.siteId === s.id).map(({ siteId: _siteId, ...m }) => m),
+      customers: forSite(customers, s.id),
+      bookings: forSite(bookings, s.id),
+      directoryListing: forSite(listings, s.id)[0] ?? null,
+      bookingAndSeoSetup: forSite(tools, s.id)[0] ?? null,
+      seoReports: forSite(seoReports, s.id),
     })),
+    describedBusinesses: ownBusinesses,
   };
 }
 

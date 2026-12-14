@@ -88,7 +88,7 @@ export default function Privacy() {
         </li>
       </ul>
       <p>
-        Published websites do not load PostHog, Google Tag Manager or these advertising tags. You can block or delete cookies in your
+        If you visit from the European Union, the European Economic Area, the United Kingdom or Switzerland, these tags and PostHog stay off until you accept them in the cookie notice, and you can decline. Published websites do not load PostHog, Google Tag Manager or these advertising tags. You can block or delete cookies in your
         browser settings, and manage the ads you see in your Google and Meta account settings.
       </p>
 

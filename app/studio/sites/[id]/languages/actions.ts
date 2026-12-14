@@ -1,5 +1,6 @@
 "use server";
 
+import { takeDailyQuota } from "@/lib/usage";
 import { requireUser } from "@/lib/auth";
 import { aiCopyEnabled } from "@/lib/env";
 import { dispatch, isRunning, newJob, translateSteps } from "@/lib/sites/build-job";
@@ -25,6 +26,10 @@ export async function setSecondLanguageAction(siteId: string, language: string):
   if (!pages.length) return { ok: false, message: "Build your website first, then come back to translate it." };
   if (isRunning(site.content.job)) return { ok: false, message: "Your website is still being built. Please try again when it is done." };
 
+  // Each start translates every page with the AI and uses no credit, so one
+  // website can only start a few a day (an owner switching back and forth
+  // would otherwise run up the AI bill).
+  if (!(await takeDailyQuota(`translate:${site.id}`, 4))) return { ok: false, message: "You have translated this website several times today. Please try again tomorrow." };
   const same = site.content.second?.language === language;
   const job = newJob(translateSteps(pages));
   const second = { language, pages: same ? site.content.second!.pages : [] };

@@ -1,7 +1,7 @@
 import "server-only";
 import { get as httpGet } from "node:http";
 import { env } from "@/lib/env";
-import { fetchPage } from "@/lib/sites/website";
+import { fetchPage, publicFileExists } from "@/lib/sites/website";
 import { MAX_PAGES, readPage, type PageFacts, type SiteFacts } from "./core";
 
 /**
@@ -42,13 +42,8 @@ async function get(url: URL): Promise<{ status: number; html: string; ms: number
 
 async function exists(url: URL): Promise<boolean> {
   if (local(url)) return Boolean((await localFetch(url, { signal: AbortSignal.timeout(8000) }).catch(() => null))?.ok);
-  // fetchPage reads HTML only; a sitemap is XML, so ask with a plain request.
-  try {
-    const res = await fetch(url, { method: "GET", redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(8000) });
-    return res.ok;
-  } catch {
-    return false;
-  }
+  // fetchPage reads HTML only; a sitemap is XML, so it has its own checked fetch.
+  return publicFileExists(url).catch(() => false);
 }
 
 export async function crawl(address: string): Promise<{ pages: PageFacts[]; site: SiteFacts } | null> {
