@@ -147,7 +147,7 @@ async function localized<T extends { ok: boolean }>(result: T): Promise<T> {
  * script must not use it up for everyone. Guests get fewer.
  */
 const DAILY_LOOKUPS = 40;
-const GUEST_DAILY_LOOKUPS = 15;
+const GUEST_DAILY_LOOKUPS = 10;
 const TOO_MANY_LOOKUPS = "You have searched for a lot of businesses today. Please try again tomorrow.";
 
 async function lookupAllowed(user: CurrentUser): Promise<boolean> {
