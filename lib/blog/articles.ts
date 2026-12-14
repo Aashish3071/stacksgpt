@@ -18,6 +18,15 @@ export type BlogArticleSummary = {
 
 export const BLOG_ARTICLES: BlogArticleSummary[] = [
   {
+    slug: "what-photos-to-put-on-a-small-business-website",
+    title: LOCALIZED_ARTICLES["what-photos-to-put-on-a-small-business-website"].en.title,
+    excerpt: LOCALIZED_ARTICLES["what-photos-to-put-on-a-small-business-website"].en.deck,
+    publishedAt: "2026-12-14",
+    readTime: LOCALIZED_ARTICLES["what-photos-to-put-on-a-small-business-website"].en.readTime,
+    category: LOCALIZED_ARTICLES["what-photos-to-put-on-a-small-business-website"].en.category,
+    metaDescription: LOCALIZED_ARTICLES["what-photos-to-put-on-a-small-business-website"].en.metaDescription,
+  },
+  {
     slug: "how-to-choose-a-domain-name-for-your-business",
     title: LOCALIZED_ARTICLES["how-to-choose-a-domain-name-for-your-business"].en.title,
     excerpt: LOCALIZED_ARTICLES["how-to-choose-a-domain-name-for-your-business"].en.deck,

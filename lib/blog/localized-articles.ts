@@ -2910,6 +2910,954 @@ export const LOCALIZED_ARTICLES = {
       topics: "اسم النطاق، موقع نشاط تجاري صغير، نشاط تجاري محلي",
     },
   },
+
+  "what-photos-to-put-on-a-small-business-website": {
+    en: {
+      seoTitle: "What Photos to Put on a Small Business Website | StacksGPT",
+      title: "What Photos Should You Put on a Small Business Website?",
+      metaDescription: "See which real photos help customers trust a local business website, when to skip stock images, and how to take clear shots on your phone.",
+      deck: "You do not need to hire a photographer to look trustworthy. Here are the real photos that help customers—and how to take them cleanly on your phone.",
+      readTime: "5 min read",
+      category: "Small business websites",
+      art: {
+        leftLabel: "REAL PHOTOS",
+        leftTitle: "Your space & work",
+        leftSub: "Outside · Inside · Team · Finished work",
+        rightLabel: "AVOID",
+        rightTitle: "Generic stock scenes",
+        rightSub: "Fake offices · Staged handshakes · Clutter",
+      },
+      shortAnswerLabel: "Short answer:",
+      shortAnswer: "Five to eight real photos taken on a modern phone are enough for most small business websites. Customers want to see what your entrance looks like, what it feels like inside, examples of your actual work, and who will serve them. Real, well-lit phone photos build more trust than polished stock images of strangers.",
+      sections: [
+        {
+          id: "real-vs-stock",
+          heading: "Why real photos beat stock images for local businesses",
+          blocks: [
+            { type: "p", text: "When someone visits a local dentist, café, salon, or plumber’s website, they are deciding whether to walk through your door or invite you into their home. Generic stock photos—like models in a spotless studio or a staged handshake—make it harder to tell whether your business is real and active." },
+            { type: "p", text: "Real photos answer practical questions in seconds. A shot of your storefront helps someone recognize the building from the street, and a photo of finished work shows what you actually deliver." },
+          ],
+        },
+        {
+          id: "four-types",
+          heading: "The four types of photos customers look for first",
+          blocks: [
+            { type: "p", text: "You do not need dozens of pictures to cover what matters:" },
+            {
+              type: "ul",
+              items: [
+                "The outside or your vehicle: Show your storefront, sign, or branded work van so customers know what to look for when they arrive.",
+                "The inside or workspace: Give people a clear look at your waiting room, dining area, studio, or treatment room.",
+                "Your work or products: Show finished projects, dishes, haircuts, or repairs—before-and-after shots work especially well for trades and design.",
+                "You or your team: A relaxed, natural photo of the people behind the business makes reaching out feel more personal.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "phone-tips",
+          heading: "How to take clear website photos on your phone",
+          blocks: [
+            { type: "p", text: "A smartphone camera is more than capable if you follow a few simple habits:" },
+            {
+              type: "ul",
+              items: [
+                "Use natural daylight: Open curtains or shoot near a window, and turn off harsh overhead lights when they cast yellow shadows.",
+                "Wipe the lens first: A quick wipe removes pocket smudges that make indoor shots look hazy.",
+                "Tidy the background: Clear away stray boxes, cables, or clutter before taking the shot—do not rely on cropping everything out later.",
+                "Shoot horizontally for wide banners: Keep a few landscape shots for the top of your page, and leave a little breathing room around the subject.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "mobile-seo",
+          heading: "Keep photos fast and readable on mobile",
+          blocks: [
+            { type: "p", text: "Large, unoptimized photos can slow down a page on mobile data, and search engines also rely on clear image context." },
+            {
+              type: "source",
+              before: "Google’s ",
+              links: [
+                { label: "image SEO best practices", href: "https://developers.google.com/search/docs/appearance/google-images?hl=en" },
+                { label: "Business Profile photo guidelines", href: "https://support.google.com/business/answer/6103862?hl=en" },
+              ],
+              between: " recommend placing images near relevant text with descriptive alt text and fast-loading formats, while Google’s ",
+              after: " note that photos should be in focus, well lit, and represent your real location without heavy filters or text overlays.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "A quick check before you publish",
+          blocks: [
+            { type: "p", text: "Review your photos against these five points before going live:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Can a first-time visitor recognize your business?", text: "Check that at least one photo shows your real space or work." },
+                { lead: "Are all photos sharp and well lit?", text: "Replace blurry, dark, or sideways shots before going live." },
+                { lead: "Do you have permission for people in the frame?", text: "Confirm staff or customers are comfortable appearing on your site." },
+                { lead: "Did you remove generic stock placeholders?", text: "Keep only images that genuinely represent your business." },
+                { lead: "Do the photos look clean on a phone screen?", text: "Preview your page on mobile to make sure faces and details are not awkwardly cropped." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Start with the photos already on your Google listing",
+          blocks: [
+            { type: "p", text: "If you have already added photos of your business to Google Maps, you do not need to hunt through folders to start your website." },
+            { type: "p", text: "With StacksGPT, you can pull your Google Business Profile photos into a draft homepage preview, check how they look on phone and desktop, and update your Google listing whenever you want fresh photos to appear." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Topics:",
+      topics: "website photos, small-business website, local business",
+    },
+    de: {
+      seoTitle: "Welche Fotos auf eine Firmenwebsite gehören | StacksGPT",
+      title: "Welche Fotos gehören auf die Website eines kleinen Unternehmens?",
+      metaDescription: "Welche echten Fotos auf einer Firmenwebsite Vertrauen schaffen, wann Stockfotos stören und wie Ihnen klare Aufnahmen mit dem Smartphone gelingen.",
+      deck: "Sie brauchen kein teures Fotoshooting, um seriös zu wirken. Diese echten Aufnahmen helfen Kunden weiter – und gelingen mit dem eigenen Smartphone.",
+      readTime: "5 Min. Lesezeit",
+      category: "Websites für lokale Unternehmen",
+      art: {
+        leftLabel: "ECHTE FOTOS",
+        leftTitle: "Räume & Arbeit",
+        leftSub: "Außen · Innen · Team · Projekte",
+        rightLabel: "VERMEIDEN",
+        rightTitle: "Beliebige Stockbilder",
+        rightSub: "Fremde Büros · Gestellte Szenen",
+      },
+      shortAnswerLabel: "Kurzantwort:",
+      shortAnswer: "Fünf bis acht echte Fotos vom Smartphone reichen für die meisten Firmenwebsites völlig aus. Besucher möchten sehen, wie Ihr Eingang aussieht, wie es innen wirkt, was Sie konkret leisten und wer sie bedient. Klare, authentische Aufnahmen schaffen deutlich mehr Vertrauen als austauschbare Stockfotos.",
+      sections: [
+        {
+          id: "real-vs-stock",
+          heading: "Warum echte Fotos besser wirken als Stockbilder",
+          blocks: [
+            { type: "p", text: "Wer die Website einer Zahnarztpraxis, eines Cafés, Salons oder Handwerksbetriebs öffnet, möchte wissen, was ihn vor Ort erwartet. Allgemeine Kaufbilder mit fremden Models erschweren es Besuchern einzuschätzen, ob ein Betrieb wirklich aktiv und nahbar ist." },
+            { type: "p", text: "Echte Aufnahmen beantworten praktische Fragen sofort: Ein Foto der Fassade hilft bei der Orientierung auf der Straße, und ein Bild abgeschlossener Arbeit zeigt Ihre Qualität ohne viele Worte." },
+          ],
+        },
+        {
+          id: "four-types",
+          heading: "Vier Fotoarten, nach denen Kunden zuerst suchen",
+          blocks: [
+            { type: "p", text: "Mit wenigen gezielten Motiven decken Sie alles Wichtige ab:" },
+            {
+              type: "ul",
+              items: [
+                "Außenansicht oder Firmenfahrzeug: Zeigen Sie Eingang, Schild oder beschriftetes Fahrzeug, damit Kunden Sie leicht finden.",
+                "Innenräume oder Arbeitsplatz: Geben Sie einen Einblick in Empfang, Gastraum, Studio oder Behandlungszimmer.",
+                "Ihre Arbeit oder Produkte: Zeigen Sie fertige Projekte, Gerichte, Haarschnitte oder Reparaturen – Vorher-nachher-Bilder sind im Handwerk besonders hilfreich.",
+                "Sie und Ihr Team: Ein natürliches Foto der Menschen im Betrieb macht die Kontaktaufnahme persönlicher.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "phone-tips",
+          heading: "So gelingen klare Fotos mit dem Smartphone",
+          blocks: [
+            { type: "p", text: "Eine moderne Handykamera reicht völlig aus, wenn Sie ein paar einfache Dinge beachten:" },
+            {
+              type: "ul",
+              items: [
+                "Tageslicht nutzen: Öffnen Sie Vorhänge oder fotografieren Sie in Fensternähe und vermeiden Sie grelles Deckenlicht mit Gelbstich.",
+                "Linse kurz abwischen: Ein Wisch entfernt Fingerabdrücke, durch die Innenaufnahmen sonst milchig wirken.",
+                "Hintergrund aufräumen: Räumen Sie Kartons, Kabel oder Putzmittel vor dem Auslösen weg statt später mühsam zuzuschneiden.",
+                "Querformat für Kopfbereiche: Machen Sie ein paar Queraufnahmen mit etwas Platz rund um das Motiv für breite Bereiche oben auf der Seite.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "mobile-seo",
+          heading: "Bilder mobil schnell und sauber halten",
+          blocks: [
+            { type: "p", text: "Zu große Bilddateien verlangsamen die Seite unterwegs, und Suchmaschinen achten auf einen klaren Bildkontext." },
+            {
+              type: "source",
+              before: "Googles ",
+              links: [
+                { label: "Best Practices für Bilder-SEO", href: "https://developers.google.com/search/docs/appearance/google-images?hl=de" },
+                { label: "Fotorichtlinien für Unternehmensprofile", href: "https://support.google.com/business/answer/6103862?hl=de" },
+              ],
+              between: " empfehlen sprechende Dateinamen, Alt-Texte und schnelle Formate, während die ",
+              after: " betonen, dass Aufnahmen scharf und gut beleuchtet sein sollten und Ihren echten Standort ohne starke Filter oder Texteinblendungen zeigen.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Kurze Prüfung vor der Veröffentlichung",
+          blocks: [
+            { type: "p", text: "Prüfen Sie Ihre Bilder vor dem Livegang anhand dieser fünf Punkte:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Erkennt ein neuer Besucher Ihren Betrieb sofort?", text: "Mindestens ein Bild sollte echte Räume oder echte Arbeit zeigen." },
+                { lead: "Sind alle Fotos scharf und hell genug?", text: "Tauschen Sie dunkle, verwackelte oder gedrehte Bilder vorher aus." },
+                { lead: "Liegt für abgebildete Personen eine Erlaubnis vor?", text: "Klären Sie vorab, ob Mitarbeitende oder Kunden mit der Veröffentlichung einverstanden sind." },
+                { lead: "Wurden Platzhalter-Stockfotos entfernt?", text: "Behalten Sie nur Aufnahmen, die wirklich zu Ihrem Betrieb gehören." },
+                { lead: "Sehen die Ausschnitte auf dem Handy gut aus?", text: "Prüfen Sie die mobile Vorschau, damit Gesichter oder Schilder nicht abgeschnitten werden." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Mit den Fotos starten, die schon bei Google sind",
+          blocks: [
+            { type: "p", text: "Wenn Sie bereits Bilder in Google Maps hochgeladen haben, müssen Sie nicht erst Ordner durchsuchen." },
+            { type: "p", text: "Mit StacksGPT übernehmen Sie die Fotos aus Ihrem Google Unternehmensprofil direkt in einen Startseiten-Entwurf, prüfen die Darstellung auf Handy und Computer und halten Ihre Bilder über Ihren Google-Eintrag aktuell." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Themen:",
+      topics: "Website-Fotos, Firmenwebsite, lokales Unternehmen",
+    },
+    fr: {
+      seoTitle: "Quelles photos mettre sur votre site web ? | StacksGPT",
+      title: "Quelles photos mettre sur le site web d’une petite entreprise ?",
+      metaDescription: "Découvrez quelles vraies photos rassurent vos clients sur un site local, quand éviter les images génériques et comment réussir vos clichés au téléphone.",
+      deck: "Inutile de faire appel à un photographe pour inspirer confiance. Voici les photos réelles qui aident vos clients et comment les réussir avec votre téléphone.",
+      readTime: "5 min de lecture",
+      category: "Sites web pour entreprises locales",
+      art: {
+        leftLabel: "VRAIES PHOTOS",
+        leftTitle: "Votre lieu & travail",
+        leftSub: "Façade · Intérieur · Équipe · Projets",
+        rightLabel: "À ÉVITER",
+        rightTitle: "Images génériques",
+        rightSub: "Faux bureaux · Poignées de main",
+      },
+      shortAnswerLabel: "En bref :",
+      shortAnswer: "Cinq à huit vraies photos prises au smartphone suffisent pour la plupart des sites d’entreprises locales. Les visiteurs veulent voir votre façade, votre intérieur, des exemples concrets de votre travail et les personnes qui les accueillent. Des clichés authentiques rassurent bien davantage que des images de banque génériques.",
+      sections: [
+        {
+          id: "real-vs-stock",
+          heading: "Pourquoi les vraies photos rassurent plus que les images de banque",
+          blocks: [
+            { type: "p", text: "Lorsqu’un client consulte le site d’un dentiste, d’un café, d’un salon ou d’un artisan, il cherche à savoir à quoi s’attendre. Les photos génériques de bureaux parfaits ou de poignées de main mises en scène donnent une impression impersonnelle." },
+            { type: "p", text: "Des photos réelles répondent immédiatement à des questions pratiques : reconnaître la devanture dans la rue, voir l’ambiance du lieu ou vérifier la qualité d’une réalisation." },
+          ],
+        },
+        {
+          id: "four-types",
+          heading: "Les quatre types de photos que vos clients cherchent d’abord",
+          blocks: [
+            { type: "p", text: "Quelques prises de vue ciblées couvrent l’essentiel :" },
+            {
+              type: "ul",
+              items: [
+                "L’extérieur ou votre véhicule : Montrez votre vitrine, votre enseigne ou votre utilitaire pour faciliter le repérage.",
+                "L’intérieur ou votre espace de travail : Présentez votre salle d’attente, votre salle de restaurant, votre atelier ou votre cabinet.",
+                "Vos réalisations ou produits : Montrez des chantiers terminés, des plats, des coupes ou des réparations ; les photos avant/après parlent d’elles-mêmes.",
+                "Vous ou votre équipe : Un portrait simple et naturel humanise votre activité avant même le premier appel.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "phone-tips",
+          heading: "Comment réussir de belles photos au smartphone",
+          blocks: [
+            { type: "p", text: "Un téléphone récent suffit largement avec quelques réflexes simples :" },
+            {
+              type: "ul",
+              items: [
+                "Profiter de la lumière naturelle : Ouvrez les volets ou photographiez près d’une fenêtre et éteignez les éclairages trop jaunes si possible.",
+                "Essuyer l’objectif : Un geste rapide évite le voile flou dû aux traces de doigts.",
+                "Dégager l’arrière-plan : Rangez cartons, câbles et produits avant la prise de vue plutôt que de recadrer plus tard.",
+                "Prendre quelques vues horizontales : Le format paysage s’adapte mieux au haut de page avec de l’espace autour du sujet.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "mobile-seo",
+          heading: "Garder des images rapides et lisibles sur mobile",
+          blocks: [
+            { type: "p", text: "Des fichiers trop lourds ralentissent l’affichage sur téléphone et nuisent à la compréhension de la page." },
+            {
+              type: "source",
+              before: "Les ",
+              links: [
+                { label: "bonnes pratiques SEO pour les images de Google", href: "https://developers.google.com/search/docs/appearance/google-images?hl=fr" },
+                { label: "règles relatives aux photos d’établissement", href: "https://support.google.com/business/answer/6103862?hl=fr" },
+              ],
+              between: " recommandent des noms de fichiers et textes alternatifs descriptifs ainsi que des formats légers, tandis que les ",
+              after: " rappellent que les images doivent être nettes, bien éclairées et fidèles à votre lieu réel, sans filtres excessifs ni texte superposé.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Vérification rapide avant de publier",
+          blocks: [
+            { type: "p", text: "Passez ces cinq points en revue avant de mettre vos images en ligne :" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Un nouveau visiteur reconnaît-il votre entreprise ?", text: "Au moins une photo doit montrer votre vrai lieu ou votre travail." },
+                { lead: "Toutes les images sont-elles nettes et lumineuses ?", text: "Écartez les clichés flous, sombres ou mal orientés." },
+                { lead: "Avez-vous l’accord des personnes visibles ?", text: "Vérifiez que vos collègues ou clients acceptent d’apparaître en ligne." },
+                { lead: "Avez-vous retiré les images de remplacement génériques ?", text: "Ne gardez que des visuels authentiques." },
+                { lead: "Le cadrage reste-t-il propre sur mobile ?", text: "Contrôlez l’aperçu sur téléphone pour éviter qu’un visage ou une enseigne ne soit coupé." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Partir des photos déjà présentes sur votre fiche Google",
+          blocks: [
+            { type: "p", text: "Si vous avez déjà ajouté des photos sur Google Maps, inutile de tout recommencer." },
+            { type: "p", text: "Avec StacksGPT, vous récupérez les photos de votre fiche d’établissement Google dans un aperçu de site web, vérifiez leur rendu sur mobile et ordinateur et les mettez à jour directement depuis votre fiche Google." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Sujets :",
+      topics: "photos site web, site web d’entreprise, entreprise locale",
+    },
+    es: {
+      seoTitle: "Qué fotos poner en la web de su negocio | StacksGPT",
+      title: "¿Qué fotos debe incluir en la web de su pequeño negocio?",
+      metaDescription: "Descubra qué fotos reales generan confianza en la web de un negocio local, cuándo evitar fotos de archivo y cómo hacer buenas tomas con el móvil.",
+      deck: "No necesita contratar a un fotógrafo profesional para transmitir confianza. Estas fotos reales ayudan a sus clientes y puede hacerlas con su propio teléfono.",
+      readTime: "5 min de lectura",
+      category: "Sitios web para negocios locales",
+      art: {
+        leftLabel: "FOTOS REALES",
+        leftTitle: "Su local y trabajo",
+        leftSub: "Fachada · Interior · Equipo · Trabajos",
+        rightLabel: "EVITAR",
+        rightTitle: "Fotos de archivo",
+        rightSub: "Oficinas irreales · Poses forzadas",
+      },
+      shortAnswerLabel: "En resumen:",
+      shortAnswer: "Entre cinco y ocho fotos reales hechas con un teléfono actual bastan para la mayoría de las webs de negocios pequeños. Los clientes quieren ver su fachada, el interior del local, ejemplos reales de su trabajo y quién les va a atender. Las fotos auténticas generan mucha más confianza que las imágenes de archivo.",
+      sections: [
+        {
+          id: "real-vs-stock",
+          heading: "Por qué las fotos reales funcionan mejor que las de archivo",
+          blocks: [
+            { type: "p", text: "Cuando alguien entra en la web de un dentista, cafetería, peluquería o fontanero, está decidiendo si acudir al local o llamarle a casa. Las fotos genéricas de personas posando en oficinas irreales dificultan saber cómo es su negocio de verdad." },
+            { type: "p", text: "Las imágenes reales resuelven dudas al instante: una foto de la entrada ayuda a reconocer la calle y una de trabajos terminados demuestra lo que sabe hacer." },
+          ],
+        },
+        {
+          id: "four-types",
+          heading: "Los cuatro tipos de fotos que buscan primero los clientes",
+          blocks: [
+            { type: "p", text: "Con unas pocas tomas bien elegidas cubre lo esencial:" },
+            {
+              type: "ul",
+              items: [
+                "El exterior o su vehículo: Muestre su fachada, rótulo o furgoneta rotulada para que le reconozcan al llegar.",
+                "El interior o zona de trabajo: Enseñe la recepción, el salón, la consulta o el taller tal como es.",
+                "Sus trabajos o productos: Incluya proyectos terminados, platos, cortes o reparaciones; el antes y después ayuda mucho en oficios y diseño.",
+                "Usted o su equipo: Una foto natural de las personas del negocio hace que el contacto resulte cercano.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "phone-tips",
+          heading: "Cómo hacer buenas fotos para su web con el móvil",
+          blocks: [
+            { type: "p", text: "La cámara de su teléfono es suficiente si cuida cuatro detalles sencillos:" },
+            {
+              type: "ul",
+              items: [
+                "Aproveche la luz natural: Abra persianas o haga la foto cerca de una ventana, evitando luces amarillas intensas si no hacen falta.",
+                "Limpie la lente: Un toque rápido quita huellas que dejan las fotos interiores borrosas.",
+                "Despeje el fondo: Retire cajas, cables o botes antes de disparar en lugar de intentar recortarlos después.",
+                "Haga tomas horizontales para cabeceras: Deje un poco de aire alrededor del motivo en las fotos apaisadas para la parte superior.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "mobile-seo",
+          heading: "Mantenga las fotos ligeras y claras en móvil",
+          blocks: [
+            { type: "p", text: "Las imágenes demasiado pesadas ralentizan la carga con datos móviles y dificultan la lectura." },
+            {
+              type: "source",
+              before: "Las ",
+              links: [
+                { label: "buenas prácticas de Google para imágenes", href: "https://developers.google.com/search/docs/appearance/google-images?hl=es" },
+                { label: "directrices de fotos para perfiles de empresa", href: "https://support.google.com/business/answer/6103862?hl=es" },
+              ],
+              between: " aconsejan usar nombres de archivo y textos alternativos descriptivos junto con formatos rápidos, mientras que las ",
+              after: " indican que deben estar enfocadas, bien iluminadas y mostrar su negocio real sin filtros exagerados ni texto encima.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Comprobación rápida antes de publicar",
+          blocks: [
+            { type: "p", text: "Revise estos cinco puntos antes de subir sus imágenes:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "¿Un cliente nuevo reconoce su negocio al instante?", text: "Al menos una imagen debe mostrar su espacio o trabajo real." },
+                { lead: "¿Están todas las fotos nítidas y bien iluminadas?", text: "Descarte las tomas oscuras, movidas o giradas." },
+                { lead: "¿Tiene permiso de las personas que aparecen?", text: "Confirme que su equipo o clientes están de acuerdo." },
+                { lead: "¿Ha quitado todas las fotos genéricas de relleno?", text: "Deje solo imágenes auténticas de su actividad." },
+                { lead: "¿Se ven bien en la pantalla del teléfono?", text: "Revise la vista móvil para que no se corten caras ni carteles." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Empiece con las fotos que ya tiene en Google",
+          blocks: [
+            { type: "p", text: "Si ya subió fotos a su ficha de Google Maps, no hace falta buscarlas desde cero." },
+            { type: "p", text: "Con StacksGPT, puede traer las fotos de su Perfil de Empresa de Google a un borrador de portada, revisar cómo quedan en móvil y ordenador y mantenerlas al día desde su ficha de Google." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Temas:",
+      topics: "fotos para web, web para negocios, negocio local",
+    },
+    it: {
+      seoTitle: "Quali foto mettere sul sito aziendale | StacksGPT",
+      title: "Quali foto mettere sul sito di una piccola impresa?",
+      metaDescription: "Scopra quali foto reali aumentano la fiducia sul sito di un’attività locale, quando evitare gli scatti d’archivio e come fotografare bene dal telefono.",
+      deck: "Non serve assumere un fotografo per dare un’impressione curata. Ecco gli scatti reali che aiutano i clienti e come farli bene con il telefono.",
+      readTime: "5 min di lettura",
+      category: "Siti web per attività locali",
+      art: {
+        leftLabel: "FOTO REALI",
+        leftTitle: "Spazi e lavoro",
+        leftSub: "Esterno · Interno · Team · Progetti",
+        rightLabel: "DA EVITARE",
+        rightTitle: "Scatti d’archivio",
+        rightSub: "Uffici finti · Pose generiche",
+      },
+      shortAnswerLabel: "In breve:",
+      shortAnswer: "Cinque-otto foto reali scattate con uno smartphone recente bastano per la maggior parte dei siti locali. I clienti vogliono vedere l’ingresso, gli interni, esempi concreti del Suo lavoro e chi li accoglierà. Foto autentiche e ben illuminate trasmettono molta più fiducia rispetto alle immagini d’archivio.",
+      sections: [
+        {
+          id: "real-vs-stock",
+          heading: "Perché le foto reali funzionano meglio di quelle d’archivio",
+          blocks: [
+            { type: "p", text: "Chi visita il sito di un dentista, di un bar, di un salone o di un idraulico sta decidendo se entrare in sede o chiamarLa a casa. Le foto generiche di persone sconosciute in uffici perfetti rendono difficile capire com’è davvero l’attività." },
+            { type: "p", text: "Gli scatti reali rispondono subito alle domande pratiche: mostrano la vetrina su strada, l’ambiente interno e i risultati reali del Suo lavoro." },
+          ],
+        },
+        {
+          id: "four-types",
+          heading: "I quattro tipi di foto che i clienti cercano per primi",
+          blocks: [
+            { type: "p", text: "Bastano pochi soggetti mirati:" },
+            {
+              type: "ul",
+              items: [
+                "L’esterno o il furgone aziendale: Mostri l’insegna, l’ingresso o il mezzo aziendale per farsi riconoscere subito.",
+                "Gli interni o l’area di lavoro: Faccia vedere la sala d’attesa, i tavoli, lo studio o il laboratorio.",
+                "I Suoi lavori o prodotti: Inserisca lavori finiti, piatti, tagli o riparazioni; il prima e dopo è molto utile per artigiani e designer.",
+                "Lei o il Suo team: Uno scatto naturale delle persone che lavorano in azienda rende più semplice il primo contatto.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "phone-tips",
+          heading: "Come fare foto chiare con il telefono",
+          blocks: [
+            { type: "p", text: "La fotocamera dello smartphone è più che sufficiente seguendo poche regole pratiche:" },
+            {
+              type: "ul",
+              items: [
+                "Usi la luce naturale: Apra le tende o scatti vicino a una finestra, evitando luci artificiali troppo gialle.",
+                "Pulisca la lente prima di scattare: Toglie subito la patina opaca lasciata dalle dita.",
+                "Sgomberi lo sfondo: Sposti scatole, cavi o flaconi prima dello scatto invece di doverli tagliare dopo.",
+                "Scatti in orizzontale per le testate: Lasci un po’ di spazio attorno al soggetto per adattarlo bene in alto sulla pagina.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "mobile-seo",
+          heading: "Mantenere le immagini veloci e leggibili su mobile",
+          blocks: [
+            { type: "p", text: "File troppo pesanti rallentano il caricamento su rete mobile." },
+            {
+              type: "source",
+              before: "Le ",
+              links: [
+                { label: "linee guida di Google per le immagini", href: "https://developers.google.com/search/docs/appearance/google-images?hl=it" },
+                { label: "norme sulle foto del profilo", href: "https://support.google.com/business/answer/6103862?hl=it" },
+              ],
+              between: " consigliano nomi file e testi alternativi descrittivi insieme a formati leggeri, mentre le ",
+              after: " precisano che le immagini devono essere nitide, ben illuminate e reali, senza filtri pesanti o testi sovrapposti.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Controllo rapido prima di pubblicare",
+          blocks: [
+            { type: "p", text: "Verifichi questi cinque punti prima di mettere online le foto:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Un nuovo visitatore riconosce la Sua attività?", text: "Almeno una foto deve mostrare i Suoi spazi o lavori reali." },
+                { lead: "Tutti gli scatti sono nitidi e luminosi?", text: "Sostituisca le foto sfocate, scure o ruotate." },
+                { lead: "Ha il consenso delle persone ritratte?", text: "Si assicuri che collaboratori o clienti siano d’accordo." },
+                { lead: "Ha tolto eventuali immagini d’archivio segnaposto?", text: "Tenga solo foto autentiche." },
+                { lead: "Il taglio funziona sullo schermo dello smartphone?", text: "Verifichi l’anteprima mobile per non tagliare volti o insegne." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Partire dalle foto già presenti su Google",
+          blocks: [
+            { type: "p", text: "Se ha già caricato foto su Google Maps, non deve cercarle da capo." },
+            { type: "p", text: "Con StacksGPT, può importare le foto del Suo Profilo dell’attività su Google in un’anteprima della homepage, controllarne la resa su telefono e computer e aggiornarle direttamente dalla scheda Google." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Argomenti:",
+      topics: "foto sito web, sito web aziendale, attività locale",
+    },
+    nl: {
+      seoTitle: "Welke foto’s zet je op je bedrijfswebsite? | StacksGPT",
+      title: "Welke foto’s zet u op de website van een klein bedrijf?",
+      metaDescription: "Lees welke echte foto’s vertrouwen wekken op een lokale bedrijfswebsite, wanneer u stockfoto’s beter weglaat en hoe u scherp fotografeert met uw telefoon.",
+      deck: "U hebt geen dure fotograaf nodig om professioneel over te komen. Deze echte foto’s helpen klanten direct verder en maakt u gewoon met uw telefoon.",
+      readTime: "5 min leestijd",
+      category: "Websites voor lokale bedrijven",
+      art: {
+        leftLabel: "ECHTE FOTO’S",
+        leftTitle: "Uw zaak & werk",
+        leftSub: "Buitenkant · Binnen · Team · Resultaat",
+        rightLabel: "VERMIJDEN",
+        rightTitle: "Gladde stockfoto’s",
+        rightSub: "Nepkantoren · Gekunstelde poses",
+      },
+      shortAnswerLabel: "Kort antwoord:",
+      shortAnswer: "Vijf tot acht echte foto’s van een moderne smartphone zijn voor de meeste bedrijfswebsites genoeg. Klanten willen zien hoe uw gevel eruitziet, hoe het binnen oogt, welk werk u levert en wie er achter het bedrijf zit. Heldere, echte foto’s wekken veel meer vertrouwen dan gladde stockfoto’s.",
+      sections: [
+        {
+          id: "real-vs-stock",
+          heading: "Waaron echte foto’s beter werken dan stockfoto’s",
+          blocks: [
+            { type: "p", text: "Wie de website van een tandarts, café, kapper of loodgieter opent, wil weten waar hij aan toe is. Algemene stockfoto’s met onbekende mensen in een modelkantoor maken het lastiger om uw echte bedrijf voor zich te zien." },
+            { type: "p", text: "Echte beelden beantwoorden praktische vragen in één oogopslag: een foto van de voorgevel helpt bij het vinden van de deur, en foto’s van afgerond werk tonen direct wat u kunt." },
+          ],
+        },
+        {
+          id: "four-types",
+          heading: "De vier soorten foto’s waar bezoekers het eerst naar kijken",
+          blocks: [
+            { type: "p", text: "Met een paar gerichte opnamen dekt u alles af:" },
+            {
+              type: "ul",
+              items: [
+                "De buitenkant of uw bedrijfsbus: Laat uw gevel, bord of bestickerde bus zien zodat bezoekers u herkennen.",
+                "Binnenkant of werkruimte: Geef een eerlijke indruk van uw wachtkamer, zaak, studio of werkplaats.",
+                "Uw werk of producten: Toon opgeleverde klussen, gerechten, kapsels of reparaties; voor-en-nafoto’s werken bij vakwerk erg goed.",
+                "U of uw team: Een ontspannen, echte foto van de mensen maakt contact opnemen laagdrempeliger.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "phone-tips",
+          heading: "Scherpe websitefoto’s maken met uw telefoon",
+          blocks: [
+            { type: "p", text: "Een smartphonecamera is ruim voldoende als u let op vier gewoonten:" },
+            {
+              type: "ul",
+              items: [
+                "Gebruik daglicht: Doe gordijnen open of fotografeer bij een raam en zet geel kunstlicht liever uit.",
+                "Veeg eerst de lens schoon: Een snelle veeg voorkomt wazige binnenshots door vingerafdrukken.",
+                "Ruim de achtergrond op: Zet dozen, snoeren of schoonmaakspullen vooraf weg in plaats van later te moeten snijden.",
+                "Maak liggende foto’s voor brede balken: Houd wat ruimte rond het onderwerp voor foto’s bovenaan de pagina.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "mobile-seo",
+          heading: "Houd foto’s snel en duidelijk op mobiel",
+          blocks: [
+            { type: "p", text: "Zware bestanden vertragen het laden op mobiel internet." },
+            {
+              type: "source",
+              before: "Google’s ",
+              links: [
+                { label: "richtlijnen voor afbeeldingen in Search", href: "https://developers.google.com/search/docs/appearance/google-images?hl=nl" },
+                { label: "fotorichtlijnen voor Bedrijfsprofielen", href: "https://support.google.com/business/answer/6103862?hl=nl" },
+              ],
+              between: " adviseren duidelijke bestandsnamen, alt-teksten en snelle formaten, terwijl de ",
+              after: " vragen om scherpe, goed belichte beelden van uw echte locatie zonder zware filters of tekst erop.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Snelle controle voor publicatie",
+          blocks: [
+            { type: "p", text: "Loop deze vijf punten na voordat u publiceert:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Herkent een nieuwe bezoeker uw bedrijf meteen?", text: "Zorg dat minstens één foto uw echte ruimte of werk toont." },
+                { lead: "Zijn alle beelden scherp en goed belicht?", text: "Vervang donkere, bewogen of gekantelde opnamen." },
+                { lead: "Hebt u toestemming van mensen in beeld?", text: "Vraag vooraf akkoord aan medewerkers of klanten." },
+                { lead: "Zijn tijdelijke stockfoto’s verwijderd?", text: "Gebruik alleen eigen, echte beelden." },
+                { lead: "Klopt de uitsnede op een telefoonscherm?", text: "Bekijk de mobiele voorvertoning zodat gezichten en borden niet worden afgesneden." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Begin met de foto’s die al op Google staan",
+          blocks: [
+            { type: "p", text: "Hebt u al foto’s op Google Maps gezet, dan hoeft u niet opnieuw te zoeken." },
+            { type: "p", text: "Met StacksGPT haalt u de foto’s van uw Google Bedrijfsprofiel direct in een homepage-voorbeeld, bekijkt u het resultaat op telefoon en desktop en blijft alles gelijk met uw Google-vermelding." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Onderwerpen:",
+      topics: "websitefoto’s, zakelijke website, lokaal bedrijf",
+    },
+    pt: {
+      seoTitle: "Que fotos colocar no site da sua empresa | StacksGPT",
+      title: "Que fotos deve colocar no site da sua pequena empresa?",
+      metaDescription: "Veja que fotos reais geram confiança no site de um negócio local, quando evitar imagens de banco e como tirar boas fotografias com o telemóvel.",
+      deck: "Não precisa de contratar um fotógrafo para passar credibilidade. Estas fotografias reais ajudam os clientes e podem ser tiradas com o seu telemóvel.",
+      readTime: "5 min de leitura",
+      category: "Sites para negócios locais",
+      art: {
+        leftLabel: "FOTOS REAIS",
+        leftTitle: "Espaço e trabalho",
+        leftSub: "Fachada · Interior · Equipa · Projetos",
+        rightLabel: "EVITAR",
+        rightTitle: "Imagens de banco",
+        rightSub: "Escritórios irreais · Poses genéricas",
+      },
+      shortAnswerLabel: "Resposta curta:",
+      shortAnswer: "Cinco a oito fotos reais tiradas num telemóvel recente chegam para a maioria dos sites de negócios locais. Os visitantes querem ver a entrada, o interior, exemplos reais do seu trabalho e quem os vai atender. Fotos verdadeiras e bem iluminadas geram muito mais confiança do que imagens genéricas de banco.",
+      sections: [
+        {
+          id: "real-vs-stock",
+          heading: "Porque as fotos reais superam as imagens de banco",
+          blocks: [
+            { type: "p", text: "Quando alguém visita o site de um dentista, café, cabeleireiro ou canalizador, está a decidir se entra pela porta ou se o chama a casa. Fotos genéricas de pessoas desconhecidas em espaços artificiais não mostram como o seu negócio realmente funciona." },
+            { type: "p", text: "As fotografias reais respondem a dúvidas práticas em segundos: mostram a fachada para orientar quem chega e comprovam o resultado do seu trabalho." },
+          ],
+        },
+        {
+          id: "four-types",
+          heading: "Os quatro tipos de fotos que os clientes procuram primeiro",
+          blocks: [
+            { type: "p", text: "Com poucos registos bem pensados cobre o essencial:" },
+            {
+              type: "ul",
+              items: [
+                "O exterior ou a viatura da empresa: Mostre a montra, a placa ou a carrinha identificada para facilitar a chegada.",
+                "O interior ou espaço de trabalho: Dê a conhecer a receção, a sala, o consultório ou a oficina tal como são.",
+                "Os seus trabalhos ou produtos: Partilhe obras concluídas, pratos, cortes ou reparações; imagens de antes e depois funcionam muito bem.",
+                "Você ou a sua equipa: Uma foto natural das pessoas que atendem torna o primeiro contacto mais próximo.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "phone-tips",
+          heading: "Como tirar boas fotos para o site com o telemóvel",
+          blocks: [
+            { type: "p", text: "A câmara do telemóvel resolve tudo com alguns cuidados simples:" },
+            {
+              type: "ul",
+              items: [
+                "Aproveite a luz natural: Abra cortinas ou fotografe perto de uma janela, evitando luzes amarelas fortes quando possível.",
+                "Limpe a lente antes: Um toque rápido tira marcas de dedos que deixam o interior enevoado.",
+                "Arrume o fundo: Afaste caixas, cabos ou embalagens antes de fotografar em vez de recortar tudo depois.",
+                "Tire algumas fotos horizontais: O formato paisagem adapta-se melhor ao topo da página com margem em volta do tema.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "mobile-seo",
+          heading: "Mantenha as fotos rápidas e nítidas no telemóvel",
+          blocks: [
+            { type: "p", text: "Ficheiros muito pesados atrasam a abertura em dados móveis." },
+            {
+              type: "source",
+              before: "As ",
+              links: [
+                { label: "boas práticas da Google para imagens", href: "https://developers.google.com/search/docs/appearance/google-images?hl=pt-PT" },
+                { label: "diretrizes de fotos para perfis", href: "https://support.google.com/business/answer/6103862?hl=pt-PT" },
+              ],
+              between: " recomendam nomes de ficheiro e texto alternativo descritivos junto com formatos rápidos, enquanto as ",
+              after: " pedem imagens focadas, bem iluminadas e reais, sem filtros excessivos nem texto por cima.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Verificação rápida antes de publicar",
+          blocks: [
+            { type: "p", text: "Confirme estes cinco pontos antes de publicar:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Um cliente novo reconhece a sua empresa?", text: "Pelo menos uma foto deve mostrar o espaço ou trabalho real." },
+                { lead: "Todas as imagens estão nítidas e bem iluminadas?", text: "Substitua fotos tremidas, escuras ou rodadas." },
+                { lead: "Tem autorização das pessoas que aparecem?", text: "Confirme se colegas ou clientes concordam." },
+                { lead: "Retirou todas as imagens de banco provisórias?", text: "Deixe apenas registos reais do negócio." },
+                { lead: "O enquadramento funciona no ecrã do telemóvel?", text: "Veja a pré-visualização móvel para garantir que rostos e letreiros não ficam cortados." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Comece com as fotos que já tem no Google",
+          blocks: [
+            { type: "p", text: "Se já colocou fotos no Google Maps, não precisa de procurar tudo de novo." },
+            { type: "p", text: "Com o StacksGPT, pode trazer as fotos do seu Perfil da Empresa no Google para um rascunho de página inicial, confirmar o aspeto no telemóvel e no computador e mantê-las atualizadas na sua ficha Google." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tópicos:",
+      topics: "fotos para site, site empresarial, negócio local",
+    },
+    pl: {
+      seoTitle: "Jakie zdjęcia dodać na stronę firmy? | StacksGPT",
+      title: "Jakie zdjęcia dodać na stronę internetową małej firmy?",
+      metaDescription: "Sprawdź, jakie prawdziwe zdjęcia budują zaufanie na stronie lokalnej firmy, kiedy unikać zdjęć stockowych i jak zrobić dobre ujęcia telefonem.",
+      deck: "Nie musisz zamawiać drogiej sesji, żeby wyglądać wiarygodnie. Zobacz, jakie prawdziwe zdjęcia przekonują klientów i jak zrobić je zwykłym telefonem.",
+      readTime: "5 min czytania",
+      category: "Strony dla lokalnych firm",
+      art: {
+        leftLabel: "PRAWDZIWE ZDJĘCIA",
+        leftTitle: "Lokal i realizacje",
+        leftSub: "Zewnątrz · Wnętrze · Zespół · Prace",
+        rightLabel: "UNIKAJ",
+        rightTitle: "Zdjęć ze stocków",
+        rightSub: "Sztuczne biura · Pozowane ujęcia",
+      },
+      shortAnswerLabel: "Krótka odpowiedź:",
+      shortAnswer: "Pięć do ośmiu prawdziwych zdjęć z nowoczesnego telefonu w zupełności wystarczy na stronę małej firmy. Klienci chcą zobaczyć wejście do lokalu, wnętrze, efekty Twojej pracy oraz ludzi, z którymi będą rozmawiać. Wyraźne, naturalne zdjęcia budują dużo większe zaufanie niż katalogowe fotografie ze stocków.",
+      sections: [
+        {
+          id: "real-vs-stock",
+          heading: "Dlaczego prawdziwe zdjęcia wygrywają ze stockami",
+          blocks: [
+            { type: "p", text: "Gdy ktoś otwiera stronę dentysty, kawiarni, salonu czy hydraulika, chce wiedzieć, czego się spodziewać. Ogólne zdjęcia obcych ludzi w sterylnych wnętrzach utrudniają ocenę, czy firma naprawdę działa na miejscu." },
+            { type: "p", text: "Prawdziwe fotografie odpowiadają na praktyczne pytania od razu: zdjęcie witryny ułatwia trafienie pod właściwe drzwi, a ujęcia wykonanych prac pokazują Twój poziom bez zbędnych haseł." },
+          ],
+        },
+        {
+          id: "four-types",
+          heading: "Cztery rodzaje zdjęć, których klienci szukają najpierw",
+          blocks: [
+            { type: "p", text: "Kilka przemyślanych kadrów załatwia wszystko, co najważniejsze:" },
+            {
+              type: "ul",
+              items: [
+                "Zewnątrz budynku lub auto firmowe: Pokaż szyld, wejście albo oklejony samochód, żeby klient łatwo Cię rozpoznał.",
+                "Wnętrze lub miejsce pracy: Zaprezentuj poczekalnię, salę, gabinet czy warsztat tak, jak wyglądają na co dzień.",
+                "Twoja praca lub produkty: Dodaj zdjęcia ukończonych zleceń, dań, fryzur czy napraw; ujęcia przed i po świetnie sprawdzają się w usługach.",
+                "Ty lub zespół: Swobodne, naturalne zdjęcie osób pracujących w firmie ułatwia pierwszy kontakt.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "phone-tips",
+          heading: "Jak zrobić dobre zdjęcia na stronę telefonem",
+          blocks: [
+            { type: "p", text: "Aparat w smartfonie spokojnie wystarczy, jeśli zastosujesz cztery proste zasady:" },
+            {
+              type: "ul",
+              items: [
+                "Korzystaj ze światła dziennego: Odsłoń okna lub fotografuj przy świetle z zewnątrz i unikaj ostrego, żółtego światła sufitowego.",
+                "Przetrzyj obiektyw przed zdjęciem: Szybkie przetarcie usuwa smugi, przez które kadry w środku bywają zamglone.",
+                "Uporządkuj tło: Przed zrobieniem zdjęcia schowaj kartony, kable i środki czystości, zamiast wycinać je później.",
+                "Zrób kilka ujęć poziomych: Szersze kadry z odrobiną wolnego miejsca wokół tematu najlepiej wyglądają u góry strony.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "mobile-seo",
+          heading: "Zadbaj o szybkie ładowanie i czytelność na telefonie",
+          blocks: [
+            { type: "p", text: "Zbyt ciężkie pliki spowalniają stronę w sieci komórkowej." },
+            {
+              type: "source",
+              before: "",
+              links: [
+                { label: "Wskazówki Google dotyczące SEO obrazów", href: "https://developers.google.com/search/docs/appearance/google-images?hl=pl" },
+                { label: "wytyczne dotyczące zdjęć w wizytówce", href: "https://support.google.com/business/answer/6103862?hl=pl" },
+              ],
+              between: " zalecają opisowe nazwy plików, teksty alternatywne i lekkie formaty, a ",
+              after: " wymagają ostrych, dobrze oświetlonych kadrów prawdziwego miejsca bez mocnych filtrów i napisów na grafice.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "Szybka kontrola przed publikacją",
+          blocks: [
+            { type: "p", text: "Sprawdź te pięć punktów przed publikacją zdjęć:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Czy nowy odwiedzający od razu rozpozna Twoją firmę?", text: "Przynajmniej jedno zdjęcie powinno pokazywać prawdziwe miejsce lub pracę." },
+                { lead: "Czy wszystkie zdjęcia są ostre i jasne?", text: "Usuń rozmazane, ciemne lub przekrzywione ujęcia." },
+                { lead: "Czy osoby na zdjęciach wyraziły zgodę?", text: "Upewnij się, że pracownicy i klienci akceptują publikację." },
+                { lead: "Czy zniknęły robocze zdjęcia stockowe?", text: "Zostaw tylko autentyczne materiały." },
+                { lead: "Czy kadry dobrze wyglądają na ekranie telefonu?", text: "Sprawdź podgląd mobilny, aby twarze i szyldy nie były ucięte." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Zacznij od zdjęć, które już masz w Google",
+          blocks: [
+            { type: "p", text: "Jeśli masz już zdjęcia na Mapach Google, nie musisz zaczynać poszukiwań od zera." },
+            { type: "p", text: "W StacksGPT pobierzesz zdjęcia ze swojego Profilu Firmy w Google do szkicu strony głównej, sprawdzisz ich wygląd na telefonie i komputerze oraz zaktualizujesz je wprost z wizytówki Google." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tematy:",
+      topics: "zdjęcia na stronę, strona firmowa, lokalna firma",
+    },
+    ar: {
+      seoTitle: "ما الصور المناسبة لموقع شركتك؟ | StacksGPT",
+      title: "ما الصور التي يجب وضعها على موقع مشروعك الصغير؟",
+      metaDescription: "اكتشف الصور الحقيقية التي تبني ثقة العملاء في موقع عملك المحلي، ومتى تتجنب الصور الجاهزة، وكيف تلتقط صوراً واضحة بهاتفك.",
+      deck: "لا تحتاج إلى استئجار مصور محترف لتبدو موثوقاً. إليك الصور الحقيقية التي تساعد العملاء وكيف تلتقطها بوضوح بهاتفك.",
+      readTime: "5 دقائق قراءة",
+      category: "مواقع الأعمال المحلية",
+      art: {
+        leftLabel: "صور حقيقية",
+        leftTitle: "مكانك وعملك",
+        leftSub: "الواجهة · الداخل · الفريق · الأعمال",
+        rightLabel: "تجنب",
+        rightTitle: "الصور الجاهزة",
+        rightSub: "مكاتب مصطنعة · لقطات مكررة",
+      },
+      shortAnswerLabel: "إجابة مختصرة:",
+      shortAnswer: "خمس إلى ثماني صور حقيقية ملتقطة بهاتف حديث تكفي لمعظم مواقع الأعمال الصغيرة. يريد العملاء رؤية مدخل المكان، وأجوائه من الداخل، وأمثلة على عملك الفعلي، ومن سيخدمهم. الصور الحقيقية ذات الإضاءة الجيدة تبني ثقة أكبر بكثير من الصور الجاهزة لغرباء.",
+      sections: [
+        {
+          id: "real-vs-stock",
+          heading: "لماذا تتفوق الصور الحقيقية على الصور الجاهزة للأعمال المحلية",
+          blocks: [
+            { type: "p", text: "عندما يزور شخص موقع طبيب أسنان أو مقهى أو صالون أو سباك محلي، فإنه يقرر هل سيدخل من بابك أم سيدعوك إلى منزله. الصور الجاهزة العامة — مثل عارضين في مكتب مثالي — تجعل من الصعب معرفة طبيعة عملك الحقيقي." },
+            { type: "p", text: "تجيب الصور الحقيقية عن أسئلة عملية في ثوانٍ: صورة الواجهة تساعد الزائر على تمييز المبنى من الشارع، وصورة العمل المنجز تُظهر جودة ما تقدمه فعلياً." },
+          ],
+        },
+        {
+          id: "four-types",
+          heading: "أنواع الصور الأربعة التي يبحث عنها العملاء أولاً",
+          blocks: [
+            { type: "p", text: "لا تحتاج إلى عشرات الصور لتغطية الأساسيات:" },
+            {
+              type: "ul",
+              items: [
+                "الواجهة الخارجية أو سيارة العمل: اعرض مدخل المحل أو اللافتة أو السيارة المطبوع عليها شعارك ليعرف العملاء ما يبحثون عنه عند الوصول.",
+                "المكان من الداخل أو مساحة العمل: امنح الزوار نظرة واضحة على غرفة الانتظار أو الصالة أو العيادة أو الورشة.",
+                "أعمالك أو منتجاتك: اعرض المشاريع المنجزة أو الأطباق أو القصات أو الإصلاحات؛ صور قبل وبعد مفيدة جداً في الحرف والتصميم.",
+                "أنت أو فريقك: صورة طبيعية ومريحة للأشخاص القائمين على العمل تجعل التواصل أقرب وأكثر ودية.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "phone-tips",
+          heading: "كيف تلتقط صوراً واضحة للموقع بهاتفك",
+          blocks: [
+            { type: "p", text: "كاميرا الهاتف الذكي كافية تماماً إذا اتبعت أربع خطوات بسيطة:" },
+            {
+              type: "ul",
+              items: [
+                "استخدم ضوء النهار الطبيعي: افتح الستائر أو التقط الصورة قرب نافذة، وأطفئ الإضاءة الصفراء القوية عند الإمكان.",
+                "امسح العدسة أولاً: مسحة سريعة تزيل آثار الأصابع التي تجعل الصور الداخلية ضبابية.",
+                "رتب الخلفية: أزل الصناديق أو الأسلاك أو الفوضى قبل التصوير بدلاً من الاعتماد على قص الصورة لاحقاً.",
+                "صور أفقياً للعناوين العريضة: احتفظ ببعض اللقطات العرضية لأعلى الصفحة مع ترك مساحة مناسبة حول العنصر الأساسي.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "mobile-seo",
+          heading: "حافظ على سرعة الصور ووضوحها على الجوال",
+          blocks: [
+            { type: "p", text: "الملفات الكبيرة غير المحسّنة تبطئ تحميل الصفحة على بيانات الجوال." },
+            {
+              type: "source",
+              before: "توصي ",
+              links: [
+                { label: "أفضل ممارسات صور Google", href: "https://developers.google.com/search/docs/appearance/google-images?hl=ar" },
+                { label: "إرشادات صور الملف التجاري", href: "https://support.google.com/business/answer/6103862?hl=ar" },
+              ],
+              between: " بوضع الصور قرب النص ذي الصلة مع أسماء ملفات ونص بديل وصفي وصيغ سريعة التحميل، بينما توضح ",
+              after: " أن الصور يجب أن تكون واضحة ومضاءة جيداً وتمثل موقعك الحقيقي دون فلاتر مبالغ فيها أو نصوص مضافة.",
+            },
+          ],
+        },
+        {
+          id: "checklist",
+          heading: "فحص سريع قبل النشر",
+          blocks: [
+            { type: "p", text: "راجع صورك وفق هذه النقاط الخمس قبل نشر الصفحة:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "هل يتعرف الزائر الجديد على مشروعك فوراً؟", text: "تأكد من أن صورة واحدة على الأقل تعرض مكانك أو عملك الحقيقي." },
+                { lead: "هل كل الصور واضحة ومضاءة جيداً؟", text: "استبدل اللقطات المهزوزة أو المظلمة أو المائلة قبل النشر." },
+                { lead: "هل لديك إذن من الأشخاص الظاهرين؟", text: "تأكد من موافقة الموظفين أو العملاء على الظهور في موقعك." },
+                { lead: "هل أزلت جميع الصور الجاهزة المؤقتة؟", text: "أبقِ فقط الصور التي تعبر فعلاً عن عملك." },
+                { lead: "هل تبدو الصور مرتبة على شاشة الهاتف؟", text: "عاين الصفحة على الجوال للتأكد من عدم قص الوجوه أو اللافتات." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "ابدأ بالصور الموجودة بالفعل على Google",
+          blocks: [
+            { type: "p", text: "إذا كنت قد أضفت صوراً لمشروعك على خرائط Google، فلن تحتاج إلى البحث في المجلدات من جديد لبدء موقعك." },
+            { type: "p", text: "مع StacksGPT، يمكنك جلب صور ملفك التجاري على Google إلى معاينة أولية للصفحة الرئيسية، ومراجعتها على الهاتف والكمبيوتر، وتحديثها مباشرة من ملفك على Google متى شئت." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "المواضيع:",
+      topics: "صور الموقع، موقع شركة صغيرة، عمل محلي",
+    },
+  },
 } satisfies Record<string, Record<UiLocale, LocalizedArticleContent>>;
 
 export type MultilingualArticleSlug = keyof typeof LOCALIZED_ARTICLES;
