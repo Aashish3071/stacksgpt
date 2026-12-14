@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { APIError } from "better-auth/api";
-import { deleteAccount, hasPassword, renameUser } from "@/lib/account";
+import { deleteAccount, hasPassword, hasRenewingSubscription, renameUser } from "@/lib/account";
 import { getAuth, requireUser } from "@/lib/auth";
 
 export type AccountState = { ok: boolean; message: string } | null;
@@ -26,6 +26,9 @@ export async function deleteAccountAction(_prev: AccountState, form: FormData): 
   const word = String(form.get("word") ?? "").trim().toUpperCase();
   if (!typed || (typed !== "DELETE" && typed !== word)) {
     return { ok: false, message: "Type DELETE to confirm." };
+  }
+  if (await hasRenewingSubscription(user.id)) {
+    return { ok: false, message: "A website on your account has a paid plan that will renew. Cancel it on that website's Plan page first, so you are not charged again, then delete your account." };
   }
   // Sign out first so the browser's session cookie is cleared, then delete.
   await getAuth().api.signOut({ headers: await headers() });

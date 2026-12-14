@@ -4,6 +4,9 @@ import { getDb, schema } from "@/lib/db";
 import { deleteSitesFilesLater } from "@/lib/blob-cleanup";
 import { removeDomain } from "@/lib/domains/vercel";
 import { domainsOf } from "@/lib/sites/store";
+import { paddle } from "@/lib/billing/config";
+import { subscriptionRenews } from "@/lib/billing/events";
+import { getSubscription } from "@/lib/billing/paddle";
 
 /**
  * Everything we hold about an owner, for "Download my data", and deleting
@@ -55,6 +58,30 @@ export async function exportAccount(userId: string) {
 
 export async function renameUser(userId: string, name: string): Promise<void> {
   await getDb().update(schema.user).set({ name, updatedAt: new Date() }).where(eq(schema.user.id, userId));
+}
+
+/**
+ * True when one of the owner's websites has a Paddle subscription that will
+ * charge again (or that cannot be checked right now). Deleting the account
+ * then would leave the owner paying for websites that are gone, so it is
+ * refused until they cancel, as deleting one website already is.
+ */
+export async function hasRenewingSubscription(userId: string): Promise<boolean> {
+  const rows = await getDb()
+    .select({ sub: schema.site.paddleSubscriptionId })
+    .from(schema.site)
+    .where(and(eq(schema.site.userId, userId), isNotNull(schema.site.paddleSubscriptionId)));
+  for (const { sub } of rows) {
+    if (!sub) continue;
+    if (!paddle.apiKey) return true;
+    try {
+      if (subscriptionRenews(await getSubscription(sub))) return true;
+    } catch (error) {
+      console.error("hasRenewingSubscription", error);
+      return true;
+    }
+  }
+  return false;
 }
 
 /**

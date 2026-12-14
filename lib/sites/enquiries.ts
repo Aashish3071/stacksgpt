@@ -58,6 +58,17 @@ export async function updateLead(siteId: string, id: string, change: { status?: 
   await getDb().update(schema.enquiry).set(set).where(and(eq(schema.enquiry.id, id), eq(schema.enquiry.siteId, siteId)));
 }
 
+/**
+ * Deletes one customer record for good, with the booking it came from, when
+ * the customer asks the business to erase their data (as the privacy policy
+ * promises owners can). Only within the owner's own site.
+ */
+export async function deleteLead(siteId: string, id: string): Promise<void> {
+  const db = getDb();
+  await db.delete(schema.booking).where(and(eq(schema.booking.siteId, siteId), eq(schema.booking.leadId, id)));
+  await db.delete(schema.enquiry).where(and(eq(schema.enquiry.id, id), eq(schema.enquiry.siteId, siteId)));
+}
+
 /** A customer the owner adds by hand (a phone call, a walk-in). Already read. */
 export async function addManualLead(siteId: string, input: { name: string; contact: string; note: string }): Promise<string> {
   const id = `enq_${randomBytes(9).toString("base64url")}`;

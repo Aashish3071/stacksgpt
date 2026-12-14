@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { saveLeadNoteAction, setLeadStatusAction } from "@/app/studio/sites/[id]/enquiries/actions";
+import { deleteLeadAction, saveLeadNoteAction, setLeadStatusAction } from "@/app/studio/sites/[id]/enquiries/actions";
 import { LEAD_STATUSES } from "@/lib/tools/leads";
 import { useI18n } from "./I18n";
 
@@ -12,6 +12,7 @@ export function LeadControls({ siteId, id, status, note, canNote }: { siteId: st
   const [value, setValue] = useState(status);
   const [text, setText] = useState(note);
   const [saved, setSaved] = useState(note);
+  const [deleting, setDeleting] = useState(false);
   return (
     <div className="lead-controls">
       <label className="lead-status">
@@ -48,6 +49,18 @@ export function LeadControls({ siteId, id, status, note, canNote }: { siteId: st
           />
         </label>
       )}
+      <button
+        type="button"
+        className="st-btn st-btn-sm st-btn-ghost lead-delete"
+        disabled={deleting}
+        onClick={async () => {
+          if (!window.confirm(t.deleteLeadConfirm)) return;
+          setDeleting(true);
+          if (!(await deleteLeadAction(siteId, id).catch(() => false))) setDeleting(false);
+        }}
+      >
+        {t.deleteLead}
+      </button>
     </div>
   );
 }
