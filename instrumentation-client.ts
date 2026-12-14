@@ -36,17 +36,27 @@ const HANDOFF_ID = "ph_did";
 const HANDOFF_SESSION = "ph_sid";
 const SAFE_ID = /^[A-Za-z0-9_-]{8,100}$/;
 
+/** Set by the middleware when the ids arrived on a page that then redirected (sign-in). */
+const HANDOFF_COOKIE = "sg_ph";
+
 function takeHandoff(token: string): { distinctID: string; sessionID?: string } | undefined {
   const url = new URL(window.location.href);
-  const id = url.searchParams.get(HANDOFF_ID);
-  const session = url.searchParams.get(HANDOFF_SESSION);
+  let id = url.searchParams.get(HANDOFF_ID);
+  let session = url.searchParams.get(HANDOFF_SESSION);
+  const kept = document.cookie.match(new RegExp(`(?:^|; )${HANDOFF_COOKIE}=([^;]*)`))?.[1];
+  if (kept) {
+    document.cookie = `${HANDOFF_COOKIE}=; path=/; max-age=0`;
+    if (!id) [id, session] = [decodeURIComponent(kept).split(".")[0] ?? null, decodeURIComponent(kept).split(".")[1] ?? null];
+  }
   if (id === null && session === null) return undefined;
-  url.searchParams.delete(HANDOFF_ID);
-  url.searchParams.delete(HANDOFF_SESSION);
-  try {
-    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
-  } catch {
-    // Keeping the address as it is does no harm.
+  if (url.searchParams.has(HANDOFF_ID) || url.searchParams.has(HANDOFF_SESSION)) {
+    url.searchParams.delete(HANDOFF_ID);
+    url.searchParams.delete(HANDOFF_SESSION);
+    try {
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    } catch {
+      // Keeping the address as it is does no harm.
+    }
   }
   // A returning visitor keeps the id this host already knows.
   if (!id || !SAFE_ID.test(id) || document.cookie.includes(`ph_${token}_posthog=`)) return undefined;
