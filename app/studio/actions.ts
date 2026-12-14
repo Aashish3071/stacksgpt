@@ -142,16 +142,23 @@ async function localized<T extends { ok: boolean }>(result: T): Promise<T> {
 }
 
 /**
- * Business look-ups one person can make a day. Each costs a Google Places
- * call, and the whole service shares one daily cap, so one visitor with a
- * script must not use it up for everyone. Guests get fewer.
+ * Business searches one person can make a day: 10, signed in or not. Each
+ * costs a Google Places call, and the whole service shares one daily cap, so
+ * one visitor with a script must not use it up for everyone. Picking a
+ * business from the list (a cheaper details call) has its own, larger
+ * allowance, so every search can be followed by a pick.
  */
-const DAILY_LOOKUPS = 40;
+const DAILY_LOOKUPS = 10;
 const GUEST_DAILY_LOOKUPS = 10;
+const DAILY_PICKS = 30;
 const TOO_MANY_LOOKUPS = "You have searched for a lot of businesses today. Please try again tomorrow.";
 
 async function lookupAllowed(user: CurrentUser): Promise<boolean> {
   return takeDailyQuota(`lookup:${user.id}`, user.isAnonymous ? GUEST_DAILY_LOOKUPS : DAILY_LOOKUPS);
+}
+
+async function pickAllowed(user: CurrentUser): Promise<boolean> {
+  return takeDailyQuota(`pick:${user.id}`, DAILY_PICKS);
 }
 
 /** Step 1: a pasted link or a typed name becomes one place or a short list. */
@@ -181,12 +188,10 @@ async function lookup(input: string): Promise<LookupResult> {
     if (candidates.length === 0) {
       return { ok: false, message: "No matching business found. Try adding the area or city to the name." };
     }
-    if (candidates.length === 1 || (resolved.near && !placesDemoMode)) {
-      const place = await describe(candidates[0].id);
-      if (place === "address") {
-        if (candidates.length === 1) return { ok: false, message: NOT_BUSINESS };
-      } else if (place) return { ok: true, demo: placesDemoMode, place };
-    }
+    // A name (typed, or in a link that only names the place) always shows the
+    // list, even with one match or a map position, so the owner picks the
+    // right business. Only a link that points at one exact place (above)
+    // skips it. Picking a business from a list never guesses.
     return { ok: true, demo: placesDemoMode, candidates };
   } catch (error) {
     if (error instanceof PlacesUnavailableError) {
@@ -206,7 +211,7 @@ async function choosePlace(placeId: string): Promise<LookupResult> {
   const who = await owner();
   if (!("user" in who)) return who;
   if (typeof placeId !== "string" || placeId.length > 300) return { ok: false, message: "Please choose again." };
-  if (!(await lookupAllowed(who.user))) return { ok: false, message: TOO_MANY_LOOKUPS, ...(who.user.isAnonymous ? { signUp: true as const } : {}) };
+  if (!(await pickAllowed(who.user))) return { ok: false, message: TOO_MANY_LOOKUPS, ...(who.user.isAnonymous ? { signUp: true as const } : {}) };
   try {
     const place = await describe(placeId);
     if (place === "address") return { ok: false, message: NOT_BUSINESS };
