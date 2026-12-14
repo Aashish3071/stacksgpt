@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { addManualLead, updateLead } from "@/lib/sites/enquiries";
+import { addManualLead, deleteLead, updateLead } from "@/lib/sites/enquiries";
 import { getOwnedSite } from "@/lib/sites/store";
 import { isLeadStatus } from "@/lib/tools/leads";
 
@@ -37,5 +37,16 @@ export async function addLeadAction(siteId: string, input: unknown): Promise<boo
   if (!parsed.success) return false;
   await addManualLead(site.id, parsed.data);
   revalidatePath(`/studio/sites/${site.id}/enquiries`);
+  return true;
+}
+
+/** Deletes a customer record (and its booking) for good. */
+export async function deleteLeadAction(siteId: string, id: string): Promise<boolean> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return false;
+  await deleteLead(site.id, String(id));
+  revalidatePath(`/studio/sites/${site.id}/enquiries`);
+  revalidatePath(`/studio/sites/${site.id}/bookings`);
   return true;
 }
