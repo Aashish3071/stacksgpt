@@ -299,9 +299,10 @@ export async function saveSiteAction(id: string, content: unknown, category?: st
   // uploads, where they are checked; the browser's copy of them is ignored.
   const current = await getOwnedSite(user.id, String(id));
   if (!current) return { ok: false, message: "This website could not be found." };
-  const { code, photos, photoSource, logo, job, pageEdits, label } = current.content;
+  // The same goes for the translated pages (second language), which only the translation job writes.
+  const { code, photos, photoSource, logo, job, pageEdits, label, second } = current.content;
   // The Studio name is set from the dashboard; an editor left open must not undo it.
-  const next: SiteContent = { ...parsed.data, code, photos, photoSource, logo, job, pageEdits, label };
+  const next: SiteContent = { ...parsed.data, code, photos, photoSource, logo, job, pageEdits, label, second };
   const saved = await updateSiteContent(user.id, id, next, cat);
   if (!saved) return { ok: false, message: "This website could not be found." };
   return { ok: true, savedAt: new Date().toISOString() };

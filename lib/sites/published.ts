@@ -7,6 +7,7 @@ import { isOwnPlaceId } from "@/lib/places/own-shared";
 import { placesDemoMode } from "@/lib/env";
 import type { Place } from "@/lib/places/types";
 import { siteAddress, slugProblem } from "./address";
+import { cleanStoredCode } from "./codegen";
 import { siteLanguage } from "./languages";
 import { noteListingFound, noteListingMissing } from "./listing-missing-send";
 import { getPublishedSite } from "./store";
@@ -24,8 +25,10 @@ export const loadPublished = cache(async (key: string) => {
   // The middleware passes an owner's own domain (it has dots) or a slug.
   const byDomain = key.includes(".");
   if (!byDomain && slugProblem(key)) return null;
-  const site = await getPublishedSite(byDomain ? { domain: key.toLowerCase() } : { slug: key });
-  if (!site) return null;
+  const found = await getPublishedSite(byDomain ? { domain: key.toLowerCase() } : { slug: key });
+  if (!found) return null;
+  // Visitors only ever get page code that has been through the cleaner.
+  const site = { ...found, published: { ...found.published, content: cleanStoredCode(found.published.content) } };
   const saved = site.details ? detailsToPlace(site.placeId, site.details) : null;
   try {
     const place = await getPlace(site.placeId, siteLanguage(site.published.content));
