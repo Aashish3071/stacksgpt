@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
 import { activePlan } from "@/lib/plans";
 import { env } from "@/lib/env";
+import { reserveServiceCall } from "@/lib/usage";
 
 /**
  * Enquiries visitors send from a published site's form. The owner reads
@@ -132,6 +133,10 @@ export async function sendEnquiryEmail(to: string, business: string, siteId: str
     console.info(`[enquiry email for ${to}] ${subject}`);
     return;
   }
+  if (!(await reserveServiceCall("notify_email"))) {
+    console.error("Enquiry email not sent: today's cap on form emails is reached.");
+    return;
+  }
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.resendApiKey}`, "content-type": "application/json" },
@@ -163,6 +168,10 @@ ${phone ? `<p style="margin:0 0 16px;font-weight:600">${esc(phone)}</p>` : ""}
     return;
   }
   try {
+    if (!(await reserveServiceCall("notify_email"))) {
+      console.error("Booking confirmation not sent: today's cap on form emails is reached.");
+      return;
+    }
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${env.resendApiKey}`, "content-type": "application/json" },

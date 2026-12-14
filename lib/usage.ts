@@ -18,6 +18,10 @@ const defaults = {
   serp: 1_000,
   // Domain name look-ups (Vercel registrar search; free, capped against misuse).
   domain_search: 2_000,
+  // Emails to owners and their customers that visitors can set off (enquiry
+  // alerts, booking confirmations). Counted apart from "email" so a flood of
+  // form posts can never use up the sign-in and password emails.
+  notify_email: 1_000,
 };
 
 export type Service = keyof typeof defaults;
@@ -89,7 +93,7 @@ function tallyOf(service: Service): Tally {
  * Takes up to `block` calls from the day's total, never past `limit`.
  * Returns how many were granted (0 once the cap is reached) and the new total.
  */
-export async function takeBlock(service: Service, block: number, limit: number): Promise<{ granted: number; used: number }> {
+export async function takeBlock(service: Service | `quota:${string}`, block: number, limit: number): Promise<{ granted: number; used: number }> {
   const day = sql`(now() AT TIME ZONE 'UTC')::date`;
   const db = getDb();
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -172,6 +176,22 @@ export async function reserveServiceCall(service: Service): Promise<boolean> {
     await tally.taking;
   }
   return false;
+}
+
+/**
+ * One person's own daily allowance of something (e.g. business look-ups),
+ * shared by every server instance. `key` names the person and the thing.
+ * True while today's count is under `limit`; each true uses one.
+ * Refuses when the counter cannot be reached, like the service caps.
+ */
+export async function takeDailyQuota(key: string, limit: number): Promise<boolean> {
+  try {
+    const { granted } = await withTimeout(takeBlock(`quota:${key.slice(0, 120)}`, 1, limit));
+    return granted > 0;
+  } catch {
+    console.error("Daily quota counter unavailable", key.split(":")[0]);
+    return false;
+  }
 }
 
 /** For tests: forgets this instance's blocks. */

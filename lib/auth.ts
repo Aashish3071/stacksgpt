@@ -27,6 +27,10 @@ function createAuth() {
   return betterAuth({
     appName: "StacksGPT",
     baseURL: env.appUrl,
+    // Guests are started only on the server (ownerOrNewGuest), after the
+    // per-address and daily guest limits. Calling the plugin's endpoint
+    // straight from a script would skip those limits, so it is closed.
+    disabledPaths: ["/sign-in/anonymous"],
     trustedOrigins: localOrigins(),
     secret: env.authSecret ?? (env.isProduction ? undefined : "dev-only-secret-change-me-0123456789"),
     database: drizzleAdapter(getDb(), {

@@ -40,6 +40,7 @@ import { dispatch, isRunning, newJob, pageTasksJob, stepsFor } from "@/lib/sites
 import { splitRequest } from "@/lib/sites/requests";
 import { BRIEF_FIELDS } from "@/lib/sites/brief";
 import { readWebsite } from "@/lib/sites/website";
+import { takeDailyQuota } from "@/lib/usage";
 import { changedParts } from "@/lib/sites/rules";
 import { documentText, isImage, isOwnUpload, readAttachments } from "@/lib/uploads";
 import { deleteFiles, deleteLater } from "@/lib/blob-cleanup";
@@ -140,6 +141,26 @@ async function localized<T extends { ok: boolean }>(result: T): Promise<T> {
   return { ...result, message: localizeError(result.message, await getLocale()) };
 }
 
+/**
+ * Business searches one person can make a day: 10, signed in or not. Each
+ * costs a Google Places call, and the whole service shares one daily cap, so
+ * one visitor with a script must not use it up for everyone. Picking a
+ * business from the list (a cheaper details call) has its own, larger
+ * allowance, so every search can be followed by a pick.
+ */
+const DAILY_LOOKUPS = 10;
+const GUEST_DAILY_LOOKUPS = 10;
+const DAILY_PICKS = 30;
+const TOO_MANY_LOOKUPS = "You have searched for a lot of businesses today. Please try again tomorrow.";
+
+async function lookupAllowed(user: CurrentUser): Promise<boolean> {
+  return takeDailyQuota(`lookup:${user.id}`, user.isAnonymous ? GUEST_DAILY_LOOKUPS : DAILY_LOOKUPS);
+}
+
+async function pickAllowed(user: CurrentUser): Promise<boolean> {
+  return takeDailyQuota(`pick:${user.id}`, DAILY_PICKS);
+}
+
 /** Step 1: a pasted link or a typed name becomes one place or a short list. */
 export async function lookupAction(input: string): Promise<LookupResult> {
   return localized(await lookup(input));
@@ -149,6 +170,7 @@ async function lookup(input: string): Promise<LookupResult> {
   const who = await owner();
   if (!("user" in who)) return who;
   if (typeof input !== "string") return { ok: false, message: "Please paste a link." };
+  if (!(await lookupAllowed(who.user))) return { ok: false, message: TOO_MANY_LOOKUPS, ...(who.user.isAnonymous ? { signUp: true as const } : {}) };
 
   try {
     const resolved = await resolveInput(input);
@@ -166,12 +188,10 @@ async function lookup(input: string): Promise<LookupResult> {
     if (candidates.length === 0) {
       return { ok: false, message: "No matching business found. Try adding the area or city to the name." };
     }
-    if (candidates.length === 1 || (resolved.near && !placesDemoMode)) {
-      const place = await describe(candidates[0].id);
-      if (place === "address") {
-        if (candidates.length === 1) return { ok: false, message: NOT_BUSINESS };
-      } else if (place) return { ok: true, demo: placesDemoMode, place };
-    }
+    // A name (typed, or in a link that only names the place) always shows the
+    // list, even with one match or a map position, so the owner picks the
+    // right business. Only a link that points at one exact place (above)
+    // skips it. Picking a business from a list never guesses.
     return { ok: true, demo: placesDemoMode, candidates };
   } catch (error) {
     if (error instanceof PlacesUnavailableError) {
@@ -191,6 +211,7 @@ async function choosePlace(placeId: string): Promise<LookupResult> {
   const who = await owner();
   if (!("user" in who)) return who;
   if (typeof placeId !== "string" || placeId.length > 300) return { ok: false, message: "Please choose again." };
+  if (!(await pickAllowed(who.user))) return { ok: false, message: TOO_MANY_LOOKUPS, ...(who.user.isAnonymous ? { signUp: true as const } : {}) };
   try {
     const place = await describe(placeId);
     if (place === "address") return { ok: false, message: NOT_BUSINESS };
@@ -848,8 +869,22 @@ export async function startBuildAction(siteId: string, request?: string, page?: 
   const one = typeof page === "string" && isPageId(page) ? page : undefined;
   if (one && !site.content.code) return { ok: false, message: "Build the home page first." };
   const message = typeof request === "string" ? request.trim().slice(0, MAX_MESSAGE) : "";
+  // The first build and a missing page are free. A redesign of a built site
+  // uses one AI credit, like a chat message, and is refused without one.
+  const redesign = Boolean(site.content.code) && !one;
+  let base = site.content;
+  if (redesign) {
+    const { used, period } = await creditsUsed(site);
+    if (used >= period.limit + site.creditBalance) return { ok: false, message: outOfCredits(site.plan, period) };
+    // A request in words is counted as a chat message when the build saves it;
+    // the Redesign button sends none, so it is counted here.
+    if (!message) {
+      base = withExtraEdits(site.content, 1, period.key);
+      await spendPackCredits(site.id, packShare(used, period.limit, 1));
+    }
+  }
   const job = newJob(stepsFor(one), message || undefined);
-  await updateSiteContent(user.id, site.id, { ...site.content, job });
+  await updateSiteContent(user.id, site.id, { ...base, job });
   const started = await dispatch({ userId: user.id, siteId: site.id, jobId: job.id, index: 0, attempt: 0 });
   if (!started) {
     await updateSiteContent(user.id, site.id, { ...site.content, job: { ...job, done: true } });
@@ -949,10 +984,16 @@ export async function swapImageAction(siteId: string, target: string, change: { 
   const index = photos.findIndex((p) => p.url === target);
   if (index < 0) return { ok: false, message: "This picture comes from your Google listing. Ask in chat to use another picture here." };
   let replacement: NonNullable<SiteContent["photos"]>[number];
+  let charge: { used: number; limit: number; key: string } | null = null;
   if (upload) {
     replacement = { url: upload, alt: photos[index].alt };
   } else {
     if (!aiImagesEnabled) return { ok: false, message: "AI pictures are not switched on yet." };
+    // A new AI picture uses one AI credit, like a chat message.
+    if (user.isAnonymous && (await chatMessagesToday(user.id)) >= GUEST_CHAT_LIMIT) return { ok: false, message: GUEST_CHAT };
+    const { used, period } = await creditsUsed(site);
+    if (used >= period.limit + site.creditBalance) return { ok: false, message: outOfCredits(site.plan, period) };
+    charge = { used, limit: period.limit, key: period.key };
     const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
     if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
     const describe = typeof change?.describe === "string" ? change.describe.trim().slice(0, 300) : "";
@@ -969,8 +1010,10 @@ export async function swapImageAction(siteId: string, target: string, change: { 
     }
     replacement = made.image;
   }
-  const next: SiteContent = { ...site.content, photos: photos.map((p, i) => (i === index ? replacement : p)) };
+  const swapped: SiteContent = { ...site.content, photos: photos.map((p, i) => (i === index ? replacement : p)) };
+  const next = charge ? withExtraEdits(swapped, 1, charge.key) : swapped;
   await updateSiteContent(user.id, site.id, next);
+  if (charge) await spendPackCredits(site.id, packShare(charge.used, charge.limit, 1));
   return { ok: true, content: next };
 }
 
