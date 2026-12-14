@@ -148,6 +148,13 @@
       "when": 1797244961402,
       "tag": "0020_rls_everywhere",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797251014007,
+      "tag": "0021_auth_rate_limit",
+      "breakpoints": true
     }
   ]
 }

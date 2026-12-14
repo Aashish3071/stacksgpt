@@ -4,9 +4,11 @@ import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
 // Arabic letters only: the browser downloads it when a page has Arabic text.
 import "@fontsource-variable/noto-sans-arabic/index.css";
 import "./globals.css";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { LOCALE_HEADER, isUiLocale, localeDir } from "@/lib/i18n/locales";
+import { ConsentBanner } from "@/components/ConsentBanner";
 import { GoogleTagManagerBody, GoogleTagManagerHead } from "@/components/GoogleTagManager";
+import { CONSENT_COOKIE, consentRequired } from "@/lib/consent";
 import { SEO_DESCRIPTION, SEO_TITLE, SITE_NAME, siteUrl } from "./site";
 
 export const metadata: Metadata = {
@@ -47,15 +49,22 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Middleware sets the language of our own pages; published sites set their own on their content.
-  const locale = (await headers()).get(LOCALE_HEADER);
+  const requestHeaders = await headers();
+  const locale = requestHeaders.get(LOCALE_HEADER);
   const lang = isUiLocale(locale) ? locale : "en";
+  // Visitors from the EU, UK and Switzerland are asked before analytics and ad
+  // tags run on our own pages (lib/consent.ts). Elsewhere they run as before.
+  const asked = locale !== null && consentRequired(requestHeaders.get("x-vercel-ip-country"));
+  const answer = (await cookies()).get(CONSENT_COOKIE)?.value;
+  const tracking = locale !== null && (!asked || answer === "yes");
   return (
-    <html lang={lang} dir={localeDir(lang)}>
+    <html lang={lang} dir={localeDir(lang)} data-consent={tracking ? "ok" : "pending"}>
       {/* Tag Manager only on our own pages: middleware sets the locale header on them, not on published customer sites. */}
-      <head>{locale !== null && <GoogleTagManagerHead />}</head>
+      <head>{tracking && <GoogleTagManagerHead />}</head>
       <body>
-        {locale !== null && <GoogleTagManagerBody />}
+        {tracking && <GoogleTagManagerBody />}
         {children}
+        {asked && !answer && <ConsentBanner lang={lang} />}
       </body>
     </html>
   );
