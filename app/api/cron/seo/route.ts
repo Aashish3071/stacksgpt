@@ -1,4 +1,4 @@
-import { env } from "@/lib/env";
+import { isCronRequest } from "@/lib/cron";
 import { nextCheck } from "@/lib/seo-check/core";
 import { runSeoCheck } from "@/lib/seo-check/run";
 import { lastChecks, listSeoReports, paidPublishedSiteIds } from "@/lib/seo-check/store";
@@ -18,7 +18,7 @@ const BUDGET_MS = 220_000;
  * one run. The rest are picked up the next day.
  */
 export async function GET(req: Request) {
-  if (!env.cronSecret || req.headers.get("authorization") !== `Bearer ${env.cronSecret}`) return new Response("Unauthorized", { status: 401 });
+  if (!isCronRequest(req)) return new Response("Unauthorized", { status: 401 });
   const started = Date.now();
   const ids = await paidPublishedSiteIds();
   const last = await lastChecks(ids);
