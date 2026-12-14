@@ -10,6 +10,7 @@ import type { PageKey } from "@/lib/sites/pages";
 import type { MessageRecord } from "@/lib/sites/store";
 import { IMAGE_TYPES, MAX_FILES_PER_MESSAGE, MAX_UPLOAD_BYTES, uploadType, type Attachment } from "@/lib/upload-types";
 import { CreditPacks } from "./CreditPacks";
+import { capture } from "@/lib/track";
 import { useI18n } from "./I18n";
 
 /**
@@ -362,6 +363,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
         }
         if (!result.build?.running) {
           onContent(result.content);
+          capture("build_finished", { site_id: siteId, steps: result.build?.steps.length ?? 0, has_site: Boolean(result.content.code) });
           break;
         }
         setStatus(buildText(result.build));

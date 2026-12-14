@@ -35,3 +35,13 @@ export function trackOnce(event: TrackEvent, key: string, params: Record<string,
   }
   track(event, params);
 }
+
+/**
+ * A product event for PostHog only (not sent to Tag Manager), for steps of
+ * the journey that are not ad conversions. Does nothing until PostHog has
+ * started, so it respects the cookie choice like every other event.
+ */
+export function capture(event: string, params: Record<string, string | number | boolean | null | undefined> = {}): void {
+  if (typeof window === "undefined") return;
+  if (posthog.__loaded) posthog.capture(event, params);
+}

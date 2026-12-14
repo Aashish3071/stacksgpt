@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { captureStudio } from "@/lib/posthog-server";
 import { BookingSetupSchema } from "@/lib/tools/booking";
 import { cancelBooking, saveBookingSetup } from "@/lib/tools/store";
 import { getOwnedSite } from "@/lib/sites/store";
@@ -22,6 +23,7 @@ export async function saveBookingSetupAction(siteId: string, input: unknown): Pr
     if (sorted.some((r, i) => i > 0 && r.from < sorted[i - 1].to)) return { ok: false, message: "invalid" };
   }
   await saveBookingSetup(site.id, parsed.data);
+  await captureStudio("booking_setup_saved", user, { site_id: site.id, plan: site.plan.id });
   revalidatePath(`/studio/sites/${site.id}/bookings`);
   return { ok: true };
 }
@@ -31,6 +33,7 @@ export async function cancelBookingAction(siteId: string, bookingId: string): Pr
   const site = await getOwnedSite(user.id, String(siteId));
   if (!site) return { ok: false, message: "notFound" };
   await cancelBooking(site.id, String(bookingId));
+  await captureStudio("booking_cancelled", user, { site_id: site.id });
   revalidatePath(`/studio/sites/${site.id}/bookings`);
   return { ok: true };
 }

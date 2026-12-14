@@ -10,6 +10,8 @@ import { claimGuestSites, clientIp, guestBlocked, removeOldGuests, type GuestBlo
 import { sendResetEmail, sendSignInEmail, sendVerifyEmail } from "@/lib/email";
 import { devSignInEnabled, emailSignInEnabled, env, googleSignInEnabled } from "@/lib/env";
 import { getLocale } from "@/lib/i18n/server";
+import { captureStudio } from "@/lib/posthog-server";
+import { eq } from "drizzle-orm";
 
 /**
  * Locally, localhost serves the builder and 127.0.0.1 the homepage, so
@@ -55,6 +57,32 @@ function createAuth() {
         "/sign-up/email": { window: 3600, max: 10 },
         "/request-password-reset": { window: 3600, max: 5 },
         "/send-verification-email": { window: 3600, max: 6 },
+      },
+    },
+    // Product analytics (PostHog): every new account and every sign-in, from
+    // the server, so they count even when the browser blocks analytics.
+    databaseHooks: {
+      user: {
+        create: {
+          after: async (user, ctx) => {
+            if (user.isAnonymous) return;
+            await captureStudio("user_signed_up", { id: user.id }, { method: authMethod(ctx?.path) });
+          },
+        },
+      },
+      session: {
+        create: {
+          after: async (session, ctx) => {
+            const [row] = await getDb()
+              .select({ isAnonymous: schema.user.isAnonymous })
+              .from(schema.user)
+              .where(eq(schema.user.id, session.userId))
+              .limit(1)
+              .catch(() => []);
+            if (!row || row.isAnonymous) return;
+            await captureStudio("user_signed_in", { id: session.userId }, { method: authMethod(ctx?.path) });
+          },
+        },
       },
     },
     session: {
@@ -106,11 +134,22 @@ function createAuth() {
         generateName: () => "Guest",
         onLinkAccount: async ({ anonymousUser, newUser }) => {
           await claimGuestSites(anonymousUser.user.id, newUser.user.id);
+          await captureStudio("guest_site_saved", { id: newUser.user.id }, {});
         },
       }),
       nextCookies(),
     ],
   });
+}
+
+/** How someone signed up or in, from the auth endpoint that did it. */
+function authMethod(path: string | undefined): string {
+  if (!path) return "unknown";
+  if (path.startsWith("/callback")) return "google";
+  if (path.includes("magic-link")) return "email_link";
+  if (path.includes("verify-email")) return "email_confirmed";
+  if (path.includes("/email")) return "password";
+  return path.replace(/^\//, "").slice(0, 40);
 }
 
 type Auth = ReturnType<typeof createAuth>;
