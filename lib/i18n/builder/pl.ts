@@ -235,6 +235,8 @@ export const builderPl: Builder = {
     off: "Edycja przez AI nie jest jeszcze włączona. Spróbuj później.",
     designing: "Projektuję i koduję Twoją stronę. To potrwa minutę lub dwie…",
     reconnecting: "Nadal pracuję nad Twoją prośbą. To może potrwać minutę lub dwie…",
+    creditsGuest: "Wykorzystano {used} z {limit} darmowych kredytów podglądu",
+    outGuest: "Zapisz swoją stronę (za darmo), aby dostać 10 kolejnych kredytów AI, a potem 5 co tydzień.",
     creditsUsed: "Wykorzystano {used} z {limit} kredytów AI · odnowią się {date}",
     outTitle: "Wykorzystano Twoje kredyty",
     outUpgrade: "Przejdź na {plan}, aby mieć {limit} kredytów AI miesięcznie, albo kup pakiet kredytów.",

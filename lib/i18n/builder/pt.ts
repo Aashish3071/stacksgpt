@@ -233,6 +233,8 @@ export const builderPt: Builder = {
     off: "A edição com IA ainda não está ativa. Tente mais tarde.",
     designing: "A desenhar e programar o seu site. Demora um ou dois minutos…",
     reconnecting: "O seu pedido continua em curso. Pode demorar um ou dois minutos…",
+    creditsGuest: "{used} de {limit} créditos gratuitos da pré-visualização usados",
+    outGuest: "Guarde o seu site (é grátis) para receber mais 10 créditos de IA e depois 5 por semana.",
     creditsUsed: "{used} de {limit} créditos de IA usados · renovam a {date}",
     outTitle: "Usou os seus créditos",
     outUpgrade: "Mude para {plan} para ter {limit} créditos de IA por mês, ou compre um pacote de créditos.",

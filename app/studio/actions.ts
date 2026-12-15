@@ -94,6 +94,22 @@ const GUEST_BUSY = "Lots of people are trying StacksGPT right now. Create a free
 const GUEST_ONE_SITE = "Save your first website to build another one. It is free.";
 const GUEST_CHAT = "You have used the free credits in your preview. Save your website to get 10 more credits. It is free.";
 
+/**
+ * AI credits a site has used and its period, as this owner sees them. A
+ * guest's preview has GUEST_CHAT_LIMIT credits (the first build is free on
+ * top), so the count, the check and the counter in the editor all use that
+ * limit instead of the Free plan's first week.
+ */
+async function siteCredits(site: SiteRecord, user: CurrentUser): Promise<{ used: number; period: CreditPeriod }> {
+  const { used, period } = await creditsUsed(site);
+  return user.isAnonymous ? { used, period: { ...period, limit: Math.min(period.limit, GUEST_CHAT_LIMIT) } } : { used, period };
+}
+
+/** What to tell an owner whose AI credits are used up. */
+function outOfCreditsFor(user: CurrentUser, plan: Plan, period: CreditPeriod): string {
+  return user.isAnonymous ? GUEST_CHAT : outOfCredits(plan, period);
+}
+
 /** What to tell an owner whose AI credits for this period are used up. */
 function outOfCredits(plan: Plan, period: CreditPeriod): string {
   const when = period.resets.toISOString().slice(0, 10);
@@ -552,14 +568,16 @@ export async function creditsAction(
   packsOn: boolean;
   /** Pack credits not used yet; they are used after `limit`. */
   extra: number;
+  /** A guest's preview: `limit` is the preview's credits, and saving the site gives more. */
+  guest: boolean;
 } | null> {
   try {
     const user = await requireOwner();
     const site = await getOwnedSite(user.id, String(siteId));
     if (!site) return null;
-    const { used, period } = await creditsUsed(site);
-    // The plan to offer when they run out: Free goes to Starter, Starter to Pro.
-    const to = site.plan.id === "free" ? "starter" : site.plan.id === "starter" ? "pro" : null;
+    const { used, period } = await siteCredits(site, user);
+    // The plan to offer when they run out: Free goes to Starter, Starter to Pro. Guests save their site first.
+    const to = user.isAnonymous ? null : site.plan.id === "free" ? "starter" : site.plan.id === "starter" ? "pro" : null;
     return {
       used: Math.min(used, period.limit),
       limit: period.limit,
@@ -568,6 +586,7 @@ export async function creditsAction(
       packs: await creditPacksFor(user.email),
       packsOn: CREDIT_PACKS_ON,
       extra: site.creditBalance,
+      guest: Boolean(user.isAnonymous),
     };
   } catch {
     return null;
@@ -632,12 +651,12 @@ async function chatInner(siteId: string, message: string, target?: string, files
   if ((await chatMessagesToday(user.id)) >= DAILY_CHAT_LIMIT) {
     return { ok: false, message: "You have sent a lot of requests today. Please try again tomorrow." };
   }
-  const { used: editsUsed, period } = await creditsUsed(site);
+  const { used: editsUsed, period } = await siteCredits(site, user);
   // Pack credits count after the plan's own: the limit for this message is both together.
   const allowed = period.limit + site.creditBalance;
   if (editsUsed >= allowed) {
     await captureStudio("credits_ran_out", user, { site_id: site.id, plan: site.plan.id, is_guest: Boolean(user.isAnonymous) });
-    return { ok: false, message: outOfCredits(site.plan, period) };
+    return { ok: false, message: outOfCreditsFor(user, site.plan, period) };
   }
 
   let place;
@@ -752,7 +771,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
     // Page edits for pages that could not be started are not used.
     if (job && !queued) await updateSiteContent(user.id, site.id, { ...withExtraEdits(next ?? site.content, -charged, period.key), job: { ...job, done: true } });
     const limitNote = overLimit.length
-      ? `I did not change the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""}: each page a message changes uses one AI credit. ${outOfCredits(site.plan, period)}`
+      ? `I did not change the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""}: each page a message changes uses one AI credit. ${outOfCreditsFor(user, site.plan, period)}`
       : "";
     const reply = [coded?.reply || pictures?.reply, later, limitNote].filter(Boolean).join("\n\n");
     const names = attached.map((a) => a.name).join(", ");
@@ -909,8 +928,8 @@ export async function startBuildAction(siteId: string, request?: string, page?: 
   const redesign = Boolean(site.content.code) && !one;
   let base = site.content;
   if (redesign) {
-    const { used, period } = await creditsUsed(site);
-    if (used >= period.limit + site.creditBalance) return { ok: false, message: outOfCredits(site.plan, period) };
+    const { used, period } = await siteCredits(site, user);
+    if (used >= period.limit + site.creditBalance) return { ok: false, message: outOfCreditsFor(user, site.plan, period) };
     // A request in words is counted as a chat message when the build saves it;
     // the Redesign button sends none, so it is counted here.
     if (!message) {
@@ -1035,8 +1054,8 @@ export async function swapImageAction(siteId: string, target: string, change: { 
     if (!aiImagesEnabled) return { ok: false, message: "AI pictures are not switched on yet." };
     // A new AI picture uses one AI credit, like a chat message.
     if (user.isAnonymous && (await chatMessagesToday(user.id)) >= GUEST_CHAT_LIMIT) return { ok: false, message: GUEST_CHAT };
-    const { used, period } = await creditsUsed(site);
-    if (used >= period.limit + site.creditBalance) return { ok: false, message: outOfCredits(site.plan, period) };
+    const { used, period } = await siteCredits(site, user);
+    if (used >= period.limit + site.creditBalance) return { ok: false, message: outOfCreditsFor(user, site.plan, period) };
     charge = { used, limit: period.limit, key: period.key };
     const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
     if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };

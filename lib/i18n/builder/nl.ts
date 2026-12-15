@@ -231,6 +231,8 @@ export const builderNl: Builder = {
     off: "Bewerken met AI staat nog niet aan. Probeer het later opnieuw.",
     designing: "Uw website wordt ontworpen en gebouwd. Dit duurt een of twee minuten…",
     reconnecting: "Uw verzoek wordt nog verwerkt. Dit kan een of twee minuten duren…",
+    creditsGuest: "{used} van {limit} gratis preview-credits gebruikt",
+    outGuest: "Bewaar uw website (gratis) voor 10 extra AI-credits, daarna 5 per week.",
     creditsUsed: "{used} van {limit} AI-credits gebruikt · wordt hersteld op {date}",
     outTitle: "Uw credits zijn op",
     outUpgrade: "Stap over op {plan} voor {limit} AI-credits per maand, of koop een creditpakket.",
