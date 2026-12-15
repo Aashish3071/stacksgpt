@@ -6,7 +6,7 @@ import { activePlan, aedInUsd, currencyFor, monthStart, PLANS, PRICES } from "@/
 import { gatewayFor } from "@/lib/billing/config";
 
 vi.mock("@/lib/ai/freemodel", () => ({ completeText: vi.fn() }));
-vi.mock("@/lib/sites/build-steps", () => ({ buildHome: vi.fn(), buildOnePage: vi.fn(), prepareImages: vi.fn(), translateOne: vi.fn() }));
+vi.mock("@/lib/sites/build-steps", () => ({ buildHome: vi.fn(), buildStart: vi.fn(), buildOnePage: vi.fn(), prepareImages: vi.fn(), translateOne: vi.fn() }));
 vi.mock("@/lib/sites/store", () => ({ addMessages: vi.fn(), getOwnedSite: vi.fn(), updateSiteContent: vi.fn() }));
 const { completeText } = await import("@/lib/ai/freemodel");
 const { inSecondLanguage, keepsParts, pagesToTranslate, translatePage, unfence } = await import("@/lib/sites/translate");

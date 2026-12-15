@@ -1,7 +1,7 @@
 import "server-only";
 import { aiCopyEnabled, aiImagesEnabled } from "@/lib/env";
 import { getPlace, PlacesUnavailableError } from "@/lib/places/client";
-import { imagesToMake, kindOf, makeImage, plannedSubjects, type MadeImage } from "@/lib/sites/images";
+import { imagesToMake, kindOf, makeImage, pictureAlt, plannedSubjects, type MadeImage } from "@/lib/sites/images";
 import { pictureRequest } from "@/lib/sites/picture-request";
 import type { Place } from "@/lib/places/types";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
@@ -29,8 +29,13 @@ export const DAILY_CHAT_LIMIT = 150;
 const MAX_MESSAGE = 1000;
 const UNAVAILABLE = "Google Maps lookups are not available right now. Please try again in a few minutes.";
 
-/** Designs and codes the home page (first build or redesign). `quiet`: a failure adds no message (it will be retried). */
-export async function buildHome(userId: string, siteId: string, request?: string, quiet = false): Promise<ChatActionResult> {
+/**
+ * Designs and codes the home page (first build or redesign). `quiet`: a
+ * failure adds no message (it will be retried). `planned`: the content to
+ * design from when pictures are still being made side by side (see
+ * buildStart): it already lists them, so the page leaves room for each.
+ */
+export async function buildHome(userId: string, siteId: string, request?: string, quiet = false, planned?: SiteContent): Promise<ChatActionResult> {
   const started = Date.now();
   if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
   const site = await getOwnedSite(userId, String(siteId));
@@ -50,10 +55,11 @@ export async function buildHome(userId: string, siteId: string, request?: string
   const message = typeof request === "string" ? request.trim().slice(0, MAX_MESSAGE) : "";
   const history = (await listMessages(site.id, 12)).map((m) => ({ role: m.role, text: m.text }));
   const ownerTexts = [...history.filter((m) => m.role === "user").map((m) => m.text), message];
-  const photoKinds = site.content.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category));
-  const built = await buildPage({ place, category: site.category, content: site.content, ownerTexts, message, photoKinds, deadline: started + 265_000, premium: site.plan.premiumModel });
-  const next = built.ok ? { ...site.content, code: built.code } : null;
-  if (next) await updateSiteContent(userId, site.id, next);
+  const design = planned ?? site.content;
+  const photoKinds = design.photoSource === "ai" ? null : await lookAtPhotos(place, kindOf(place, site.category));
+  const built = await buildPage({ place, category: site.category, content: design, ownerTexts, message, photoKinds, deadline: started + 265_000, premium: site.plan.premiumModel });
+  // Saved into the site as it is now: pictures may have been saved meanwhile.
+  const next = built.ok ? await writeLatest(userId, site.id, (fresh) => ({ ...fresh, code: built.code })) : null;
   if (!next && quiet) return { ok: true, messages: [], content: null };
   const messages = await addMessages(site.id, [
     ...(message ? [{ role: "user" as const, text: message }] : []),
@@ -68,31 +74,44 @@ export async function buildHome(userId: string, siteId: string, request?: string
 }
 
 
-const pageWrites = new Map<string, Promise<unknown>>();
+const siteWrites = new Map<string, Promise<unknown>>();
+
+/**
+ * Changes the site as it is stored now, one write at a time per site on
+ * this server, so work running side by side (pages, or pictures and the
+ * home page) never overwrites what another part saved. `change` returns
+ * null to save nothing.
+ */
+async function writeLatest(userId: string, siteId: string, change: (fresh: SiteContent) => SiteContent | null): Promise<SiteContent | null> {
+  const run = (siteWrites.get(siteId) ?? Promise.resolve()).catch(() => undefined).then(async () => {
+    const fresh = await getOwnedSite(userId, siteId);
+    const next = fresh ? change(fresh.content) : null;
+    if (!next) return null;
+    await updateSiteContent(userId, siteId, next);
+    return next;
+  });
+  siteWrites.set(siteId, run);
+  try {
+    return await run;
+  } finally {
+    if (siteWrites.get(siteId) === run) siteWrites.delete(siteId);
+  }
+}
 
 /**
  * Saves one built page into the site as stored now (another page may have
  * been saved meanwhile): its HTML, plus the CSS rules it added to `before`.
  */
 async function savePage(userId: string, siteId: string, before: SiteContent, built: Code, page: PageId): Promise<SiteContent | null> {
-  const run = (pageWrites.get(siteId) ?? Promise.resolve()).catch(() => undefined).then(async () => {
-    const fresh = await getOwnedSite(userId, siteId);
-    const base = fresh?.content.code ?? before.code;
+  return writeLatest(userId, siteId, (fresh) => {
+    const base = fresh.code ?? before.code;
     const html = pageHtml(built, page);
-    if (!fresh || !base || html === null) return null;
+    if (!base || html === null) return null;
     const oldCss = before.code?.css ?? "";
     const added = built.css.startsWith(oldCss) ? built.css.slice(oldCss.length) : "";
     const css = added && base.css.length + added.length <= MAX_CODE_CSS ? base.css + added : base.css;
-    const next: SiteContent = { ...fresh.content, code: withPage({ ...base, css }, page, html) };
-    await updateSiteContent(userId, siteId, next);
-    return next;
+    return { ...fresh, code: withPage({ ...base, css }, page, html) };
   });
-  pageWrites.set(siteId, run);
-  try {
-    return await run;
-  } finally {
-    if (pageWrites.get(siteId) === run) pageWrites.delete(siteId);
-  }
 }
 
 /** Designs and codes one of the other pages to match the home page. */
@@ -229,24 +248,31 @@ export async function editOnePage(userId: string, siteId: string, page: PageKey,
   return { ok: true, messages, content: next };
 }
 
-/** Makes the pictures a site is missing before a build, and moves it to AI pictures. */
-export async function prepareImages(userId: string, siteId: string): Promise<{ ok: true; added: number; content: SiteContent | null } | { ok: false; message: string }> {
-  const started = Date.now();
-  if (!aiImagesEnabled) return { ok: true, added: 0, content: null };
+type ImagePlan = { site: NonNullable<Awaited<ReturnType<typeof getOwnedSite>>>; place: Place; firstBuild: boolean; planned: SiteContent; subjects: string[] };
+
+/** Which pictures a build should make, or null when pictures are off or the listing can't be read. */
+async function planImages(userId: string, siteId: string): Promise<ImagePlan | null> {
+  if (!aiImagesEnabled) return null;
   const site = await getOwnedSite(userId, String(siteId));
-  if (!site) return { ok: false, message: "This website could not be found." };
+  if (!site) return null;
   const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
-  if (!place) return { ok: true, added: 0, content: null };
+  if (!place) return null;
   // A build or redesign moves the site to AI-made pictures (and the owner's own), never Google's.
   const firstBuild = site.content.photoSource !== "ai";
   const planned: SiteContent = firstBuild ? { ...site.content, photoSource: "ai" } : site.content;
   const count = imagesToMake(planned, place.photos.length);
-  if (!count) {
-    if (!firstBuild) return { ok: true, added: 0, content: null };
-    await updateSiteContent(userId, site.id, planned);
-    return { ok: true, added: 0, content: planned };
-  }
-  const subjects = plannedSubjects(site.category, site.content, count);
+  return { site, place, firstBuild, planned, subjects: count ? plannedSubjects(site.category, site.content, count) : [] };
+}
+
+/**
+ * Makes the planned pictures, a few at a time, and adds them to the site.
+ * `keepSlots`: the home page is being designed at the same time with a
+ * number for each planned picture, so a picture that could not be made is
+ * stood in for by one that was, and every number still shows a picture.
+ */
+async function makePlannedImages(userId: string, siteId: string, plan: ImagePlan, keepSlots: boolean): Promise<{ ok: true; added: number; content: SiteContent | null }> {
+  const started = Date.now();
+  const { site, place, subjects } = plan;
   // A few at a time: the image service turns away bursts (429).
   const made: (MadeImage | null)[] = new Array(subjects.length).fill(null);
   let nextIndex = 0;
@@ -260,15 +286,62 @@ export async function prepareImages(userId: string, siteId: string): Promise<{ o
       ]);
     }
   };
-  await Promise.all([worker(), worker(), worker()]);
+  await Promise.all(Array.from({ length: IMAGE_WORKERS }, worker));
   const pictures = made.filter((m): m is MadeImage => m !== null);
   // With no pictures at all, the site falls back to the Google listing's photos.
   if (!pictures.length) return { ok: true, added: 0, content: null };
-  const own = site.content.photos ?? [];
-  const next: SiteContent = { ...planned, photos: [...own, ...pictures].slice(0, MAX_OWNER_PHOTOS) };
-  await updateSiteContent(userId, site.id, next);
+  const add = keepSlots ? made.map((m, i) => m ?? pictures[i % pictures.length]) : pictures;
+  const next = await writeLatest(userId, site.id, (fresh) => ({
+    ...fresh,
+    ...(plan.firstBuild ? { photoSource: "ai" as const } : {}),
+    photos: [...(fresh.photos ?? []), ...add].slice(0, MAX_OWNER_PHOTOS),
+  }));
   return { ok: true, added: pictures.length, content: next };
 }
+
+/** Pictures made at once: the image service turns away bigger bursts (429). */
+const IMAGE_WORKERS = 3;
+
+/** Makes the pictures a site is missing before a build, and moves it to AI pictures. */
+export async function prepareImages(userId: string, siteId: string): Promise<{ ok: true; added: number; content: SiteContent | null } | { ok: false; message: string }> {
+  const plan = await planImages(userId, siteId);
+  if (!plan) return { ok: true, added: 0, content: null };
+  if (!plan.subjects.length) {
+    if (!plan.firstBuild) return { ok: true, added: 0, content: null };
+    await updateSiteContent(userId, plan.site.id, plan.planned);
+    return { ok: true, added: 0, content: plan.planned };
+  }
+  return makePlannedImages(userId, siteId, plan, false);
+}
+
+/**
+ * The start of a build: the pictures and the home page side by side, in
+ * one call. The home page used to wait for every picture (two to four
+ * minutes); now it is designed from the planned pictures (what each will
+ * show) while they are made, and they appear on it as they are saved.
+ */
+export async function buildStart(userId: string, siteId: string, request?: string, quiet = false): Promise<ChatActionResult> {
+  const plan = await planImages(userId, siteId).catch((error) => {
+    console.error("Planning pictures failed:", error);
+    return null;
+  });
+  if (!plan?.subjects.length) {
+    if (plan?.firstBuild) await updateSiteContent(userId, plan.site.id, plan.planned);
+    return buildHome(userId, siteId, request, quiet);
+  }
+  const forDesign: SiteContent = {
+    ...plan.planned,
+    photos: [...(plan.planned.photos ?? []), ...plan.subjects.map((s) => ({ url: PENDING_PHOTO_URL, alt: pictureAlt(s), ai: true }))].slice(0, MAX_OWNER_PHOTOS),
+  };
+  const [, home] = await Promise.all([
+    makePlannedImages(userId, siteId, plan, true).catch((error) => console.error("Pictures failed:", error)),
+    buildHome(userId, siteId, request, quiet, forDesign),
+  ]);
+  return home;
+}
+
+/** Stands in for a picture still being made; only the AI sees it, it is never saved. */
+const PENDING_PHOTO_URL = "https://stacksgpt.com/pending-picture";
 
 
 /**

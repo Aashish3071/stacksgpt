@@ -314,7 +314,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       const name = (all.editor.pages as Record<string, string>)[step.slice(3)] ?? step.slice(3);
       return t.translatingPage.replace("{page}", name).replace("{n}", String(tr.indexOf(step) + 1)).replace("{total}", String(tr.length));
     }
-    if (!step || step === "images" || step === "check" || (step === "home" && raw === "home")) return t.designing;
+    if (!step || step === "images" || step === "start" || step === "check" || (step === "home" && raw === "home")) return t.designing;
     if (step === "pages") {
       const names = ["services", "about", "contact"].map((p) => (all.editor.pages as Record<string, string>)[p] ?? p).join(", ");
       return t.designingPage.replace("{page}", names).replace("{n}", String(pages.indexOf(step) + 1)).replace("{total}", String(pages.length));
@@ -523,6 +523,9 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
           // Out of credits: one card with the way forward, instead of a red count.
           <div className="chat-out" role="status">
             <p className="chat-out-title">{t.outTitle}</p>
+            {credits.guest ? (
+              <p>{t.outGuest}</p>
+            ) : (
             <p>
               {credits.next ? t.outUpgrade.replace("{plan}", credits.next.name).replace("{limit}", String(credits.next.limit)) : null}{" "}
               {(credits.next ? t.outWait : t.outWaitPaid).replace(
@@ -530,22 +533,31 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
                 new Date(credits.resets).toLocaleDateString(locale, { day: "numeric", month: "short" }),
               )}
             </p>
+            )}
             <div className="chat-out-actions">
               {credits.next && (
                 <a className="st-btn st-btn-sm" href={`/studio/sites/${siteId}/plan?plan=${credits.next.plan}&interval=monthly&checkout=1`}>
                   {t.outAction.replace("{plan}", credits.next.name)}
                 </a>
               )}
-              <CreditPacks siteId={siteId} packs={credits.packs} on={credits.packsOn} onPaid={() => setCreditsVersion((v) => v + 1)} />
+              {credits.guest ? (
+                <a className="st-btn st-btn-sm" href={`/studio/sign-in?mode=signup&next=${encodeURIComponent(`/studio/sites/${siteId}?publish=1`)}`}>
+                  {all.guest.save}
+                </a>
+              ) : (
+                <CreditPacks siteId={siteId} packs={credits.packs} on={credits.packsOn} onPaid={() => setCreditsVersion((v) => v + 1)} />
+              )}
             </div>
           </div>
         )}
         {credits && (
           <p data-tour="credits" className={`chat-credits${credits.used >= credits.limit + credits.extra ? " is-out" : credits.limit + credits.extra - credits.used <= 2 ? " is-low" : ""}`}>
-            {t.creditsUsed
-              .replace("{used}", String(credits.used))
-              .replace("{limit}", String(credits.limit))
-              .replace("{date}", new Date(credits.resets).toLocaleDateString(locale, { day: "numeric", month: "short" }))}
+            {credits.guest
+              ? t.creditsGuest.replace("{used}", String(credits.used)).replace("{limit}", String(credits.limit))
+              : t.creditsUsed
+                  .replace("{used}", String(credits.used))
+                  .replace("{limit}", String(credits.limit))
+                  .replace("{date}", new Date(credits.resets).toLocaleDateString(locale, { day: "numeric", month: "short" }))}
             {credits.extra > 0 && <> · {t.creditsExtra.replace("{n}", String(credits.extra))}</>}
           </p>
         )}

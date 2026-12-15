@@ -243,6 +243,8 @@ export const builderEn = {
     off: "AI editing is not switched on yet. Please try again later.",
     designing: "Designing and coding your website. This takes a minute or two…",
     reconnecting: "Still working on your request. This can take a minute or two…",
+    creditsGuest: "{used} of {limit} free preview credits used",
+    outGuest: "Save your website (it is free) to get 10 more AI credits, then 5 every week.",
     creditsUsed: "{used} of {limit} AI credits used · resets {date}",
     outTitle: "You've used your credits",
     outUpgrade: "Upgrade to {plan} for {limit} AI credits a month, or buy a credit pack.",

@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/sites/build-steps", () => ({ buildHome: vi.fn(), buildOnePage: vi.fn(), editOnePage: vi.fn(), prepareImages: vi.fn(), translateOne: vi.fn() }));
+vi.mock("@/lib/sites/build-steps", () => ({ buildHome: vi.fn(), buildStart: vi.fn(), buildOnePage: vi.fn(), editOnePage: vi.fn(), prepareImages: vi.fn(), translateOne: vi.fn() }));
 vi.mock("@/lib/sites/store", () => ({ addMessages: vi.fn(), getOwnedSite: vi.fn(), updateSiteContent: vi.fn() }));
 
 const { isRunning, newJob, stepsFor, JOB_STALE_MS } = await import("@/lib/sites/build-job");
 
 describe("build jobs", () => {
   it("plan the whole site, or one page", () => {
-    expect(stepsFor()).toEqual(["images", "home", "pages"]);
+    expect(stepsFor()).toEqual(["start", "pages"]);
     expect(stepsFor("about")).toEqual(["about"]);
   });
   it("count as running until done or stalled", () => {

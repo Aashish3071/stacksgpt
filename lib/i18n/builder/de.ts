@@ -231,6 +231,8 @@ export const builderDe: Builder = {
     off: "Die KI-Bearbeitung ist noch nicht eingeschaltet. Bitte versuchen Sie es später noch einmal.",
     designing: "Ihre Website wird gestaltet und programmiert. Das dauert ein bis zwei Minuten…",
     reconnecting: "Ihre Anfrage wird noch bearbeitet. Das kann ein bis zwei Minuten dauern…",
+    creditsGuest: "{used} von {limit} kostenlosen Vorschau-Credits genutzt",
+    outGuest: "Speichern Sie Ihre Website (kostenlos), um 10 weitere KI-Credits zu erhalten, danach 5 pro Woche.",
     creditsUsed: "{used} von {limit} KI-Credits genutzt · wird am {date} zurückgesetzt",
     outTitle: "Ihre Credits sind aufgebraucht",
     outUpgrade: "Wechseln Sie zu {plan} für {limit} KI-Credits im Monat, oder kaufen Sie ein Credit-Paket.",

@@ -5,7 +5,7 @@ import { isPageId, pageHtml, PAGE_KEYS, type PageKey } from "./pages";
 import { PAGE_IDS, type PageId } from "./content";
 import { packShare } from "@/lib/plans";
 import { withExtraEdits, type SiteContent } from "./content";
-import { buildHome, buildOnePage, editOnePage, prepareImages, translateOne } from "./build-steps";
+import { buildHome, buildOnePage, buildStart, editOnePage, prepareImages, translateOne } from "./build-steps";
 import { addMessages, creditsUsed, getOwnedSite, spendPackCredits, updateSiteContent } from "./store";
 
 /**
@@ -21,16 +21,22 @@ import { addMessages, creditsUsed, getOwnedSite, spendPackCredits, updateSiteCon
  * "tr:home", "tr:services"…: translate that page into the site's second language (Pro).
  * "edit:about"…: carry out the owner's request (job.tasks) on that page, building it if missing.
  */
-export type Step = "images" | "home" | "pages" | PageId | `tr:${PageKey}` | `edit:${PageKey}` | "check";
+export type Step = "start" | "images" | "home" | "pages" | PageId | `tr:${PageKey}` | `edit:${PageKey}` | "check";
 export type BuildJob = NonNullable<SiteContent["job"]>;
 export type StepCall = { userId: string; siteId: string; jobId: string; index: number; attempt: number };
 
-/** A step that has not moved for this long has stopped (Vercel ends a call at 5 minutes). */
-export const JOB_STALE_MS = 6 * 60_000;
+/**
+ * A step that has not moved for this long has stopped: Vercel ends a call
+ * at 5 minutes (maxDuration 300), so 5.5 minutes leaves room for the call to
+ * start and save, and a lost step is picked up half a minute sooner than before.
+ */
+export const JOB_STALE_MS = 330_000;
 
 export function stepsFor(page?: PageId): Step[] {
+  // "start": the pictures and the home page side by side in one call.
   // "pages": the other pages, built side by side in one call once home is done.
-  return page ? [page] : ["images", "home", "pages"];
+  // ("images" then "home" is the older, slower order; builds already running with it still finish.)
+  return page ? [page] : ["start", "pages"];
 }
 
 /** Steps that translate these pages into the second language. */
@@ -141,8 +147,8 @@ export async function runStep(call: StepCall): Promise<void> {
   try {
     if (step === "images") {
       await prepareImages(userId, siteId).catch((error) => console.error("Pictures failed:", error));
-    } else if (step === "home") {
-      const result = await buildHome(userId, siteId, job.request, !lastTry);
+    } else if (step === "home" || step === "start") {
+      const result = step === "start" ? await buildStart(userId, siteId, job.request, !lastTry) : await buildHome(userId, siteId, job.request, !lastTry);
       if (!result.ok) {
         // Not an AI failure (daily limit, listing unavailable): say so and stop.
         await addMessages(siteId, [{ role: "assistant", text: result.message, changed: [], contentBefore: null }]);

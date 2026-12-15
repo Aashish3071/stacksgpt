@@ -395,6 +395,11 @@ async function looksRight(url: string, business: string, subject: string): Promi
 export type ImageResult = { image: MadeImage } | { failed: ImageFailure; detail?: string };
 
 /** Makes one picture and keeps it in the Blob store; null if it fails or does not fit. */
+/** The alt text a picture made for `subject` gets. */
+export function pictureAlt(subject: string): string {
+  return photoOnly(subject).replace(/,? close-up$/, "").slice(0, 140);
+}
+
 export async function makeImage(
   siteId: string,
   place: Place,
@@ -421,7 +426,7 @@ export async function makeImageResult(
   size: Size = "1536x1024",
   deadline?: number,
 ): Promise<ImageResult> {
-  const alt = photoOnly(subject).replace(/,? close-up$/, "").slice(0, 140);
+  const alt = pictureAlt(subject);
   if (aiFake) {
     const demo = ["dental-1", "interior-2", "therapy-3"][Math.floor(Math.random() * 3)];
     return { image: { url: `${env.appUrl}/demo/${demo}.svg`, alt, ai: true } };
