@@ -285,6 +285,8 @@ export async function completeText(
   if (busy(result) && env.freemodelFallbackModel !== current && options.deadline - Date.now() > 60_000) {
     console.error(`FreeModel model ${current} failed (${result.status}); trying ${env.freemodelFallbackModel}`);
     fallback = true;
+    // The fallback model belongs to the standard key.
+    premium = false;
     result = await attempt(messages, options.maxTokens);
   }
   return result.ok ? { ok: true, text: result.text } : { ok: false, reason: result.reason };
