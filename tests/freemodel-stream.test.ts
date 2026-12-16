@@ -98,3 +98,23 @@ describe("completeText", () => {
     expect(await completeText([{ role: "user", content: "x" }], opts())).toEqual({ ok: true, text: "plain" });
   });
 });
+
+describe("completeText when the provider is down", () => {
+  it("retries a 503, then uses the fallback model", async () => {
+    vi.useFakeTimers();
+    vi.stubEnv("FREEMODEL_MODEL", "grok-4.7");
+    vi.stubEnv("FREEMODEL_FALLBACK_MODEL", "gpt-6-luna");
+    const { completeText } = await load();
+    const models: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_u: string, init: RequestInit) => {
+      const model = JSON.parse(String(init.body)).model as string;
+      models.push(model);
+      return model === "grok-4.7" ? new Response("unavailable", { status: 503 }) : sse(["ok"]);
+    }));
+    const done = completeText([{ role: "user", content: "hi" }], { maxTokens: 1000, temperature: 0.5, deadline: Date.now() + 280_000 });
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(await done).toEqual({ ok: true, text: "ok" });
+    expect(models).toEqual(["grok-4.7", "grok-4.7", "grok-4.7", "gpt-6-luna"]);
+    vi.useRealTimers();
+  });
+});

@@ -37,6 +37,8 @@ export const env = {
   // dashboard shows different values.
   freemodelBaseUrl: (read("FREEMODEL_BASE_URL") ?? "https://freemodel.in/v1").replace(/\/+$/, ""),
   freemodelModel: read("FREEMODEL_MODEL") ?? "gpt-6-luna",
+  /** Optional: used for a page when the main model keeps answering 5xx or 429. Unset: no fallback. */
+  freemodelFallbackModel: read("FREEMODEL_FALLBACK_MODEL"),
   // A second key and model for paid plans' website building (e.g. Claude Opus 5.5).
   // Both must be set; otherwise every plan uses the key and model above.
   freemodelPremiumApiKey: read("FREEMODEL_PREMIUM_API_KEY"),

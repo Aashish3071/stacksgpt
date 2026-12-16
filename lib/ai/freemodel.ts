@@ -138,6 +138,9 @@ export async function completeJson(
 
 export type TextResult = { ok: true; text: string } | { ok: false; reason: string };
 
+/** Pauses before asking again when the provider answers 429 or 5xx. */
+const RETRY_PAUSES_MS = [3_000, 8_000];
+
 /**
  * Asks for a long free-form reply (the AI-coded pages), without JSON mode.
  * The reply is streamed, so a slow model keeps the connection alive, and it
@@ -155,9 +158,11 @@ export async function completeText(
   // One trace for this operation: the first try and its retries share it.
   const traceId = crypto.randomUUID();
   let requestSent = false;
+  // Set once the main model keeps failing on the provider's side: the rest of this call uses the fallback model.
+  let fallback = false;
   const attemptOnce = async (wire: WireMessage[], maxTokens: number): Promise<TextResult & { status?: number; empty?: boolean }> => {
     const key = premium ? env.freemodelPremiumApiKey : env.freemodelApiKey;
-    const model = premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel;
+    const model = fallback && env.freemodelFallbackModel ? env.freemodelFallbackModel : premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel;
     if (!(await reserveServiceCall("ai"))) return { ok: false, reason: "the AI is temporarily unavailable" };
     const left = options.deadline - Date.now();
     if (left < 15_000) return { ok: false, reason: "out of time" };
@@ -239,7 +244,7 @@ export async function completeText(
     const result = await attemptOnce(wire, maxTokens);
     if (requestSent) {
       await record(traceId, "complete_text", wire, {
-        model: (premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel) ?? "unknown",
+        model: (fallback && env.freemodelFallbackModel ? env.freemodelFallbackModel : premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel) ?? "unknown",
         latencySeconds: (Date.now() - started) / 1000,
         httpStatus: result.status,
         stream: true,
@@ -267,6 +272,23 @@ export async function completeText(
   if (!result.ok && result.status === 400 && /token/i.test(result.reason)) result = await attempt(messages, 8000);
   // An empty reply is usually a passing hiccup at the provider: ask once more.
   if (!result.ok && result.empty) result = await attempt(messages, options.maxTokens);
+  // The provider is busy or down (429, 5xx): wait and ask again, then, if it
+  // still fails, try the fallback model (the chosen one may be overloaded or
+  // not offered), instead of telling the owner to try again.
+  const busy = (r: { ok: boolean; status?: number }) => !r.ok && r.status !== undefined && (r.status === 429 || r.status >= 500);
+  for (const pause of RETRY_PAUSES_MS) {
+    if (!busy(result) || options.deadline - Date.now() < pause + 60_000) break;
+    await new Promise((r) => setTimeout(r, pause));
+    result = await attempt(messages, options.maxTokens);
+  }
+  const current = premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel;
+  if (busy(result) && env.freemodelFallbackModel && env.freemodelFallbackModel !== current && options.deadline - Date.now() > 60_000) {
+    console.error(`FreeModel model ${current} failed (${result.status}); trying ${env.freemodelFallbackModel}`);
+    fallback = true;
+    // The fallback model belongs to the standard key.
+    premium = false;
+    result = await attempt(messages, options.maxTokens);
+  }
   return result.ok ? { ok: true, text: result.text } : { ok: false, reason: result.reason };
 }
 
