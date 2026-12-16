@@ -3858,6 +3858,819 @@ export const LOCALIZED_ARTICLES = {
       topics: "صور الموقع، موقع شركة صغيرة، عمل محلي",
     },
   },
+
+  "why-your-website-is-not-showing-up-on-google": {
+    en: {
+      seoTitle: "Why Your Website Isn’t on Google Yet | StacksGPT",
+      title: "Why Your Small Business Website Isn’t Showing Up on Google Yet",
+      metaDescription: "Published a small business website that isn’t showing on Google yet? Learn what to check first—from indexing time and noindex tags to Google Search Console.",
+      deck: "A newly published website opens right away when you type its address, but it does not appear on Google the same day. Here is what to check first.",
+      readTime: "5 min read",
+      category: "Small business websites",
+      art: {
+        leftLabel: "NEW WEBSITE",
+        leftTitle: "Published, not indexed yet",
+        leftSub: "Crawling takes days to weeks",
+        rightLabel: "WHAT TO CHECK",
+        rightTitle: "Search Console & settings",
+        rightSub: "Noindex · Robots.txt · Sitemap · GBP link",
+      },
+      shortAnswerLabel: "Short answer:",
+      shortAnswer: "A brand-new website rarely appears on Google on the same day it goes live. Google can take anywhere from a few days to a few weeks to crawl and index new pages. Before paying for SEO help, check four basics: whether the site is actually published, whether a noindex tag or robots.txt rule is blocking search engines, whether your sitemap is available, and whether your URL is inspected in Google Search Console.",
+      sections: [
+        {
+          id: "indexing-time",
+          heading: "Give Google time to discover a brand-new site",
+          blocks: [
+            { type: "p", text: "Publishing a website makes it reachable by typing the address, but Google still has to find, crawl, and add it to its index. If your domain is brand new and no other websites link to it yet, discovery can take longer than expected." },
+            {
+              type: "source",
+              before: "According to Google’s ",
+              links: [{ label: "guidance on asking Google to recrawl URLs", href: "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl?hl=en" }],
+              after: ", crawling typically takes from a few days to a few weeks, and submitting a request does not guarantee instant inclusion. Also keep in mind that typing site:yourdomain.com into Google is only a rough check and may not list every indexed page.",
+            },
+          ],
+        },
+        {
+          id: "technical-checks",
+          heading: "Four technical things to check first",
+          blocks: [
+            { type: "p", text: "If more than a couple of weeks have passed and your homepage still does not appear, rule out common setup blockers:" },
+            {
+              type: "ul",
+              items: [
+                "Is the site still in draft or password-protected?: Many builders keep a site private until you click Publish or remove a coming-soon screen.",
+                "Is a noindex setting turned on?: Website platforms often have a “Discourage search engines” toggle used during drafts—if left on, Google will skip indexing the page.",
+                "Is robots.txt blocking crawlers?: A misconfigured robots.txt rule (such as Disallow: /) tells search engines not to crawl your site.",
+                "Is your custom domain connected cleanly?: Confirm the domain loads over HTTPS without browser security warnings or broken redirects.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "search-console",
+          heading: "How to check in Google Search Console (for free)",
+          blocks: [
+            { type: "p", text: "Google Search Console is a free tool from Google that shows whether Google can read your pages—without guessing or buying third-party reports:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Add and verify your domain:", text: "Sign in to Google Search Console and verify ownership through your domain registrar or DNS record." },
+                { lead: "Use the URL Inspection tool:", text: "Paste your homepage address into the top search bar to see whether Google says “URL is on Google” or reports a specific block." },
+                { lead: "Request indexing once:", text: "If the page is live and unblocked, select Request Indexing. Clicking it repeatedly does not speed up the queue." },
+                { lead: "Submit your sitemap.xml:", text: "Check that your sitemap URL is submitted so Google can discover new pages more easily." },
+              ],
+            },
+            {
+              type: "source",
+              before: "Google’s ",
+              links: [{ label: "sitemaps overview", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=en" }],
+              after: " notes that submitting a sitemap helps Google find pages on new sites with few external links.",
+            },
+          ],
+        },
+        {
+          id: "gbp-link",
+          heading: "Connect your website to your Google Business Profile",
+          blocks: [
+            { type: "p", text: "Even when your website is indexed, customers searching locally often see Google Maps listings first. Adding your live website URL to your Google Business Profile (under Edit profile > Contact > Website) gives visitors a direct link from Google Search and Maps." },
+            { type: "p", text: "Make sure your business name, phone number, hours, and services match across both places. A clear, consistent website helps visitors confirm they found the right business, though no setting can guarantee a specific ranking position." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Start with the basics already handled",
+          blocks: [
+            { type: "p", text: "Checking indexing is much simpler when your site ships with a clean robots.txt, sitemap.xml, and LocalBusiness structured data out of the box." },
+            { type: "p", text: "With StacksGPT, your draft stays private while you edit it, and published sites include their own robots.txt, sitemap.xml, and structured business data automatically—so once you press Publish and connect your Google listing, those technical basics are already in place." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Topics:",
+      topics: "Google indexing, Search Console, small-business website",
+    },
+    de: {
+      seoTitle: "Warum Ihre Website noch nicht bei Google ist | StacksGPT",
+      title: "Warum Ihre Website noch nicht bei Google erscheint (und was Sie zuerst prüfen sollten)",
+      metaDescription: "Ihre neue Firmenwebsite erscheint noch nicht bei Google? Prüfen Sie diese Punkte zuerst – von der Indexierungsdauer über noindex-Tags bis zur Search Console.",
+      deck: "Eine neue Website ist sofort über ihre Adresse erreichbar, erscheint aber nicht am selben Tag bei Google. Diese einfachen Kontrollen klären, woran es liegt.",
+      readTime: "5 Min. Lesezeit",
+      category: "Websites für lokale Unternehmen",
+      art: {
+        leftLabel: "NEUE WEBSITE",
+        leftTitle: "Live, noch nicht im Index",
+        leftSub: "Crawling dauert Tage bis Wochen",
+        rightLabel: "WAS SIE PRÜFEN",
+        rightTitle: "Search Console & Technik",
+        rightSub: "Noindex · Robots.txt · Sitemap · Profil",
+      },
+      shortAnswerLabel: "Kurzantwort:",
+      shortAnswer: "Eine brandneue Website taucht selten am ersten Tag in der Google-Suche auf. Das Crawlen und Indexieren dauert meist einige Tage bis wenige Wochen. Bevor Sie Geld für SEO-Angebote ausgeben, prüfen Sie vier Grundlagen: ob die Seite wirklich veröffentlicht ist, ob noindex oder robots.txt blockieren, ob eine Sitemap existiert und was die Google Search Console meldet.",
+      sections: [
+        {
+          id: "indexing-time",
+          heading: "Geben Sie Google etwas Zeit für neue Websites",
+          blocks: [
+            { type: "p", text: "Sobald Ihre Website live ist, kann jeder die Adresse aufrufen – Google muss sie aber zuerst finden, auslesen und in den Index aufnehmen. Bei einer neuen Domain ohne Verlinkungen von anderen Seiten dauert das oft etwas länger." },
+            {
+              type: "source",
+              before: "Laut Googles ",
+              links: [{ label: "Hinweisen zum erneuten Crawlen von URLs", href: "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl?hl=de" }],
+              after: " nimmt der Vorgang meist einige Tage bis Wochen in Anspruch, und eine Anfrage garantiert keine sofortige Aufnahme. Auch eine Suche mit site:ihredomain.de zeigt nur einen groben Ausschnitt und ersetzt keine genaue Prüfung.",
+            },
+          ],
+        },
+        {
+          id: "technical-checks",
+          heading: "Vier technische Punkte zuerst prüfen",
+          blocks: [
+            { type: "p", text: "Wenn nach zwei bis drei Wochen noch nichts erscheint, schließen Sie diese häufigen Stolpersteine aus:" },
+            {
+              type: "ul",
+              items: [
+                "Ist die Seite noch im Entwurf oder passwortgeschützt?: Manche Baukästen halten Seiten verborgen, bis Sie ausdrücklich veröffentlichen.",
+                "Ist ein noindex-Vermerk aktiv?: Viele Systeme haben eine Option wie „Suchmaschinen am Indexieren hindern“ – bleibt sie aktiv, ignoriert Google die Seite.",
+                "Blockiert die robots.txt?: Ein falscher Eintrag (wie Disallow: /) untersagt Suchmaschinen den Zugriff komplett.",
+                "Läuft Ihre eigene Domain sauber mit HTTPS?: Prüfen Sie, ob die Adresse ohne Sicherheitswarnung oder kaputte Weiterleitung lädt.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "search-console",
+          heading: "Kostenlos in der Google Search Console nachsehen",
+          blocks: [
+            { type: "p", text: "Mit der kostenlosen Google Search Console sehen Sie direkt, was Google über Ihre Seite weiß:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Domain hinzufügen und bestätigen:", text: "Melden Sie sich in der Search Console an und bestätigen Sie die Inhaberschaft über Ihren Domain-Anbieter." },
+                { lead: "URL-Prüfung nutzen:", text: "Geben Sie Ihre Startseiten-Adresse oben ein, um zu sehen, ob „URL ist auf Google“ gemeldet wird oder ein Fehler vorliegt." },
+                { lead: "Indexierung einmal anfordern:", text: "Wenn die Seite erreichbar und nicht blockiert ist, klicken Sie auf Indexierung beantragen (mehrfaches Klicken beschleunigt nichts)." },
+                { lead: "sitemap.xml einreichen:", text: "Reichen Sie Ihre Sitemap-URL ein, damit Google neue Seiten schneller findet." },
+              ],
+            },
+            {
+              type: "source",
+              before: "Googles ",
+              links: [{ label: "Übersicht zu Sitemaps", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=de" }],
+              after: " erklärt, dass eine Sitemap neuen Websites ohne viele externe Links hilft, schneller gefunden zu werden.",
+            },
+          ],
+        },
+        {
+          id: "gbp-link",
+          heading: "Website im Google Unternehmensprofil verknüpfen",
+          blocks: [
+            { type: "p", text: "Auch wenn Ihre Seite indexiert ist, sehen lokale Suchende oft zuerst Google Maps. Tragen Sie Ihre Website-Adresse in Ihrem Google Unternehmensprofil ein (unter Profil bearbeiten > Kontakt > Website), damit Besucher direkt von Google dorthin gelangen." },
+            { type: "p", text: "Achten Sie darauf, dass Firmenname, Telefonnummer, Öffnungszeiten und Leistungen auf beiden Seiten übereinstimmen. Das hilft Kunden bei der Orientierung, auch wenn keine Einstellung eine bestimmte Platzierung garantieren kann." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Mit den technischen Grundlagen direkt starten",
+          blocks: [
+            { type: "p", text: "Die Prüfung fällt deutlich leichter, wenn robots.txt, sitemap.xml und strukturierte LocalBusiness-Daten automatisch vorhanden sind." },
+            { type: "p", text: "Bei StacksGPT bleibt Ihr Entwurf während der Bearbeitung privat, und veröffentlichte Websites bringen eigene robots.txt, sitemap.xml sowie strukturierte Firmendaten automatisch mit." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Themen:",
+      topics: "Google-Indexierung, Search Console, Firmenwebsite",
+    },
+    fr: {
+      seoTitle: "Pourquoi votre site n’est pas sur Google | StacksGPT",
+      title: "Pourquoi votre site n’apparaît pas encore sur Google (et quoi vérifier d’abord)",
+      metaDescription: "Votre nouveau site d’entreprise n’apparaît pas encore sur Google ? Vérifiez d’abord le délai d’indexation, les balises noindex, le sitemap et Search Console.",
+      deck: "Un site tout juste mis en ligne s’ouvre avec son adresse, mais n’apparaît pas le jour même dans Google. Voici les vérifications simples à faire en premier.",
+      readTime: "5 min de lecture",
+      category: "Sites web pour entreprises locales",
+      art: {
+        leftLabel: "NOUVEAU SITE",
+        leftTitle: "En ligne, pas encore indexé",
+        leftSub: "L’exploration prend des jours",
+        rightLabel: "À VÉRIFIER",
+        rightTitle: "Search Console & réglages",
+        rightSub: "Noindex · Robots.txt · Sitemap · Fiche",
+      },
+      shortAnswerLabel: "En bref :",
+      shortAnswer: "Un site récent apparaît rarement sur Google dès le premier jour. L’exploration et l’indexation prennent généralement de quelques jours à quelques semaines. Avant de payer une prestation SEO, vérifiez quatre points simples : la publication effective du site, l’absence de balise noindex ou de blocage robots.txt, la présence d’un sitemap et l’état de l’URL dans Google Search Console.",
+      sections: [
+        {
+          id: "indexing-time",
+          heading: "Laisser à Google le temps de découvrir un site neuf",
+          blocks: [
+            { type: "p", text: "Mettre votre site en ligne le rend accessible directement, mais Google doit encore le découvrir, l’explorer et l’ajouter à son index. Si votre nom de domaine est neuf et sans liens externes, cela demande souvent un peu de patience." },
+            {
+              type: "source",
+              before: "Selon les ",
+              links: [{ label: "recommandations de Google pour demander une nouvelle exploration", href: "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl?hl=fr" }],
+              after: ", l’exploration prend habituellement quelques jours à quelques semaines, sans garantie d’ajout immédiat. De même, chercher site:votredomaine.fr ne donne qu’un aperçu partiel.",
+            },
+          ],
+        },
+        {
+          id: "technical-checks",
+          heading: "Quatre réglages techniques à contrôler d’abord",
+          blocks: [
+            { type: "p", text: "Si rien n’apparaît après deux ou trois semaines, écartez ces blocages fréquents :" },
+            {
+              type: "ul",
+              items: [
+                "Le site est-il encore en brouillon ou protégé par mot de passe ?: Certains outils gardent la page privée tant que vous n’avez pas validé la publication.",
+                "Une option noindex est-elle activée ?: Les réglages « Empêcher les moteurs de recherche d’indexer ce site » utilisés pendant la création bloquent Google s’ils restent cochés.",
+                "Le fichier robots.txt bloque-t-il l’accès ?: Une règle Disallow: / empêche les robots d’explorer vos pages.",
+                "Votre nom de domaine fonctionne-t-il en HTTPS ?: Vérifiez que l’adresse s’ouvre sans alerte de sécurité ni redirection cassée.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "search-console",
+          heading: "Vérifier gratuitement dans Google Search Console",
+          blocks: [
+            { type: "p", text: "Google Search Console est un outil gratuit qui indique exactement comment Google voit votre site :" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Ajoutez et validez votre domaine :", text: "Connectez-vous à Search Console et confirmez la propriété via votre bureau d’enregistrement DNS." },
+                { lead: "Utilisez l’outil d’inspection d’URL :", text: "Collez l’adresse de votre page d’accueil en haut pour savoir si « L’URL est sur Google » ou si un blocage est signalé." },
+                { lead: "Demandez une indexation une seule fois :", text: "Si la page est en ligne et accessible, cliquez sur Demander une indexation (répéter la demande n’accélère pas le traitement)." },
+                { lead: "Envoyez votre sitemap.xml :", text: "Soumettez votre sitemap pour faciliter la découverte des nouvelles pages." },
+              ],
+            },
+            {
+              type: "source",
+              before: "La ",
+              links: [{ label: "présentation des sitemaps de Google", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=fr" }],
+              after: " explique qu’un sitemap aide à découvrir les nouveaux sites ayant peu de liens entrants.",
+            },
+          ],
+        },
+        {
+          id: "gbp-link",
+          heading: "Relier le site à votre fiche d’établissement Google",
+          blocks: [
+            { type: "p", text: "Même lorsque votre site est indexé, les recherches locales affichent souvent Google Maps en premier. Ajoutez l’adresse de votre site sur votre fiche Google (sous Éditer la fiche > Contact > Site Web) pour offrir un accès direct aux visiteurs." },
+            { type: "p", text: "Veillez à ce que le nom, le téléphone, les horaires et les services soient identiques sur les deux supports. Cela rassure les clients, même si aucun réglage ne peut garantir une position précise." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Partir avec les bases techniques déjà prêtes",
+          blocks: [
+            { type: "p", text: "Le suivi est plus simple lorsque votre site génère automatiquement robots.txt, sitemap.xml et les données structurées LocalBusiness." },
+            { type: "p", text: "Avec StacksGPT, votre brouillon reste privé pendant vos modifications, et chaque site publié inclut automatiquement son robots.txt, son sitemap.xml et ses données structurées." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Sujets :",
+      topics: "indexation Google, Search Console, site web d’entreprise",
+    },
+    es: {
+      seoTitle: "Por qué su web aún no aparece en Google | StacksGPT",
+      title: "Por qué su sitio web aún no aparece en Google (y qué revisar primero)",
+      metaDescription: "¿Publicó la web de su negocio y aún no sale en Google? Revise primero el tiempo de indexación, etiquetas noindex, el sitemap y Google Search Console.",
+      deck: "Una web recién publicada funciona al escribir su dirección, pero no sale el mismo día en Google. Estas comprobaciones rápidas aclaran qué revisar primero.",
+      readTime: "5 min de lectura",
+      category: "Sitios web para negocios locales",
+      art: {
+        leftLabel: "WEB NUEVA",
+        leftTitle: "Publicada, aún sin indexar",
+        leftSub: "El rastreo tarda días o semanas",
+        rightLabel: "QUÉ REVISAR",
+        rightTitle: "Search Console y ajustes",
+        rightSub: "Noindex · Robots.txt · Sitemap · Ficha",
+      },
+      shortAnswerLabel: "En resumen:",
+      shortAnswer: "Un sitio nuevo rara vez aparece en Google el mismo día en que se publica. Google suele tardar entre varios días y algunas semanas en rastrear e indexar páginas nuevas. Antes de contratar ayuda SEO, compruebe cuatro puntos: si la web está publicada, si hay una etiqueta noindex o bloqueo en robots.txt, si tiene sitemap y qué indica Google Search Console.",
+      sections: [
+        {
+          id: "indexing-time",
+          heading: "Dé tiempo a Google para descubrir una web nueva",
+          blocks: [
+            { type: "p", text: "Publicar la página permite abrirla con el enlace, pero Google todavía tiene que encontrarla, rastrearla e incluirla en su índice. Si el dominio es nuevo y aún no recibe enlaces externos, ese proceso tarda un poco más." },
+            {
+              type: "source",
+              before: "Según la ",
+              links: [{ label: "guía de Google para solicitar un nuevo rastreo", href: "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl?hl=es" }],
+              after: ", el rastreo suele tardar desde unos días hasta varias semanas, y solicitarlo no garantiza aparición inmediata. Buscar site:sudominio.com tampoco muestra siempre todas las páginas indexadas.",
+            },
+          ],
+        },
+        {
+          id: "technical-checks",
+          heading: "Cuatro aspectos técnicos que conviene revisar antes",
+          blocks: [
+            { type: "p", text: "Si han pasado más de dos semanas sin aparecer, descarte estos fallos habituales:" },
+            {
+              type: "ul",
+              items: [
+                "¿Sigue en borrador o protegida con contraseña?: Muchas plataformas mantienen el sitio oculto hasta que pulsa Publicar.",
+                "¿Está activada una etiqueta noindex?: Si quedó marcada la casilla de ocultar a buscadores durante el diseño, Google no la indexará.",
+                "¿El archivo robots.txt bloquea el rastreo?: Una regla como Disallow: / impide el acceso de los rastreadores.",
+                "¿Su dominio propio carga bien con HTTPS?: Compruebe que abre sin avisos de seguridad ni redirecciones rotas.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "search-console",
+          heading: "Cómo comprobarlo gratis en Google Search Console",
+          blocks: [
+            { type: "p", text: "Google Search Console es una herramienta gratuita de Google que muestra si sus páginas son accesibles:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Añada y verifique su dominio:", text: "Inicie sesión en Search Console y confirme la titularidad mediante un registro DNS." },
+                { lead: "Use la herramienta de inspección de URLs:", text: "Pegue su portada arriba para ver si aparece «La URL está en Google» o algún error." },
+                { lead: "Solicite la indexación una vez:", text: "Si la página está accesible, pulse Solicitar indexación (enviarla varias veces no acelera la cola)." },
+                { lead: "Envíe su sitemap.xml:", text: "Añada su sitemap para facilitar que Google descubra las páginas nuevas." },
+              ],
+            },
+            {
+              type: "source",
+              before: "La ",
+              links: [{ label: "descripción general de sitemaps de Google", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=es" }],
+              after: " explica que un sitemap ayuda a descubrir sitios nuevos con pocos enlaces externos.",
+            },
+          ],
+        },
+        {
+          id: "gbp-link",
+          heading: "Añada su web a su Perfil de Empresa de Google",
+          blocks: [
+            { type: "p", text: "Aunque la web esté indexada, en búsquedas locales suele mostrarse primero Google Maps. Agregue su dirección web en su Perfil de Empresa de Google (Editar perfil > Contacto > Sitio web) para enlazar ambos puntos." },
+            { type: "p", text: "Procure que el nombre, teléfono, horario y servicios coincidan en ambos sitios. Eso da confianza al cliente, aunque ningún ajuste garantice una posición concreta." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Empiece con la base técnica ya resuelta",
+          blocks: [
+            { type: "p", text: "Comprobar la indexación resulta más fácil cuando su web incluye de serie robots.txt, sitemap.xml y datos estructurados LocalBusiness." },
+            { type: "p", text: "En StacksGPT, su borrador se mantiene privado mientras edita, y cada sitio publicado genera automáticamente su robots.txt, sitemap.xml y datos estructurados para su negocio." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Temas:",
+      topics: "indexación en Google, Search Console, web para negocios",
+    },
+    it: {
+      seoTitle: "Perché il Suo sito non è su Google | StacksGPT",
+      title: "Perché il Suo sito web non compare ancora su Google (e cosa controllare prima)",
+      metaDescription: "Ha pubblicato il sito aziendale ma non compare ancora su Google? Ecco cosa controllare prima: tempi di indicizzazione, tag noindex, sitemap e Search Console.",
+      deck: "Un sito appena pubblicato si apre digitando l’indirizzo, ma non appare lo stesso giorno su Google. Ecco i controlli semplici da fare per primi.",
+      readTime: "5 min di lettura",
+      category: "Siti web per attività locali",
+      art: {
+        leftLabel: "SITO NUOVO",
+        leftTitle: "Online, non ancora indicizzato",
+        leftSub: "La scansione richiede giorni",
+        rightLabel: "COSA CONTROLLARE",
+        rightTitle: "Search Console e impostazioni",
+        rightSub: "Noindex · Robots.txt · Sitemap · Scheda",
+      },
+      shortAnswerLabel: "In breve:",
+      shortAnswer: "Un sito nuovo compare raramente su Google il giorno stesso della pubblicazione. L’indicizzazione richiede in genere da pochi giorni ad alcune settimane. Prima di pagare consulenze SEO, verifichi quattro punti: che il sito sia davvero pubblicato, che non ci siano tag noindex o blocchi in robots.txt, che esista la sitemap e cosa indica Google Search Console.",
+      sections: [
+        {
+          id: "indexing-time",
+          heading: "Dia a Google il tempo di trovare un sito nuovo",
+          blocks: [
+            { type: "p", text: "Mettere online il sito lo rende visibile a chi ha il link, ma Google deve ancora scoprirlo, leggerlo e inserirlo nell’indice. Se il dominio è nuovo e nessun altro sito lo collega ancora, serve un po’ di tempo." },
+            {
+              type: "source",
+              before: "Come indica la ",
+              links: [{ label: "guida di Google per richiedere una nuova scansione", href: "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl?hl=it" }],
+              after: ", la scansione richiede di solito da qualche giorno a qualche settimana e la richiesta non garantisce l’inserimento immediato. Anche l’operatore site:suodominio.it offre solo un’indicazione parziale.",
+            },
+          ],
+        },
+        {
+          id: "technical-checks",
+          heading: "Quattro controlli tecnici da fare subito",
+          blocks: [
+            { type: "p", text: "Se dopo due o tre settimane non compare nulla, escluda questi ostacoli comuni:" },
+            {
+              type: "ul",
+              items: [
+                "Il sito è ancora in bozza o protetto da password?: Molte piattaforme mantengono la pagina nascosta finché non conferma la pubblicazione.",
+                "È attivo un tag noindex?: Le opzioni per nascondere il sito ai motori di ricerca durante la lavorazione bloccano Google se restano attive.",
+                "Il file robots.txt blocca i crawler?: Una regola come Disallow: / impedisce l’accesso ai motori di ricerca.",
+                "Il dominio personalizzato funziona in HTTPS?: Controlli che si apra senza avvisi di sicurezza o reindirizzamenti errati.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "search-console",
+          heading: "Verificare gratuitamente con Google Search Console",
+          blocks: [
+            { type: "p", text: "Google Search Console è lo strumento gratuito di Google per controllare lo stato del sito:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Aggiunga e verifichi il dominio:", text: "Acceda a Search Console e confermi la proprietà tramite record DNS." },
+                { lead: "Usi lo strumento Controllo URL:", text: "Incolli l’indirizzo della homepage in alto per vedere se «L’URL è su Google» o se ci sono blocchi." },
+                { lead: "Richieda l’indicizzazione una sola volta:", text: "Se la pagina è accessibile, clicchi su Richiedi indicizzazione (ripetere la richiesta non accelera i tempi)." },
+                { lead: "Invii la sitemap.xml:", text: "Segnali l’indirizzo della sitemap per facilitare la scoperta delle pagine." },
+              ],
+            },
+            {
+              type: "source",
+              before: "La ",
+              links: [{ label: "panoramica sulle Sitemap di Google", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=it" }],
+              after: " spiega che una sitemap aiuta Google a trovare siti nuovi con pochi link esterni.",
+            },
+          ],
+        },
+        {
+          id: "gbp-link",
+          heading: "Colleghi il sito al Profilo dell’attività su Google",
+          blocks: [
+            { type: "p", text: "Anche quando il sito è indicizzato, nelle ricerche locali compaiono spesso prima i risultati di Google Maps. Inserisca l’indirizzo del sito sul Suo Profilo dell’attività su Google (Modifica profilo > Contatti > Sito web)." },
+            { type: "p", text: "Verifichi che nome, telefono, orari e servizi coincidano su entrambi. Questo aiuta i clienti a orientarsi, anche se nessuna impostazione garantisce una posizione specifica." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Partire con le basi tecniche già pronte",
+          blocks: [
+            { type: "p", text: "Il controllo è più semplice quando il sito include già robots.txt, sitemap.xml e dati strutturati LocalBusiness." },
+            { type: "p", text: "Con StacksGPT, la bozza resta privata finché ci lavora, e i siti pubblicati includono automaticamente robots.txt, sitemap.xml e dati strutturati dell’attività." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Argomenti:",
+      topics: "indicizzazione Google, Search Console, sito web aziendale",
+    },
+    nl: {
+      seoTitle: "Waarom uw website nog niet in Google staat | StacksGPT",
+      title: "Waarom uw website nog niet in Google staat (en wat u eerst controleert)",
+      metaDescription: "Staat uw nieuwe bedrijfswebsite nog niet in Google? Controleer eerst de indexeringstijd, noindex-tags, uw sitemap en Google Search Console.",
+      deck: "Een nieuwe website werkt meteen via het webadres, maar verschijnt niet dezelfde dag in Google. Met deze controles ziet u snel wat er aan de hand is.",
+      readTime: "5 min leestijd",
+      category: "Websites voor lokale bedrijven",
+      art: {
+        leftLabel: "NIEUWE WEBSITE",
+        leftTitle: "Online, nog niet geïndexeerd",
+        leftSub: "Crawlen duurt dagen tot weken",
+        rightLabel: "WAT TE CHECKEN",
+        rightTitle: "Search Console & techniek",
+        rightSub: "Noindex · Robots.txt · Sitemap · Profiel",
+      },
+      shortAnswerLabel: "Kort antwoord:",
+      shortAnswer: "Een gloednieuwe website staat zelden op dag één in Google. Het duurt meestal enkele dagen tot een paar weken voordat Google nieuwe pagina’s crawlt en indexeert. Controleer eerst vier basiszaken voordat u betaalde SEO-hulp inschakelt: of de site echt gepubliceerd is, of noindex of robots.txt blokkeert, of er een sitemap is en wat Google Search Console meldt.",
+      sections: [
+        {
+          id: "indexing-time",
+          heading: "Geef Google de tijd om een nieuwe site te vinden",
+          blocks: [
+            { type: "p", text: "Zodra u publiceert, werkt uw link, maar Google moet uw pagina’s nog ontdekken, lezen en opnemen in de index. Bij een nieuw domein zonder links vanaf andere websites duurt dat vaak iets langer." },
+            {
+              type: "source",
+              before: "Volgens Google’s ",
+              links: [{ label: "uitleg over opnieuw crawlen aanvragen", href: "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl?hl=nl" }],
+              after: " duurt het meestal enkele dagen tot weken en biedt een verzoek geen garantie op directe opname. Ook een zoekopdracht met site:uwdomein.nl toont slechts een ruwe selectie.",
+            },
+          ],
+        },
+        {
+          id: "technical-checks",
+          heading: "Vier technische punten om eerst te controleren",
+          blocks: [
+            { type: "p", text: "Ziet u na twee tot drie weken nog niets, sluit dan deze veelvoorkomende oorzaken uit:" },
+            {
+              type: "ul",
+              items: [
+                "Staat de site nog in concept of achter een wachtwoord?: Veel systemen houden een site privé totdat u definitief publiceert.",
+                "Staat een noindex-instelling aan?: Een vinkje om zoekmachines tijdens de bouw te blokkeren houdt Google buiten als u het vergeet uit te zetten.",
+                "Blokkeert robots.txt crawlers?: Een regel zoals Disallow: / vraagt zoekmachines om uw site over te slaan.",
+                "Werkt uw eigen domein goed met HTTPS?: Controleer of het adres zonder beveiligingswaarschuwing of defecte doorverwijzing laadt.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "search-console",
+          heading: "Gratis controleren in Google Search Console",
+          blocks: [
+            { type: "p", text: "Met het gratis Google Search Console ziet u precies hoe Google uw pagina’s leest:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Voeg uw domein toe en verifieer:", text: "Log in bij Search Console en bevestig eigendom via uw domeinprovider." },
+                { lead: "Gebruik URL-inspectie:", text: "Plak uw homepage-adres bovenaan om te zien of Google „URL staat op Google“ toont of een blokkade meldt." },
+                { lead: "Vraag één keer indexering aan:", text: "Is de pagina live en toegankelijk, klik dan op Indexering aanvragen (vaker klikken versnelt niets)." },
+                { lead: "Dien uw sitemap.xml in:", text: "Geef uw sitemap door zodat nieuwe pagina’s makkelijker worden gevonden." },
+              ],
+            },
+            {
+              type: "source",
+              before: "Google’s ",
+              links: [{ label: "overzicht van sitemaps", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=nl" }],
+              after: " legt uit dat een sitemap nieuwe sites met weinig inkomende links helpt sneller ontdekt te worden.",
+            },
+          ],
+        },
+        {
+          id: "gbp-link",
+          heading: "Koppel uw website aan uw Google Bedrijfsprofiel",
+          blocks: [
+            { type: "p", text: "Ook als uw website geïndexeerd is, zien lokale zoekers vaak eerst Google Maps. Vul uw websiteadres in bij uw Google Bedrijfsprofiel (Profiel bewerken > Contact > Website) zodat bezoekers direct kunnen doorklikken." },
+            { type: "p", text: "Zorg dat bedrijfsnaam, telefoonnummer, openingstijden en diensten op beide plekken kloppen. Dat geeft bezoekers vertrouwen, al kan geen enkele instelling een vaste positie garanderen." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Begin met de technische basis op orde",
+          blocks: [
+            { type: "p", text: "Controleren wordt een stuk eenvoudiger wanneer robots.txt, sitemap.xml en LocalBusiness-gegevens standaard aanwezig zijn." },
+            { type: "p", text: "Bij StacksGPT blijft uw concept privé tijdens het bewerken, en elke gepubliceerde site krijgt automatisch een eigen robots.txt, sitemap.xml en gestructureerde bedrijfsgegevens mee." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Onderwerpen:",
+      topics: "Google-indexering, Search Console, zakelijke website",
+    },
+    pt: {
+      seoTitle: "Porque o seu site ainda não está no Google | StacksGPT",
+      title: "Porque é que o seu site ainda não aparece no Google (e o que verificar primeiro)",
+      metaDescription: "Publicou o site da sua empresa e ainda não aparece no Google? Veja o que confirmar primeiro: tempo de indexação, tags noindex, sitemap e Search Console.",
+      deck: "Um site acabado de publicar abre ao digitar o endereço, mas não surge no próprio dia no Google. Estas verificações rápidas mostram o que confirmar primeiro.",
+      readTime: "5 min de leitura",
+      category: "Sites para negócios locais",
+      art: {
+        leftLabel: "SITE NOVO",
+        leftTitle: "Publicado, por indexar",
+        leftSub: "O rastreamento leva dias",
+        rightLabel: "O QUE CONFIRMAR",
+        rightTitle: "Search Console e definições",
+        rightSub: "Noindex · Robots.txt · Sitemap · Ficha",
+      },
+      shortAnswerLabel: "Resposta curta:",
+      shortAnswer: "Um site novo raramente aparece no Google no mesmo dia em que entra no ar. O Google costuma demorar entre alguns dias e algumas semanas a rastrear e indexar páginas novas. Antes de pagar por serviços de SEO, confirme quatro pontos: se o site foi publicado, se existe uma tag noindex ou bloqueio em robots.txt, se tem sitemap e o que indica a Google Search Console.",
+      sections: [
+        {
+          id: "indexing-time",
+          heading: "Dê tempo ao Google para descobrir um site novo",
+          blocks: [
+            { type: "p", text: "Publicar a página torna-a acessível pelo endereço, mas o Google ainda precisa de a encontrar, ler e adicionar ao índice. Se o domínio é novo e ainda não tem links externos, esse processo demora um pouco mais." },
+            {
+              type: "source",
+              before: "Segundo o ",
+              links: [{ label: "guia da Google para pedir novo rastreamento", href: "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl?hl=pt-PT" }],
+              after: ", o rastreamento leva normalmente de alguns dias a algumas semanas e o pedido não garante inclusão imediata. Pesquisar site:oseudominio.pt também mostra apenas uma amostra parcial.",
+            },
+          ],
+        },
+        {
+          id: "technical-checks",
+          heading: "Quatro pontos técnicos a verificar primeiro",
+          blocks: [
+            { type: "p", text: "Se passarem duas ou três semanas sem resultados, exclua estes bloqueios habituais:" },
+            {
+              type: "ul",
+              items: [
+                "O site continua em rascunho ou com palavra-passe?: Muitas ferramentas mantêm a página privada até clicar em Publicar.",
+                "Há uma opção noindex ligada?: Se ficou ativa a definição para esconder dos motores de busca durante a edição, o Google ignora a página.",
+                "O ficheiro robots.txt está a bloquear o acesso?: Uma regra como Disallow: / impede o rastreamento.",
+                "O domínio próprio carrega corretamente em HTTPS?: Confirme se abre sem avisos de segurança nem redirecionamentos quebrados.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "search-console",
+          heading: "Como verificar gratuitamente na Google Search Console",
+          blocks: [
+            { type: "p", text: "A Google Search Console é gratuita e mostra exatamente se o Google consegue ler as suas páginas:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Adicione e confirme o domínio:", text: "Entre na Search Console e valide a propriedade através de um registo DNS." },
+                { lead: "Use a Inspeção de URL:", text: "Cole o endereço da página inicial no topo para ver se surge «O URL está no Google» ou algum bloqueio." },
+                { lead: "Peça a indexação uma vez:", text: "Se a página estiver acessível, clique em Pedir indexação (repetir não acelera a fila)." },
+                { lead: "Submeta o sitemap.xml:", text: "Envie o sitemap para ajudar o Google a encontrar as páginas novas." },
+              ],
+            },
+            {
+              type: "source",
+              before: "A ",
+              links: [{ label: "visão geral de sitemaps da Google", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=pt-PT" }],
+              after: " explica que um sitemap ajuda a descobrir sites novos com poucos links externos.",
+            },
+          ],
+        },
+        {
+          id: "gbp-link",
+          heading: "Ligue o site ao seu Perfil da Empresa no Google",
+          blocks: [
+            { type: "p", text: "Mesmo com o site indexado, as pesquisas locais mostram muitas vezes o Google Maps primeiro. Adicione o endereço do site ao seu Perfil da Empresa no Google (Editar perfil > Contacto > Website)." },
+            { type: "p", text: "Confirme que o nome, telefone, horário e serviços coincidem em ambos os locais. Isso dá confiança a quem procura, embora nenhuma definição garanta uma posição específica." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Comece com a base técnica já tratada",
+          blocks: [
+            { type: "p", text: "A verificação é mais simples quando o site inclui de origem robots.txt, sitemap.xml e dados estruturados LocalBusiness." },
+            { type: "p", text: "No StacksGPT, o rascunho permanece privado enquanto edita, e os sites publicados incluem automaticamente robots.txt, sitemap.xml e dados estruturados da empresa." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tópicos:",
+      topics: "indexação no Google, Search Console, site empresarial",
+    },
+    pl: {
+      seoTitle: "Dlaczego strony nie ma jeszcze w Google? | StacksGPT",
+      title: "Dlaczego strona firmy nie pojawia się jeszcze w Google (i co sprawdzić najpierw)",
+      metaDescription: "Opublikowałeś stronę firmy, ale nie widać jej w Google? Sprawdź najpierw czas indeksowania, tagi noindex, mapę strony i Google Search Console.",
+      deck: "Nowo opublikowana strona otwiera się po wpisaniu adresu, ale nie trafia do Google tego samego dnia. Te proste kroki pokażą, co warto sprawdzić.",
+      readTime: "5 min czytania",
+      category: "Strony dla lokalnych firm",
+      art: {
+        leftLabel: "NOWA STRONA",
+        leftTitle: "Online, czeka na indeks",
+        leftSub: "Indeksowanie trwa dni lub tygodnie",
+        rightLabel: "CO SPRAWDZIĆ",
+        rightTitle: "Search Console i ustawienia",
+        rightSub: "Noindex · Robots.txt · Sitemap · Profil",
+      },
+      shortAnswerLabel: "Krótka odpowiedź:",
+      shortAnswer: "Zupełnie nowa strona rzadko pojawia się w wynikach Google w dniu publikacji. Indeksowanie trwa zazwyczaj od kilku dni do kilku tygodni. Zanim zapłacisz agencji SEO, sprawdź cztery podstawy: czy strona jest opublikowana, czy nie blokuje jej tag noindex lub robots.txt, czy ma mapę witryny oraz co pokazuje Google Search Console.",
+      sections: [
+        {
+          id: "indexing-time",
+          heading: "Daj Google czas na odkrycie nowej strony",
+          blocks: [
+            { type: "p", text: "Po publikacji stronę można otworzyć bezpośrednio z linku, ale Google musi ją jeszcze znaleźć, odczytać i zapisać w indeksie. Przy świeżej domenie bez linków z innych serwisów trwa to nieco dłużej." },
+            {
+              type: "source",
+              before: "Według ",
+              links: [{ label: "wskazówek Google dotyczących ponownego indeksowania", href: "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl?hl=pl" }],
+              after: " proces trwa zwykle od kilku dni do kilku tygodni, a wysłanie prośby nie gwarantuje natychmiastowego efektu. Wpisanie site:twojadomena.pl daje również tylko przybliżony podgląd.",
+            },
+          ],
+        },
+        {
+          id: "technical-checks",
+          heading: "Cztery kwestie techniczne do sprawdzenia w pierwszej kolejności",
+          blocks: [
+            { type: "p", text: "Jeśli po dwóch lub trzech tygodniach strona nadal się nie pojawia, wyklucz najczęstsze blokady:" },
+            {
+              type: "ul",
+              items: [
+                "Czy strona nadal jest szkicem lub ma hasło?: Wiele kreatorów ukrywa witrynę do momentu zatwierdzenia publikacji.",
+                "Czy włączony jest tag noindex?: Opcja „Zniechęcaj wyszukiwarki do indeksowania”, używana podczas prac nad stroną, blokuje Google, jeśli zostanie włączona.",
+                "Czy plik robots.txt blokuje roboty?: Zapis Disallow: / całkowicie wstrzymuje indeksowanie.",
+                "Czy własna domena działa poprawnie po HTTPS?: Upewnij się, że strona otwiera się bez ostrzeżeń bezpieczeństwa i błędnych przekierowań.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "search-console",
+          heading: "Sprawdź za darmo w Google Search Console",
+          blocks: [
+            { type: "p", text: "Google Search Console to bezpłatne narzędzie Google, które pokazuje faktyczny status Twojej strony:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Dodaj i zweryfikuj domenę:", text: "Zaloguj się do Search Console i potwierdź własność poprzez rekord DNS u rejestratora." },
+                { lead: "Użyj narzędzia Sprawdzanie adresu URL:", text: "Wklej adres strony głównej na górze, aby zobaczyć, czy widnieje status „Adres URL znajduje się w Google” albo konkretny błąd." },
+                { lead: "Poproś o zindeksowanie raz:", text: "Gdy strona działa i nie ma blokad, kliknij Poproś o zindeksowanie (wielokrotne klikanie nie przysza kolejki)." },
+                { lead: "Prześlij plik sitemap.xml:", text: "Dodaj mapę witryny, aby ułatwić robotom odnalezienie podstron." },
+              ],
+            },
+            {
+              type: "source",
+              before: "",
+              links: [{ label: "Przegląd map witryn Google", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=pl" }],
+              after: " wyjaśnia, że mapa strony pomaga szybciej odnaleźć nowe witryny z małą liczbą linków zewnętrznych.",
+            },
+          ],
+        },
+        {
+          id: "gbp-link",
+          heading: "Połącz stronę z Profilem Firmy w Google",
+          blocks: [
+            { type: "p", text: "Nawet gdy strona jest już w indeksie, w wynikach lokalnych użytkownicy często widzą najpierw Mapy Google. Dodaj adres swojej strony do Profilu Firmy w Google (Edytuj profil > Kontakt > Witryna)." },
+            { type: "p", text: "Zadbaj o to, by nazwa firmy, numer telefonu, godziny otwarcia i lista usług zgadzały się w obu miejscach. To buduje zaufanie klientów, choć żadne ustawienie nie gwarantuje konkretnej pozycji w wynikach." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Zacznij z gotowymi podstawami technicznymi",
+          blocks: [
+            { type: "p", text: "Kontrola jest prostsza, gdy strona od razu ma poprawny plik robots.txt, sitemap.xml oraz dane strukturalne LocalBusiness." },
+            { type: "p", text: "W StacksGPT Twój szkic pozostaje prywatny podczas edycji, a każda opublikowana strona otrzymuje automatycznie własny plik robots.txt, sitemap.xml i uporządkowane dane firmy." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tematy:",
+      topics: "indeksowanie w Google, Search Console, strona firmowa",
+    },
+    ar: {
+      seoTitle: "لماذا لا يظهر موقعك في Google بعد؟ | StacksGPT",
+      title: "لماذا لا يظهر موقع مشروعك الصغير في Google بعد (وماذا تفحص أولاً)",
+      metaDescription: "نشرت موقع شركتك ولم يظهر في Google بعد؟ تعرّف على ما يجب فحصه أولاً: وقت الفهرسة، ووسوم noindex، وخريطة الموقع، وGoogle Search Console.",
+      deck: "الموقع المنشور حديثاً يفتح عند كتابة عنوانه مباشرة، لكنه لا يظهر في نتائج Google في اليوم نفسه. هذه الفحوصات البسيطة توضح ما يجب التأكد منه أولاً.",
+      readTime: "5 دقائق قراءة",
+      category: "مواقع الأعمال المحلية",
+      art: {
+        leftLabel: "موقع جديد",
+        leftTitle: "منشور، بانتظار الفهرسة",
+        leftSub: "يستغرق الزحف أياماً إلى أسابيع",
+        rightLabel: "ما يجب فحصه",
+        rightTitle: "Search Console والإعدادات",
+        rightSub: "Noindex · Robots.txt · Sitemap · الملف",
+      },
+      shortAnswerLabel: "إجابة مختصرة:",
+      shortAnswer: "نادراً ما يظهر الموقع الجديد في Google في يوم نشره نفسه؛ إذ تستغرق الفهرسة عادةً من بضعة أيام إلى عدة أسابيع. قبل دفع أي تكاليف لخدمات SEO، افحص أربعة أساسيات: هل الموقع منشور فعلاً، وهل يمنع وسم noindex أو ملف robots.txt محركات البحث، وهل خريطة الموقع متاحة، وماذا يظهر في Google Search Console.",
+      sections: [
+        {
+          id: "indexing-time",
+          heading: "امنح Google وقتاً لاكتشاف الموقع الجديد",
+          blocks: [
+            { type: "p", text: "نشر الموقع يجعله متاحاً لمن يملك الرابط، لكن Google لا يزال بحاجة إلى اكتشافه وزحفه وإضافته إلى الفهرس. وإذا كان النطاق جديداً ولا تشير إليه مواقع أخرى بعد، فقد يستغرق ذلك وقتاً أطول." },
+            {
+              type: "source",
+              before: "وفقاً ",
+              links: [{ label: "لإرشادات Google حول طلب إعادة الزحف", href: "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl?hl=ar" }],
+              after: "، تستغرق العملية عادةً من بضعة أيام إلى بضعة أسابيع، وطلب الفهرسة لا يضمن الظهور الفوري. كما أن البحث بعبارة site:yourdomain.com يعطي لمحة تقريبية فقط ولا يعرض دائماً كل الصفحات المفهرسة.",
+            },
+          ],
+        },
+        {
+          id: "technical-checks",
+          heading: "أربعة أمور تقنية تفحصها أولاً",
+          blocks: [
+            { type: "p", text: "إذا مرّ أكثر من أسبوعين دون ظهور الصفحة الرئيسية، استبعد هذه الأسباب الشائعة:" },
+            {
+              type: "ul",
+              items: [
+                "هل الموقع لا يزال مسودة أو محمياً بكلمة مرور؟: تبقى بعض المواقع خاصة حتى تضغط على نشر أو تزيل شاشة الإطلاق القريب.",
+                "هل خيار noindex مفعّل؟: تضع بعض المنصات خياراً لإخفاء الموقع أثناء التصميم، وإذا بقي مفعّلاً يتجاهل Google الصفحة.",
+                "هل ملف robots.txt يمنع الزحف؟: قاعدة مثل Disallow: / تطلب من محركات البحث عدم زحف موقعك.",
+                "هل يعمل النطاق المخصص عبر HTTPS بسلاسة؟: تأكد من فتح العنوان دون تحذيرات أمان أو إعادة توجيه معطلة.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "search-console",
+          heading: "الفحص المجاني عبر Google Search Console",
+          blocks: [
+            { type: "p", text: "أداة Google Search Console مجانية وتوضح مباشرة إن كان بإمكان Google قراءة صفحاتك:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "أضف نطاقك وأثبت ملكيته:", text: "سجّل الدخول إلى Search Console وأثبت الملكية عبر سجل DNS لدى مزود النطاق." },
+                { lead: "استخدم أداة فحص عنوان URL:", text: "الصق رابط صفحتك الرئيسية في الأعلى لمعرفة إن كان يظهر «عنوان URL متوفر على Google» أم هناك حظر." },
+                { lead: "اطلب الفهرسة مرة واحدة:", text: "إذا كانت الصفحة منشورة وغير محجوبة، اختر طلب الفهرسة (تكرار الطلب لا يسرّع الدور)." },
+                { lead: "أرسل ملف sitemap.xml:", text: "أرسل خريطة الموقع لمساعدة Google على العثور على الصفحات الجديدة." },
+              ],
+            },
+            {
+              type: "source",
+              before: "توضح ",
+              links: [{ label: "نظرة Google العامة على خرائط المواقع", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=ar" }],
+              after: " أن خريطة الموقع تساعد Google على اكتشاف المواقع الجديدة ذات الروابط الخارجية القليلة.",
+            },
+          ],
+        },
+        {
+          id: "gbp-link",
+          heading: "اربط موقعك بملفك التجاري على Google",
+          blocks: [
+            { type: "p", text: "حتى بعد فهرسة الموقع، يرى الباحثون محلياً نتائج خرائط Google أولاً في كثير من الأحيان. أضف رابط موقعك في ملفك التجاري على Google (تعديل الملف التجاري > جهة الاتصال > الموقع الإلكتروني)." },
+            { type: "p", text: "تأكد من تطابق اسم النشاط ورقم الهاتف وساعات العمل والخدمات في المكانين، فهذا يساعد العملاء على التأكد من الوصول إلى العمل الصحيح، مع العلم أن أي إعداد لا يضمن ترتيباً محدداً." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "ابدأ بأساسيات تقنية جاهزة",
+          blocks: [
+            { type: "p", text: "يصبح الفحص أسهل بكثير عندما يتضمن موقعك منذ البداية ملف robots.txt وsitemap.xml وبيانات LocalBusiness المنظمة." },
+            { type: "p", text: "مع StacksGPT، تبقى مسودتك خاصة أثناء التعديل، وتصدر المواقع المنشورة ومعها تلقائياً robots.txt وsitemap.xml وبيانات النشاط المنظمة." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "المواضيع:",
+      topics: "فهرسة Google، Search Console، موقع شركة صغيرة",
+    },
+  },
 } satisfies Record<string, Record<UiLocale, LocalizedArticleContent>>;
 
 export type MultilingualArticleSlug = keyof typeof LOCALIZED_ARTICLES;

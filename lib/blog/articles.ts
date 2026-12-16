@@ -18,6 +18,15 @@ export type BlogArticleSummary = {
 
 export const BLOG_ARTICLES: BlogArticleSummary[] = [
   {
+    slug: "why-your-website-is-not-showing-up-on-google",
+    title: LOCALIZED_ARTICLES["why-your-website-is-not-showing-up-on-google"].en.title,
+    excerpt: LOCALIZED_ARTICLES["why-your-website-is-not-showing-up-on-google"].en.deck,
+    publishedAt: "2026-12-16",
+    readTime: LOCALIZED_ARTICLES["why-your-website-is-not-showing-up-on-google"].en.readTime,
+    category: LOCALIZED_ARTICLES["why-your-website-is-not-showing-up-on-google"].en.category,
+    metaDescription: LOCALIZED_ARTICLES["why-your-website-is-not-showing-up-on-google"].en.metaDescription,
+  },
+  {
     slug: "what-photos-to-put-on-a-small-business-website",
     title: LOCALIZED_ARTICLES["what-photos-to-put-on-a-small-business-website"].en.title,
     excerpt: LOCALIZED_ARTICLES["what-photos-to-put-on-a-small-business-website"].en.deck,
