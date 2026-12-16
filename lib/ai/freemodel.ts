@@ -162,7 +162,7 @@ export async function completeText(
   let fallback = false;
   const attemptOnce = async (wire: WireMessage[], maxTokens: number): Promise<TextResult & { status?: number; empty?: boolean }> => {
     const key = premium ? env.freemodelPremiumApiKey : env.freemodelApiKey;
-    const model = fallback ? env.freemodelFallbackModel : premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel;
+    const model = fallback && env.freemodelFallbackModel ? env.freemodelFallbackModel : premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel;
     if (!(await reserveServiceCall("ai"))) return { ok: false, reason: "the AI is temporarily unavailable" };
     const left = options.deadline - Date.now();
     if (left < 15_000) return { ok: false, reason: "out of time" };
@@ -244,7 +244,7 @@ export async function completeText(
     const result = await attemptOnce(wire, maxTokens);
     if (requestSent) {
       await record(traceId, "complete_text", wire, {
-        model: (fallback ? env.freemodelFallbackModel : premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel) ?? "unknown",
+        model: (fallback && env.freemodelFallbackModel ? env.freemodelFallbackModel : premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel) ?? "unknown",
         latencySeconds: (Date.now() - started) / 1000,
         httpStatus: result.status,
         stream: true,
@@ -282,7 +282,7 @@ export async function completeText(
     result = await attempt(messages, options.maxTokens);
   }
   const current = premium ? env.freemodelPremiumModel : options.model ?? env.freemodelModel;
-  if (busy(result) && env.freemodelFallbackModel !== current && options.deadline - Date.now() > 60_000) {
+  if (busy(result) && env.freemodelFallbackModel && env.freemodelFallbackModel !== current && options.deadline - Date.now() > 60_000) {
     console.error(`FreeModel model ${current} failed (${result.status}); trying ${env.freemodelFallbackModel}`);
     fallback = true;
     // The fallback model belongs to the standard key.
