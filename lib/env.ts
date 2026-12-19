@@ -130,8 +130,9 @@ export const aiImagesEnabled = aiFake || Boolean((read("FREEMODEL_API_KEY") || r
 export const phoneVerifyEnabled = Boolean(env.twilioAccountSid && env.twilioAuthToken && env.twilioVerifyServiceSid);
 
 /**
- * Publishing needs a verified listing, except for demo listings in
- * development. SKIP_LISTING_VERIFICATION=1 turns the check off outside
- * production, for local testing.
+ * Proof that the owner runs the business on the Google listing before
+ * publishing (lib/ownership). Off for launch: anyone with the link can
+ * build and publish. REQUIRE_LISTING_VERIFICATION=1 turns it back on.
+ * Own domains still need their DNS check (lib/domains), whatever this says.
  */
-export const listingVerificationRequired = env.isProduction || read("SKIP_LISTING_VERIFICATION") !== "1";
+export const listingVerificationRequired = read("REQUIRE_LISTING_VERIFICATION") === "1";
