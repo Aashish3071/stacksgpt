@@ -88,7 +88,11 @@ StacksGPT address then forwards to it.
 Until both keys are set, the pricing and plan pages mark the own-domain
 feature "coming soon", and `/api/health` reports `"domains": false`.
 
-Before a site built from a Google listing can be published, the owner proves
+The owner check below is off for now: anyone can build and publish a site
+from a listing. Set `REQUIRE_LISTING_VERIFICATION=1` to turn it back on.
+Connecting an own domain still needs its DNS check (above).
+
+When it is on, before a site built from a Google listing can be published, the owner proves
 they run that business (`lib/ownership`, `/studio/sites/{id}/verify`): a
 code by text or call to the phone number on the listing (Twilio Verify:
 `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID`; in
@@ -96,8 +100,7 @@ development the code is logged), or a code to an address at the domain of the
 website on the listing. An account email already on that domain counts
 straight away. Free mail providers and shared hosts (Facebook pages, Wix
 subdomains…) don't count. Businesses described by hand, with no listing,
-need no proof. Proofs are in the `listing_claim` table. Locally,
-`SKIP_LISTING_VERIFICATION=1` skips the check; production always requires it.
+need no proof. Proofs are in the `listing_claim` table.
 Without the Twilio keys in production, only the website-email way is offered.
 
 ## Business directory

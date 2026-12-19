@@ -1,6 +1,7 @@
 "use server";
 
 import { requireUser } from "@/lib/auth";
+import { listingVerificationRequired } from "@/lib/env";
 import { captureStudio } from "@/lib/posthog-server";
 import { getLocale } from "@/lib/i18n/server";
 import { checkCode, ERR, sendCode, type Channel } from "@/lib/ownership/server";
@@ -21,6 +22,8 @@ export type SendCodeResult = { ok: true; expiresAt: string } | { ok: false; mess
 /** Sends an ownership code by text, call, or to an address at the listing's website domain. */
 export async function sendCodeAction(siteId: string, channel: Channel, email?: string): Promise<SendCodeResult> {
   if (channel !== "sms" && channel !== "call" && channel !== "email") return { ok: false, message: ERR.sendFailed };
+  // With the owner check off, no codes go out (texts and calls cost money).
+  if (!listingVerificationRequired) return { ok: false, message: ERR.unavailable };
   const found = await placeFor(siteId);
   if (!found) return { ok: false, message: "This website could not be found." };
   const result = await sendCode(found.user.id, found.place, channel, channel === "email" ? cleanEmail(email) : null, await getLocale());
