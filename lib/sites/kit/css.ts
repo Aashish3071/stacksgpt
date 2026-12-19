@@ -60,7 +60,7 @@ img{max-width:100%;display:block}
 .k-btn-accent{background:var(--k-accent);color:#fff}
 .k-btn-ghost{border-color:currentColor;color:inherit;background:transparent}
 .k-btn-ghost:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
-.k-btn-light{background:#fff;color:var(--k-ink)}
+.k-btn-light{background:#fff;color:#1d1a17}
 .k-link{display:inline-flex;align-items:center;gap:8px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--k-line);padding-bottom:3px;transition:gap .2s ease,border-color .2s ease}
 .k-link:hover{gap:12px;border-color:currentColor}
 .k-link::after{content:"→"}

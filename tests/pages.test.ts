@@ -131,6 +131,16 @@ describe("reading the fonts the AI chose", () => {
 });
 
 describe("kit themes", () => {
+  it("keep the light button's text dark on every theme", async () => {
+    // A dark theme (night-table) sets --k-ink to a light colour, so the white
+    // button must not take its text colour from --k-ink.
+    const { KIT_CSS } = await import("@/lib/sites/kit/css");
+    const rule = KIT_CSS.match(/\.k-btn-light\{([^}]*)\}/)?.[1] ?? "";
+    expect(rule).toContain("background:#fff");
+    expect(rule).not.toContain("var(--k-ink)");
+    expect(rule).toMatch(/color:#1d1a17/);
+  });
+
   it("only use font specs that load", async () => {
     const { KIT_THEMES } = await import("@/lib/sites/kit/themes");
     const { fontsHref } = await import("@/lib/sites/custom");
