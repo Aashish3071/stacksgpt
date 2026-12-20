@@ -7,6 +7,7 @@ import { packShare } from "@/lib/plans";
 import { withExtraEdits, type SiteContent } from "./content";
 import { buildHome, buildOnePage, buildStart, editOnePage, prepareImages, translateOne } from "./build-steps";
 import { addMessages, creditsUsed, getOwnedSite, spendPackCredits, updateSiteContent } from "./store";
+import { alertError } from "@/lib/monitoring/alert";
 
 /**
  * Builds a whole site on the server, one step per function call: pictures,
@@ -122,10 +123,14 @@ export async function dispatch(call: StepCall): Promise<boolean> {
       signal: AbortSignal.timeout(20_000),
       cache: "no-store",
     });
-    if (res.status !== 202) console.error(`Build step was not taken (${res.status})`);
+    if (res.status !== 202) {
+      console.error(`Build step was not taken (${res.status})`);
+      await alertError("builds", `The build route answered ${res.status}`, "A build step was not taken (the build stops)");
+    }
     return res.status === 202;
   } catch (error) {
     console.error("Build step could not be started:", error instanceof Error ? error.message : error);
+    await alertError("builds", error, "A build step could not be started (the build stops)");
     return false;
   }
 }
@@ -201,6 +206,7 @@ export async function runStep(call: StepCall): Promise<void> {
     }
   } catch (error) {
     console.error(`Build step ${step} failed:`, error);
+    await alertError("builds", error, `Build step "${step}" (site ${siteId})`);
     ok = false;
   }
 

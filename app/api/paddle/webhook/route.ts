@@ -3,6 +3,7 @@ import { paddle, priceMap } from "@/lib/billing/config";
 import { planUpdate, verifySignature, type SubscriptionData } from "@/lib/billing/events";
 import { callerIp, paddleIps } from "@/lib/billing/ips";
 import { applyPlanUpdate } from "@/lib/sites/store";
+import { alertError } from "@/lib/monitoring/alert";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error(`Paddle ${event.event_type} ${event.event_id} failed`, error);
+    await alertError("payments", error, `Paddle ${event.event_type} ${event.event_id}`);
     return NextResponse.json({ error: "failed" }, { status: 500 });
   }
 }

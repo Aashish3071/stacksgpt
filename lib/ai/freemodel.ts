@@ -3,6 +3,7 @@ import { aiFake, env } from "@/lib/env";
 import { reserveServiceCall } from "@/lib/usage";
 import { captureGeneration, type GenerationCapture } from "@/lib/posthog-server";
 import { fakeCompletion } from "./fake";
+import { alertError } from "@/lib/monitoring/alert";
 
 /**
  * Minimal client for FreeModel's OpenAI-compatible chat API. Returns the
@@ -289,7 +290,19 @@ export async function completeText(
     premium = false;
     result = await attempt(messages, options.maxTokens);
   }
+  if (!result.ok && providerRefused(result)) await alertError("ai", result.reason, `FreeModel answered ${result.status} after retries (model ${fallback ? env.freemodelFallbackModel : current ?? "default"})`);
   return result.ok ? { ok: true, text: result.text } : { ok: false, reason: result.reason };
+}
+
+/**
+ * The provider itself refused (no balance, bad key, unknown model, or down),
+ * as opposed to a reply that was cut off or not usable: the next owner would
+ * hit it too, so the team is alerted. 429 is left out: our own daily AI cap
+ * answers 429 too, and the spend alert already emails about that.
+ */
+export function providerRefused(result: { ok: boolean; status?: number }): boolean {
+  const status = result.status;
+  return !result.ok && status !== undefined && (status === 401 || status === 402 || status === 403 || status === 404 || status >= 500);
 }
 
 /** Pulls the first JSON object out of a reply, tolerating code fences or stray text. */

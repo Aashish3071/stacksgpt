@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const answer = (await cookies()).get(CONSENT_COOKIE)?.value;
   const tracking = locale !== null && (!asked || answer === "yes");
   return (
-    <html lang={lang} dir={localeDir(lang)} data-consent={tracking ? "ok" : "pending"}>
+    <html lang={lang} dir={localeDir(lang)} data-consent={tracking ? "ok" : "pending"} data-consent-asked={asked ? "1" : undefined}>
       {/* Tag Manager only on our own pages: middleware sets the locale header on them, not on published customer sites. */}
       <head>{tracking && <GoogleTagManagerHead />}</head>
       <body>

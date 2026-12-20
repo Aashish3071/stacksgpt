@@ -7,6 +7,7 @@ import { hashIp } from "@/lib/sites/reports";
 import { bookable, formatWhen, freeTimes, zonedTime } from "@/lib/tools/booking";
 import { TOOLS_TEXT } from "@/lib/tools/site-text";
 import { busyBetween, createBooking, getBookingSetup, linkBookingLead } from "@/lib/tools/store";
+import { alertError } from "@/lib/monitoring/alert";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +82,10 @@ export async function POST(req: Request) {
     console.error("Booking lead failed:", error);
   }
   const to = await alertEmail(data.site.id);
-  if (to) await sendEnquiryEmail(to, data.place?.name ?? data.site.slug, data.site.id, lead, "booking").catch((e) => console.error("Booking email failed:", e));
+  if (to) await sendEnquiryEmail(to, data.place?.name ?? data.site.slug, data.site.id, lead, "booking").catch(async (e) => {
+      console.error("Booking email failed:", e);
+      await alertError("owner-emails", e, `Booking email to the owner of site ${data.site.id}`);
+    });
   // The customer gets a confirmation when they left an email address.
   const lang = siteLanguage(data.site.published.content);
   const t = TOOLS_TEXT[lang];

@@ -42,4 +42,13 @@ export const onRequestError: Instrumentation.onRequestError = async (error, requ
     release: process.env.VERCEL_GIT_COMMIT_SHA,
     tags: { route: context.routePath, kind: context.routeType },
   });
+  // Emails the team (once a day): the error itself already went to Sentry above.
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    try {
+      const { alertError } = await import("@/lib/monitoring/alert");
+      await alertError("server", error, `${context.routeType} ${context.routePath}`, { sentry: false });
+    } catch {
+      // Alerts must never break the request.
+    }
+  }
 };

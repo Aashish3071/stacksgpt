@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { runStep, verify, type StepCall } from "@/lib/sites/build-job";
+import { alertError } from "@/lib/monitoring/alert";
 
 export const dynamic = "force-dynamic";
 /** One build step: the AI call inside it stops itself at 265 seconds. */
@@ -27,6 +28,11 @@ export async function POST(request: Request): Promise<Response> {
     return new Response(null, { status: 403 });
   }
   // Answer at once; the step runs after the response, with the call's full time.
-  after(() => runStep(call).catch((error) => console.error("Build step crashed:", error)));
+  after(() =>
+    runStep(call).catch(async (error) => {
+      console.error("Build step crashed:", error);
+      await alertError("builds", error, `Build step crashed (site ${call.siteId})`);
+    }),
+  );
   return new Response(null, { status: 202 });
 }

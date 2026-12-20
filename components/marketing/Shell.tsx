@@ -7,6 +7,7 @@ import { landingPath, localeDir, LOCALE_NAMES, LOCALE_PARAM, UI_LOCALES, type Ui
 import { MESSAGES } from "@/lib/i18n/messages";
 import { PRICING } from "@/lib/i18n/pricing";
 import { blogPath } from "@/lib/blog/articles";
+import { CookieSettingsLink } from "@/components/ConsentBanner";
 
 /** Header and footer shared by the marketing pages. */
 
@@ -144,6 +145,7 @@ export function MarketingFooter({
         <Link href="/terms">{t.terms}</Link>
         <Link href="/refund-policy">{t.refunds}</Link>
         <Link href="/report">{t.report}</Link>
+        <CookieSettingsLink lang={locale} />
       </nav>
       <nav className="foot-langs" aria-label={t.language}>
         {UI_LOCALES.map((l) => (

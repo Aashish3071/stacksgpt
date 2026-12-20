@@ -56,6 +56,8 @@
 .builder-landing .foot-links { display: flex; flex-wrap: wrap; gap: 6px 20px }
 .builder-landing .foot-links a { color: inherit; text-decoration: none }
 .builder-landing .foot-links a:hover { text-decoration: underline }
+.builder-landing .foot-links .foot-cookie { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer }
+.builder-landing .foot-links .foot-cookie:hover { text-decoration: underline }
 .builder-landing .doc { max-width: 720px; padding-block: 56px 80px }
 .builder-landing .doc h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.1; letter-spacing: -.03em; margin: 0 0 8px }
 .builder-landing .doc h2 { font-size: 22px; letter-spacing: -.02em; margin: 40px 0 10px }

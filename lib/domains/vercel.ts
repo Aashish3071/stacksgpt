@@ -1,4 +1,5 @@
 import "server-only";
+import { alertError } from "@/lib/monitoring/alert";
 
 /**
  * Connects owners' domains to this Vercel project, which then issues and
@@ -56,6 +57,7 @@ export async function addDomain(domain: string): Promise<AddResult> {
   }
   if (code === "invalid_domain" || status === 400) return { ok: false, message: "That domain cannot be used. Please check how it is spelt." };
   console.error("Vercel add domain failed", status, code);
+  await alertError("domains", `Vercel answered ${status}${code ? ` (${code})` : ""}`, `Adding ${domain}`);
   return { ok: false, message: "We could not connect that domain right now. Please try again in a few minutes." };
 }
 

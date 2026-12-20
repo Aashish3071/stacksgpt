@@ -4,6 +4,7 @@ import { runSeoCheck } from "@/lib/seo-check/run";
 import { lastChecks, listSeoReports, paidPublishedSiteIds } from "@/lib/seo-check/store";
 import { LANGUAGES, siteLanguage } from "@/lib/sites/languages";
 import { getSiteForJob } from "@/lib/sites/store";
+import { alertError } from "@/lib/monitoring/alert";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -37,8 +38,9 @@ export async function GET(req: Request) {
     // The owner's language from their last check, else the website's.
     const [previous] = at ? await listSeoReports(id, 1) : [];
     const language = previous?.result.language ?? LANGUAGES[siteLanguage(site.published.content)].english;
-    const result = await runSeoCheck(site, "schedule", language).catch((error) => {
+    const result = await runSeoCheck(site, "schedule", language).catch(async (error) => {
       console.error(`SEO check failed for ${id}:`, error);
+      await alertError("scheduled", error, `Scheduled SEO check for site ${id}`);
       return null;
     });
     if (result?.ok) ran++;
