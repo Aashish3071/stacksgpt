@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { razorpay } from "@/lib/billing/config";
 import { verifyWebhookSignature } from "@/lib/billing/razorpay";
 import { failRazorpayOrder, getRazorpayOrder, payRazorpayOrder } from "@/lib/sites/store";
+import { alertError } from "@/lib/monitoring/alert";
 
 export const dynamic = "force-dynamic";
 
@@ -40,12 +41,14 @@ export async function POST(request: Request) {
     }
     if (payment.amount !== order.amount || (payment.currency ?? "INR") !== order.currency) {
       console.error(`Razorpay ${type} ${payment.id}: paid ${payment.amount} ${payment.currency}, order ${order.id} is ${order.amount} ${order.currency}.`);
+      await alertError("payments", `Paid ${payment.amount} ${payment.currency ?? "INR"}, order is ${order.amount} ${order.currency}`, `Razorpay ${type} ${payment.id}: amount does not match, not applied`);
       return NextResponse.json({ ok: true, ignored: true });
     }
     await payRazorpayOrder(order.id, payment.id);
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error(`Razorpay webhook ${type} ${payment.id} failed`, error);
+    await alertError("payments", error, `Razorpay webhook ${type} ${payment.id}`);
     return NextResponse.json({ error: "failed" }, { status: 500 });
   }
 }

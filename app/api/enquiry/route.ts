@@ -4,6 +4,7 @@ import { slugProblem } from "@/lib/sites/address";
 import { addEnquiry, alertEmail, EnquirySchema, HOURLY_ENQUIRY_LIMIT, recentEnquiries, sendEnquiryEmail } from "@/lib/sites/enquiries";
 import { loadPublished } from "@/lib/sites/published";
 import { hashIp } from "@/lib/sites/reports";
+import { alertError } from "@/lib/monitoring/alert";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,9 @@ export async function POST(req: Request) {
   await captureServer("enquiry_received", null, { site_id: data.site.id });
   logInfo("Enquiry received on a published site", { site_id: data.site.id, route: "/api/enquiry" });
   const to = await alertEmail(data.site.id);
-  if (to) await sendEnquiryEmail(to, data.place?.name ?? slug, data.site.id, parsed.data).catch((e) => console.error("Enquiry email failed:", e));
+  if (to) await sendEnquiryEmail(to, data.place?.name ?? slug, data.site.id, parsed.data).catch(async (e) => {
+      console.error("Enquiry email failed:", e);
+      await alertError("owner-emails", e, `Enquiry email to the owner of site ${data.site.id}`);
+    });
   return back("sent");
 }

@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { isPlan, RENEWAL_GRACE_DAYS } from "@/lib/plans";
 import { reserveServiceCall } from "@/lib/usage";
 import { reminderEmail, reminderStage } from "./reminders";
+import { alertError } from "@/lib/monitoring/alert";
 
 const DAY = 86_400_000;
 
@@ -47,7 +48,10 @@ async function send(to: string, mail: { subject: string; html: string; text: str
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) console.error(`Renewal reminder failed (${res.status})`);
+  if (!res.ok) {
+    console.error(`Renewal reminder failed (${res.status})`);
+    await alertError("owner-emails", `Resend answered ${res.status}`, "Plan renewal reminder email");
+  }
   return res.ok;
 }
 
@@ -87,6 +91,7 @@ export async function sendRenewalReminders(budgetMs: number, now = new Date()): 
       }
     } catch (error) {
       console.error(`Renewal reminder failed for ${r.id}:`, error);
+      await alertError("scheduled", error, `Renewal reminder for site ${r.id}`);
     }
   }
   return sent;

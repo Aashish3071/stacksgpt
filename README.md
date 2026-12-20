@@ -235,6 +235,13 @@ they never have a public address at all, is a possible next step.
   GlitchTip) project's DSN. Server errors are sent from `instrumentation.ts`,
   browser errors from `instrumentation-client.ts` and `app/error.tsx`. Only the
   error and the page path are sent. Without a DSN nothing is sent.
+- **Error alerts:** when a payment step fails, the AI provider refuses
+  requests (no balance, bad key, unknown model, down), a build stops, an
+  email to an owner is not sent, a scheduled job fails, an owner's domain
+  cannot be connected, or a page crashes, the team gets an email
+  (`lib/monitoring/alert.ts`). One email per kind of problem per UTC day,
+  from production only, through Resend, to `STACKS_ALERT_EMAIL` (default: the
+  contact address). Each failure also goes to Sentry when `SENTRY_DSN` is set.
 - **Uptime:** point a monitor (UptimeRobot, Better Stack, Vercel checks…) at
   `https://app.stacksgpt.com/api/health`. It returns 200 when the app and its
   database answer and 503 when the database does not. It never calls Google

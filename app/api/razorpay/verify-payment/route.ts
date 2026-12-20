@@ -4,6 +4,7 @@ import { razorpay } from "@/lib/billing/config";
 import { verifyCheckoutSignature } from "@/lib/billing/razorpay";
 import { captureStudio } from "@/lib/posthog-server";
 import { getRazorpayOrder, payRazorpayOrder } from "@/lib/sites/store";
+import { alertError } from "@/lib/monitoring/alert";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, siteId: order.siteId, plan: order.plan, credits: order.credits ?? undefined });
   } catch (error) {
     console.error(`Razorpay verify ${orderId} failed`, error);
+    await alertError("payments", error, `Razorpay payment check for order ${orderId}`);
     return NextResponse.json({ ok: false, error: "Your payment went through but your plan did not update yet. It will update within a few minutes." }, { status: 500 });
   }
 }

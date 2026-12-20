@@ -31,7 +31,7 @@ export function alertLevel(used: number, limit: number, percent = alertPercent()
 }
 
 /** Claims today's alert for `key`. True for exactly one caller a day. */
-async function claim(key: string): Promise<boolean> {
+export async function claim(key: string): Promise<boolean> {
   const day = sql<string>`(now() AT TIME ZONE 'UTC')::date`;
   const rows = await getDb()
     .insert(serviceUsage)
