@@ -290,7 +290,7 @@ export async function completeText(
     premium = false;
     result = await attempt(messages, options.maxTokens);
   }
-  if (providerRefused(result)) await alertError("ai", result.reason, `FreeModel answered ${result.status} after retries (model ${fallback ? env.freemodelFallbackModel : current ?? "default"})`);
+  if (!result.ok && providerRefused(result)) await alertError("ai", result.reason, `FreeModel answered ${result.status} after retries (model ${fallback ? env.freemodelFallbackModel : current ?? "default"})`);
   return result.ok ? { ok: true, text: result.text } : { ok: false, reason: result.reason };
 }
 
