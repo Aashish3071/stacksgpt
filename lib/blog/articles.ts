@@ -18,6 +18,15 @@ export type BlogArticleSummary = {
 
 export const BLOG_ARTICLES: BlogArticleSummary[] = [
   {
+    slug: "one-page-vs-multi-page-website",
+    title: LOCALIZED_ARTICLES["one-page-vs-multi-page-website"].en.title,
+    excerpt: LOCALIZED_ARTICLES["one-page-vs-multi-page-website"].en.deck,
+    publishedAt: "2026-12-21",
+    readTime: LOCALIZED_ARTICLES["one-page-vs-multi-page-website"].en.readTime,
+    category: LOCALIZED_ARTICLES["one-page-vs-multi-page-website"].en.category,
+    metaDescription: LOCALIZED_ARTICLES["one-page-vs-multi-page-website"].en.metaDescription,
+  },
+  {
     slug: "why-your-website-is-not-showing-up-on-google",
     title: LOCALIZED_ARTICLES["why-your-website-is-not-showing-up-on-google"].en.title,
     excerpt: LOCALIZED_ARTICLES["why-your-website-is-not-showing-up-on-google"].en.deck,

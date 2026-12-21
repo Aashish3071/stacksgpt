@@ -4671,6 +4671,723 @@ export const LOCALIZED_ARTICLES = {
       topics: "فهرسة Google، Search Console، موقع شركة صغيرة",
     },
   },
+
+  "one-page-vs-multi-page-website": {
+    en: {
+      seoTitle: "One-Page vs. Multi-Page Website for Business | StacksGPT",
+      title: "One-Page Website vs. Multi-Page Website: Which Does a Small Business Need?",
+      metaDescription: "Compare a one-page website vs. a multi-page site for your small business: when one page is enough, when separate pages help, and how to decide.",
+      deck: "You do not always need separate pages for Services, About, and Contact on day one. Here is when one focused page is enough—and when expanding helps.",
+      readTime: "5 min read",
+      category: "Small business websites",
+      art: {
+        leftLabel: "ONE-PAGE SITE",
+        leftTitle: "Fast & focused",
+        leftSub: "Overview · Services · Hours · Contact",
+        rightLabel: "MULTI-PAGE SITE",
+        rightTitle: "Room to grow",
+        rightSub: "Home · Services · About · Contact",
+      },
+      shortAnswerLabel: "Short answer:",
+      shortAnswer: "Neither format is automatically right for every business. A one-page website is often the fastest way for a small local business to get accurate hours, services, and contact details online without maintaining empty pages. A multi-page website becomes more useful when you offer distinct services that each need their own explanation or separate URL in search results.",
+      sections: [
+        {
+          id: "one-page-strengths",
+          heading: "What a one-page website does well",
+          blocks: [
+            { type: "p", text: "A one-page website puts everything a visitor needs—what you do, your main services, photos, reviews, hours, and contact options—on a single scrollable page. On a phone, scrolling straight down is often easier than opening a menu and guessing which link to tap." },
+            { type: "p", text: "It is also much faster to launch and keep accurate. When your hours or phone number change, you only have one page to check and update, and there are no half-finished “Coming soon” subpages sitting on your site." },
+          ],
+        },
+        {
+          id: "one-page-limits",
+          heading: "Where a single page runs out of room",
+          blocks: [
+            { type: "p", text: "The trade-off is focus. Because everything lives at one web address, you only have one page title, one meta description, and one place to explain every service you offer." },
+            { type: "p", text: "If a dental clinic offers cleanings, braces, and implants, or a contractor handles kitchens, bathrooms, and roofing, squeezing detailed answers to every question onto one page makes it long and harder to scan. It also limits how clearly search engines can match a specific page to a specific service query." },
+          ],
+        },
+        {
+          id: "multi-page-adds",
+          heading: "What a multi-page website adds",
+          blocks: [
+            { type: "p", text: "Splitting your site into separate pages—typically Home, Services, About, and Contact—gives each topic its own address and breathing room." },
+            {
+              type: "source",
+              before: "Google’s ",
+              links: [
+                { label: "SEO Starter Guide", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=en" },
+                { label: "sitemaps overview", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=en" },
+              ],
+              between: " recommends organizing content logically so visitors and search engines can tell what each page is about, and Google’s ",
+              after: " notes that clear internal links and a sitemap help search engines discover all of your pages.",
+            },
+          ],
+        },
+        {
+          id: "how-to-decide",
+          heading: "How to decide for your business",
+          blocks: [
+            { type: "p", text: "Start with what your customers actually need today rather than what a large company builds:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Do you offer one focused service or a short menu?", text: "A single, well-ordered page is usually enough to start." },
+                { lead: "Do you run several distinct services that need separate explanations?", text: "Separate pages keep each service clear and uncluttered." },
+                { lead: "Do you have time to write and update multiple pages?", text: "If not, one complete page beats five thin, repetitive ones." },
+                { lead: "Will customers mostly arrive from Google Maps or word of mouth?", text: "A focused homepage that answers basic questions quickly often does the job well." },
+                { lead: "Can you expand later?", text: "Many businesses launch a clean homepage first and add Services, About, or Contact pages only once customers ask for more detail." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Start with one clear page, expand when you need to",
+          blocks: [
+            { type: "p", text: "You do not need to lock yourself into a big multi-page project just to get online. A useful homepage you publish this week helps customers more than a ten-page site that stays unfinished for months." },
+            { type: "p", text: "With StacksGPT, you can start with a free homepage preview built from your Google Business Profile, review it on phone and desktop, and expand with additional pages if your business later needs them." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Topics:",
+      topics: "one-page website, multi-page website, small-business website",
+    },
+    de: {
+      seoTitle: "One-Page- oder Mehrseiten-Website? | StacksGPT",
+      title: "One-Page-Website oder mehrere Seiten: Was braucht Ihr Betrieb?",
+      metaDescription: "One-Page-Website oder mehrere Seiten? Erfahren Sie, wann eine Seite für lokale Betriebe reicht, wann Unterseiten helfen und wie Sie sinnvoll starten.",
+      deck: "Muss es von Anfang an eine Website mit mehreren Unterseiten sein? Wann eine einzelne Seite ausreicht – und wann sich zusätzliche Seiten lohnen.",
+      readTime: "5 Min. Lesezeit",
+      category: "Websites für lokale Unternehmen",
+      art: {
+        leftLabel: "ONE-PAGE-WEBSITE",
+        leftTitle: "Schnell & klar",
+        leftSub: "Überblick · Leistungen · Zeiten · Kontakt",
+        rightLabel: "MEHRSEITEN-WEBSITE",
+        rightTitle: "Platz zum Wachsen",
+        rightSub: "Start · Leistungen · Über uns · Kontakt",
+      },
+      shortAnswerLabel: "Kurzantwort:",
+      shortAnswer: "Keine der beiden Formen passt pauschal zu jedem Betrieb. Eine One-Page-Website ist oft der schnellste Weg, Öffnungszeiten, Leistungen und Kontakt sauber online zu bringen. Eine Website mit mehreren Seiten lohnt sich vor allem dann, wenn Sie verschiedene Leistungen anbieten, die jeweils eine eigene Erklärung und Adresse verdienen.",
+      sections: [
+        {
+          id: "one-page-strengths",
+          heading: "Was eine One-Page-Website gut kann",
+          blocks: [
+            { type: "p", text: "Auf einer einseitigen Website stehen alle wichtigen Infos auf einer einzigen scrollbaren Seite: Tätigkeit, Leistungen, Fotos, Bewertungen, Öffnungszeiten und Kontakt. Auf dem Smartphone ist einfaches Scrollen oft bequemer, als ein Menü zu öffnen." },
+            { type: "p", text: "Zudem geht die Pflege schnell: Wenn sich Zeiten oder Telefonnummern ändern, müssen Sie nur eine Seite prüfen – ohne leere Unterseiten." },
+          ],
+        },
+        {
+          id: "one-page-limits",
+          heading: "Wo eine einzelne Seite an Grenzen stößt",
+          blocks: [
+            { type: "p", text: "Weil alles unter derselben Adresse liegt, gibt es nur einen Seitentitel und eine Beschreibung. Wenn Sie sehr unterschiedliche Leistungen anbieten, wird eine einzelne Seite schnell lang und unübersichtlich, und Suchmaschinen können einzelne Angebote weniger gezielt zuordnen." },
+          ],
+        },
+        {
+          id: "multi-page-adds",
+          heading: "Was mehrere Seiten zusätzlich bringen",
+          blocks: [
+            { type: "p", text: "Eigene Seiten wie Startseite, Leistungen, Über uns und Kontakt geben jedem Thema Platz und eine eigene Webadresse." },
+            {
+              type: "source",
+              before: "Googles ",
+              links: [
+                { label: "SEO-Startleitfaden", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=de" },
+                { label: "Übersicht zu Sitemaps", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=de" },
+              ],
+              between: " empfiehlt eine logische Struktur, damit Besucher und Suchmaschinen sofort erkennen, worum es auf jeder Seite geht, und die ",
+              after: " betont, dass interne Links und eine Sitemap beim Auffinden aller Seiten helfen.",
+            },
+          ],
+        },
+        {
+          id: "how-to-decide",
+          heading: "So entscheiden Sie für Ihren Betrieb",
+          blocks: [
+            { type: "p", text: "Beginnen Sie bei dem, was Ihre Kunden heute wirklich brauchen:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Bieten Sie eine klare Hauptleistung oder ein überschaubares Angebot an?", text: "Dann reicht zum Start meist eine gut aufgebaute Seite." },
+                { lead: "Haben Sie mehrere eigenständige Leistungen mit Erklärungsbedarf?", text: "Eigene Unterseiten halten alles übersichtlich." },
+                { lead: "Haben Sie Zeit, mehrere Seiten zu pflegen?", text: "Eine vollständige Seite ist besser als fünf dünne Seiten." },
+                { lead: "Kommen Kunden meist über Google Maps oder Empfehlungen?", text: "Eine klare Startseite erfüllt diesen Zweck oft optimal." },
+                { lead: "Können Sie später erweitern?", text: "Starten Sie schlank und ergänzen Sie Unterseiten erst, wenn tatsächlich Bedarf entsteht." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Erst klar starten, bei Bedarf erweitern",
+          blocks: [
+            { type: "p", text: "Eine hilfreiche Startseite, die diese Woche online geht, bringt mehr als ein großes Projekt, das monatelang unfertig bleibt." },
+            { type: "p", text: "Mit StacksGPT erstellen Sie zunächst eine kostenlose Startseiten-Vorschau aus Ihrem Google Unternehmensprofil und können Ihre Website später um weitere Seiten ergänzen, wenn Ihr Angebot wächst." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Themen:",
+      topics: "One-Page-Website, Mehrseiten-Website, Firmenwebsite",
+    },
+    fr: {
+      seoTitle: "Site one-page ou multi-pages ? | StacksGPT",
+      title: "Site one-page ou multi-pages : que choisir pour une petite entreprise ?",
+      metaDescription: "Site one-page ou multi-pages ? Découvrez quand une seule page suffit pour une entreprise locale, quand ajouter des pages et comment choisir.",
+      deck: "Faut-il forcément créer plusieurs pages dès le premier jour ? Voici quand une seule page suffit et quand des pages dédiées deviennent utiles.",
+      readTime: "5 min de lecture",
+      category: "Sites web pour entreprises locales",
+      art: {
+        leftLabel: "SITE ONE-PAGE",
+        leftTitle: "Rapide & ciblé",
+        leftSub: "Aperçu · Services · Horaires · Contact",
+        rightLabel: "SITE MULTI-PAGES",
+        rightTitle: "De la place pour grandir",
+        rightSub: "Accueil · Services · À propos · Contact",
+      },
+      shortAnswerLabel: "En bref :",
+      shortAnswer: "Aucun format n’est universel. Un site one-page est souvent le moyen le plus rapide de mettre en ligne vos horaires, services et contacts sans pages vides. Un site multi-pages devient plus pertinent lorsque vous proposez plusieurs services distincts qui méritent chacun leur propre page et leur propre URL.",
+      sections: [
+        {
+          id: "one-page-strengths",
+          heading: "Les points forts d’un site one-page",
+          blocks: [
+            { type: "p", text: "Tout tient sur une seule page fluide : activité, services, photos, avis, horaires et contact. Sur mobile, faire défiler l’écran est souvent plus simple que d’ouvrir un menu. La mise à jour est également plus rapide lorsqu’un horaire ou un numéro change." },
+          ],
+        },
+        {
+          id: "one-page-limits",
+          heading: "Les limites d’une page unique",
+          blocks: [
+            { type: "p", text: "Puisque tout partage une seule adresse, vous n’avez qu’un titre et une description pour l’ensemble de vos activités. Si vous proposez des prestations très différentes, la page devient longue et moins ciblée pour les moteurs de recherche." },
+          ],
+        },
+        {
+          id: "multi-page-adds",
+          heading: "Ce qu’apporte un site multi-pages",
+          blocks: [
+            { type: "p", text: "Séparer Accueil, Services, À propos et Contact donne de l’espace à chaque sujet." },
+            {
+              type: "source",
+              before: "Le ",
+              links: [
+                { label: "guide de démarrage SEO de Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=fr" },
+                { label: "présentation des sitemaps de Google", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=fr" },
+              ],
+              between: " conseille d’organiser clairement vos contenus pour vos visiteurs, et la ",
+              after: " rappelle que des liens internes clairs et un sitemap aident Google à découvrir toutes vos pages.",
+            },
+          ],
+        },
+        {
+          id: "how-to-decide",
+          heading: "Comment décider pour votre activité",
+          blocks: [
+            { type: "p", text: "Partez de ce dont vos clients ont besoin aujourd’hui :" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Vous avez une offre simple et ciblée ?", text: "Une page unique bien structurée suffit souvent pour démarrer." },
+                { lead: "Vous proposez plusieurs services distincts ?", text: "Des pages dédiées rendent chaque offre plus claire." },
+                { lead: "Avez-vous le temps d’entretenir plusieurs pages ?", text: "Mieux vaut une page complète que cinq pages vides." },
+                { lead: "Vos clients viennent surtout de Google Maps ou du bouche-à-oreille ?", text: "Une page d’accueil claire répond déjà à leurs questions." },
+                { lead: "Pourrez-vous agrandir le site plus tard ?", text: "Commencez simple et ajoutez des pages au besoin." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Commencer simple, évoluer ensuite",
+          blocks: [
+            { type: "p", text: "Une page d’accueil utile publiée cette semaine aide davantage vos clients qu’un grand site inachevé pendant des mois." },
+            { type: "p", text: "Avec StacksGPT, vous créez gratuitement un aperçu de page d’accueil depuis votre fiche Google, puis vous ajoutez des pages si votre activité en ressent le besoin." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Sujets :",
+      topics: "site one-page, site multi-pages, site web d’entreprise",
+    },
+    es: {
+      seoTitle: "¿Web de una página o varias páginas? | StacksGPT",
+      title: "Web de una página o de varias páginas: ¿qué necesita un negocio pequeño?",
+      metaDescription: "¿Web de una página o de varias? Descubra cuándo basta una portada para un negocio local, cuándo ayudan las páginas separadas y cómo decidir.",
+      deck: "No siempre hace falta crear varias secciones desde el primer día. Cuándo basta una página única y cuándo conviene separar contenido.",
+      readTime: "5 min de lectura",
+      category: "Sitios web para negocios locales",
+      art: {
+        leftLabel: "UNA PÁGINA",
+        leftTitle: "Rápida y directa",
+        leftSub: "Resumen · Servicios · Horario · Contacto",
+        rightLabel: "VARIAS PÁGINAS",
+        rightTitle: "Espacio para crecer",
+        rightSub: "Inicio · Servicios · Nosotros · Contacto",
+      },
+      shortAnswerLabel: "En resumen:",
+      shortAnswer: "Ningún formato es obligatorio para todos. Una web de una sola página suele ser la forma más rápida de publicar horarios, servicios y contacto sin dejar páginas vacías. Una web de varias páginas es más útil cuando ofrece servicios distintos que requieren explicaciones separadas y su propia dirección web.",
+      sections: [
+        {
+          id: "one-page-strengths",
+          heading: "Qué resuelve bien una web de una página",
+          blocks: [
+            { type: "p", text: "Todo aparece en una sola pantalla desplazable: qué hace, servicios, fotos, reseñas, horario y contacto. En el móvil suele resultar cómodo bajar por la página sin abrir menús, y mantener los datos al día requiere menos tiempo." },
+          ],
+        },
+        {
+          id: "one-page-limits",
+          heading: "Cuándo se queda corta una sola página",
+          blocks: [
+            { type: "p", text: "Al compartir una única URL, solo dispone de un título y una descripción para todo el negocio. Si combina servicios muy diferentes, la página se alarga y resulta más difícil orientar búsquedas específicas hacia el contenido adecuado." },
+          ],
+        },
+        {
+          id: "multi-page-adds",
+          heading: "Qué añade una web de varias páginas",
+          blocks: [
+            { type: "p", text: "Dividir en Inicio, Servicios, Nosotros y Contacto da espacio propio a cada tema." },
+            {
+              type: "source",
+              before: "La ",
+              links: [
+                { label: "guía de iniciación al SEO de Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=es" },
+                { label: "descripción general de sitemaps de Google", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=es" },
+              ],
+              between: " recomienda una estructura clara para usuarios y buscadores, y la ",
+              after: " explica que los enlaces internos y el sitemap ayudan a descubrir todo el sitio.",
+            },
+          ],
+        },
+        {
+          id: "how-to-decide",
+          heading: "Cómo elegir para su negocio",
+          blocks: [
+            { type: "p", text: "Empiece por lo que sus clientes necesitan hoy:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "¿Tiene una oferta sencilla o pocos servicios?", text: "Una página clara suele bastar al empezar." },
+                { lead: "¿Ofrece servicios muy distintos entre sí?", text: "Las páginas separadas facilitan la lectura." },
+                { lead: "¿Tiene tiempo para mantener varias páginas?", text: "Una página completa es mejor que cinco casi vacías." },
+                { lead: "¿Sus clientes llegan sobre todo por Google Maps o recomendaciones?", text: "Una portada clara suele cubrir lo esencial." },
+                { lead: "¿Puede ampliar después?", text: "Publique primero lo necesario y añada páginas cuando haga falta." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Empiece claro y amplíe cuando lo necesite",
+          blocks: [
+            { type: "p", text: "Una portada útil publicada esta semana ayuda más que una web de diez páginas que nunca termina de salir." },
+            { type: "p", text: "Con StacksGPT, puede empezar con una vista previa gratuita desde su Perfil de Empresa de Google y añadir más páginas más adelante si su negocio lo requiere." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Temas:",
+      topics: "web de una página, web multipágina, web para negocios",
+    },
+    it: {
+      seoTitle: "Sito monopagina o multipagina? | StacksGPT",
+      title: "Sito monopagina o multipagina: quale serve a una piccola impresa?",
+      metaDescription: "Sito monopagina o multipagina? Scopra quando basta una sola pagina per un’attività locale, quando convengono pagine dedicate e come scegliere.",
+      deck: "Non è sempre necessario creare subito molte pagine. Ecco quando basta una pagina unica e quando convengono sezioni dedicate.",
+      readTime: "5 min di lettura",
+      category: "Siti web per attività locali",
+      art: {
+        leftLabel: "MONOPAGINA",
+        leftTitle: "Veloce e chiara",
+        leftSub: "Panoramica · Servizi · Orari · Contatti",
+        rightLabel: "MULTIPAGINA",
+        rightTitle: "Spazio per crescere",
+        rightSub: "Home · Servizi · Chi siamo · Contatti",
+      },
+      shortAnswerLabel: "In breve:",
+      shortAnswer: "Nessun formato va bene per tutte le aziende. Un sito monopagina è spesso il modo più veloce per mettere online orari, servizi e contatti. Un sito multipagina diventa più utile quando offre servizi diversi che meritano ciascuno la propria spiegazione e il proprio indirizzo web.",
+      sections: [
+        {
+          id: "one-page-strengths",
+          heading: "Cosa fa bene un sito monopagina",
+          blocks: [
+            { type: "p", text: "Riunisce tutto in un’unica pagina scorrevole: chi è, servizi, foto, recensioni, orari e contatti. Da smartphone è immediato da leggere e molto rapido da aggiornare quando cambiano orari o recapiti." },
+          ],
+        },
+        {
+          id: "one-page-limits",
+          heading: "Dove una sola pagina mostra i suoi limiti",
+          blocks: [
+            { type: "p", text: "Avendo un solo URL, può usare un solo titolo e una sola descrizione. Con tanti servizi diversi la pagina diventa lunga e meno chiara per ricerche mirate." },
+          ],
+        },
+        {
+          id: "multi-page-adds",
+          heading: "Cosa aggiunge un sito multipagina",
+          blocks: [
+            { type: "p", text: "Separare Home, Servizi, Chi siamo e Contatti dà spazio a ogni argomento." },
+            {
+              type: "source",
+              before: "La ",
+              links: [
+                { label: "guida introduttiva alla SEO di Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=it" },
+                { label: "panoramica sulle Sitemap di Google", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=it" },
+              ],
+              between: " consiglia una struttura chiara per utenti e motori di ricerca, e la ",
+              after: " spiega che link interni ordinati e sitemap aiutano a trovare tutte le pagine.",
+            },
+          ],
+        },
+        {
+          id: "how-to-decide",
+          heading: "Come decidere per la Sua attività",
+          blocks: [
+            { type: "p", text: "Parta da ciò che serve davvero ai Suoi clienti oggi:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Offre un servizio mirato o un elenco breve?", text: "Una sola pagina chiara basta per iniziare." },
+                { lead: "Ha più servizi distinti da spiegare bene?", text: "Pagine dedicate mantengono tutto ordinato." },
+                { lead: "Ha tempo per aggiornare più pagine?", text: "Meglio una pagina completa di cinque povere di contenuti." },
+                { lead: "I clienti arrivano soprattutto da Google Maps o passaparola?", text: "Una homepage chiara è spesso sufficiente." },
+                { lead: "Può ampliare in seguito?", text: "Parta in modo essenziale e aggiunga pagine quando serve davvero." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Partire semplice e crescere con calma",
+          blocks: [
+            { type: "p", text: "Una homepage utile pubblicata questa settimana è più preziosa di un sito da dieci pagine rimasto in bozza." },
+            { type: "p", text: "Con StacksGPT, può creare un’anteprima gratuita dalla Sua scheda Google e aggiungere nuove pagine in un secondo momento se la Sua attività lo richiede." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Argomenti:",
+      topics: "sito monopagina, sito multipagina, sito web aziendale",
+    },
+    nl: {
+      seoTitle: "One-page website of meerdere pagina’s? | StacksGPT",
+      title: "One-page website of meerdere pagina’s: wat heeft uw bedrijf nodig?",
+      metaDescription: "One-page website of meerdere pagina’s? Lees wanneer één pagina genoeg is voor een lokaal bedrijf, wanneer losse pagina’s helpen en hoe u kiest.",
+      deck: "Moet u direct met meerdere pagina’s starten? Lees wanneer één overzichtelijke pagina voldoende is en wanneer losse pagina’s helpen.",
+      readTime: "5 min leestijd",
+      category: "Websites voor lokale bedrijven",
+      art: {
+        leftLabel: "ONE-PAGE WEBSITE",
+        leftTitle: "Snel & overzichtelijk",
+        leftSub: "Overzicht · Diensten · Tijden · Contact",
+        rightLabel: "MEERDERE PAGINA’S",
+        rightTitle: "Ruimte om te groeien",
+        rightSub: "Home · Diensten · Over ons · Contact",
+      },
+      shortAnswerLabel: "Kort antwoord:",
+      shortAnswer: "Geen enkele opzet is voor elk bedrijf het best. Een one-page website is vaak de snelste manier om openingstijden, diensten en contactgegevens netjes online te zetten. Meerdere pagina’s zijn handiger zodra u verschillende diensten aanbiedt die elk een eigen uitleg en webadres verdienen.",
+      sections: [
+        {
+          id: "one-page-strengths",
+          heading: "Wat een one-page website goed doet",
+          blocks: [
+            { type: "p", text: "Alles staat op één scrollbare pagina: wat u doet, uw diensten, foto’s, reviews, openingstijden en contact. Op een telefoon leest dat vlot weg en u hoeft maar één plek bij te werken." },
+          ],
+        },
+        {
+          id: "one-page-limits",
+          heading: "Waar één pagina tekortschiet",
+          blocks: [
+            { type: "p", text: "Met één webadres hebt u maar één paginatitel en omschrijving. Biedt u uiteenlopende diensten aan, dan wordt een enkele pagina snel erg lang en minder gericht op specifieke zoekvragen." },
+          ],
+        },
+        {
+          id: "multi-page-adds",
+          heading: "Wat meerdere pagina’s toevoegen",
+          blocks: [
+            { type: "p", text: "Losse pagina’s voor Home, Diensten, Over ons en Contact geven elk onderwerp ruimte." },
+            {
+              type: "source",
+              before: "Google’s ",
+              links: [
+                { label: "SEO-startersgids", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=nl" },
+                { label: "sitemap-overzicht van Google", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=nl" },
+              ],
+              between: " raadt een logische indeling aan voor bezoekers en zoekmachines, en het ",
+              after: " legt uit dat interne links en een sitemap helpen om alle pagina’s te vinden.",
+            },
+          ],
+        },
+        {
+          id: "how-to-decide",
+          heading: "Zo kiest u voor uw bedrijf",
+          blocks: [
+            { type: "p", text: "Kijk naar wat uw klanten vandaag nodig hebben:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Hebt u één duidelijke dienst of beperkt aanbod?", text: "Eén sterke pagina is vaak genoeg om te starten." },
+                { lead: "Biedt u meerdere losse diensten aan?", text: "Aparte pagina’s houden elk onderwerp overzichtelijk." },
+                { lead: "Hebt u tijd om meerdere pagina’s actueel te houden?", text: "Eén goede pagina wint het van vijf dunne pagina’s." },
+                { lead: "Komen klanten vooral via Google Maps of mond-tot-mondreclame?", text: "Een duidelijke homepage voldoet vaak prima." },
+                { lead: "Kunt u later uitbreiden?", text: "Begin klein en voeg pas pagina’s toe zodra klanten meer detail zoeken." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Start overzichtelijk en breid later uit",
+          blocks: [
+            { type: "p", text: "Een heldere homepage die deze week live staat, helpt meer dan een groot project dat maanden blijft liggen." },
+            { type: "p", text: "Met StacksGPT begint u met een gratis homepage-voorbeeld vanuit uw Google Bedrijfsprofiel en breidt u uw site later uit met extra pagina’s wanneer dat nodig is." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Onderwerpen:",
+      topics: "one-page website, meerdere pagina’s, zakelijke website",
+    },
+    pt: {
+      seoTitle: "Site de uma página ou várias páginas? | StacksGPT",
+      title: "Site de uma página ou várias páginas: o que precisa uma pequena empresa?",
+      metaDescription: "Site de uma página ou várias? Veja quando uma só página chega para um negócio local, quando páginas dedicadas ajudam e como decidir.",
+      deck: "Nem sempre é preciso criar várias páginas logo no início. Veja quando uma página única chega e quando vale a pena separar conteúdos.",
+      readTime: "5 min de leitura",
+      category: "Sites para negócios locais",
+      art: {
+        leftLabel: "UMA PÁGINA",
+        leftTitle: "Rápido e direto",
+        leftSub: "Resumo · Serviços · Horário · Contacto",
+        rightLabel: "VÁRIAS PÁGINAS",
+        rightTitle: "Espaço para crescer",
+        rightSub: "Início · Serviços · Sobre · Contacto",
+      },
+      shortAnswerLabel: "Resposta curta:",
+      shortAnswer: "Nenhum formato serve igual para todos. Um site de uma página é muitas vezes a forma mais rápida de publicar horários, serviços e contacto sem páginas vazias. Várias páginas tornam-se mais úteis quando oferece serviços distintos que merecem explicação e endereço próprios.",
+      sections: [
+        {
+          id: "one-page-strengths",
+          heading: "O que um site de uma página faz bem",
+          blocks: [
+            { type: "p", text: "Coloca tudo num único ecrã fácil de percorrer: serviços, fotos, avaliações, horário e contacto. No telemóvel é simples de ler e mais rápido de manter atualizado." },
+          ],
+        },
+        {
+          id: "one-page-limits",
+          heading: "Quando uma só página fica curta",
+          blocks: [
+            { type: "p", text: "Com um único endereço web, existe apenas um título e uma descrição. Para vários serviços diferentes, a página torna-se longa e menos clara para pesquisas específicas." },
+          ],
+        },
+        {
+          id: "multi-page-adds",
+          heading: "O que acrescenta um site com várias páginas",
+          blocks: [
+            { type: "p", text: "Separar Início, Serviços, Sobre e Contacto dá espaço a cada tema." },
+            {
+              type: "source",
+              before: "O ",
+              links: [
+                { label: "Guia inicial de SEO da Google", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=pt-PT" },
+                { label: "visão geral de sitemaps da Google", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=pt-PT" },
+              ],
+              between: " recomenda uma estrutura lógica para visitantes e motores de busca, e a ",
+              after: " explica que links internos claros e um sitemap ajudam a encontrar todas as páginas.",
+            },
+          ],
+        },
+        {
+          id: "how-to-decide",
+          heading: "Como decidir para o seu negócio",
+          blocks: [
+            { type: "p", text: "Comece por aquilo de que os clientes precisam hoje:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Oferece um serviço focado ou lista curta?", text: "Uma página clara costuma chegar para começar." },
+                { lead: "Tem vários serviços distintos?", text: "Páginas separadas tornam tudo mais organizado." },
+                { lead: "Tem tempo para atualizar várias páginas?", text: "Uma página completa vale mais do que cinco vazias." },
+                { lead: "Os clientes chegam sobretudo pelo Google Maps ou recomendações?", text: "Uma página inicial clara costuma cumprir bem o papel." },
+                { lead: "Pode crescer mais tarde?", text: "Comece simples e adicione páginas quando houver necessidade." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Comece simples e cresça ao seu ritmo",
+          blocks: [
+            { type: "p", text: "Uma página inicial útil publicada esta semana ajuda mais do que um projeto grande parado durante meses." },
+            { type: "p", text: "Com o StacksGPT, começa com uma pré-visualização gratuita feita a partir da ficha Google e pode acrescentar mais páginas quando o negócio pedir." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tópicos:",
+      topics: "site de uma página, várias páginas, site empresarial",
+    },
+    pl: {
+      seoTitle: "Strona one-page czy wielostronicowa? | StacksGPT",
+      title: "Strona one-page czy wielostronicowa: czego potrzebuje mała firma?",
+      metaDescription: "Strona one-page czy wielostronicowa? Sprawdź, kiedy jedna strona wystarczy lokalnej firmie, kiedy warto dodać podstrony i jak podjąć decyzję.",
+      deck: "Nie zawsze trzeba od razu budować rozbudowany serwis. Zobacz, kiedy jedna strona wystarczy, a kiedy przydają się osobne podstrony.",
+      readTime: "5 min czytania",
+      category: "Strony dla lokalnych firm",
+      art: {
+        leftLabel: "ONE-PAGE",
+        leftTitle: "Szybka i czytelna",
+        leftSub: "Przegląd · Usługi · Godziny · Kontakt",
+        rightLabel: "WIELOSTRONICOWA",
+        rightTitle: "Miejsce na rozwój",
+        rightSub: "Start · Usługi · O nas · Kontakt",
+      },
+      shortAnswerLabel: "Krótka odpowiedź:",
+      shortAnswer: "Nie ma jednego układu dobrego dla każdej firmy. Strona one-page to często najszybszy sposób, aby pokazać godziny, usługi i kontakt bez pustych zakładek. Wiele podstron lepiej sprawdza się wtedy, gdy oferujesz różne usługi wymagające osobnego opisu i własnego adresu URL.",
+      sections: [
+        {
+          id: "one-page-strengths",
+          heading: "W czym sprawdza się strona one-page",
+          blocks: [
+            { type: "p", text: "Wszystko znajduje się na jednej przewijanej stronie: oferta, zdjęcia, opinie, godziny i kontakt. Na telefonie wygodnie się ją przegląda i łatwo aktualizuje w jednym miejscu." },
+          ],
+        },
+        {
+          id: "one-page-limits",
+          heading: "Kiedy jedna strona przestaje wystarczać",
+          blocks: [
+            { type: "p", text: "Jeden adres URL oznacza tylko jeden tytuł i jeden opis. Przy bardzo różnych usługach strona robi się długa i trudniej dopasować ją do konkretnych zapytań w wyszukiwarce." },
+          ],
+        },
+        {
+          id: "multi-page-adds",
+          heading: "Co daje strona wielostronicowa",
+          blocks: [
+            { type: "p", text: "Podział na Start, Usługi, O nas i Kontakt daje każdemu tematowi własną przestrzeń." },
+            {
+              type: "source",
+              before: "",
+              links: [
+                { label: "Przewodnik Google dla początkujących o SEO", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=pl" },
+                { label: "przegląd map witryn Google", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=pl" },
+              ],
+              between: " zaleca logiczną strukturę witryny, a ",
+              after: " opisuje, jak linki wewnętrzne i mapa strony pomagają odnaleźć wszystkie podstrony.",
+            },
+          ],
+        },
+        {
+          id: "how-to-decide",
+          heading: "Jak podjąć decyzję dla swojej firmy",
+          blocks: [
+            { type: "p", text: "Zacznij od tego, czego klienci naprawdę potrzebują dzisiaj:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Oferujesz jedną główną usługę lub krótką listę?", text: "Jedna dobra strona zwykle wystarczy na start." },
+                { lead: "Prowadzisz kilka osobnych rodzajów usług?", text: "Podstrony pomogą je przejrzyście opisać." },
+                { lead: "Masz czas na utrzymywanie wielu stron?", text: "Lepiej mieć jedną kompletną stronę niż pięć pustych." },
+                { lead: "Klienci trafiają głównie z Map Google lub poleceń?", text: "Przejrzysta strona główna często załatwia sprawę." },
+                { lead: "Możesz rozbudować serwis później?", text: "Zacznij od minimum i dodaj kolejne strony, gdy pojawi się potrzeba." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Zacznij prosto i rozwijaj stronę później",
+          blocks: [
+            { type: "p", text: "Przejrzysta strona główna uruchomiona w tym tygodniu pomoże klientom bardziej niż wielki projekt, który stoi niedokończony miesiącami." },
+            { type: "p", text: "W StacksGPT uruchomisz darmowy podgląd z wizytówki Google, a w razie potrzeby rozbudujesz stronę o dodatkowe podstrony później." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tematy:",
+      topics: "strona one-page, strona wielostronicowa, strona firmowa",
+    },
+    ar: {
+      seoTitle: "موقع من صفحة واحدة أم عدة صفحات؟ | StacksGPT",
+      title: "موقع من صفحة واحدة أم عدة صفحات: ماذا يحتاج مشروعك الصغير؟",
+      metaDescription: "موقع من صفحة واحدة أم عدة صفحات؟ اكتشف متى تكفي صفحة واحدة للعمل المحلي، ومتى تفيدك الصفحات المنفصلة، وكيف تختار البنية المناسبة لمشروعك.",
+      deck: "لا يحتاج كل عمل صغير إلى موقع متعدد الصفحات منذ اليوم الأول. إليك متى تكفي صفحة واحدة ومتى تساعدك الصفحات المنفصلة.",
+      readTime: "5 دقائق قراءة",
+      category: "مواقع الأعمال المحلية",
+      art: {
+        leftLabel: "صفحة واحدة",
+        leftTitle: "سريع وواضح",
+        leftSub: "لمحة · الخدمات · الساعات · التواصل",
+        rightLabel: "عدة صفحات",
+        rightTitle: "مساحة للتوسع",
+        rightSub: "الرئيسية · الخدمات · من نحن · تواصل",
+      },
+      shortAnswerLabel: "إجابة مختصرة:",
+      shortAnswer: "لا يوجد شكل واحد يناسب الجميع. غالباً ما يكون الموقع ذو الصفحة الواحدة أسرع طريقة لنشر ساعات العمل والخدمات ووسائل التواصل دون صفحات فارغة. أما الموقع متعدد الصفحات فيصبح أكثر فائدة عندما تقدم خدمات متنوعة يحتاج كل منها إلى شرح وعنوان مستقل.",
+      sections: [
+        {
+          id: "one-page-strengths",
+          heading: "مميزات الموقع ذي الصفحة الواحدة",
+          blocks: [
+            { type: "p", text: "يجمع كل ما يحتاجه الزائر في صفحة واحدة قابلة للتمرير: الخدمات، الصور، التقييمات، ساعات العمل ووسائل التواصل. على الهاتف يكون التمرير سهلاً وتحديث البيانات سريعاً في مكان واحد." },
+          ],
+        },
+        {
+          id: "one-page-limits",
+          heading: "متى لا تكفي الصفحة الواحدة",
+          blocks: [
+            { type: "p", text: "بوجود رابط واحد فقط، لا يتوفر سوى عنوان ووصف واحد لمحركات البحث. وإذا كنت تقدم خدمات مختلفة تماماً، تصبح الصفحة طويلة ويصعب توجيه الباحثين إلى خدمة محددة." },
+          ],
+        },
+        {
+          id: "multi-page-adds",
+          heading: "ما الذي يضيفه الموقع متعدد الصفحات",
+          blocks: [
+            { type: "p", text: "تقسيم الموقع إلى الرئيسية والخدمات ومن نحن وتواصل معنا يمنح كل موضوع مساحته." },
+            {
+              type: "source",
+              before: "يوصي ",
+              links: [
+                { label: "دليل Google التمهيدي لتحسين محركات البحث", href: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=ar" },
+                { label: "نظرة Google العامة على خرائط المواقع", href: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview?hl=ar" },
+              ],
+              between: " بتنظيم المحتوى بوضوح، وتوضح ",
+              after: " أن الروابط الداخلية الواضحة وخريطة الموقع تساعدان في اكتشاف جميع الصفحات.",
+            },
+          ],
+        },
+        {
+          id: "how-to-decide",
+          heading: "كيف تختار لمشروعك",
+          blocks: [
+            { type: "p", text: "ابدأ بما يحتاجه عملاؤك اليوم فعلياً:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "هل تقدم خدمة مركزة أو قائمة قصيرة؟", text: "غالباً ما تكفي صفحة واحدة مرتبة للبداية." },
+                { lead: "هل لديك عدة خدمات مستقلة تحتاج شرحاً مفصلاً؟", text: "الصفحات المنفصلة تجعل كل خدمة أوضح." },
+                { lead: "هل لديك وقت لتحديث عدة صفحات؟", text: "صفحة واحدة مكتملة أفضل من خمس صفحات ناقصة." },
+                { lead: "هل يصل معظم العملاء عبر خرائط Google أو التوصيات؟", text: "صفحة رئيسية واضحة تؤدي الغرض جيداً." },
+                { lead: "هل يمكنك التوسع لاحقاً؟", text: "ابدأ ببساطة وأضف صفحات جديدة عند الحاجة الفعلية." },
+              ],
+            },
+          ],
+        },
+        {
+          id: "start",
+          heading: "ابدأ بوضوح وتوسع لاحقاً",
+          blocks: [
+            { type: "p", text: "صفحة رئيسية مفيدة تنشرها هذا الأسبوع أفضل للعملاء من موقع كبير يبقى غير مكتمل لأشهر." },
+            { type: "p", text: "مع StacksGPT، يمكنك البدء بمعاينة مجانية لصفحة رئيسية من ملفك التجاري على Google، ثم التوسع بصفحات إضافية لاحقاً إذا احتاج عملك ذلك." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "المواضيع:",
+      topics: "موقع صفحة واحدة، موقع متعدد الصفحات، موقع شركة صغيرة",
+    },
+  },
 } satisfies Record<string, Record<UiLocale, LocalizedArticleContent>>;
 
 export type MultilingualArticleSlug = keyof typeof LOCALIZED_ARTICLES;
