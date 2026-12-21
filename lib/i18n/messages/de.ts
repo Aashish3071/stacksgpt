@@ -151,7 +151,7 @@ export const de: Messages = {
     metaTitle: "Anmelden",
     deleted: "Ihr Konto und Ihre Websites wurden gelöscht.",
     title: "Ihre Website, erstellt aus Ihrem Google-Eintrag",
-    lead: "Melden Sie sich mit dem Google-Konto an, das Sie für Ihren Unternehmenseintrag nutzen. Ihre Website ist in etwa einer Minute bereit zur Bearbeitung.",
+    lead: "Melden Sie sich mit dem Google-Konto an, das Sie für Ihren Unternehmenseintrag nutzen. Ihre Website ist in wenigen Minuten erstellt.",
     ticks: [
       "Ihre Änderungen werden laufend gespeichert",
       "Nichts geht online, bevor Sie veröffentlichen",
@@ -193,7 +193,7 @@ export const de: Messages = {
     tabLogIn: "Anmelden",
     signUpTitle: "Konto erstellen",
     logInTitle: "Willkommen zurück",
-    signUpLead: "Kostenlos starten. Ihre Website ist in etwa einer Minute bereit.",
+    signUpLead: "Kostenlos starten. Ihre Website ist in wenigen Minuten erstellt.",
     logInLead: "Melden Sie sich an, um an Ihren Websites weiterzuarbeiten.",
     passwordPlaceholder: "Mindestens 8 Zeichen",
     show: "Anzeigen",

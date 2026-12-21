@@ -9,6 +9,7 @@ import { type PageId, type SiteContent } from "@/lib/sites/content";
 import type { PageKey } from "@/lib/sites/pages";
 import type { MessageRecord } from "@/lib/sites/store";
 import { IMAGE_TYPES, MAX_FILES_PER_MESSAGE, MAX_UPLOAD_BYTES, uploadType, type Attachment } from "@/lib/upload-types";
+import { BuildProgress, isFullBuild } from "./BuildProgress";
 import { CreditPacks } from "./CreditPacks";
 import { capture } from "@/lib/track";
 import { useI18n } from "./I18n";
@@ -66,6 +67,9 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  // Where a build is, and when this page started following it: for the progress card.
+  const [buildState, setBuildState] = useState<BuildState | null>(null);
+  const buildStartedAt = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [files, setFiles] = useState<Pending[]>([]);
@@ -339,6 +343,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     setPending("");
     onWorking(true);
     setStatus(t.designing);
+    buildStartedAt.current ||= Date.now();
     let misses = 0;
     try {
       for (;;) {
@@ -366,12 +371,15 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
           capture("build_finished", { site_id: siteId, steps: result.build?.steps.length ?? 0, has_site: Boolean(result.content.code) });
           break;
         }
+        setBuildState(result.build);
         setStatus(buildText(result.build));
       }
     } finally {
       following.current = false;
       setPending(null);
       setStatus(null);
+      setBuildState(null);
+      buildStartedAt.current = 0;
       onWorking(false);
     }
   }
@@ -396,6 +404,10 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       if (build.request) {
         // Shown at once; the server adds the request to the conversation with its reply.
         setStatus(t.designing);
+      }
+      if (!build.page) {
+        buildStartedAt.current = Date.now();
+        setBuildState({ steps: ["start", "pages"], next: 0, running: true });
       }
       const started = await startBuildAction(siteId, build.request, build.page).catch(() => null);
       if (!started) return setError(t.failed);
@@ -509,9 +521,13 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
             <div className="chat-msg">
               <Avatar />
               <div className="chat-body" role="status">
-                <span className="chat-thinking">
-                  <span className="chat-shimmer">{status ?? (pending ? t.working : t.undoing)}</span>
-                </span>
+                {isFullBuild(buildState) ? (
+                  <BuildProgress state={buildState} startedAt={buildStartedAt.current || Date.now()} />
+                ) : (
+                  <span className="chat-thinking">
+                    <span className="chat-shimmer">{status ?? (pending ? t.working : t.undoing)}</span>
+                  </span>
+                )}
               </div>
             </div>
           </>
