@@ -1,34 +1,37 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { requestFreeDomainAction, searchNamesAction, type NameOffer } from "@/app/studio/sites/[id]/domain/actions";
+import { useRouter } from "next/navigation";
+import { connectDomainAction, searchNamesAction, type NameOffer } from "@/app/studio/sites/[id]/domain/actions";
+import { buyLinks } from "@/lib/domains/providers";
 import Link from "./StudioLink";
 import { Icon } from "@/components/ui/Icon";
 import { useI18n } from "./I18n";
 
 /**
- * Finds domain names nobody has taken and shows what they cost. On a yearly
- * plan the owner can ask for one of them free for its first year; otherwise
- * they buy at the provider they like, then connect it.
+ * Finds domain names nobody has taken and shows what they cost.
+ * "Buy" shows the steps: a provider's own page with the name filled in, then
+ * connecting it here, which adds it to our hosting. We never buy or sell names.
  *
- * `free`: "open" can ask, "asked" already has (`asked` is the name),
- * "yearly" would need yearly billing, "off" domains are not available.
+ * `connect`: "open" can connect a name now, "plan" needs Starter or Pro,
+ * "off" one is connected already or domains are switched off.
  */
-export function DomainFinder({ siteId, defaultQuery, free, asked, yearlyHref }: { siteId: string; defaultQuery: string; free: "open" | "asked" | "yearly" | "off"; asked: string | null; yearlyHref: string }) {
-  const [got, setGot] = useState(asked);
-  const [armed, setArmed] = useState<string | null>(null);
+export function DomainFinder({ siteId, defaultQuery, connect, planHref }: { siteId: string; defaultQuery: string; connect: "open" | "plan" | "off"; planHref: string }) {
+  const [buying, setBuying] = useState<string | null>(null);
+  const router = useRouter();
   const [query, setQuery] = useState(defaultQuery);
   const [offers, setOffers] = useState<NameOffer[] | null>(null);
   const [taken, setTaken] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const t = useI18n().t.domain;
+  const { t: all, msg } = useI18n();
+  const t = all.domain;
   const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
   const search = () =>
     start(async () => {
       setError(null);
+      setBuying(null);
       const result = await searchNamesAction(siteId, query).catch(() => ({ ok: false as const, message: "failed" as const }));
       if (!result.ok) {
         setOffers(null);
@@ -39,35 +42,21 @@ export function DomainFinder({ siteId, defaultQuery, free, asked, yearlyHref }: 
       setTaken(result.taken);
     });
 
-  // The first tap asks to confirm, since only one name can be asked for.
-  const claim = (domain: string) => {
-    if (armed !== domain) return setArmed(domain);
+  // Adds the bought name to our hosting; the card below then shows its settings.
+  const connectBought = (domain: string) =>
     start(async () => {
       setError(null);
-      const result = await requestFreeDomainAction(siteId, domain).catch(() => ({ ok: false as const, message: "failed" as const }));
-      setArmed(null);
-      if (result.ok) setGot(result.domain);
-      else setError(result.message === "notFree" ? t.freeNotThis : t.freeFailed);
+      const result = await connectDomainAction(siteId, `www.${domain}`).catch(() => ({ ok: false as const, message: t.findFailed }));
+      if (!result.ok) return setError(msg(result.message));
+      setBuying(null);
+      setOffers(null);
+      router.refresh();
     });
-  };
 
   return (
     <section className="st-card st-dom-card dom-find">
       <h2>{t.findTitle}</h2>
       <p className="st-note">{t.findLead}</p>
-      {got ? (
-        <p className="st-note" role="status">
-          <Icon name="check" size={15} /> {t.freeAsked.replace("{domain}", got)}
-        </p>
-      ) : free === "open" ? (
-        <p className="st-note">
-          <b>{t.freeOpen}</b>
-        </p>
-      ) : free === "yearly" ? (
-        <p className="st-note">
-          {t.freeYearly} <Link href={yearlyHref}>{t.freeYearlyLink}</Link>
-        </p>
-      ) : null}
       <form
         className="dom-find-form"
         onSubmit={(e) => {
@@ -80,7 +69,7 @@ export function DomainFinder({ siteId, defaultQuery, free, asked, yearlyHref }: 
           <Icon name="search" size={16} /> {pending ? t.finding : t.find}
         </button>
       </form>
-      {error && (
+      {error && !buying && (
         <p className="st-note bk-err" role="alert">
           {error}
         </p>
@@ -100,23 +89,52 @@ export function DomainFinder({ siteId, defaultQuery, free, asked, yearlyHref }: 
                     {o.premium ? ` · ${t.findPremium}` : ""}
                   </span>
                   <span className="dom-acts">
-                  {free === "open" && !got && o.free && (
-                    <button type="button" className="st-btn st-btn-sm" disabled={pending} onClick={() => claim(o.domain)}>
-                      {armed === o.domain ? t.freeConfirm : t.freeGet}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="st-btn st-btn-ghost st-btn-sm"
-                    onClick={async () => {
-                      await navigator.clipboard.writeText(o.domain).catch(() => undefined);
-                      setCopied(o.domain);
-                      setTimeout(() => setCopied(null), 1500);
-                    }}
-                  >
-                    <Icon name={copied === o.domain ? "check" : "copy"} size={15} /> {copied === o.domain ? t.findCopied : t.findCopy}
+                  <button type="button" className="st-btn st-btn-ghost st-btn-sm" aria-expanded={buying === o.domain} onClick={() => {
+                      setError(null);
+                      setBuying(buying === o.domain ? null : o.domain);
+                    }}>
+                    {t.buy}
                   </button>
                   </span>
+                  {buying === o.domain && (
+                    <div className="dom-steps">
+                      <b>{t.buyTitle.replace("{domain}", o.domain)}</b>
+                      <ol>
+                        <li>
+                          {t.buyStep1}
+                          <span className="dom-shops">
+                            {buyLinks(o.domain).map((shop) => (
+                              <a key={shop.id} className="st-btn st-btn-ghost st-btn-sm" href={shop.href} target="_blank" rel="noopener noreferrer">
+                                {shop.name} <Icon name="external" size={14} />
+                              </a>
+                            ))}
+                          </span>
+                        </li>
+                        <li>
+                          {t.buyStep2}
+                          {connect === "open" && (
+                            <span className="dom-shops">
+                              <button type="button" className="st-btn st-btn-sm" disabled={pending} onClick={() => connectBought(o.domain)}>
+                                {pending ? t.connecting : t.buyConnect}
+                              </button>
+                              {error && (
+                                <span className="bk-err" role="alert">
+                                  {error}
+                                </span>
+                              )}
+                            </span>
+                          )}
+                          {connect === "plan" && (
+                            <>
+                              {" "}
+                              {t.buyNeedsPlan} <Link href={planHref}>{t.seePlans}</Link>
+                            </>
+                          )}
+                        </li>
+                        <li>{t.buyStep3}</li>
+                      </ol>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

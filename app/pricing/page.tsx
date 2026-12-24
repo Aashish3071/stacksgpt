@@ -141,7 +141,7 @@ export default async function PricingPage() {
             </label>
             <label>
               <input type="radio" name="billing" value="yearly" />
-              <span>{copy.yearlyOption} <span className="pricing-save">{domainsOn ? `${copy.twoFree} + ${copy.freeDomain}` : copy.twoFree}</span></span>
+              <span>{copy.yearlyOption} <span className="pricing-save">{copy.twoFree}</span></span>
             </label>
           </fieldset>
           <div className="pricing-grid">
@@ -168,7 +168,6 @@ export default async function PricingPage() {
                 </div>
                 <ul>
                   {plan.features.map((feature) => <li key={feature}>{feature}</li>)}
-                  {plan.paid && domainsOn && <li data-billing="yearly"><b>{copy.yearlyDomain}</b></li>}
                 </ul>
                 {plan.action}
               </article>

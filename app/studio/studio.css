@@ -4023,6 +4023,10 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .dom-offers li b { overflow-wrap: anywhere }
 .dom-price { grid-column: 1; color: var(--st-muted, #5b5670); font-size: 14px }
 .dom-offers .dom-acts { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end }
+.dom-steps { grid-column: 1 / -1; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--st-line, #e6e3ee); font-size: 14px; line-height: 1.5 }
+.dom-steps ol { margin: 8px 0 0; padding-inline-start: 20px; display: grid; gap: 12px }
+.dom-steps li, .dom-offers .dom-steps li { display: list-item; padding: 0; border: 0; border-radius: 0 }
+.dom-shops { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
 
 /* First-time tour (components/studio/Tour.tsx): a spotlight on one part and a small card. */
 .tour { position:fixed; inset:0; z-index:70 }

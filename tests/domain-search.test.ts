@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { candidateDomains, searchDomains } from "@/lib/domains/search";
+import { buyLinks } from "@/lib/domains/providers";
 
 describe("domain name candidates", () => {
   it("uses the business name and town with the country's extensions", () => {
@@ -46,5 +47,15 @@ describe("domain search", () => {
   it("is null when the look-up fails", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("nope", { status: 500 })));
     expect(await searchDomains(["a.com"])).toBeNull();
+  });
+});
+
+describe("links to domain providers", () => {
+  it("open each provider's search with the chosen name", () => {
+    for (const { href } of buyLinks("smileparkdental.com")) {
+      const url = new URL(href);
+      expect(url.protocol).toBe("https:");
+      expect([...url.searchParams.values()]).toEqual(["smileparkdental.com"]);
+    }
   });
 });

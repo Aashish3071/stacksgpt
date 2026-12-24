@@ -93,15 +93,11 @@ describe.skipIf(!url)("promises to owners, in Postgres", () => {
     expect((await store.getOwnedSite(owner, siteId))?.planInterval).toBe("monthly");
   });
 
-  it("remembers a yearly payment, and gives one free domain per site", async () => {
+  it("remembers a yearly payment", async () => {
     const orderId = `order_${randomUUID()}`;
     await store.recordRazorpayOrder({ id: orderId, siteId, userId: owner, plan: "pro", interval: "yearly", amount: 999000 });
     await store.payRazorpayOrder(orderId, "pay_2");
-    expect(await store.getOwnedSite(owner, siteId)).toMatchObject({ planInterval: "yearly", freeDomain: null });
-    expect(await store.claimFreeDomain(guest, siteId, "smile.com")).toBe(false);
-    expect(await store.claimFreeDomain(owner, siteId, "smile.com")).toBe(true);
-    expect(await store.claimFreeDomain(owner, siteId, "other.com")).toBe(false);
-    expect((await store.getOwnedSite(owner, siteId))?.freeDomain).toBe("smile.com");
+    expect(await store.getOwnedSite(owner, siteId)).toMatchObject({ planInterval: "yearly" });
   });
 
   it("sends the Monday summary to a Pro owner with an enquiry, and not to Starter", async () => {

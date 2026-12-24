@@ -53,9 +53,8 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
         <DomainFinder
           siteId={id}
           defaultQuery={place?.name ?? site.content.label ?? ""}
-          free={!available ? "off" : site.freeDomain ? "asked" : site.plan.id !== "free" && site.planInterval === "yearly" ? "open" : "yearly"}
-          asked={site.freeDomain}
-          yearlyHref={checkoutPath(id, { plan: site.plan.id === "pro" ? "pro" : "starter", interval: "yearly" })}
+          connect={!available || site.customDomain ? "off" : site.plan.customDomain ? "open" : "plan"}
+          planHref={checkoutPath(id, { plan: "starter", interval: "monthly" })}
         />
         {!site.plan.customDomain ? (
           <div className="st-card st-dom-card">
@@ -65,7 +64,7 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
             </p>
           </div>
         ) : available ? (
-          <DomainManager siteId={id} initial={initial?.ok ? initial.view : null} notice={initial?.ok ? initial.notice : undefined} published={Boolean(site.published)} />
+          <DomainManager key={site.customDomain ?? "none"} siteId={id} initial={initial?.ok ? initial.view : null} notice={initial?.ok ? initial.notice : undefined} published={Boolean(site.published)} />
         ) : (
           <p className="st-card st-dom-card">{t.unavailable}</p>
         )}

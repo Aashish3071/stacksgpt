@@ -117,7 +117,7 @@ export const site = pgTable(
     planInterval: text("plan_interval"),
     /** Until when a Starter site keeps the features Starter had before December 2026 (lib/plans.ts). */
     legacyUntil: timestamp("legacy_until", { withTimezone: true }),
-    /** The domain name asked for as the yearly plan's free first year, and when. One per site. */
+    /** No longer used: a free yearly domain was offered for a short time in December 2026. */
     freeDomain: text("free_domain"),
     freeDomainAt: timestamp("free_domain_at", { withTimezone: true }),
     /** Paddle subscription and customer paying for this site's plan (lib/billing). */

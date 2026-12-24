@@ -26,8 +26,6 @@ export type SiteRecord = {
   planUntil: Date | null;
   /** How the current plan was paid, when we know. */
   planInterval: "monthly" | "yearly" | null;
-  /** The name asked for as the yearly plan's free domain, or null. */
-  freeDomain: string | null;
   /** The Paddle subscription paying for the plan, if any. */
   paddleSubscriptionId: string | null;
   paddleCustomerId: string | null;
@@ -63,7 +61,6 @@ function toRecord(row: typeof schema.site.$inferSelect): SiteRecord {
     plan: activePlan(row),
     planUntil: row.planUntil,
     planInterval: row.planInterval === "yearly" || row.planInterval === "monthly" ? row.planInterval : null,
-    freeDomain: row.freeDomain,
     paddleSubscriptionId: row.paddleSubscriptionId,
     paddleCustomerId: row.paddleCustomerId,
     creditBalance: row.creditBalance ?? 0,
@@ -512,24 +509,6 @@ export async function applyPlanUpdate(
     })
     .where(eq(schema.site.id, row.id));
   return true;
-}
-
-/**
- * Keeps `domain` as the site's one free name, if it has not asked for one
- * yet. False when it already has, so two clicks never ask for two names.
- */
-export async function claimFreeDomain(userId: string, siteId: string, domain: string): Promise<boolean> {
-  const rows = await getDb()
-    .update(schema.site)
-    .set({ freeDomain: domain, freeDomainAt: new Date() })
-    .where(and(eq(schema.site.id, siteId), eq(schema.site.userId, userId), isNull(schema.site.freeDomain)))
-    .returning({ id: schema.site.id });
-  return rows.length > 0;
-}
-
-/** Takes the request back when we could not be told about it, so the owner can ask again. */
-export async function releaseFreeDomain(userId: string, siteId: string): Promise<void> {
-  await getDb().update(schema.site).set({ freeDomain: null, freeDomainAt: null }).where(and(eq(schema.site.id, siteId), eq(schema.site.userId, userId)));
 }
 
 /** Sites on a paid plan, for the founding offer's spots left. */
