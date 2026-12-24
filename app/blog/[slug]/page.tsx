@@ -11,6 +11,7 @@ import { LocalizedArticleView, localizedArticleMetadata } from "@/components/blo
 import { getLocale } from "@/lib/i18n/server";
 import { siteUrl } from "@/app/site";
 import "../blog.css";
+import { BuilderLink } from "@/components/marketing/BuilderLink";
 
 const GBP_HELP = "https://support.google.com/business/answer/7039811?hl=en";
 const GBP_EDIT = "https://support.google.com/business/answer/3039617?hl=en";
@@ -156,7 +157,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
               <p className="blog-eyebrow">A SIMPLE FIRST STEP</p>
               <h2>See what your business could look like online.</h2>
               <p>Create a free homepage preview from your Google listing, then review it before deciding what to do next.</p>
-              <Link href="/studio/new">Build my free preview <span aria-hidden="true">→</span></Link>
+              <BuilderLink href="/studio/new">Build my free preview <span aria-hidden="true">→</span></BuilderLink>
             </aside>
 
             <footer className="blog-article-foot">

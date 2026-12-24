@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gte, isNotNull, ne, sql } from "drizzle-orm";
+import { and, eq, gte, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { env } from "@/lib/env";
 import { activePlan } from "@/lib/plans";
@@ -45,7 +45,7 @@ export async function sendWeeklySummaries(budgetMs: number): Promise<number> {
         const rows = await getDb()
           .select({ source: schema.enquiry.source, n: sql<number>`count(*)::int` })
           .from(schema.enquiry)
-          .where(and(eq(schema.enquiry.siteId, r.id), gte(schema.enquiry.createdAt, from), sql`${schema.enquiry.createdAt} < ${to}`))
+          .where(and(eq(schema.enquiry.siteId, r.id), gte(schema.enquiry.createdAt, from), lt(schema.enquiry.createdAt, to)))
           .groupBy(schema.enquiry.source);
         return { enquiries: rows.filter((x) => x.source !== "booking").reduce((a, x) => a + x.n, 0), bookings: rows.filter((x) => x.source === "booking").reduce((a, x) => a + x.n, 0) };
       };

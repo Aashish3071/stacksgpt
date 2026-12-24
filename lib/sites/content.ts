@@ -265,6 +265,18 @@ export const ACTION_LABELS: Record<PrimaryAction, string> = {
 };
 
 /** "2026-12": the month that monthly edit counts belong to (UTC). */
+/**
+ * An earlier version of a site, with what is not part of its design kept as
+ * it is now: the build's progress, edit count, Studio name, email settings,
+ * the second language and, on AI-coded sites (where only the settings change
+ * it), the WhatsApp number. So undoing a design change never switches these off.
+ */
+export function restoreDesign(version: SiteContent, now: SiteContent): SiteContent {
+  const { job, pageEdits, label, alerts, second } = now;
+  const contact = now.code ? { ...version.contact, whatsapp: now.contact.whatsapp } : version.contact;
+  return { ...version, contact, job, pageEdits, label, alerts, second };
+}
+
 export function editMonth(now = new Date()): string {
   return now.toISOString().slice(0, 7);
 }

@@ -120,7 +120,9 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
       reason.kind === "credits"
         ? th.upCredits.replace("{limit}", String(reason.limit)).replace("{plan}", name).replace("{next}", String(reason.nextLimit))
         : reason.kind === "enquiries"
-          ? th.upEnquiries.replace("{n}", String(reason.n))
+          ? reason.n === 1
+            ? th.upEnquiry
+            : th.upEnquiries.replace("{n}", String(reason.n))
           : reason.kind === "visits"
             ? th.upVisits.replace("{n}", String(reason.n))
             : th.upDomain.replace("{address}", reason.address);

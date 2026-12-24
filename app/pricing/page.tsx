@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
 import { PRICING } from "@/lib/i18n/pricing";
 import { getLocale } from "@/lib/i18n/server";
@@ -14,6 +13,7 @@ import { env } from "@/lib/env";
 import { upgradePath, type Interval, type PaidPlan } from "@/lib/billing/intent";
 import { CONTACT_EMAIL, SITE_NAME, siteUrl } from "../site";
 import "./pricing.css";
+import { BuilderLink } from "@/components/marketing/BuilderLink";
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = PRICING[await getLocale()];
@@ -89,7 +89,7 @@ export default async function PricingPage() {
       yearly: null as number | null,
       paid: null as PaidPlan | null,
       features: copy.free,
-      action: <Link className="pricing-action" href="/studio/new">{copy.start}</Link>,
+      action: <BuilderLink className="pricing-action" href="/studio/new">{copy.start}</BuilderLink>,
     },
     {
       name: PLANS.starter.name,

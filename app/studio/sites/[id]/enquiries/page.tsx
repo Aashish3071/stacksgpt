@@ -12,6 +12,7 @@ import { requireUser } from "@/lib/auth";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { businessFacts } from "@/lib/places/facts";
 import { listEnquiries, markEnquiriesRead } from "@/lib/sites/enquiries";
+import { hasEnquiryForm } from "@/lib/sites/pages";
 import { getOwnedSite } from "@/lib/sites/store";
 import type { Metadata } from "next";
 
@@ -40,7 +41,7 @@ export default async function EnquiriesPage({ params, searchParams }: { params: 
   const crm = site.plan.crm;
   const base = `/studio/sites/${site.id}/enquiries`;
   const sources: Record<string, string> = { booking: t.srcBooking, manual: t.srcManual };
-  const hasForm = Boolean(site.content.code?.html.includes("<sg-enquiry")) || Boolean(site.published?.content.code?.html.includes("<sg-enquiry"));
+  const hasForm = hasEnquiryForm(site.content.code) || hasEnquiryForm(site.published?.content.code);
 
   return (
     <>

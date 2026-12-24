@@ -1,23 +1,18 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { saveListingAction } from "@/app/studio/sites/[id]/directory/actions";
 import { Icon } from "@/components/ui/Icon";
-import { COUNTRY_CODES, countryName, type ListingInput } from "@/lib/directory/core";
+import type { ListingInput } from "@/lib/directory/core";
 import { useI18n } from "./I18n";
 
 /** The owner's profile in the public directory: on or off, name, place and one line. */
-export function DirectoryForm({ siteId, initial, publicUrl }: { siteId: string; initial: ListingInput; publicUrl: string | null }) {
+export function DirectoryForm({ siteId, initial, publicUrl, countries }: { siteId: string; initial: ListingInput; publicUrl: string | null; countries: { code: string; name: string }[] }) {
   const [form, setForm] = useState<ListingInput>(initial);
   const [state, setState] = useState<"idle" | "saved" | "error">("idle");
   const [pending, start] = useTransition();
-  const { t: all, locale } = useI18n();
+  const { t: all } = useI18n();
   const t = all.directory;
-
-  const countries = useMemo(
-    () => COUNTRY_CODES.map((code) => ({ code, name: countryName(code, locale) })).sort((a, b) => a.name.localeCompare(b.name, locale)),
-    [locale],
-  );
 
   const set = <K extends keyof ListingInput>(key: K, value: ListingInput[K]) => {
     setState("idle");

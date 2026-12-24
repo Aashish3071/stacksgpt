@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { and, count, eq, gt, inArray, lt } from "drizzle-orm";
+import { and, count, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { deleteSitesFilesLater } from "@/lib/blob-cleanup";
 import { env } from "@/lib/env";
@@ -104,15 +104,21 @@ export async function guestBlocked(ip: string | null): Promise<GuestBlock | null
   return sessions.filter((r) => ipNetwork(r.ip) === network).length >= GUEST_PER_IP_DAILY ? "ip" : null;
 }
 
-/** Moves every site of a guest account to `userId`. Returns how many moved. */
+/**
+ * Moves every site of a guest account to `userId`. Returns how many moved.
+ * The site counts as made now and its extra page edits are cleared, so the
+ * credits used in the preview do not come out of the first week's credits
+ * promised at sign-up (creditPeriod in lib/plans.ts).
+ */
 export async function claimGuestSites(guestId: string, userId: string): Promise<number> {
   if (!guestId || guestId === userId) return 0;
   const db = getDb();
   const [guest] = await db.select({ isAnonymous: schema.user.isAnonymous }).from(schema.user).where(eq(schema.user.id, guestId));
   if (!guest?.isAnonymous) return 0;
+  const now = new Date();
   const moved = await db
     .update(schema.site)
-    .set({ userId, updatedAt: new Date() })
+    .set({ userId, createdAt: now, updatedAt: now, content: sql`${schema.site.content} - 'pageEdits'` })
     .where(eq(schema.site.userId, guestId))
     .returning({ id: schema.site.id, content: schema.site.content });
   const { moveOwnBusinesses } = await import("@/lib/places/own");

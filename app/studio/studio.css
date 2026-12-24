@@ -4090,3 +4090,5 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .st-skel-card.is-tall { height: 70vh }
 @keyframes st-skel { from { opacity: 1 } to { opacity: .5 } }
 @media (prefers-reduced-motion: reduce) { .st-skel-bar, .st-skel-card { animation: none } }
+
+.ed-settings input[aria-invalid="true"] { border-color: var(--st-danger, #c0362c); }

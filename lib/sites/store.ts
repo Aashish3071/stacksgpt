@@ -547,34 +547,39 @@ export async function getRazorpayOrder(id: string): Promise<RazorpayOrderRow | n
  * second must not extend the plan again.
  */
 export async function payRazorpayOrder(orderId: string, paymentId: string, now = new Date()): Promise<{ applied: boolean; order: RazorpayOrderRow | null }> {
-  const db = getDb();
-  const [order] = await db
-    .update(schema.razorpayOrder)
-    .set({ status: "paid", paymentId, paidAt: now })
-    .where(and(eq(schema.razorpayOrder.id, orderId), ne(schema.razorpayOrder.status, "paid")))
-    .returning();
-  if (!order) return { applied: false, order: await getRazorpayOrder(orderId) };
-  // A credit pack adds its credits and leaves the plan as it is.
-  if (order.credits) {
-    await db
+  // One transaction: if the plan or credits cannot be saved, the order stays
+  // open and the webhook's retry applies it. Otherwise it would be marked
+  // paid with nothing given for it.
+  const applied = await getDb().transaction(async (tx) => {
+    const [order] = await tx
+      .update(schema.razorpayOrder)
+      .set({ status: "paid", paymentId, paidAt: now })
+      .where(and(eq(schema.razorpayOrder.id, orderId), ne(schema.razorpayOrder.status, "paid")))
+      .returning();
+    if (!order) return null;
+    // A credit pack adds its credits and leaves the plan as it is.
+    if (order.credits) {
+      await tx
+        .update(schema.site)
+        .set({ creditBalance: sql`${schema.site.creditBalance} + ${order.credits}` })
+        .where(eq(schema.site.id, order.siteId));
+      return { applied: true, order };
+    }
+    const [site] = await tx.select({ plan: schema.site.plan, planUntil: schema.site.planUntil }).from(schema.site).where(eq(schema.site.id, order.siteId)).limit(1);
+    if (!site) return { applied: false, order };
+    const bought = order.plan === "pro" ? "pro" : "starter";
+    const had = site.plan === "pro" || site.plan === "starter" ? site.plan : null;
+    await tx
       .update(schema.site)
-      .set({ creditBalance: sql`${schema.site.creditBalance} + ${order.credits}` })
+      .set({
+        plan: bought,
+        planUntil: paidUntil(order.interval === "yearly" ? "yearly" : "monthly", now, had ? site.planUntil : null, had ? carryRate(had, bought) : 1),
+        billingEventAt: now,
+      })
       .where(eq(schema.site.id, order.siteId));
     return { applied: true, order };
-  }
-  const [site] = await db.select({ plan: schema.site.plan, planUntil: schema.site.planUntil }).from(schema.site).where(eq(schema.site.id, order.siteId)).limit(1);
-  if (!site) return { applied: false, order };
-  const bought = order.plan === "pro" ? "pro" : "starter";
-  const had = site.plan === "pro" || site.plan === "starter" ? site.plan : null;
-  await db
-    .update(schema.site)
-    .set({
-      plan: bought,
-      planUntil: paidUntil(order.interval === "yearly" ? "yearly" : "monthly", now, had ? site.planUntil : null, had ? carryRate(had, bought) : 1),
-      billingEventAt: now,
-    })
-    .where(eq(schema.site.id, order.siteId));
-  return { applied: true, order };
+  });
+  return applied ?? { applied: false, order: await getRazorpayOrder(orderId) };
 }
 
 /** A payment Razorpay could not take: the order is closed so it is not mistaken for pending. */

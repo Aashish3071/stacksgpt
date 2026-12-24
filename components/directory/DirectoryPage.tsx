@@ -35,6 +35,7 @@ import type { CategoryId } from "@/lib/sites/content";
 import { digits, directionsUrl, splitHours, whatsappNumber } from "@/lib/sites/live";
 import { loadPublished } from "@/lib/sites/published";
 import { jsonForScript } from "@/lib/sites/seo";
+import { BuilderLink } from "@/components/marketing/BuilderLink";
 
 /**
  * The public business directory, in every language of our own pages.
@@ -540,9 +541,9 @@ function OwnerCall({ t }: { t: DirectoryMessages }) {
         <h2>{t.ownerTitle}</h2>
         <p>{t.ownerLead}</p>
       </div>
-      <Link className="dir-btn is-light" href="/studio/new">
+      <BuilderLink className="dir-btn is-light" href="/studio/new">
         {t.ownerCta}
-      </Link>
+      </BuilderLink>
     </aside>
   );
 }

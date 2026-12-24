@@ -61,6 +61,7 @@ export default async function EditSitePage({ params }: { params: Promise<{ id: s
       initialMessages={messages}
       initialSlug={site.slug}
       initialLive={live}
+      whatsappButton={site.plan.whatsappButton}
       guestDays={user.isAnonymous ? GUEST_DAYS : undefined}
     />
   );

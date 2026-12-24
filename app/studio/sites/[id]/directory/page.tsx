@@ -5,7 +5,7 @@ import { StudioHeader } from "@/components/studio/StudioHeader";
 import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { siteUrl } from "@/app/site";
 import { requireUser } from "@/lib/auth";
-import { directoryPath } from "@/lib/directory/core";
+import { COUNTRY_CODES, countryOptions, directoryPath } from "@/lib/directory/core";
 import { getOwnListing, suggestedListing } from "@/lib/directory/store";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { getPlace } from "@/lib/places/client";
@@ -45,6 +45,7 @@ export default async function DirectoryListingPage({ params }: { params: Promise
         <DirectoryForm
           siteId={site.id}
           initial={listing}
+          countries={countryOptions(COUNTRY_CODES, locale)}
           publicUrl={live && site.slug ? siteUrl(directoryPath(locale, "b", site.slug)) : null}
         />
       </main>

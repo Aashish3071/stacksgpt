@@ -1,6 +1,5 @@
 import "@fontsource-variable/inter/index.css";
 import "@/app/landing.css";
-import Link from "next/link";
 import {
   DentistArt,
   FlowLane,
@@ -16,6 +15,7 @@ import { landingPath, localeDir, type UiLocale } from "@/lib/i18n/locales";
 import { MESSAGES, type Messages } from "@/lib/i18n/messages";
 import { SITE_NAME, siteUrl } from "@/app/site";
 import { PRICES } from "@/lib/plans";
+import { BuilderLink } from "@/components/marketing/BuilderLink";
 
 /** The parts of each example website that are not words. English shows India and UAE businesses. */
 const SITES_EN = [
@@ -157,7 +157,7 @@ export function Landing({ locale }: { locale: UiLocale }) {
             <p className="search-title">{t.searchTitle}</p>
             <PasteForm t={t} />
             <p className="hero-alt">
-              {m.newSite.noGoogle} <Link href="/studio/new?describe=1">{m.newSite.describeLink}</Link>
+              {m.newSite.noGoogle} <BuilderLink href="/studio/new?describe=1">{m.newSite.describeLink}</BuilderLink>
             </p>
             <ul className="hero-trust">
               {t.heroTrust.map((line) => (

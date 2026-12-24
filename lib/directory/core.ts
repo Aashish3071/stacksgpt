@@ -48,6 +48,11 @@ export function countryName(code: string, locale: UiLocale | string = DEFAULT_LO
   }
 }
 
+/** Countries with their names in `locale`, sorted by name. Call it on the server and pass the result to forms. */
+export function countryOptions(codes: readonly string[], locale: UiLocale | string): { code: string; name: string }[] {
+  return codes.map((code) => ({ code, name: countryName(code, locale) })).sort((a, b) => a.name.localeCompare(b.name, locale));
+}
+
 /**
  * A city in an address: "London" → "london", "München" → "munchen",
  * "São Paulo" → "sao-paulo". Letters of other scripts are kept

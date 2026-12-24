@@ -3,6 +3,7 @@ import { StudioHeader } from "@/components/studio/StudioHeader";
 import { NewSiteFlow } from "@/components/studio/NewSiteFlow";
 import { getSessionUser } from "@/lib/auth";
 import { placesDemoMode } from "@/lib/env";
+import { ownCountries } from "@/lib/places/own-shared";
 import { getMessages } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,7 @@ export default async function NewSitePage({ searchParams }: { searchParams: Prom
           initialQuery={initialQuery}
           startDescribing={query.describe === "1" && !initialQuery}
           locale={locale}
+          countries={ownCountries(locale)}
           t={t.newSite}
           categories={t.categories}
           groups={t.categoryGroups}

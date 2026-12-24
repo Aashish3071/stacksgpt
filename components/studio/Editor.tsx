@@ -47,6 +47,8 @@ type Props = {
   initialLive: PublishState | null;
   /** Set for a guest (no account yet): their site is kept this many days unless they save it. */
   guestDays?: number;
+  /** The plan shows a WhatsApp button on the site. */
+  whatsappButton: boolean;
 };
 
 const AUTOSAVE_MS = 900;
@@ -529,6 +531,7 @@ export function Editor(props: Props) {
               changeCategory={changeCategory}
               onClose={() => setSettingsOpen(false)}
               ownDetails={place.id.startsWith("own_")}
+              whatsappButton={props.whatsappButton}
             />
           )}
           <div className="ed-tab-chat">

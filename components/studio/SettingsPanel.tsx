@@ -5,13 +5,15 @@ import { Icon } from "@/components/ui/Icon";
 import { groupedCategories } from "@/lib/sites/categories";
 import type { CategoryId, SiteContent } from "@/lib/sites/content";
 import { isLanguage, LANGUAGE_IDS, LANGUAGES, siteLanguage } from "@/lib/sites/languages";
+import { whatsappNumber } from "@/lib/sites/live";
 import { DeleteSiteDialog } from "./SiteMenu";
+import Link from "./StudioLink";
 import { useI18n } from "./I18n";
 
 /**
  * The few settings that are not a design or wording change, so they stay
  * outside the AI: the type of business, the language of the page's own
- * labels, and deleting the site. Everything else is changed by asking the AI.
+ * labels, the WhatsApp number, and deleting the site. Everything else is changed by asking the AI.
  */
 
 type Props = {
@@ -25,11 +27,15 @@ type Props = {
   onClose: () => void;
   /** Set for a business with no Google listing: its details are edited on their own page. */
   ownDetails?: boolean;
+  /** The plan shows the WhatsApp button on the site (Starter and Pro). */
+  whatsappButton: boolean;
 };
 
-export function SettingsPanel({ siteId, siteName, addressLabel, content, category, update, changeCategory, onClose, ownDetails = false }: Props) {
+export function SettingsPanel({ siteId, siteName, addressLabel, content, category, update, changeCategory, onClose, ownDetails = false, whatsappButton }: Props) {
   const { t: all, base } = useI18n();
   const t = all.manual;
+  const whatsapp = content.contact.whatsapp;
+  const badNumber = Boolean(whatsapp.trim()) && !whatsappNumber(whatsapp);
   const [deleting, setDeleting] = useState(false);
   return (
     <div className="ed-settings">
@@ -78,6 +84,32 @@ export function SettingsPanel({ siteId, siteName, addressLabel, content, categor
         </select>
         <span className="ed-hint">{t.languageHint}</span>
       </label>
+      {whatsappButton ? (
+        <label className="ed-field">
+          <span className="ed-label">{t.whatsapp}</span>
+          <input
+            type="tel"
+            inputMode="tel"
+            maxLength={20}
+            placeholder="+91 98765 43210"
+            value={whatsapp}
+            aria-invalid={badNumber || undefined}
+            // Only the characters a saved number may have (SiteContentSchema).
+            onChange={(e) => {
+              const value = e.target.value.replace(/[^+\d\s()-]/g, "");
+              update((d) => void (d.contact.whatsapp = value));
+            }}
+          />
+          <span className="ed-hint">{t.whatsappHint}</span>
+        </label>
+      ) : (
+        <p className="ed-field">
+          <span className="ed-label">{t.whatsapp}</span>
+          <Link className="ed-hint" href={`/studio/sites/${siteId}/plan`}>
+            {all.plan.whatsappLocked}
+          </Link>
+        </p>
+      )}
       <button type="button" className="ed-delete" onClick={() => setDeleting(true)}>
         <Icon name="trash" size={15} />
         {t.deleteButton}

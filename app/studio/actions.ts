@@ -23,7 +23,7 @@ import { createOwnBusiness, getOwnPlace, updateOwnBusiness } from "@/lib/places/
 import { isOwnPlaceId, OwnBusinessInput } from "@/lib/places/own-shared";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { suggestCategory } from "@/lib/sites/categories";
-import { CATEGORY_IDS, MAX_OWNER_PHOTOS, SiteContentSchema, withExtraEdits, type CategoryId, type SiteContent } from "@/lib/sites/content";
+import { CATEGORY_IDS, MAX_OWNER_PHOTOS, restoreDesign, SiteContentSchema, withExtraEdits, type CategoryId, type SiteContent } from "@/lib/sites/content";
 import { removeDomain } from "@/lib/domains/vercel";
 import { gatewayFor, paddle } from "@/lib/billing/config";
 import { subscriptionRenews } from "@/lib/billing/events";
@@ -828,8 +828,7 @@ export async function undoChatAction(siteId: string, messageId: string): Promise
   const snapshot = await getMessageSnapshot(site.id, String(messageId));
   if (!snapshot) return { ok: false, message: "That change can no longer be undone." };
 
-  // The build's progress is not part of the change being undone.
-  const restored: SiteContent = { ...snapshot, job: site.content.job, pageEdits: site.content.pageEdits };
+  const restored = restoreDesign(snapshot, site.content);
   await updateSiteContent(user.id, site.id, restored);
   const messages = await addMessages(site.id, [
     {
@@ -850,7 +849,7 @@ export async function previewVersionAction(siteId: string, messageId: string): P
   if (!site) return { ok: false, message: "This website could not be found." };
   const version = await getVersionAfter(site.id, String(messageId));
   if (!version) return { ok: false, message: "That version can no longer be restored." };
-  return { ok: true, content: { ...version, job: site.content.job, pageEdits: site.content.pageEdits, label: site.content.label } };
+  return { ok: true, content: restoreDesign(version, site.content) };
 }
 
 /**
@@ -863,8 +862,7 @@ export async function restoreVersionAction(siteId: string, messageId: string): P
   if (!site) return { ok: false, message: "This website could not be found." };
   const version = await getVersionAfter(site.id, String(messageId));
   if (!version) return { ok: false, message: "That version can no longer be restored." };
-  // The build's progress, edit count and Studio name are not part of a version.
-  const restored: SiteContent = { ...version, job: site.content.job, pageEdits: site.content.pageEdits, label: site.content.label };
+  const restored = restoreDesign(version, site.content);
   await updateSiteContent(user.id, site.id, restored);
   const messages = await addMessages(site.id, [
     {
