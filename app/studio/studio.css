@@ -3940,6 +3940,8 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .bh-up p { margin: 0; color: #3d3a4c; font-size: 14px; line-height: 1.5 }
 .bh-up-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px }
 .bh-up-price { font-weight: 650; color: #41308b; font-size: 14px }
+.bh-up-yearly { padding: 5px 11px; border-radius: 999px; background: #dff5e6; color: #14603a; font-weight: 650; font-size: 13px; text-decoration: none }
+.bh-up-yearly:hover, .bh-up-yearly:focus-visible { background: #c9ecd5 }
 
 /* ---------- Bookings (/studio/sites/{id}/bookings) ---------- */
 .bk-setup { display: grid; gap: 18px; margin-bottom: 24px; padding: 20px }
