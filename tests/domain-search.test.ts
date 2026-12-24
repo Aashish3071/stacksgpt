@@ -4,14 +4,22 @@ import { candidateDomains, searchDomains } from "@/lib/domains/search";
 describe("domain name candidates", () => {
   it("uses the business name and town with the country's extensions", () => {
     const list = candidateDomains("", { name: "Smile Park Dental", city: "Mumbai" }, "in");
-    expect(list[0]).toBe("smile-park-dental.com");
-    expect(list).toContain("smile-park-dental.in");
-    expect(list).toContain("smile-park-dental-mumbai.co.in");
+    expect(list[0]).toBe("smileparkdental.com");
+    expect(list).toContain("smileparkdental.in");
+    expect(list).toContain("smilepark.com");
+    expect(list).toContain("smileparkdentalmumbai.co.in");
+    expect(list.filter((d) => d.includes("-"))).toEqual([]);
+  });
+
+  it("suggests hyphens only when the owner types them, and drops a listing's extra words", () => {
+    expect(candidateDomains("smile-park", {}, "us")[0]).toBe("smile-park.com");
+    expect(candidateDomains("smile-park", {}, "us")).toContain("smilepark.com");
+    expect(candidateDomains("", { name: "Dr. Rao's Clinic | Best Dentist in Pune" }, "in")[0]).toBe("drraosclinic.com");
   });
 
   it("puts a typed full domain first and drops accents and symbols", () => {
     expect(candidateDomains("https://www.Café-Léon.com/menu", {}, "fr")[0]).toBe("cafe-leon.com");
-    expect(candidateDomains("Café Léon", {}, "fr")[0]).toBe("cafe-leon.fr");
+    expect(candidateDomains("Café Léon", {}, "fr")[0]).toBe("cafeleon.fr");
   });
 
   it("returns nothing for an empty or unusable name", () => {

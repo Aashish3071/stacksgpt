@@ -24,18 +24,21 @@ const TLDS: Record<string, string[]> = {
   pl: ["pl", "com.pl", "com"],
 };
 
-const clean = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 50);
+const plain = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "");
+
+/** The words of a name, without what Google listings often add after "|", "(" or a dash. */
+const words = (s: string) =>
+  plain(s.split(/[|(,–—]|\s-\s/)[0])
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+/** Words run together, the way people type an address: "Smile Park Dental" is smileparkdental. */
+const joined = (list: string[]) => list.join("").slice(0, 50);
 
 /**
  * Up to `limit` names to check: what the owner typed (as a name, or as a
- * full domain), the business name, and the business name with its town.
+ * full domain), the business name, its first two words, and the business
+ * name with its town. Words are run together, never joined by hyphens.
  */
 export function candidateDomains(query: string, business: { name?: string; city?: string }, country: string | undefined, limit = 24): string[] {
   const tlds = TLDS[(country ?? "").toLowerCase()] ?? ["com", "net", "co"];
@@ -46,7 +49,17 @@ export function candidateDomains(query: string, business: { name?: string; city?
   };
   // A full domain typed in: that one first.
   if (typed.includes(".")) add(typed);
-  const bases = [typed.includes(".") ? clean(typed.split(".")[0]) : clean(typed), clean(business.name ?? ""), clean(`${business.name ?? ""} ${business.city ?? ""}`)];
+  const name = words(business.name ?? "");
+  const asked = typed.includes(".") ? words(typed.split(".")[0]) : words(query);
+  const bases = [
+    // Hyphens only when the owner typed them themselves.
+    /^[a-z0-9]+(-[a-z0-9]+)+$/.test(typed) ? typed.slice(0, 50) : "",
+    joined(asked),
+    joined(name),
+    // A shorter name, and one with the town.
+    asked.length > 2 ? joined(asked.slice(0, 2)) : name.length > 2 ? joined(name.slice(0, 2)) : "",
+    name.length && business.city ? joined([...name, ...words(business.city)]) : "",
+  ];
   for (const base of bases) if (base.length >= 2) for (const tld of tlds) add(`${base}.${tld}`);
   return out.slice(0, limit);
 }
