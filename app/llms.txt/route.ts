@@ -1,5 +1,6 @@
 import { BLOG_ARTICLES, blogArticleUrl } from "@/lib/blog/articles";
 import { MESSAGES } from "@/lib/i18n/messages";
+import { OWN_DOMAIN } from "@/lib/i18n/own-domain";
 import { PRICING } from "@/lib/i18n/pricing";
 import { landingPath, UI_LOCALES } from "@/lib/i18n/locales";
 import { PRICES } from "@/lib/plans";
@@ -30,6 +31,7 @@ ${SITE_NAME} is an AI website builder for local businesses (dentists, salons, pl
 - Free plan: ${p.free.join("; ")}.
 - Starter: ${price("starter")}. ${p.starter.join("; ")}.
 - Pro: ${price("pro")}. ${p.pro.join("; ")}.
+- Own domain: ${OWN_DOMAIN.en.lead} ${OWN_DOMAIN.en.included.join("; ")}. ${OWN_DOMAIN.en.note}
 - Websites can be written in 13 languages. The ${SITE_NAME} site itself is in ${UI_LOCALES.length} languages: ${UI_LOCALES.join(", ")}.
 - Every published website can be listed in the free ${SITE_NAME} business directory.
 
