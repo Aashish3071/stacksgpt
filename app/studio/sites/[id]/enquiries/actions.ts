@@ -19,7 +19,7 @@ export async function setLeadStatusAction(siteId: string, id: string, status: st
   return true;
 }
 
-/** Saves the private note on a lead (Starter and Pro). */
+/** Saves the private note on a lead (Pro). */
 export async function saveLeadNoteAction(siteId: string, id: string, note: string): Promise<boolean> {
   const user = await requireUser();
   const site = await getOwnedSite(user.id, String(siteId));
@@ -31,7 +31,7 @@ export async function saveLeadNoteAction(siteId: string, id: string, note: strin
 
 const ManualLead = z.object({ name: z.string().trim().min(1).max(80), contact: z.string().trim().min(3).max(120), note: z.string().trim().max(1000) });
 
-/** Adds a customer by hand (Starter and Pro). */
+/** Adds a customer by hand (Pro). */
 export async function addLeadAction(siteId: string, input: unknown): Promise<boolean> {
   const user = await requireUser();
   const site = await getOwnedSite(user.id, String(siteId));

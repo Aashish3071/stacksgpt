@@ -2,8 +2,9 @@ import type { UiLocale } from "./locales";
 
 /**
  * What connecting an own domain means, for the pricing page. It is shown only
- * while the feature is switched on (lib/domains/vercel.ts). We do not sell
- * domains: the owner buys the name from any provider, so the copy says so.
+ * while the feature is switched on (lib/domains/vercel.ts). A yearly plan
+ * includes one ordinary name free for its first year; on monthly plans the
+ * owner buys the name from any provider.
  */
 type OwnDomainCopy = {
   title: string;
@@ -26,7 +27,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
     ],
     includedTitle: "Included",
     included: ["Works with and without www", "Secure https connection, renewed automatically", "Your StacksGPT address forwards to your domain", "Remove or change your domain at any time"],
-    note: "The domain name itself is not included in the plan. You buy it from a domain provider and it stays yours.",
+    note: "If you pay yearly, one standard domain name such as a .com is free for its first year; after that you pay its yearly renewal. On monthly plans you buy the name from a domain provider. Either way it is yours.",
   },
   de: {
     title: "Ihre Website unter Ihrer eigenen Domain",
@@ -38,7 +39,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
     ],
     includedTitle: "Inklusive",
     included: ["Funktioniert mit und ohne www", "Sichere https-Verbindung, automatisch erneuert", "Ihre StacksGPT-Adresse leitet auf Ihre Domain weiter", "Domain jederzeit entfernen oder wechseln"],
-    note: "Der Domainname selbst ist nicht im Tarif enthalten. Sie kaufen ihn bei einem Domain-Anbieter, und er gehört Ihnen.",
+    note: "Bei jährlicher Zahlung ist ein Standard-Domainname, etwa eine .com, im ersten Jahr kostenlos; danach zahlen Sie die jährliche Verlängerung. Bei monatlicher Zahlung kaufen Sie den Namen bei einem Domain-Anbieter. In beiden Fällen gehört er Ihnen.",
   },
   fr: {
     title: "Votre site sur votre propre domaine",
@@ -50,7 +51,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
     ],
     includedTitle: "Inclus",
     included: ["Fonctionne avec et sans www", "Connexion https sécurisée, renouvelée automatiquement", "Votre adresse StacksGPT redirige vers votre domaine", "Domaine à retirer ou à changer à tout moment"],
-    note: "Le nom de domaine n’est pas inclus dans l’offre. Vous l’achetez chez un fournisseur de domaines et il reste à vous.",
+    note: "Avec le paiement annuel, un nom de domaine standard, comme un .com, est gratuit la première année ; ensuite, vous payez son renouvellement annuel. Avec le paiement mensuel, vous achetez le nom chez un fournisseur de domaines. Dans les deux cas, il vous appartient.",
   },
   es: {
     title: "Su sitio web en su propio dominio",
@@ -62,7 +63,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
     ],
     includedTitle: "Incluido",
     included: ["Funciona con y sin www", "Conexión https segura, renovada automáticamente", "Su dirección de StacksGPT redirige a su dominio", "Quite o cambie su dominio cuando quiera"],
-    note: "El nombre de dominio no está incluido en el plan. Se compra a un proveedor de dominios y sigue siendo suyo.",
+    note: "Con el pago anual, un nombre de dominio estándar, como un .com, es gratis el primer año; después usted paga su renovación anual. Con el pago mensual, compra el nombre a un proveedor de dominios. En ambos casos es suyo.",
   },
   it: {
     title: "Il tuo sito sul tuo dominio",
@@ -74,7 +75,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
     ],
     includedTitle: "Incluso",
     included: ["Funziona con e senza www", "Connessione https sicura, rinnovata automaticamente", "Il tuo indirizzo StacksGPT reindirizza al tuo dominio", "Rimuovi o cambia il dominio quando vuoi"],
-    note: "Il nome di dominio non è incluso nel piano. Lo acquisti da un fornitore di domini e resta tuo.",
+    note: "Con il pagamento annuale un nome di dominio standard, come un .com, è gratis per il primo anno; poi il rinnovo annuale è a tuo carico. Con il pagamento mensile acquisti il nome da un fornitore di domini. In entrambi i casi è tuo.",
   },
   nl: {
     title: "Uw website op uw eigen domein",
@@ -86,7 +87,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
     ],
     includedTitle: "Inbegrepen",
     included: ["Werkt met en zonder www", "Veilige https-verbinding, automatisch verlengd", "Uw StacksGPT-adres stuurt door naar uw domein", "Verwijder of wijzig uw domein wanneer u wilt"],
-    note: "De domeinnaam zelf zit niet in het abonnement. U koopt die bij een domeinprovider en hij blijft van u.",
+    note: "Bij jaarlijkse betaling is één standaard domeinnaam, zoals een .com, het eerste jaar gratis; daarna betaalt u de jaarlijkse verlenging. Bij maandelijkse betaling koopt u de naam bij een domeinprovider. In beide gevallen is hij van u.",
   },
   pt: {
     title: "O seu site no seu próprio domínio",
@@ -98,7 +99,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
     ],
     includedTitle: "Incluído",
     included: ["Funciona com e sem www", "Ligação https segura, renovada automaticamente", "O seu endereço StacksGPT reencaminha para o seu domínio", "Remova ou mude o domínio quando quiser"],
-    note: "O nome de domínio não está incluído no plano. Compra-o a um fornecedor de domínios e continua a ser seu.",
+    note: "Com o pagamento anual, um nome de domínio normal, como um .com, é grátis no primeiro ano; depois paga a renovação anual. Com o pagamento mensal, compra o nome a um fornecedor de domínios. Em ambos os casos, é seu.",
   },
   pl: {
     title: "Twoja strona pod własną domeną",
@@ -110,7 +111,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
     ],
     includedTitle: "W cenie",
     included: ["Działa z www i bez www", "Bezpieczne połączenie https, odnawiane automatycznie", "Adres StacksGPT przekierowuje na Twoją domenę", "Domenę możesz usunąć lub zmienić w każdej chwili"],
-    note: "Sama nazwa domeny nie jest wliczona w plan. Kupujesz ją u dostawcy domen i pozostaje Twoja.",
+    note: "Przy płatności rocznej jedna standardowa domena, na przykład .com, jest bezpłatna przez pierwszy rok; potem płacisz za jej coroczne odnowienie. Przy płatności miesięcznej kupujesz nazwę u dostawcy domen. W obu przypadkach należy do Ciebie.",
   },
   ar: {
     title: "موقعك على نطاقك الخاص",
@@ -122,6 +123,6 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
     ],
     includedTitle: "يشمل ذلك",
     included: ["يعمل مع www وبدونها", "اتصال https آمن يتجدد تلقائيًا", "عنوان StacksGPT يحوّل الزوار إلى نطاقك", "يمكنك إزالة النطاق أو تغييره في أي وقت"],
-    note: "اسم النطاق نفسه غير مشمول في الخطة. تشتريه من مزوّد نطاقات ويبقى ملكًا لك.",
+    note: "عند الدفع سنويًا تحصل على اسم نطاق عادي واحد، مثل ‎.com، مجانًا في سنته الأولى، ثم تدفع تجديده السنوي. وفي الخطط الشهرية تشتري الاسم من مزوّد نطاقات. وفي الحالتين يبقى ملكًا لك.",
   },
 };

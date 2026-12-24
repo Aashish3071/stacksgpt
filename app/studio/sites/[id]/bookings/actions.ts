@@ -9,7 +9,7 @@ import { getOwnedSite } from "@/lib/sites/store";
 
 export type BookingResult = { ok: true } | { ok: false; message: string };
 
-/** Saves the owner's booking setup (Starter and Pro). */
+/** Saves the owner's booking setup (Pro). */
 export async function saveBookingSetupAction(siteId: string, input: unknown): Promise<BookingResult> {
   const user = await requireUser();
   const site = await getOwnedSite(user.id, String(siteId));

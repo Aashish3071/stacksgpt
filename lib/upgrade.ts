@@ -5,17 +5,16 @@ import type { Plan, PlanId } from "@/lib/plans";
  * a reason taken from their own numbers rather than a generic sales line.
  * Pure, so the rules are tested in tests/upgrade.test.ts.
  *
- * Only features that work today are offered as reasons (email alerts,
- * visitor stats, own domain, more AI credits). Paid features that are not
- * built yet (WhatsApp button, bookings, CRM, SEO check) are left out until
- * they ship, so no one pays for something they cannot use.
+ * Free sites are offered Starter; Starter sites are offered Pro when
+ * enquiries pile up, because online bookings answer that.
  */
 
 export type UpgradeReason =
   | { kind: "credits"; to: Exclude<PlanId, "free">; used: number; limit: number; nextLimit: number; resets: Date }
   | { kind: "enquiries"; to: "starter"; n: number }
   | { kind: "visits"; to: "starter"; n: number }
-  | { kind: "domain"; to: "starter"; address: string };
+  | { kind: "domain"; to: "starter"; address: string }
+  | { kind: "bookings"; to: "pro"; n: number };
 
 export type UpgradeFacts = {
   plan: Plan;
@@ -32,6 +31,9 @@ export type UpgradeFacts = {
 /** Visits a week before "N people visited your website" is worth saying. */
 export const VISITS_WORTH_SAYING = 3;
 
+/** Unread enquiries on Starter before online booking is worth suggesting. */
+export const ENQUIRIES_WORTH_BOOKING = 3;
+
 export function upgradeReason(f: UpgradeFacts): UpgradeReason | null {
   const to = f.plan.id === "free" ? "starter" : f.plan.id === "starter" ? "pro" : null;
   if (!to) return null;
@@ -39,7 +41,8 @@ export function upgradeReason(f: UpgradeFacts): UpgradeReason | null {
   if (f.credits.used >= f.credits.limit) {
     return { kind: "credits", to, used: f.credits.used, limit: f.credits.limit, nextLimit: f.nextLimit(to), resets: f.credits.resets };
   }
-  if (f.plan.id !== "free" || !f.published) return null;
+  if (!f.published) return null;
+  if (f.plan.id === "starter") return !f.plan.bookings && f.unread >= ENQUIRIES_WORTH_BOOKING ? { kind: "bookings", to: "pro", n: f.unread } : null;
   if (f.unread > 0 && !f.plan.alerts) return { kind: "enquiries", to: "starter", n: f.unread };
   if (f.weekViews >= VISITS_WORTH_SAYING && !f.plan.stats) return { kind: "visits", to: "starter", n: f.weekViews };
   if (f.address && !f.plan.customDomain) return { kind: "domain", to: "starter", address: f.address };

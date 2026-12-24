@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { demoPlace } from "@/lib/places/demo";
 import { templateContent } from "@/lib/sites/categories";
 import { renderCustom } from "@/lib/sites/custom";
-import { activePlan, aedInUsd, currencyFor, monthStart, PLANS, PRICES } from "@/lib/plans";
+import { activePlan, aedInUsd, currencyFor, freeDomainOffer, monthStart, PLANS, PRICES } from "@/lib/plans";
 import { gatewayFor } from "@/lib/billing/config";
 
 vi.mock("@/lib/ai/freemodel", () => ({ completeText: vi.fn() }));
@@ -20,7 +20,7 @@ const code = { html: home, css: "", fonts: [], pages: [{ id: "about" as const, h
 describe("plans", () => {
   it("give each plan its limits", () => {
     expect(PLANS.free).toMatchObject({ editsPerMonth: 10, badge: true, customDomain: false, languages: 1 });
-    expect(PLANS.starter).toMatchObject({ editsPerMonth: 30, badge: false, customDomain: true, languages: 1 });
+    expect(PLANS.starter).toMatchObject({ editsPerMonth: 50, badge: false, customDomain: true, languages: 1 });
     expect(PLANS.pro).toMatchObject({ editsPerMonth: 150, badge: false, customDomain: true, languages: 2 });
     expect(PRICES.starter.USD.monthly).toBe(15);
     expect(PRICES.pro.GBP.monthly).toBe(25);
@@ -104,6 +104,31 @@ describe("plan features", () => {
     expect(PLANS.free).toMatchObject({ alerts: false, stats: false, prioritySupport: false, premiumModel: false });
     expect(PLANS.starter).toMatchObject({ alerts: true, stats: true, prioritySupport: false });
     expect(PLANS.pro).toMatchObject({ alerts: true, stats: true, prioritySupport: true, premiumModel: true });
+  });
+});
+
+describe("Starter and Pro split", () => {
+  const now = new Date("2026-12-25T00:00:00Z");
+  it("keeps bookings, customer records and the Monday email for Pro", () => {
+    expect(PLANS.starter).toMatchObject({ bookings: false, crm: false, weeklyEmail: false, seoCheck: "monthly" });
+    expect(PLANS.pro).toMatchObject({ bookings: true, crm: true, weeklyEmail: true, seoCheck: "weekly" });
+  });
+
+  it("leaves them on for a Starter site until the time it had paid for ends", () => {
+    const site = { plan: "starter", planUntil: new Date("2027-06-01T00:00:00Z"), legacyUntil: new Date("2027-01-10T00:00:00Z") };
+    expect(activePlan(site, now)).toMatchObject({ id: "starter", bookings: true, crm: true, weeklyEmail: true, editsPerMonth: 50 });
+    expect(activePlan(site, new Date("2027-01-11T00:00:00Z"))).toMatchObject({ id: "starter", bookings: false, crm: false, weeklyEmail: false });
+    expect(activePlan({ ...site, planUntil: new Date("2026-12-01T00:00:00Z") }, now).id).toBe("free");
+    expect(activePlan({ ...site, plan: "pro" }, now)).toBe(PLANS.pro);
+  });
+
+  it("gives away only free, ordinary, standard-priced names", () => {
+    expect(freeDomainOffer({ available: true, price: 11.9, renewalPrice: 11.9 })).toBe(true);
+    expect(freeDomainOffer({ available: false, price: 11.9 })).toBe(false);
+    expect(freeDomainOffer({ available: true, price: 11.9, premium: true })).toBe(false);
+    expect(freeDomainOffer({ available: true, price: 80 })).toBe(false);
+    expect(freeDomainOffer({ available: true, price: 2, renewalPrice: 60 })).toBe(false);
+    expect(freeDomainOffer({ available: true })).toBe(false);
   });
 });
 

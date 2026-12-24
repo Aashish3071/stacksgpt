@@ -195,6 +195,13 @@
 .pricing-offers:has(.pricing-switch input[value="yearly"]:checked) a.pricing-action[data-billing="yearly"] { display: grid; }
 .pricing-offers:has(.pricing-switch input[value="yearly"]:checked) [data-billing="monthly"] { display: none; }
 
+/* On phones the saving goes under "Yearly", so it fits in every language. */
+@media (max-width: 520px) {
+  .pricing-switch { border-radius: 22px; max-width: 100%; box-sizing: border-box; }
+  .pricing-switch label { display: grid; min-width: 0; }
+  .pricing-switch .pricing-save { white-space: normal; text-align: center; }
+  .pricing-switch label > span { flex-direction: column; justify-content: center; gap: 2px; border-radius: 18px; }
+}
 @media (max-width: 420px) {
   .pricing-switch label > span { padding-inline: 12px; font-size: 14px; }
 }

@@ -1,15 +1,22 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { searchNamesAction, type NameOffer } from "@/app/studio/sites/[id]/domain/actions";
+import { requestFreeDomainAction, searchNamesAction, type NameOffer } from "@/app/studio/sites/[id]/domain/actions";
+import Link from "./StudioLink";
 import { Icon } from "@/components/ui/Icon";
 import { useI18n } from "./I18n";
 
 /**
- * Finds free domain names for the business and shows what they cost. Nothing
- * is bought here: the owner buys at the provider they like, then connects it.
+ * Finds domain names nobody has taken and shows what they cost. On a yearly
+ * plan the owner can ask for one of them free for its first year; otherwise
+ * they buy at the provider they like, then connect it.
+ *
+ * `free`: "open" can ask, "asked" already has (`asked` is the name),
+ * "yearly" would need yearly billing, "off" domains are not available.
  */
-export function DomainFinder({ siteId, defaultQuery }: { siteId: string; defaultQuery: string }) {
+export function DomainFinder({ siteId, defaultQuery, free, asked, yearlyHref }: { siteId: string; defaultQuery: string; free: "open" | "asked" | "yearly" | "off"; asked: string | null; yearlyHref: string }) {
+  const [got, setGot] = useState(asked);
+  const [armed, setArmed] = useState<string | null>(null);
   const [query, setQuery] = useState(defaultQuery);
   const [offers, setOffers] = useState<NameOffer[] | null>(null);
   const [taken, setTaken] = useState(0);
@@ -32,10 +39,35 @@ export function DomainFinder({ siteId, defaultQuery }: { siteId: string; default
       setTaken(result.taken);
     });
 
+  // The first tap asks to confirm, since only one name can be asked for.
+  const claim = (domain: string) => {
+    if (armed !== domain) return setArmed(domain);
+    start(async () => {
+      setError(null);
+      const result = await requestFreeDomainAction(siteId, domain).catch(() => ({ ok: false as const, message: "failed" as const }));
+      setArmed(null);
+      if (result.ok) setGot(result.domain);
+      else setError(result.message === "notFree" ? t.freeNotThis : t.freeFailed);
+    });
+  };
+
   return (
     <section className="st-card st-dom-card dom-find">
       <h2>{t.findTitle}</h2>
       <p className="st-note">{t.findLead}</p>
+      {got ? (
+        <p className="st-note" role="status">
+          <Icon name="check" size={15} /> {t.freeAsked.replace("{domain}", got)}
+        </p>
+      ) : free === "open" ? (
+        <p className="st-note">
+          <b>{t.freeOpen}</b>
+        </p>
+      ) : free === "yearly" ? (
+        <p className="st-note">
+          {t.freeYearly} <Link href={yearlyHref}>{t.freeYearlyLink}</Link>
+        </p>
+      ) : null}
       <form
         className="dom-find-form"
         onSubmit={(e) => {
@@ -67,6 +99,12 @@ export function DomainFinder({ siteId, defaultQuery }: { siteId: string; default
                     {o.renewalPrice !== undefined ? ` · ${t.findRenews.replace("{price}", usd.format(o.renewalPrice))}` : ""}
                     {o.premium ? ` · ${t.findPremium}` : ""}
                   </span>
+                  <span className="dom-acts">
+                  {free === "open" && !got && o.free && (
+                    <button type="button" className="st-btn st-btn-sm" disabled={pending} onClick={() => claim(o.domain)}>
+                      {armed === o.domain ? t.freeConfirm : t.freeGet}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="st-btn st-btn-ghost st-btn-sm"
@@ -78,6 +116,7 @@ export function DomainFinder({ siteId, defaultQuery }: { siteId: string; default
                   >
                     <Icon name={copied === o.domain ? "check" : "copy"} size={15} /> {copied === o.domain ? t.findCopied : t.findCopy}
                   </button>
+                  </span>
                 </li>
               ))}
             </ul>

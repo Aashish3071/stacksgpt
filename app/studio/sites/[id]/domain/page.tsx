@@ -50,7 +50,13 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
         {!domainsEnabled() && !env.isProduction && (
           <p className="st-note">Development mode: domains are not sent to Vercel, and every domain counts as working straight away.</p>
         )}
-        <DomainFinder siteId={id} defaultQuery={place?.name ?? site.content.label ?? ""} />
+        <DomainFinder
+          siteId={id}
+          defaultQuery={place?.name ?? site.content.label ?? ""}
+          free={!available ? "off" : site.freeDomain ? "asked" : site.plan.id !== "free" && site.planInterval === "yearly" ? "open" : "yearly"}
+          asked={site.freeDomain}
+          yearlyHref={checkoutPath(id, { plan: site.plan.id === "pro" ? "pro" : "starter", interval: "yearly" })}
+        />
         {!site.plan.customDomain ? (
           <div className="st-card st-dom-card">
             <p>{t.needsPlan}</p>

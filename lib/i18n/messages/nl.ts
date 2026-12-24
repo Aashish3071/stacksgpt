@@ -90,7 +90,7 @@ export const nl: Messages = {
       { q: "Kan mijn website in een andere taal?", a: "Ja. Kies uit 13 talen, waaronder Nederlands, Engels, Duits en Frans. De AI schrijft uw website in die taal." },
       {
         q: "Welk adres krijgt mijn website?",
-        a: "Kies gratis een beschikbare naam voor uw website op stacksgpt.com. Met Starter en Pro kunt u ook uw eigen domein koppelen, bijvoorbeeld www.uwbedrijf.nl. Het domein koopt u bij een provider naar keuze, en wij laten zien hoe u het koppelt.",
+        a: "Kies gratis een beschikbare naam voor uw website op stacksgpt.com. Met Starter en Pro kunt u ook uw eigen domein koppelen, bijvoorbeeld www.uwbedrijf.nl. Het domein koopt u bij een provider naar keuze, en wij laten zien hoe u het koppelt. Bij jaarlijkse betaling is een standaard domein het eerste jaar gratis.",
       },
     ],
     closingTitle: "Uw volgende klant zoekt nu.",
