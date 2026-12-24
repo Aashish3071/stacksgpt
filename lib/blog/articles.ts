@@ -18,6 +18,15 @@ export type BlogArticleSummary = {
 
 export const BLOG_ARTICLES: BlogArticleSummary[] = [
   {
+    slug: "turn-google-business-profile-into-website",
+    title: LOCALIZED_ARTICLES["turn-google-business-profile-into-website"].en.title,
+    excerpt: LOCALIZED_ARTICLES["turn-google-business-profile-into-website"].en.deck,
+    publishedAt: "2026-12-25",
+    readTime: LOCALIZED_ARTICLES["turn-google-business-profile-into-website"].en.readTime,
+    category: LOCALIZED_ARTICLES["turn-google-business-profile-into-website"].en.category,
+    metaDescription: LOCALIZED_ARTICLES["turn-google-business-profile-into-website"].en.metaDescription,
+  },
+  {
     slug: "one-page-vs-multi-page-website",
     title: LOCALIZED_ARTICLES["one-page-vs-multi-page-website"].en.title,
     excerpt: LOCALIZED_ARTICLES["one-page-vs-multi-page-website"].en.deck,

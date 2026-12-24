@@ -5388,6 +5388,812 @@ export const LOCALIZED_ARTICLES = {
       topics: "موقع صفحة واحدة، موقع متعدد الصفحات، موقع شركة صغيرة",
     },
   },
+
+  "turn-google-business-profile-into-website": {
+    en: {
+      seoTitle: "Turn a Google Business Profile Into a Website | StacksGPT",
+      title: "How to Turn Your Google Business Profile Into a Website",
+      metaDescription: "Google retired free business.site pages. Learn how to turn your Google Business Profile or Maps link into a standalone website and update your listing.",
+      deck: "Google turned off free .business.site pages in 2024. Here is how to use your existing Google Maps listing to launch a standalone website.",
+      readTime: "5 min read",
+      category: "Small business websites",
+      art: {
+        leftLabel: "GOOGLE MAPS LISTING",
+        leftTitle: "Details you already have",
+        leftSub: "Hours · Photos · Reviews · Address",
+        rightLabel: "STANDALONE WEBSITE",
+        rightTitle: "A page you control",
+        rightSub: "Services · Edits · Custom domain",
+      },
+      shortAnswerLabel: "Short answer:",
+      shortAnswer: "Google no longer offers its built-in .business.site website builder, so you cannot generate a website directly inside your Google Business Profile dashboard anymore. You can still turn your existing Google Maps listing into a standalone website—either by copying your details into a general builder like Google Sites, Wix, or Squarespace, or by importing your Google Maps link into a listing-to-website tool and reviewing the draft before publishing.",
+      sections: [
+        {
+          id: "business-site-shutdown",
+          heading: "What happened to Google’s built-in websites",
+          blocks: [
+            {
+              type: "source",
+              before: "Until 2024, Google let small businesses generate a simple page ending in .business.site or .negocio.site directly from their Business Profile. Google ",
+              links: [{ label: "turned off those websites in March 2024", href: "https://support.google.com/business/answer/14368911?hl=en" }],
+              after: " and ended their temporary redirects in June 2024.",
+            },
+            { type: "p", text: "Your Google Business Profile itself still works normally on Search and Maps. However, any old .business.site link left on business cards, social profiles, or directories now returns an error page until you replace it with a standalone website." },
+          ],
+        },
+        {
+          id: "two-ways",
+          heading: "Two ways to turn your listing into a website",
+          blocks: [
+            { type: "p", text: "Because your hours, phone number, address or service area, category, photos, and customer reviews are already on Google, you do not have to start from zero:" },
+            {
+              type: "ul",
+              items: [
+                "Option 1 — Rebuild manually in a general website builder: Platforms like Google Sites, Wix, Squarespace, or WordPress give you full control over custom layouts, blogs, or online stores. The trade-off is time: you have to copy your details over, arrange the layout on mobile, and format every section yourself.",
+                "Option 2 — Import your Google Maps link into a listing-to-website tool: Specialized tools (such as StacksGPT) read your public Google Maps listing to assemble a starter website with your existing details. You still need to review every sentence, verify your services, and edit anything inaccurate before publishing.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "steps",
+          heading: "Step-by-step: from Google Maps link to live website",
+          blocks: [
+            { type: "p", text: "Whichever tool you choose, the workflow takes four clear steps:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Copy your Google Maps link:", text: "Open your business on Google Maps, select Share, and copy the link." },
+                { lead: "Build your draft and check every fact:", text: "Confirm your business category, opening hours, phone number, and service area. Do not publish unverified claims, prices, or qualifications." },
+                { lead: "Preview on phone and desktop:", text: "Make sure buttons to call, get directions, or send an enquiry are easy to tap on a small screen." },
+                { lead: "Update your Google Business Profile link:", text: "Once your site is live, add the new URL under Edit profile > Contact > Website." },
+              ],
+            },
+            {
+              type: "source",
+              before: "Official guides: ",
+              links: [
+                { label: "add or claim your Business Profile", href: "https://support.google.com/business/answer/2911778?hl=en" },
+                { label: "edit your Business Profile", href: "https://support.google.com/business/answer/3039617?hl=en" },
+              ],
+              between: " and ",
+              after: ".",
+            },
+          ],
+        },
+        {
+          id: "expectations",
+          heading: "What a new website can—and cannot—do",
+          blocks: [
+            { type: "p", text: "Turning your listing into a standalone website gives customers a place you control to read about your services, check hours, and contact you—and replaces any dead business.site link. It does not guarantee higher rankings in Google Search or Google Maps, nor an automatic increase in calls. Local visibility depends on many factors over time, including accuracy, relevance, distance, and customer reviews." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Try it with your own Google Maps listing",
+          blocks: [
+            { type: "p", text: "If you want to see how your existing Google listing translates into a standalone page without building from a blank template, StacksGPT lets you paste your Google Maps link (or search your business name and city), review a free homepage preview, ask for edits in plain words, and publish on a stacksgpt.com address or your own domain only when you are ready." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Topics:",
+      topics: "Google Business Profile, business.site alternative, local business website",
+    },
+    de: {
+      seoTitle: "Google Unternehmensprofil in Website umwandeln | StacksGPT",
+      title: "So verwandeln Sie Ihr Google Unternehmensprofil in eine Website",
+      metaDescription: "Google hat kostenlose business.site-Seiten abgeschaltet. So machen Sie aus Ihrem Google Unternehmensprofil eine eigene Website und verknüpfen sie.",
+      deck: "Die kostenlosen .business.site-Seiten von Google wurden eingestellt. So erstellen Sie aus Ihrem bestehenden Google-Maps-Eintrag eine eigenständige Website.",
+      readTime: "5 Min. Lesezeit",
+      category: "Websites für lokale Unternehmen",
+      art: {
+        leftLabel: "GOOGLE-MAPS-EINTRAG",
+        leftTitle: "Vorhandene Angaben",
+        leftSub: "Zeiten · Fotos · Bewertungen · Adresse",
+        rightLabel: "EIGENE WEBSITE",
+        rightTitle: "Eine Seite für Sie",
+        rightSub: "Leistungen · Texte · Eigene Domain",
+      },
+      shortAnswerLabel: "Kurzantwort:",
+      shortAnswer: "Google bietet keinen integrierten Website-Baukasten für .business.site mehr an. Sie können Ihren Google-Maps-Eintrag aber weiterhin als Ausgangspunkt nutzen – entweder manuell in einem Baukasten wie Google Sites, Wix oder Squarespace oder über ein Tool, das Ihren Maps-Link direkt in einen überprüfbaren Website-Entwurf umwandelt.",
+      sections: [
+        {
+          id: "business-site-shutdown",
+          heading: "Was mit Googles kostenlosen Websites passiert ist",
+          blocks: [
+            {
+              type: "source",
+              before: "Bis 2024 konnten lokale Betriebe direkt im Unternehmensprofil eine einfache .business.site-Seite erstellen. Google hat diese ",
+              links: [{ label: "Websites im März 2024 abgeschaltet", href: "https://support.google.com/business/answer/14368911?hl=de" }],
+              after: " und die Weiterleitungen im Juni 2024 beendet.",
+            },
+            { type: "p", text: "Ihr eigentlicher Google-Eintrag in Suche und Maps bleibt aktiv. Alte .business.site-Links auf Visitenkarten oder Profilen führen jedoch ins Leere, bis Sie eine neue Website verlinken." },
+          ],
+        },
+        {
+          id: "two-ways",
+          heading: "Zwei Wege vom Eintrag zur eigenen Website",
+          blocks: [
+            { type: "p", text: "Weil Öffnungszeiten, Telefon, Adresse, Kategorie, Fotos und Bewertungen schon bei Google liegen, starten Sie nicht bei null:" },
+            {
+              type: "ul",
+              items: [
+                "Weg 1 — Manuell in einem allgemeinen Baukasten: Systeme wie Google Sites, Wix, Squarespace oder WordPress bieten große Freiheit für Blogs oder Shops, kosten aber mehr Zeit bei Übertragung und mobiler Gestaltung.",
+                "Weg 2 — Google-Maps-Link importieren: Spezialisierte Tools (wie StacksGPT) lesen Ihren öffentlichen Eintrag aus und erstellen einen ersten Entwurf mit Zeiten, Fotos, Bewertungen und Kontakt. Prüfen Sie dabei stets alle Texte, bevor Sie live gehen.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "steps",
+          heading: "Schritt für Schritt zur fertigen Website",
+          blocks: [
+            { type: "p", text: "Unabhängig vom gewählten Tool umfasst der Ablauf vier klare Schritte:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Google-Maps-Link kopieren:", text: "Öffnen Sie Ihren Betrieb in Google Maps, wählen Sie Teilen und kopieren Sie den Link." },
+                { lead: "Entwurf prüfen:", text: "Kontrollieren Sie Kategorie, Öffnungszeiten, Telefonnummer und Einsatzgebiet." },
+                { lead: "Mobil und am Desktop testen:", text: "Prüfen Sie, ob Anruf-, Routen- und Anfrage-Buttons gut erreichbar sind." },
+                { lead: "Website-Link bei Google aktualisieren:", text: "Tragen Sie die neue URL unter Profil bearbeiten > Kontakt > Website ein." },
+              ],
+            },
+            {
+              type: "source",
+              before: "Offizielle Anleitungen: ",
+              links: [
+                { label: "Unternehmensprofil hinzufügen oder beanspruchen", href: "https://support.google.com/business/answer/2911778?hl=de" },
+                { label: "Unternehmensprofil bearbeiten", href: "https://support.google.com/business/answer/3039617?hl=de" },
+              ],
+              between: " und ",
+              after: ".",
+            },
+          ],
+        },
+        {
+          id: "expectations",
+          heading: "Was eine neue Website leisten kann – und was nicht",
+          blocks: [
+            { type: "p", text: "Eine eigene Website gibt Kunden einen verlässlichen Ort für Ihre Leistungen und ersetzt tote business.site-Links. Sie garantiert jedoch keine höheren Platzierungen in Google Suche oder Maps." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Mit Ihrem eigenen Google-Maps-Eintrag testen",
+          blocks: [
+            { type: "p", text: "Mit StacksGPT fügen Sie Ihren Google-Maps-Link ein, prüfen eine kostenlose Startseiten-Vorschau, passen Texte in eigenen Worten an und veröffentlichen erst, wenn alles stimmt – unter einer stacksgpt.com-Adresse oder Ihrer eigenen Domain." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Themen:",
+      topics: "Google Unternehmensprofil, business.site Alternative, Firmenwebsite",
+    },
+    fr: {
+      seoTitle: "Transformer une fiche Google en site web | StacksGPT",
+      title: "Comment transformer votre fiche d’établissement Google en site web",
+      metaDescription: "Google a arrêté les sites gratuits business.site. Découvrez comment transformer votre fiche Google Maps en vrai site web et mettre à jour le lien.",
+      deck: "Google a fermé les sites gratuits .business.site. Voici comment repartir de votre fiche Google Maps pour mettre en ligne un vrai site web.",
+      readTime: "5 min de lecture",
+      category: "Sites web pour entreprises locales",
+      art: {
+        leftLabel: "FICHE GOOGLE MAPS",
+        leftTitle: "Infos déjà prêtes",
+        leftSub: "Horaires · Photos · Avis · Adresse",
+        rightLabel: "SITE INDÉPENDANT",
+        rightTitle: "Une page à vous",
+        rightSub: "Services · Textes · Domaine propre",
+      },
+      shortAnswerLabel: "En bref :",
+      shortAnswer: "Google ne propose plus de créateur de site intégré .business.site. Vous pouvez néanmoins transformer votre fiche Google Maps en site autonome — soit en recopiant vos informations dans Google Sites, Wix ou Squarespace, soit en important votre lien Maps dans un outil dédié pour relire un premier aperçu avant publication.",
+      sections: [
+        {
+          id: "business-site-shutdown",
+          heading: "Ce qu’il est advenu des sites gratuits de Google",
+          blocks: [
+            {
+              type: "source",
+              before: "Google a ",
+              links: [{ label: "désactivé les sites créés depuis les fiches d’établissement en mars 2024", href: "https://support.google.com/business/answer/14368911?hl=fr" }],
+              after: ", puis arrêté les redirections en juin 2024. Votre fiche Google Maps reste active, mais les anciens liens .business.site affichent une erreur.",
+            },
+          ],
+        },
+        {
+          id: "two-ways",
+          heading: "Deux façons de créer votre site depuis votre fiche",
+          blocks: [
+            { type: "p", text: "Vous disposez déjà de vos horaires, coordonnées, photos et avis sur Google :" },
+            {
+              type: "ul",
+              items: [
+                "Option 1 — Reconstruire manuellement : Google Sites, Wix, Squarespace ou WordPress offrent une grande souplesse pour des blogs ou boutiques, mais demandent plus de temps de mise en page.",
+                "Option 2 — Importer votre lien Google Maps : Des outils spécialisés (comme StacksGPT) récupèrent vos informations publiques pour générer un premier brouillon que vous relisez et corrigez avant publication.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "steps",
+          heading: "Les quatre étapes simples",
+          blocks: [
+            { type: "p", text: "Voici l’ordre recommandé :" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Copiez le lien Google Maps :", text: "Ouvrez votre fiche et utilisez le bouton Partager." },
+                { lead: "Vérifiez chaque détail :", text: "Relisez horaires, téléphone, services et zone desservie." },
+                { lead: "Testez mobile et ordinateur :", text: "Assurez-vous que les boutons de contact sont faciles à utiliser." },
+                { lead: "Mettez à jour votre fiche Google :", text: "Ajoutez la nouvelle URL sous Éditer la fiche > Contact > Site Web." },
+              ],
+            },
+            {
+              type: "source",
+              before: "Guides officiels : ",
+              links: [
+                { label: "ajouter ou revendiquer votre fiche", href: "https://support.google.com/business/answer/2911778?hl=fr" },
+                { label: "éditer votre fiche", href: "https://support.google.com/business/answer/3039617?hl=fr" },
+              ],
+              between: " et ",
+              after: ".",
+            },
+          ],
+        },
+        {
+          id: "expectations",
+          heading: "Ce qu’un site peut faire — et ne peut pas garantir",
+          blocks: [
+            { type: "p", text: "Un site vous donne un espace maîtrisé pour présenter vos services et remplacer un lien business.site cassé, sans garantir pour autant de meilleurs classements Google." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Essayez avec votre fiche Google Maps",
+          blocks: [
+            { type: "p", text: "Avec StacksGPT, collez votre lien Google Maps, relisez un aperçu gratuit de votre page d’accueil, demandez vos modifications en français et publiez quand vous êtes prêt sur stacksgpt.com ou votre propre domaine." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Sujets :",
+      topics: "fiche Google, alternative business.site, site web d’entreprise",
+    },
+    es: {
+      seoTitle: "Convertir una ficha de Google en web | StacksGPT",
+      title: "Cómo convertir su Perfil de Empresa de Google en un sitio web",
+      metaDescription: "Google cerró las páginas gratuitas business.site. Aprenda a convertir su Perfil de Empresa de Google en una web propia y actualizar el enlace.",
+      deck: "Google desactivó las páginas gratuitas .business.site. Así puede aprovechar su ficha de Google Maps para lanzar una web independiente.",
+      readTime: "5 min de lectura",
+      category: "Sitios web para negocios locales",
+      art: {
+        leftLabel: "FICHA GOOGLE MAPS",
+        leftTitle: "Datos ya listos",
+        leftSub: "Horario · Fotos · Reseñas · Dirección",
+        rightLabel: "WEB INDEPENDIENTE",
+        rightTitle: "Una página propia",
+        rightSub: "Servicios · Textos · Dominio propio",
+      },
+      shortAnswerLabel: "En resumen:",
+      shortAnswer: "Google ya no ofrece el creador integrado .business.site. Aun así, puede convertir su ficha de Google Maps en una web propia —copiando sus datos en Google Sites, Wix o Squarespace, o importando el enlace de Maps en una herramienta especializada para revisar el borrador antes de publicar.",
+      sections: [
+        {
+          id: "business-site-shutdown",
+          heading: "Qué ocurrió con los sitios gratuitos de Google",
+          blocks: [
+            {
+              type: "source",
+              before: "Google ",
+              links: [{ label: "desactivó los sitios creados desde Perfiles de Empresa en marzo de 2024", href: "https://support.google.com/business/answer/14368911?hl=es" }],
+              after: " y detuvo sus redirecciones en junio de 2024. Su ficha sigue activa en Búsqueda y Maps, pero cualquier enlace .business.site antiguo ya no funciona.",
+            },
+          ],
+        },
+        {
+          id: "two-ways",
+          heading: "Dos opciones para pasar de su ficha a una web",
+          blocks: [
+            { type: "p", text: "Sus horarios, teléfono, fotos y reseñas ya están en Google:" },
+            {
+              type: "ul",
+              items: [
+                "Opción 1 — Crear desde cero en un constructor general: Google Sites, Wix, Squarespace o WordPress ofrecen gran flexibilidad, aunque requieren más tiempo de diseño y adaptación móvil.",
+                "Opción 2 — Importar su enlace de Google Maps: Herramientas especializadas (como StacksGPT) leen su ficha pública para preparar un borrador inicial que usted revisa y edita antes de publicar.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "steps",
+          heading: "Cuatro pasos desde su enlace hasta publicar",
+          blocks: [
+            { type: "p", text: "El proceso sigue cuatro pasos claros:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Copie el enlace de Google Maps:", text: "Abra su ficha y pulse Compartir." },
+                { lead: "Revise todos los datos:", text: "Confirme horario, teléfono, servicios y zona." },
+                { lead: "Compruebe móvil y ordenador:", text: "Asegúrese de que los botones de contacto funcionan bien." },
+                { lead: "Actualice su enlace en Google:", text: "Añada la nueva URL en Editar perfil > Contacto > Sitio web." },
+              ],
+            },
+            {
+              type: "source",
+              before: "Guías oficiales: ",
+              links: [
+                { label: "añadir o reclamar su perfil", href: "https://support.google.com/business/answer/2911778?hl=es" },
+                { label: "editar su perfil", href: "https://support.google.com/business/answer/3039617?hl=es" },
+              ],
+              between: " y ",
+              after: ".",
+            },
+          ],
+        },
+        {
+          id: "expectations",
+          heading: "Qué puede esperar de su nueva web",
+          blocks: [
+            { type: "p", text: "Le ofrece un espacio propio para explicar sus servicios y sustituir enlaces business.site rotos, pero no garantiza subir automáticamente de posición en Google." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Pruébelo con su ficha de Google Maps",
+          blocks: [
+            { type: "p", text: "Con StacksGPT, pegue su enlace de Google Maps, revise una vista previa gratuita, pida cambios en sus propias palabras y publique en stacksgpt.com o en su propio dominio cuando esté listo." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Temas:",
+      topics: "Perfil de Empresa de Google, alternativa business.site, web local",
+    },
+    it: {
+      seoTitle: "Trasformare una scheda Google in sito | StacksGPT",
+      title: "Come trasformare il Profilo dell’attività su Google in un sito web",
+      metaDescription: "Google ha dismesso i siti gratuiti business.site. Scopra come trasformare la Sua scheda Google Maps in un sito autonomo e aggiornare il link.",
+      deck: "Google ha disattivato le pagine gratuite .business.site. Ecco come partire dalla Sua scheda Google Maps per pubblicare un sito autonomo.",
+      readTime: "5 min di lettura",
+      category: "Siti web per attività locali",
+      art: {
+        leftLabel: "SCHEDA GOOGLE MAPS",
+        leftTitle: "Dati già pronti",
+        leftSub: "Orari · Foto · Recensioni · Indirizzo",
+        rightLabel: "SITO AUTONOMO",
+        rightTitle: "Una pagina Sua",
+        rightSub: "Servizi · Testi · Dominio proprio",
+      },
+      shortAnswerLabel: "In breve:",
+      shortAnswer: "Google non offre più i siti integrati .business.site. Può comunque trasformare la Sua scheda Google Maps in un sito web: manualmente in Google Sites, Wix o Squarespace, oppure importando il link di Maps in uno strumento dedicato e verificando la bozza prima della pubblicazione.",
+      sections: [
+        {
+          id: "business-site-shutdown",
+          heading: "Cosa è successo ai siti gratuiti di Google",
+          blocks: [
+            {
+              type: "source",
+              before: "Google ha ",
+              links: [{ label: "spento i siti creati dai Profili dell’attività a marzo 2024", href: "https://support.google.com/business/answer/14368911?hl=it" }],
+              after: " e chiuso i reindirizzamenti a giugno 2024. La scheda Maps resta attiva, ma i vecchi link .business.site non funzionano più.",
+            },
+          ],
+        },
+        {
+          id: "two-ways",
+          heading: "Due modi per creare il sito dalla scheda",
+          blocks: [
+            { type: "p", text: "Orari, recapiti, foto e recensioni sono già presenti su Google:" },
+            {
+              type: "ul",
+              items: [
+                "Opzione 1 — Ricostruire manualmente: Google Sites, Wix, Squarespace o WordPress offrono massima libertà ma richiedono più tempo.",
+                "Opzione 2 — Importare il link di Google Maps: Strumenti dedicati (come StacksGPT) usano la scheda pubblica per generare una prima bozza da rivedere prima di pubblicare.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "steps",
+          heading: "Quattro passaggi semplici",
+          blocks: [
+            { type: "p", text: "I passaggi essenziali sono quattro:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Copi il link di Google Maps:", text: "Usi il pulsante Condividi della Sua scheda." },
+                { lead: "Controlli tutti i dati:", text: "Verifichi orari, telefono, servizi e zona." },
+                { lead: "Verifichi su telefono e computer:", text: "Controlli pulsanti e leggibilità." },
+                { lead: "Aggiorni l’indirizzo sul profilo Google:", text: "Inserisca la nuova URL in Modifica profilo > Contatti > Sito web." },
+              ],
+            },
+            {
+              type: "source",
+              before: "Guide ufficiali: ",
+              links: [
+                { label: "aggiungere o rivendicare il profilo", href: "https://support.google.com/business/answer/2911778?hl=it" },
+                { label: "modificare il profilo", href: "https://support.google.com/business/answer/3039617?hl=it" },
+              ],
+              between: " e ",
+              after: ".",
+            },
+          ],
+        },
+        {
+          id: "expectations",
+          heading: "Cosa fa — e cosa non garantisce — il nuovo sito",
+          blocks: [
+            { type: "p", text: "Le offre uno spazio controllato per spiegare i servizi e sostituire un link business.site interrotto, senza garantire automaticamente posizioni più alte su Google." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Provi con la Sua scheda Google Maps",
+          blocks: [
+            { type: "p", text: "Con StacksGPT, incolli il link di Google Maps, esamini un’anteprima gratuita, chieda modifiche con parole Sue e pubblichi su stacksgpt.com o sul Suo dominio solo quando è pronto." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Argomenti:",
+      topics: "Profilo Google, alternativa business.site, sito web aziendale",
+    },
+    nl: {
+      seoTitle: "Google Bedrijfsprofiel omzetten in website | StacksGPT",
+      title: "Zo zet u uw Google Bedrijfsprofiel om in een eigen website",
+      metaDescription: "Google stopte met gratis business.site-pagina’s. Lees hoe u uw Google Bedrijfsprofiel of Maps-link omzet in een eigen website en de link bijwerkt.",
+      deck: "Google is gestopt met gratis .business.site-pagina’s. Zo gebruikt u uw Google Maps-vermelding om snel een zelfstandige website te maken.",
+      readTime: "5 min leestijd",
+      category: "Websites voor lokale bedrijven",
+      art: {
+        leftLabel: "GOOGLE MAPS-VERMELDING",
+        leftTitle: "Gegevens al klaar",
+        leftSub: "Tijden · Foto’s · Reviews · Adres",
+        rightLabel: "EIGEN WEBSITE",
+        rightTitle: "Een pagina van u",
+        rightSub: "Diensten · Tekst · Eigen domein",
+      },
+      shortAnswerLabel: "Kort antwoord:",
+      shortAnswer: "Google biedt geen ingebouwde .business.site-builder meer aan. U kunt uw vermelding wel omzetten naar een eigen website — handmatig in Google Sites, Wix of Squarespace, of door uw Maps-link te importeren in een gespecialiseerde tool en het ontwerp voor publicatie na te lopen.",
+      sections: [
+        {
+          id: "business-site-shutdown",
+          heading: "Wat er met de gratis websites van Google gebeurde",
+          blocks: [
+            {
+              type: "source",
+              before: "Google heeft ",
+              links: [{ label: "websites vanuit Bedrijfsprofielen in maart 2024 uitgezet", href: "https://support.google.com/business/answer/14368911?hl=nl" }],
+              after: " en de doorverwijzingen in juni 2024 gestopt. Uw Google-vermelding werkt nog, maar oude .business.site-links geven een foutmelding.",
+            },
+          ],
+        },
+        {
+          id: "two-ways",
+          heading: "Twee manieren om over te stappen",
+          blocks: [
+            { type: "p", text: "Uw tijden, telefoonnummer, foto’s en reviews staan al op Google:" },
+            {
+              type: "ul",
+              items: [
+                "Optie 1 — Handmatig bouwen: Google Sites, Wix, Squarespace of WordPress geven veel vrijheid maar kosten meer tijd.",
+                "Optie 2 — Google Maps-link importeren: Gespecialiseerde tools (zoals StacksGPT) lezen uw openbare vermelding uit voor een eerste opzet die u zelf controleert en aanpast.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "steps",
+          heading: "Vier stappen van link naar live website",
+          blocks: [
+            { type: "p", text: "Volg deze vier stappen:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Kopieer uw Google Maps-link:", text: "Gebruik Delen bij uw vermelding." },
+                { lead: "Controleer alle gegevens:", text: "Loop tijden, telefoon en diensten na." },
+                { lead: "Test op mobiel en desktop:", text: "Controleer of knoppen makkelijk werken." },
+                { lead: "Werk uw website-link bij in Google:", text: "Vul het nieuwe adres in bij Profiel bewerken > Contact > Website." },
+              ],
+            },
+            {
+              type: "source",
+              before: "Officiële gidsen: ",
+              links: [
+                { label: "profiel toevoegen of claimen", href: "https://support.google.com/business/answer/2911778?hl=nl" },
+                { label: "profiel bewerken", href: "https://support.google.com/business/answer/3039617?hl=nl" },
+              ],
+              between: " en ",
+              after: ".",
+            },
+          ],
+        },
+        {
+          id: "expectations",
+          heading: "Realistische verwachtingen",
+          blocks: [
+            { type: "p", text: "Een eigen website vervangt dode business.site-links en geeft klanten overzicht, maar garandeert geen hogere posities in Google." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Probeer het met uw eigen Google Maps-vermelding",
+          blocks: [
+            { type: "p", text: "Met StacksGPT plakt u uw Google Maps-link, bekijkt u gratis een homepage-voorbeeld, vraagt u in gewone taal om aanpassingen en publiceert u pas wanneer u tevreden bent op stacksgpt.com of uw eigen domein." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Onderwerpen:",
+      topics: "Google Bedrijfsprofiel, business.site alternatief, zakelijke website",
+    },
+    pt: {
+      seoTitle: "Transformar ficha Google num site | StacksGPT",
+      title: "Como transformar o seu Perfil da Empresa no Google num site",
+      metaDescription: "A Google encerrou os sites gratuitos business.site. Veja como transformar o seu Perfil da Empresa no Google num site próprio e atualizar o link.",
+      deck: "A Google desativou as páginas gratuitas .business.site. Veja como aproveitar a sua ficha do Google Maps para lançar um site independente.",
+      readTime: "5 min de leitura",
+      category: "Sites para negócios locais",
+      art: {
+        leftLabel: "FICHA GOOGLE MAPS",
+        leftTitle: "Dados já prontos",
+        leftSub: "Horário · Fotos · Avaliações · Morada",
+        rightLabel: "SITE PRÓPRIO",
+        rightTitle: "Uma página sua",
+        rightSub: "Serviços · Edições · Domínio próprio",
+      },
+      shortAnswerLabel: "Resposta curta:",
+      shortAnswer: "A Google já não disponibiliza o criador integrado .business.site. Ainda assim, pode transformar a sua ficha do Google Maps num site próprio — copiando os dados para o Google Sites, Wix ou Squarespace, ou importando o link do Maps para rever um rascunho antes de publicar.",
+      sections: [
+        {
+          id: "business-site-shutdown",
+          heading: "O que aconteceu aos sites gratuitos da Google",
+          blocks: [
+            {
+              type: "source",
+              before: "A Google ",
+              links: [{ label: "desativou os sites criados a partir de Perfis da Empresa em março de 2024", href: "https://support.google.com/business/answer/14368911?hl=pt-PT" }],
+              after: " e terminou os redirecionamentos em junho de 2024. A ficha continua ativa, mas links .business.site antigos deixaram de funcionar.",
+            },
+          ],
+        },
+        {
+          id: "two-ways",
+          heading: "Duas formas de passar da ficha para um site",
+          blocks: [
+            { type: "p", text: "Horários, telefone, fotos e avaliações já estão na Google:" },
+            {
+              type: "ul",
+              items: [
+                "Opção 1 — Construir manualmente: Google Sites, Wix, Squarespace ou WordPress oferecem flexibilidade, mas exigem mais tempo.",
+                "Opção 2 — Importar o link do Google Maps: Ferramentas dedicadas (como o StacksGPT) criam um rascunho inicial a partir da ficha pública para rever e editar antes de publicar.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "steps",
+          heading: "Quatro passos simples",
+          blocks: [
+            { type: "p", text: "Siga esta ordem:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Copie o link do Google Maps:", text: "Use o botão Partilhar da ficha." },
+                { lead: "Confirme todos os detalhes:", text: "Reveja horário, telefone e serviços." },
+                { lead: "Teste no telemóvel e no computador:", text: "Garanta que os botões funcionam bem." },
+                { lead: "Atualize o link no Google:", text: "Adicione o novo endereço em Editar perfil > Contacto > Website." },
+              ],
+            },
+            {
+              type: "source",
+              before: "Guias oficiais: ",
+              links: [
+                { label: "adicionar ou reivindicar o perfil", href: "https://support.google.com/business/answer/2911778?hl=pt-PT" },
+                { label: "editar o perfil", href: "https://support.google.com/business/answer/3039617?hl=pt-PT" },
+              ],
+              between: " e ",
+              after: ".",
+            },
+          ],
+        },
+        {
+          id: "expectations",
+          heading: "O que esperar do novo site",
+          blocks: [
+            { type: "p", text: "Substitui links business.site quebrados e dá-lhe um espaço próprio para apresentar serviços, sem garantir automaticamente melhores posições no Google." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Experimente com o seu link do Google Maps",
+          blocks: [
+            { type: "p", text: "Com o StacksGPT, cola o link do Google Maps, revê uma pré-visualização gratuita, pede alterações por palavras suas e publica em stacksgpt.com ou no seu domínio apenas quando estiver pronto." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tópicos:",
+      topics: "Perfil Google, alternativa business.site, site empresarial",
+    },
+    pl: {
+      seoTitle: "Zamień wizytówkę Google w stronę WWW | StacksGPT",
+      title: "Jak zamienić Profil Firmy w Google w stronę internetową",
+      metaDescription: "Google wyłączyło darmowe strony business.site. Sprawdź, jak zamienić Profil Firmy w Google w samodzielną stronę WWW i zaktualizować link w wizytówce.",
+      deck: "Google wyłączyło darmowe strony .business.site. Zobacz, jak wykorzystać wizytówkę w Mapach Google do uruchomienia własnej strony WWW.",
+      readTime: "5 min czytania",
+      category: "Strony dla lokalnych firm",
+      art: {
+        leftLabel: "WIZYTÓWKA GOOGLE",
+        leftTitle: "Gotowe dane",
+        leftSub: "Godziny · Zdjęcia · Opinie · Adres",
+        rightLabel: "WŁASNA STRONA",
+        rightTitle: "Pod Twoją kontrolą",
+        rightSub: "Usługi · Edycja · Własna domena",
+      },
+      shortAnswerLabel: "Krótka odpowiedź:",
+      shortAnswer: "Google nie oferuje już wbudowanego kreatora .business.site. Nadal możesz jednak zamienić wizytówkę Google w samodzielną stronę — ręcznie w Google Sites, Wix lub Squarespace albo importując link z Map Google do narzędzia, które przygotuje szkic do sprawdzenia przed publikacją.",
+      sections: [
+        {
+          id: "business-site-shutdown",
+          heading: "Co stało się z darmowymi stronami Google",
+          blocks: [
+            {
+              type: "source",
+              before: "Google ",
+              links: [{ label: "wyłączyło strony tworzone z Profili Firmy w marcu 2024 roku", href: "https://support.google.com/business/answer/14368911?hl=pl" }],
+              after: " i zakończyło przekierowania w czerwcu 2024 roku. Sama wizytówka działa nadal, ale stare linki .business.site zwracają błąd.",
+            },
+          ],
+        },
+        {
+          id: "two-ways",
+          heading: "Dwie drogi od wizytówki do własnej strony",
+          blocks: [
+            { type: "p", text: "Godziny otwarcia, numer telefonu, zdjęcia i opinie masz już w Google:" },
+            {
+              type: "ul",
+              items: [
+                "Opcja 1 — Budowa ręczna: Google Sites, Wix, Squarespace lub WordPress dają dużą swobodę, lecz wymagają więcej czasu na układ i treści.",
+                "Opcja 2 — Import linku z Map Google: Dedykowane narzędzia (takie jak StacksGPT) tworzą pierwszy szkic na podstawie publicznej wizytówki, który następnie sprawdzasz i poprawiasz.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "steps",
+          heading: "Cztery proste kroki",
+          blocks: [
+            { type: "p", text: "Cały proces sprowadza się do czterech kroków:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "Skopiuj link z Map Google:", text: "Kliknij Udostępnij w swojej wizytówce." },
+                { lead: "Sprawdź wszystkie dane:", text: "Zweryfikuj godziny, telefon i usługi." },
+                { lead: "Przetestuj na telefonie i komputerze:", text: "Upewnij się, że przyciski działają wygodnie." },
+                { lead: "Zaktualizuj adres w Google:", text: "Wpisz nowy link w Edytuj profil > Kontakt > Witryna." },
+              ],
+            },
+            {
+              type: "source",
+              before: "Oficjalne poradniki: ",
+              links: [
+                { label: "dodawanie lub przejmowanie profilu", href: "https://support.google.com/business/answer/2911778?hl=pl" },
+                { label: "edycja profilu", href: "https://support.google.com/business/answer/3039617?hl=pl" },
+              ],
+              between: " i ",
+              after: ".",
+            },
+          ],
+        },
+        {
+          id: "expectations",
+          heading: "Czego oczekiwać od nowej strony",
+          blocks: [
+            { type: "p", text: "Zyskujesz własne miejsce do opisania usług i zastępujesz niedziałający link business.site, choć sama strona nie gwarantuje wyższych pozycji w Google." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "Przetestuj ze swoją wizytówką z Map Google",
+          blocks: [
+            { type: "p", text: "W StacksGPT wklejasz link z Map Google, sprawdzasz darmowy podgląd strony głównej, zlecasz zmiany własnymi słowami i publikujesz na stacksgpt.com lub własnej domenie dopiero wtedy, gdy wszystko będzie gotowe." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "Tematy:",
+      topics: "Profil Firmy w Google, alternatywa business.site, strona firmowa",
+    },
+    ar: {
+      seoTitle: "تحويل ملفك التجاري في Google إلى موقع | StacksGPT",
+      title: "كيف تحوّل ملفك التجاري في Google إلى موقع إلكتروني",
+      metaDescription: "أوقفت Google صفحات business.site المجانية. تعرّف على كيفية تحويل ملفك التجاري أو رابط خرائط Google إلى موقع مستقل وتحديث الرابط في ملفك.",
+      deck: "أوقفت Google صفحات .business.site المجانية. إليك كيفية الانطلاق من رابط خرائط Google لإطلاق موقع مستقل لمشروعك.",
+      readTime: "5 دقائق قراءة",
+      category: "مواقع الأعمال المحلية",
+      art: {
+        leftLabel: "ملف خرائط Google",
+        leftTitle: "بياناتك جاهزة",
+        leftSub: "الساعات · الصور · التقييمات · العنوان",
+        rightLabel: "موقع مستقل",
+        rightTitle: "صفحة تتحكم بها",
+        rightSub: "الخدمات · التعديل · نطاقك الخاص",
+      },
+      shortAnswerLabel: "إجابة مختصرة:",
+      shortAnswer: "لم تعد Google توفر منشئ المواقع المدمج .business.site. لكن لا يزال بإمكانك تحويل ملفك في خرائط Google إلى موقع مستقل — إما يدوياً عبر Google Sites أو Wix أو Squarespace، أو عبر استيراد رابط الخرائط إلى أداة مخصصة ومراجعة المسودة قبل النشر.",
+      sections: [
+        {
+          id: "business-site-shutdown",
+          heading: "ماذا حدث لمواقع Google المجانية",
+          blocks: [
+            {
+              type: "source",
+              before: "أوقفت Google ",
+              links: [{ label: "المواقع المنشأة من الملفات التجارية في مارس 2024", href: "https://support.google.com/business/answer/14368911?hl=ar" }],
+              after: " وأنهت التحويل المؤقت في يونيو 2024. ملفك لا يزال يعمل، لكن الروابط القديمة .business.site لم تعد تفتح.",
+            },
+          ],
+        },
+        {
+          id: "two-ways",
+          heading: "طريقتان لتحويل ملفك إلى موقع",
+          blocks: [
+            { type: "p", text: "ساعات العمل ورقم الهاتف والصور والتقييمات موجودة بالفعل على Google:" },
+            {
+              type: "ul",
+              items: [
+                "الخيار الأول — البناء اليدوي: توفر أدوات مثل Google Sites وWix وSquarespace حرية واسعة، لكنها تتطلب وقتاً أطول لإدخال البيانات وتنسيق الجوال.",
+                "الخيار الثاني — استيراد رابط خرائط Google: تقرأ الأدوات المخصصة (مثل StacksGPT) بياناتك العامة لإنشاء مسودة أولية تراجعها وتعدلها قبل النشر.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "steps",
+          heading: "أربع خطوات بسيطة",
+          blocks: [
+            { type: "p", text: "الخطوات الأساسية هي:" },
+            {
+              type: "ol",
+              items: [
+                { lead: "انسخ رابط خرائط Google:", text: "افتح ملفك واضغط على مشاركة." },
+                { lead: "راجع جميع التفاصيل:", text: "تأكد من الساعات ورقم الهاتف والخدمات." },
+                { lead: "عاين الموقع على الهاتف والكمبيوتر:", text: "تحقق من سهولة استخدام الأزرار." },
+                { lead: "حدّث رابط موقعك في Google:", text: "أضف الرابط الجديد في تعديل الملف > جهة الاتصال > الموقع الإلكتروني." },
+              ],
+            },
+            {
+              type: "source",
+              before: "الأدلة الرسمية: ",
+              links: [
+                { label: "إضافة الملف أو إثبات ملكيته", href: "https://support.google.com/business/answer/2911778?hl=ar" },
+                { label: "تعديل الملف التجاري", href: "https://support.google.com/business/answer/3039617?hl=ar" },
+              ],
+              between: " و",
+              after: ".",
+            },
+          ],
+        },
+        {
+          id: "expectations",
+          heading: "توقعات واقعية لموقعك الجديد",
+          blocks: [
+            { type: "p", text: "يمنحك الموقع مساحة تتحكم بها لشرح خدماتك واستبدال روابط business.site المعطلة، لكنه لا يضمن ترتيباً أعلى تلقائياً في Google." },
+          ],
+        },
+        {
+          id: "start",
+          heading: "جرّب ذلك برابط خرائط Google الخاص بك",
+          blocks: [
+            { type: "p", text: "مع StacksGPT، الصق رابط خرائط Google، وعاين مسودة مجانية لصفحتك الرئيسية، واطلب التعديلات بكلماتك الخاصة، وانشر على stacksgpt.com أو نطاقك الخاص عندما تكون مستعداً." },
+          ],
+        },
+      ],
+      startLinkLabel: "StacksGPT",
+      topicsLabel: "المواضيع:",
+      topics: "الملف التجاري في Google، بديل business.site، موقع شركة صغيرة",
+    },
+  },
 } satisfies Record<string, Record<UiLocale, LocalizedArticleContent>>;
 
 export type MultilingualArticleSlug = keyof typeof LOCALIZED_ARTICLES;

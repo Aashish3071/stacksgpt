@@ -210,6 +210,17 @@ function renderBlock(block: ArticleBlock, index: number, isStartSection: boolean
     return <p key={index}>{block.text}</p>;
   }
   if (block.type === "ul") {
+    const linkText = (text: string) => {
+      const idx = startLinkLabel ? text.indexOf(startLinkLabel) : -1;
+      if (idx === -1) return text;
+      return (
+        <>
+          {text.slice(0, idx)}
+          <Link href={landingPath(locale)}>{startLinkLabel}</Link>
+          {text.slice(idx + startLinkLabel.length)}
+        </>
+      );
+    };
     return (
       <ul key={index}>
         {block.items.map((item, i) => {
@@ -218,11 +229,11 @@ function renderBlock(block: ArticleBlock, index: number, isStartSection: boolean
             return (
               <li key={i}>
                 <strong>{item.slice(0, colon + 1)}</strong>
-                {item.slice(colon + 1)}
+                {linkText(item.slice(colon + 1))}
               </li>
             );
           }
-          return <li key={i}>{item}</li>;
+          return <li key={i}>{linkText(item)}</li>;
         })}
       </ul>
     );
