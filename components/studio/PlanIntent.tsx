@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { useEffect, useState } from "react";
 import { checkoutPath, decodeIntent, encodeIntent, INTENT_KEY, type PlanIntent } from "@/lib/billing/intent";
 import { useI18n } from "./I18n";

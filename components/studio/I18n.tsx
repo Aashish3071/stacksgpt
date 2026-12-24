@@ -17,9 +17,11 @@ type Value = {
   msg: (message: string) => string;
   /** A count in the right plural form. */
   count: (n: number, forms: Record<string, string>) => string;
+  /** On app.stacksgpt.com, where Studio pages have no /studio prefix (see StudioLink). */
+  onAppHost: boolean;
 };
 
-const make = (locale: UiLocale, t: Builder, base: Base): Value => {
+const make = (locale: UiLocale, t: Builder, base: Base, onAppHost: boolean): Value => {
   const errors = errorTexts(base.errors, t.errors);
   return {
   locale,
@@ -27,24 +29,27 @@ const make = (locale: UiLocale, t: Builder, base: Base): Value => {
   base,
   msg: (message) => translateMessage(message, errors),
   count: (n, forms) => plural(locale, n, forms),
+  onAppHost,
   };
 };
 
-const I18nContext = createContext<Value>(make("en", builderEn, en));
+const I18nContext = createContext<Value>(make("en", builderEn, en, false));
 
 /** Gives the builder's client components the owner's language. Set up in app/studio/layout.tsx. */
 export function I18nProvider({
   locale,
   t,
   base,
+  onAppHost = false,
   children,
 }: {
   locale: UiLocale;
   t: Builder;
   base: Base;
+  onAppHost?: boolean;
   children: ReactNode;
 }) {
-  const value = useMemo(() => make(locale, t, base), [locale, t, base]);
+  const value = useMemo(() => make(locale, t, base, onAppHost), [locale, t, base, onAppHost]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

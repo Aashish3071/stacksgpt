@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { StudioHeader } from "@/components/studio/StudioHeader";
@@ -10,7 +10,7 @@ import { getBuilder } from "@/lib/i18n/builder/server";
 import { nextCheck } from "@/lib/seo-check/core";
 import { seoBasics } from "@/lib/seo-check/run";
 import { serpEnabled } from "@/lib/seo-check/serp";
-import { listSeoReports } from "@/lib/seo-check/store";
+import { getSeoSearches, listSeoReports } from "@/lib/seo-check/store";
 import { getOwnedSite } from "@/lib/sites/store";
 
 export const dynamic = "force-dynamic";
@@ -28,11 +28,15 @@ export default async function SeoPage({ params }: { params: Promise<{ id: string
   const user = await requireUser(`/studio/sites/${id}/seo`);
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
-  const [{ b, locale }, reports] = await Promise.all([getBuilder(), listSeoReports(site.id, 12).catch(() => [])]);
+  const [{ b, locale }, reports, saved] = await Promise.all([
+    getBuilder(),
+    listSeoReports(site.id, 12).catch(() => []),
+    site.published ? getSeoSearches(site.id).catch(() => null) : null,
+  ]);
   const t = b.seo;
   const report = reports[0];
   // Searches are made once (by the AI, else from the trade and town), then the owner edits them.
-  const searches = site.published ? ((await seoBasics(site).catch(() => null))?.searches ?? report?.searches ?? []) : [];
+  const searches = site.published ? (saved?.length ? saved : (await seoBasics(site).catch(() => null))?.searches ?? report?.searches ?? []) : [];
   const { allowed, due } = nextCheck(site.plan.seoCheck, report?.createdAt ?? null);
   const date = (d: Date) => d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
   const r = report?.result;

@@ -4,6 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { anonymous, magicLink } from "better-auth/plugins";
 import { headers } from "next/headers";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getDb, schema } from "@/lib/db";
 import { claimGuestSites, clientIp, guestBlocked, removeOldGuests, type GuestBlock } from "@/lib/guests";
@@ -163,11 +164,11 @@ export function getAuth(): Auth {
 
 export type CurrentUser = { id: string; name: string; email: string; emailVerified: boolean; image?: string | null; isAnonymous?: boolean | null };
 
-/** Whoever this browser is signed in as, guests included. */
-export async function getSessionUser(): Promise<CurrentUser | null> {
+/** Whoever this browser is signed in as, guests included. Looked up once per page render. */
+export const getSessionUser = cache(async (): Promise<CurrentUser | null> => {
   const result = await getAuth().api.getSession({ headers: await headers() });
   return result?.user ?? null;
-}
+});
 
 /** The signed-in owner; null for visitors and guests (who have not signed up yet). */
 export async function getCurrentUser(): Promise<CurrentUser | null> {

@@ -1,10 +1,16 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 
 export type NavItem = { href: string; icon: IconName; label: string; badge?: number; attention?: boolean };
+
+// The menu last shown for each business, so the loading screen between two of
+// its pages keeps the same entries and badges (see StudioLoading).
+const lastItems = new Map<string, NavItem[]>();
+export const lastNavItems = (base: string) => lastItems.get(base);
 
 /**
  * The one menu for everything about a business: home, website, enquiries,
@@ -13,6 +19,10 @@ export type NavItem = { href: string; icon: IconName; label: string; badge?: num
  */
 export function BusinessNav({ items, label, back }: { items: NavItem[]; label: string; back: { href: string; label: string } }) {
   // The app host serves the Studio without its /studio prefix (middleware), so compare without it.
+  const home = items[0].href;
+  useEffect(() => {
+    lastItems.set(home, items);
+  }, [home, items]);
   const bare = (p: string) => p.replace(/^\/studio(?=\/)/, "");
   const path = bare(usePathname() ?? "");
   return (

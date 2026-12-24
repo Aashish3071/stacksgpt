@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import type { Builder } from "@/lib/i18n/builder";
@@ -32,7 +32,8 @@ type Props = {
   week: Totals | null;
   unread: number;
   enquiries: HomeEnquiry[];
-  google: GoogleState;
+  /** The "found on Google" card (FoundCard), streamed in when Google answers. */
+  found: ReactNode;
   /** The business's place in the public directory: not live yet, turned off, or listed with this week's page views. */
   directory: { state: "notLive" } | { state: "off" } | { state: "listed"; views: number; city: string; url: string };
   /** Online booking: not on this plan, not switched on, or on with what is coming up. */
@@ -99,9 +100,34 @@ function Card({
 
 const fill = (s: string, values: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m));
 
+/** What Google shows for the business. On its own because it waits for Google's live answer. */
+export async function FoundCard({ t, siteId, name, google: state }: { t: T; siteId: string; name: string; google: Promise<GoogleState> }) {
+  const google = await state;
+  const base = `/studio/sites/${siteId}`;
+  const found =
+    google.kind === "own"
+      ? { value: t.foundOwn, note: t.foundOwnNote, href: "https://business.google.com/create", action: t.foundOwnAction, external: true }
+      : google.kind === "missing"
+        ? { value: t.foundMissing, note: t.foundMissingNote, href: "https://business.google.com/", action: t.foundMissingAction, external: true }
+        : google.kind === "listed"
+        ? {
+            value: google.rating && google.reviews ? fill(t.foundRating, { rating: google.rating.toFixed(1) }) : t.foundNoReviews,
+            note: google.reviews ? fill(t.foundReviews, { count: google.reviews }) : t.foundNoReviewsNote,
+            // One tap: WhatsApp opens with the review link already written, ready to send to a happy customer.
+            href: google.reviewUrl
+              ? `https://wa.me/?text=${encodeURIComponent(fill(t.foundAskText, { business: name, link: google.reviewUrl }))}`
+              : `${base}/directory`,
+            action: google.reviewUrl ? t.foundAsk : t.dirSee,
+            external: Boolean(google.reviewUrl),
+          }
+        : null;
+  if (!found) return null;
+  return <Card icon="search" title={t.foundTitle} value={found.value} note={found.note} href={found.href} action={found.action} external={found.external} />;
+}
+
 /** The cards an owner sees every day, each with one real number and one next step. */
 export function BusinessHome(props: Props) {
-  const { t, te, siteId, name, planName, live, week, unread, enquiries, google, directory, bookings, seo, upgrade, countLabel } = props;
+  const { t, te, siteId, name, planName, live, week, unread, enquiries, directory, bookings, seo, upgrade, countLabel } = props;
   const base = `/studio/sites/${siteId}`;
   const tt = props.tour;
   const tourSteps: TourStep[] = [
@@ -122,24 +148,6 @@ export function BusinessHome(props: Props) {
           note: fill(t.websiteTaps, { calls: week.calls, whatsapp: week.whatsapp, directions: week.directions }),
         }
       : { value: t.live, note: t.websiteFreeNote };
-
-  const found =
-    google.kind === "own"
-      ? { value: t.foundOwn, note: t.foundOwnNote, href: "https://business.google.com/create", action: t.foundOwnAction, external: true }
-      : google.kind === "missing"
-        ? { value: t.foundMissing, note: t.foundMissingNote, href: "https://business.google.com/", action: t.foundMissingAction, external: true }
-        : google.kind === "listed"
-        ? {
-            value: google.rating && google.reviews ? fill(t.foundRating, { rating: google.rating.toFixed(1) }) : t.foundNoReviews,
-            note: google.reviews ? fill(t.foundReviews, { count: google.reviews }) : t.foundNoReviewsNote,
-            // One tap: WhatsApp opens with the review link already written, ready to send to a happy customer.
-            href: google.reviewUrl
-              ? `https://wa.me/?text=${encodeURIComponent(fill(t.foundAskText, { business: name, link: google.reviewUrl }))}`
-              : `${base}/directory`,
-            action: google.reviewUrl ? t.foundAsk : t.dirSee,
-            external: Boolean(google.reviewUrl),
-          }
-        : null;
 
   return (
     <main className="st-page bh">
@@ -221,9 +229,7 @@ export function BusinessHome(props: Props) {
           </Link>
         </section>
 
-        {found && (
-          <Card icon="search" title={t.foundTitle} value={found.value} note={found.note} href={found.href} action={found.action} external={found.external} />
-        )}
+        {props.found}
 
         <Card
           icon="globe"
