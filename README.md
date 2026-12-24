@@ -84,7 +84,11 @@ through its API (`lib/domains/vercel.ts`, needs `VERCEL_API_TOKEN` and
 `VERCEL_PROJECT_ID`), the owner adds the DNS record shown, and Vercel issues
 the HTTPS certificate. `middleware.ts` sends any host that is not ours to
 `/s/{domain}`, which serves the site only once the domain is verified; the
-StacksGPT address then forwards to it.
+StacksGPT address then forwards to it. The first visit after the DNS starts
+working also verifies it (`lib/domains/confirm.ts`), so the owner need not come
+back to press "Check again". `www.` and the bare domain are added as a pair, the
+other one forwarding, so each website uses two of the project's domains (50 on
+Vercel's Hobby plan). Set `VERCEL_TEAM_ID` too when a team owns the project.
 Until both keys are set, the pricing and plan pages mark the own-domain
 feature "coming soon", and `/api/health` reports `"domains": false`.
 

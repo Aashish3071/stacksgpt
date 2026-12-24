@@ -28,18 +28,25 @@ function hostOf(url: string | undefined): string | null {
   }
 }
 
+/** "müller.de" as DNS and browsers send it: "xn--mller-kva.de". Plain names are left alone. */
+function toAscii(domain: string): string {
+  if (!/[^\x00-\x7f]/.test(domain)) return domain;
+  return hostOf(`http://${domain}`) ?? domain;
+}
+
 /**
  * Turns what the owner typed ("https://www.SmilePark.co.uk/") into a domain,
  * or returns a message saying what is wrong.
  */
 export function normalizeDomain(input: string): { ok: true; domain: string } | { ok: false; message: string } {
-  const domain = input
+  const typed = input
     .trim()
     .toLowerCase()
     .replace(/^[a-z]+:\/\//, "")
     .split(/[/?#]/)[0]
     .replace(/:\d+$/, "")
     .replace(/\.$/, "");
+  const domain = toAscii(typed);
   if (!domain) return { ok: false, message: "Enter your domain, for example www.yourbusiness.com." };
   if (domain.length > 253 || !/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) {
     return { ok: false, message: "That does not look like a domain. Enter it like www.yourbusiness.com." };
@@ -62,6 +69,23 @@ export type DnsRecord = { type: "A" | "CNAME" | "TXT"; name: string; value: stri
 /** What the owner adds at their domain provider. */
 export function dnsRecordsFor(domain: string): DnsRecord[] {
   if (isApex(domain)) return [{ type: "A", name: "@", value: "76.76.21.21" }];
-  const root = domain.split(".").length - (TWO_PART.test(domain) ? 3 : 2);
-  return [{ type: "CNAME", name: domain.split(".").slice(0, root).join("."), value: "cname.vercel-dns.com" }];
+  return [{ type: "CNAME", name: recordName(domain), value: "cname.vercel-dns.com" }];
+}
+
+/**
+ * The name to type at the domain provider, which adds the root domain itself:
+ * "_vercel.smilepark.com" is entered as "_vercel", the root as "@".
+ */
+export function recordName(host: string): string {
+  return host.split(".").slice(0, TWO_PART.test(host) ? -3 : -2).join(".") || "@";
+}
+
+/**
+ * The other address people type for the same website: smilepark.com for
+ * www.smilepark.com and the other way round. Null for other subdomains.
+ */
+export function twinDomain(domain: string): string | null {
+  if (isApex(domain)) return `www.${domain}`;
+  const bare = domain.replace(/^www\./, "");
+  return bare !== domain && isApex(bare) ? bare : null;
 }
