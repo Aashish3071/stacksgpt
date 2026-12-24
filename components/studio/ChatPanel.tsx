@@ -8,7 +8,8 @@ import { Icon } from "@/components/ui/Icon";
 import { type PageId, type SiteContent } from "@/lib/sites/content";
 import type { PageKey } from "@/lib/sites/pages";
 import type { MessageRecord } from "@/lib/sites/store";
-import { IMAGE_TYPES, MAX_FILES_PER_MESSAGE, MAX_UPLOAD_BYTES, uploadType, type Attachment } from "@/lib/upload-types";
+import { shrinkPhoto } from "@/lib/shrink-photo";
+import { GUEST_MAX_UPLOAD_BYTES, IMAGE_TYPES, MAX_FILES_PER_MESSAGE, MAX_UPLOAD_BYTES, uploadType, type Attachment } from "@/lib/upload-types";
 import { CreditPacks } from "./CreditPacks";
 import { capture } from "@/lib/track";
 import { useI18n } from "./I18n";
@@ -34,6 +35,8 @@ type Props = {
   build?: BuildRequest | null;
   /** True when file storage is set up, so owners can attach photos and documents. */
   uploads?: boolean;
+  /** A visitor without an account: smaller files, and photos are shrunk to fit. */
+  guest?: boolean;
   /** The Blob store signs in with OIDC, so uploads use presigned URLs. */
   presigned?: boolean;
   /** The page shown in the preview: chat changes and comments apply to it. */
@@ -61,7 +64,7 @@ function Avatar() {
   );
 }
 
-export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onPreview, onWorking, queued, build, uploads = false, presigned = false, page = "home", creditUses = 0 }: Props) {
+export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onPreview, onWorking, queued, build, uploads = false, guest = false, presigned = false, page = "home", creditUses = 0 }: Props) {
   const [messages, setMessages] = useState<MessageRecord[]>(initialMessages);
   const [draft, setDraft] = useState("");
   const [credits, setCredits] = useState<Awaited<ReturnType<typeof creditsAction>>>(null);
@@ -77,6 +80,8 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
   const [previewing, setPreviewing] = useState<string | null>(null);
   const [loadingPreview, setLoadingPreview] = useState<string | null>(null);
   const working = pending !== null || previewing !== null || loadingPreview !== null;
+  const maxBytes = guest ? GUEST_MAX_UPLOAD_BYTES : MAX_UPLOAD_BYTES;
+  const maxMb = String(maxBytes / 1024 / 1024);
   const uploading = files.some((f) => !f.url);
   const { t: all, msg, locale } = useI18n();
   const t = all.chat;
@@ -111,27 +116,42 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
         setError(t.wrongType.replace("{name}", file.name));
         continue;
       }
-      if (file.size > MAX_UPLOAD_BYTES) {
-        setError(t.tooLarge.replace("{name}", file.name));
+      const photo = IMAGE_TYPES.includes(contentType);
+      const tooLarge = t.tooLarge.replace("{name}", file.name).replace("{mb}", maxMb);
+      // A guest's photo is shrunk first, so only its final size counts.
+      const shrink = guest && photo;
+      if (!shrink && file.size > maxBytes) {
+        setError(tooLarge);
         continue;
       }
       const key = nextKey.current++;
-      const preview = IMAGE_TYPES.includes(contentType) ? URL.createObjectURL(file) : null;
+      const preview = photo ? URL.createObjectURL(file) : null;
       if (preview) previews.current.add(preview);
       const name = file.name || (preview ? "photo.png" : "file");
       setFiles((prev) => [...prev, { key, name, contentType, preview, url: null }]);
-      const extension = name.match(/\.[a-z0-9]{1,10}$/i)?.[0] ?? "";
-      (presigned ? uploadPresigned : upload)(`sites/${siteId}/${crypto.randomUUID()}-attachment${extension}`, file, {
-        access: "public",
-        handleUploadUrl: "/api/upload",
-        clientPayload: JSON.stringify({ siteId }),
-        contentType,
-      })
-        .then((blob) => setFiles((prev) => prev.map((f) => (f.key === key ? { ...f, url: blob.url } : f))))
-        .catch(() => {
-          setError(t.uploadFailed.replace("{name}", name));
+      void (async () => {
+        const ready = shrink ? await shrinkPhoto(file, contentType) : file;
+        if (ready.size > maxBytes) {
+          setError(tooLarge);
           dropFile(key);
-        });
+          return;
+        }
+        // Shrinking can turn a PNG into a JPEG, so the stored name and type follow the final file.
+        const type = ready === file ? contentType : ready.type;
+        const extension = (ready === file ? name : ready.name).match(/\.[a-z0-9]{1,10}$/i)?.[0] ?? "";
+        try {
+          const blob = await (presigned ? uploadPresigned : upload)(`sites/${siteId}/${crypto.randomUUID()}-attachment${extension}`, ready, {
+            access: "public",
+            handleUploadUrl: "/api/upload",
+            clientPayload: JSON.stringify({ siteId }),
+            contentType: type,
+          });
+          setFiles((prev) => prev.map((f) => (f.key === key ? { ...f, url: blob.url, contentType: type } : f)));
+        } catch {
+          setError((guest ? t.uploadFailedGuest : t.uploadFailed).replace("{name}", name));
+          dropFile(key);
+        }
+      })();
     }
   }
 
@@ -615,7 +635,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
                     onClick={() => fileRef.current?.click()}
                     disabled={working || files.length >= MAX_FILES_PER_MESSAGE}
                     aria-label={t.attach}
-                    title={`${t.attach}. ${t.attachHint}`}
+                    title={`${t.attach}. ${t.attachHint.replace("{mb}", maxMb)}`}
                   >
                     <Icon name="paperclip" size={16} />
                   </button>
