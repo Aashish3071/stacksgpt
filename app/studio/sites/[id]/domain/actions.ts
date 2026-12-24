@@ -2,7 +2,7 @@
 
 import { requireUser } from "@/lib/auth";
 import { captureStudio } from "@/lib/posthog-server";
-import { candidateDomains, searchDomains } from "@/lib/domains/search";
+import { askedDomain, candidateDomains, searchDomains, type DomainOffer } from "@/lib/domains/search";
 import { getPlace } from "@/lib/places/client";
 import { siteLanguage } from "@/lib/sites/languages";
 import { reserveServiceCall } from "@/lib/usage";
@@ -109,8 +109,9 @@ export async function removeDomainAction(siteId: string): Promise<DomainResult> 
   return { ok: true, view: null };
 }
 
-export type NameOffer = { domain: string; price?: number; renewalPrice?: number; premium: boolean };
-export type NameSearchResult = { ok: true; offers: NameOffer[]; taken: number } | { ok: false; message: "notFound" | "invalid" | "busy" | "failed" };
+export type NameOffer = Omit<DomainOffer, "state">;
+/** `asked`: the very name the owner typed, whatever its state. `offers` are all free. */
+export type NameSearchResult = { ok: true; asked: DomainOffer | null; offers: NameOffer[]; taken: number } | { ok: false; message: "notFound" | "invalid" | "busy" | "failed" };
 
 /** Free names that fit the business, with prices. Nothing is bought here. */
 export async function searchNamesAction(siteId: string, query: string): Promise<NameSearchResult> {
@@ -124,9 +125,13 @@ export async function searchNamesAction(siteId: string, query: string): Promise<
   if (!candidates.length) return { ok: false, message: "invalid" };
   if (!(await reserveServiceCall("domain_search"))) return { ok: false, message: "busy" };
   // Development with AI_FAKE=1 has no network: every second name is "free".
-  const found = aiFake ? candidates.map((domain, i) => ({ domain, available: i % 2 === 0, price: 11.99, renewalPrice: 14.99, premium: false })) : await searchDomains(candidates);
+  const found: DomainOffer[] | null = aiFake
+    ? candidates.map((domain, i) => ({ domain, state: i % 2 === 0 ? "free" : "taken", price: 11.99, renewalPrice: 14.99, years: 1, premium: false }))
+    : await searchDomains(candidates);
   if (!found) return { ok: false, message: "failed" };
-  const offers = found.filter((r) => r.available).map((r) => ({ domain: r.domain, price: r.price, renewalPrice: r.renewalPrice, premium: Boolean(r.premium) }));
-  await captureStudio("domain_search", user, { site_id: site.id, typed_query: Boolean(q), offers: offers.length });
-  return { ok: true, offers, taken: found.length - offers.length };
+  const askedName = askedDomain(q, place?.country);
+  const asked = found.find((o) => o.domain === askedName) ?? null;
+  const offers = found.filter((o) => o.state === "free").map(({ domain, price, renewalPrice, years, premium }) => ({ domain, price, renewalPrice, years, premium }));
+  await captureStudio("domain_search", user, { site_id: site.id, typed_query: Boolean(q), offers: offers.length, asked: asked?.state ?? null });
+  return { ok: true, asked, offers, taken: found.filter((o) => o.state === "taken" && o !== asked).length };
 }

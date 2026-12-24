@@ -22,6 +22,7 @@ export function DomainFinder({ siteId, defaultQuery, connect, planHref }: { site
   const [query, setQuery] = useState(defaultQuery);
   const [offers, setOffers] = useState<NameOffer[] | null>(null);
   const [taken, setTaken] = useState(0);
+  const [asked, setAsked] = useState<{ domain: string; state: "free" | "taken" | "unknown" } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const { t: all, msg } = useI18n();
@@ -40,6 +41,7 @@ export function DomainFinder({ siteId, defaultQuery, connect, planHref }: { site
       }
       setOffers(result.offers);
       setTaken(result.taken);
+      setAsked(result.asked);
     });
 
   // Adds the bought name to our hosting; the card below then shows its settings.
@@ -76,6 +78,20 @@ export function DomainFinder({ siteId, defaultQuery, connect, planHref }: { site
       )}
       {offers && (
         <>
+          {asked && (
+            <p className={`dom-asked is-${asked.state}`} role="status">
+              {(asked.state === "free" ? t.askedFree : asked.state === "taken" ? t.askedTaken : t.askedUnknown).replace("{domain}", asked.domain)}
+              {asked.state === "unknown" && (
+                <span className="dom-shops">
+                  {buyLinks(asked.domain).map((shop) => (
+                    <a key={shop.id} className="st-btn st-btn-ghost st-btn-sm" href={shop.href} target="_blank" rel="noopener noreferrer">
+                      {shop.name} <Icon name="external" size={14} />
+                    </a>
+                  ))}
+                </span>
+              )}
+            </p>
+          )}
           {offers.length === 0 ? (
             <p className="st-note">{t.findNone}</p>
           ) : (
@@ -84,7 +100,7 @@ export function DomainFinder({ siteId, defaultQuery, connect, planHref }: { site
                 <li key={o.domain}>
                   <b>{o.domain}</b>
                   <span className="dom-price">
-                    {o.price !== undefined ? t.findPrice.replace("{price}", usd.format(o.price)) : ""}
+                    {o.price === undefined ? t.findNoPrice : o.years > 1 ? t.findPriceYears.replace("{price}", usd.format(o.price)).replace("{n}", String(o.years)) : t.findPrice.replace("{price}", usd.format(o.price))}
                     {o.renewalPrice !== undefined ? ` · ${t.findRenews.replace("{price}", usd.format(o.renewalPrice))}` : ""}
                     {o.premium ? ` · ${t.findPremium}` : ""}
                   </span>
