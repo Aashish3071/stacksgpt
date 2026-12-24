@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import Image from "next/image";
 import { LanguageMenu } from "@/components/marketing/Shell";
 import type { CurrentUser } from "@/lib/auth";

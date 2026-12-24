@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { RememberIntent } from "@/components/studio/PlanIntent";

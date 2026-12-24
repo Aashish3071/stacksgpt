@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- listing photos come from our proxy */
 
 import { track } from "@/lib/track";
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { choosePlaceAction, createOwnSiteAction, createSiteAction, lookupAction, type FoundPlace, type LookupResult } from "@/app/studio/actions";
 import { Icon } from "@/components/ui/Icon";

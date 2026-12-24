@@ -1,14 +1,16 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { siteUrl } from "@/app/site";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { BusinessFrame } from "@/components/studio/BusinessFrame";
-import { BusinessHome, type GoogleState } from "@/components/studio/BusinessHome";
+import { BusinessHome, FoundCard, type GoogleState } from "@/components/studio/BusinessHome";
 import { requireUser } from "@/lib/auth";
 import { directoryPath } from "@/lib/directory/core";
 import { getOwnListing } from "@/lib/directory/store";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { getPlace } from "@/lib/places/client";
+import { businessFacts } from "@/lib/places/facts";
 import { listEnquiries, unreadCounts } from "@/lib/sites/enquiries";
 import { siteLanguage } from "@/lib/sites/languages";
 import { siteAddress, siteAddressLabel } from "@/lib/sites/address";
@@ -46,8 +48,13 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
   const own = site.placeId.startsWith("own_");
-  const [place, unread, enquiries, stats, listing, { b, count, locale }, credits, h] = await Promise.all([
-    getPlace(site.placeId, siteLanguage(site.content)).catch(() => null),
+  // Google can take a second to answer: its card is streamed in, and the page does not wait for it.
+  const googlePlace = getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
+  const [place, bookingSetup, soon, [lastSeo], unread, enquiries, stats, listing, { b, count, locale }, credits, h] = await Promise.all([
+    businessFacts(site),
+    site.plan.bookings ? getBookingSetup(site.id).catch(() => null) : null,
+    site.plan.bookings ? listBookings(site.id, new Date(), 100).catch(() => []) : [],
+    listSeoReports(site.id, 1).catch(() => []),
     unreadCounts([site.id]),
     listEnquiries(site.id, 3).catch(() => []),
     site.published ? totalsFor([site.id], 7) : Promise.resolve(new Map()),
@@ -66,18 +73,17 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
         ? ({ state: "listed", views: week.dirViews, city: listing.city, url: siteUrl(directoryPath("en", "b", site.slug!)) } as const)
         : ({ state: "off" } as const);
   // Rating and review count are read live from Google, never stored.
-  const google: GoogleState = own
-    ? { kind: "own" }
-    : site.listingMissingAt && !place
-      ? { kind: "missing" }
-      : place
-      ? {
-          kind: "listed",
-          rating: place.rating ?? null,
-          reviews: place.ratingCount ?? 0,
-          reviewUrl: place.demo ? null : `https://search.google.com/local/writereview?placeid=${encodeURIComponent(place.id)}`,
-        }
-      : { kind: "unknown" };
+  const googleState = async (): Promise<GoogleState> => {
+    if (own) return { kind: "own" };
+    const listed = await googlePlace;
+    if (!listed) return { kind: site.listingMissingAt ? "missing" : "unknown" };
+    return {
+      kind: "listed",
+      rating: listed.rating ?? null,
+      reviews: listed.ratingCount ?? 0,
+      reviewUrl: listed.demo ? null : `https://search.google.com/local/writereview?placeid=${encodeURIComponent(listed.id)}`,
+    };
+  };
 
   // One upgrade reason, from this owner's own numbers (lib/upgrade.ts), priced yearly in their currency.
   const reason = upgradeReason({
@@ -92,16 +98,14 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
   // Bookings card: locked on Free, a setup nudge until switched on, else what is coming up.
   let bookings: { state: "locked" } | { state: "off" } | { state: "on"; upcoming: number; next: string | null } = { state: "locked" };
   if (site.plan.bookings) {
-    const setup = await getBookingSetup(site.id).catch(() => null);
-    if (!setup?.enabled) bookings = { state: "off" };
+    if (!bookingSetup?.enabled) bookings = { state: "off" };
     else {
-      const soon = (await listBookings(site.id, new Date(), 100).catch(() => [])).filter((x) => x.status === "confirmed");
-      bookings = { state: "on", upcoming: soon.length, next: soon[0] ? formatWhen(soon[0].startsAt, setup.timeZone, locale) : null };
+      const coming = soon.filter((x) => x.status === "confirmed");
+      bookings = { state: "on", upcoming: coming.length, next: coming[0] ? formatWhen(coming[0].startsAt, bookingSetup.timeZone, locale) : null };
     }
   }
 
   // SEO card: the latest score and the best Maps position among the tracked searches.
-  const [lastSeo] = await listSeoReports(site.id, 1).catch(() => []);
   const bestMaps = lastSeo?.result.rankings?.filter((k) => k.maps).sort((a, b) => a.maps! - b.maps!)[0];
   const seo = lastSeo ? { score: lastSeo.score, maps: bestMaps ? { n: bestMaps.maps!, q: bestMaps.q } : null } : null;
 
@@ -130,6 +134,8 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
     };
   }
 
+  const name = site.content.label || place?.name || b.dashboard.untitled;
+
   return (
     <>
       <StudioHeader user={user} />
@@ -139,7 +145,7 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
           tour={b.tour}
           te={b.enquiries}
           siteId={site.id}
-          name={site.content.label || place?.name || b.dashboard.untitled}
+          name={name}
           businessPhone={place?.phone ?? null}
           planName={site.plan.name}
           live={live ? { url: siteAddress(site.slug!), label: siteAddressLabel(site.slug!) } : null}
@@ -147,7 +153,11 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
           week={live && site.plan.stats ? week : null}
           unread={unread.get(site.id) ?? 0}
           enquiries={enquiries.map((e) => ({ id: e.id, name: e.name, contact: e.contact, message: e.message, read: e.read, at: e.createdAt.toISOString() }))}
-          google={google}
+          found={
+            <Suspense fallback={<div className="bh-card st-skel-card" aria-hidden />}>
+              <FoundCard t={b.home} siteId={site.id} name={name} google={googleState()} />
+            </Suspense>
+          }
           directory={directory}
           bookings={bookings}
           seo={seo}

@@ -1,7 +1,7 @@
 "use client";
 
 import { track } from "@/lib/track";
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";

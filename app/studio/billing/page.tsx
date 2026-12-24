@@ -1,12 +1,11 @@
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import type { Metadata } from "next";
 import { BillingPortalButton } from "@/components/studio/BillingPortalButton";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { requireUser } from "@/lib/auth";
 import { paddle } from "@/lib/billing/config";
 import { getBuilder } from "@/lib/i18n/builder/server";
-import { getPlace } from "@/lib/places/client";
-import { siteLanguage } from "@/lib/sites/languages";
+import { businessFacts } from "@/lib/places/facts";
 import { siteAddressLabel } from "@/lib/sites/address";
 import { listSites } from "@/lib/sites/store";
 
@@ -20,7 +19,7 @@ export const dynamic = "force-dynamic";
 export default async function BillingPage() {
   const user = await requireUser("/studio/billing");
   const sites = await listSites(user.id);
-  const names = await Promise.all(sites.map((s) => getPlace(s.placeId, siteLanguage(s.content)).then((p) => p?.name ?? null).catch(() => null)));
+  const names = await Promise.all(sites.map((s) => businessFacts(s).then((p) => p?.name ?? null)));
   const { b, locale } = await getBuilder();
   const t = b.billing;
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

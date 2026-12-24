@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { APP_HOST, isAppHost } from "@/lib/app-host";
 import { isOwnHost } from "@/lib/domains/names";
 import { isRetiredPath, retiredPage } from "@/lib/seo/retired";
 import { OWN_ADDRESS_HEADER, SITES_DOMAIN, slugFromHost } from "@/lib/sites/address";
@@ -30,11 +31,6 @@ import {
  */
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL;
-const APP_HOST = APP_URL ? new URL(APP_URL).host : null;
-
-function isAppHost(host: string): boolean {
-  return host === APP_HOST || host.startsWith("app.");
-}
 
 const SHARED_PAGES = /^\/(?:privacy|terms|refund-policy|report|contact|no-listing|pricing|resources(?:\/.*)?|blog(?:\/.*)?|directory(?:\/.*)?)\/?$/;
 

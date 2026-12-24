@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { ResetPasswordForm } from "@/components/studio/ResetPasswordForm";
 import { Icon } from "@/components/ui/Icon";

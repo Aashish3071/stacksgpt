@@ -1,7 +1,7 @@
 "use client";
 
 import { trackOnce } from "@/lib/track";
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { saveSiteAction, swapImageAction, type PublishState } from "@/app/studio/actions";
 import { upload as uploadClient, uploadPresigned } from "@vercel/blob/client";
@@ -178,6 +178,17 @@ export function Editor(props: Props) {
     window.addEventListener("beforeunload", onLeave);
     return () => window.removeEventListener("beforeunload", onLeave);
   }, []);
+
+  // Leaving for another Studio page is instant, so an edit made just before
+  // (still waiting for the autosave above) is saved on the way out.
+  useEffect(
+    () => () => {
+      if (version.current === savedVersion.current) return;
+      savedVersion.current = version.current;
+      void saveSiteAction(siteId, latest.current.content, latest.current.category).catch(() => {});
+    },
+    [siteId],
+  );
 
   /** An AI change, already saved on the server. */
   const applyAiContent = useCallback((next: SiteContent) => {
