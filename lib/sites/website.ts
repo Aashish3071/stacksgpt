@@ -58,12 +58,22 @@ export function parseWebsiteUrl(raw: string): URL | null {
   return url;
 }
 
-/** Connect to a checked DNS result while keeping the original Host and TLS name. */
-export async function downloadPublic(url: URL, maxBytes: number, timeout: number, accept: string) {
-  if (!parseWebsiteUrl(url.href) || !(await reserveServiceCall("website_fetch"))) return null;
+/** Connect to a checked DNS result while keeping the original Host and TLS name. `onFail` hears why nothing came back. */
+export async function downloadPublic(url: URL, maxBytes: number, timeout: number, accept: string, onFail?: (reason: string) => void) {
+  if (!parseWebsiteUrl(url.href)) {
+    onFail?.("address not allowed");
+    return null;
+  }
+  if (!(await reserveServiceCall("website_fetch"))) {
+    onFail?.("daily website_fetch limit reached or counter unavailable");
+    return null;
+  }
   try {
     const addresses = await lookup(url.hostname, { all: true });
-    if (!addresses.length || !addresses.every((a) => isPublicIp(a.address))) return null;
+    if (!addresses.length || !addresses.every((a) => isPublicIp(a.address))) {
+      onFail?.("not a public address");
+      return null;
+    }
     const pinned = addresses[0];
     const get = url.protocol === "https:" ? httpsGet : httpGet;
     return await new Promise<{ status: number; location?: string; type: string; body: Buffer } | null>((resolve) => {
@@ -90,21 +100,29 @@ export async function downloadPublic(url: URL, maxBytes: number, timeout: number
             size += chunk.length;
             if (size > maxBytes) {
               res.destroy();
+              onFail?.(`larger than ${maxBytes} bytes`);
               return resolve(null);
             }
             chunks.push(chunk);
           }
           resolve({ status, location, type, body: Buffer.concat(chunks, size) });
-        } catch {
+        } catch (error) {
+          onFail?.(failure(error));
           resolve(null);
         }
       });
-      req.on("error", () => resolve(null));
+      req.on("error", (error) => {
+        onFail?.(failure(error));
+        resolve(null);
+      });
     });
-  } catch {
+  } catch (error) {
+    onFail?.(failure(error));
     return null;
   }
 }
+
+const failure = (error: unknown) => (error instanceof Error ? `${error.name}: ${error.message}` : "request failed");
 
 /**
  * Whether a public file such as /sitemap.xml exists, fetched with the same
@@ -127,20 +145,26 @@ export async function publicFileExists(start: URL): Promise<boolean> {
 }
 
 /** Fetches one HTML page, following up to three redirects, each checked again. */
-export async function fetchPage(start: URL): Promise<{ url: URL; html: string } | null> {
+export async function fetchPage(start: URL, options: { timeout?: number; onFail?: (reason: string) => void } = {}): Promise<{ url: URL; html: string } | null> {
+  const { timeout = TIMEOUT_MS, onFail } = options;
   let url = start;
   for (let hop = 0; hop < 4; hop++) {
-    const res = await downloadPublic(url, MAX_BYTES, TIMEOUT_MS, "text/html");
+    const res = await downloadPublic(url, MAX_BYTES, timeout, "text/html", onFail);
     if (!res) return null;
     if (res.status >= 300 && res.status < 400) {
       const next = res.location;
       const target = next ? parseWebsiteUrl(new URL(next, url).toString()) : null;
-      if (!target) return null;
+      if (!target) {
+        onFail?.(`redirect (${res.status}) to an address that is not allowed`);
+        return null;
+      }
       url = target;
       continue;
     }
+    if (!res.body.length) onFail?.(`answered ${res.status} (${res.type || "no content type"})`);
     return res.body.length ? { url, html: res.body.toString("utf8") } : null;
   }
+  onFail?.("too many redirects");
   return null;
 }
 

@@ -15,7 +15,8 @@ import { getOwnedSite } from "@/lib/sites/store";
 
 export const dynamic = "force-dynamic";
 // A check (read the site, Google positions, the AI's review) runs in the button's server action.
-export const maxDuration = 120;
+// Slow AI replies can take a minute each, so leave room for the report to be saved.
+export const maxDuration = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { b } = await getBuilder();
@@ -70,7 +71,7 @@ export default async function SeoPage({ params }: { params: Promise<{ id: string
               ) : null}
               <div className="seo-when">
                 {allowed ? (
-                  <RunSeoCheck siteId={site.id} label={t.run} />
+                  <RunSeoCheck siteId={site.id} lastReport={report?.id ?? null} label={t.run} />
                 ) : site.plan.seoCheck === "once" ? (
                   <Link href={`/studio/sites/${site.id}/plan`} className="enq-alerts is-locked">
                     <Icon name="lock" size={16} />
