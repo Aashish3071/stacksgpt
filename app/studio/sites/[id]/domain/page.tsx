@@ -59,7 +59,7 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
             </p>
           </div>
         ) : available ? (
-          <DomainManager siteId={id} initial={initial?.ok ? initial.view : null} published={Boolean(site.published)} />
+          <DomainManager siteId={id} initial={initial?.ok ? initial.view : null} notice={initial?.ok ? initial.notice : undefined} published={Boolean(site.published)} />
         ) : (
           <p className="st-card st-dom-card">{t.unavailable}</p>
         )}

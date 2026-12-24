@@ -6,10 +6,10 @@ import { candidateDomains, searchDomains } from "@/lib/domains/search";
 import { getPlace } from "@/lib/places/client";
 import { siteLanguage } from "@/lib/sites/languages";
 import { reserveServiceCall } from "@/lib/usage";
-import { dnsRecordsFor, normalizeDomain, type DnsRecord } from "@/lib/domains/names";
+import { dnsRecordsFor, normalizeDomain, recordName, twinDomain, type DnsRecord } from "@/lib/domains/names";
 import { addDomain, domainsEnabled, domainStatus, removeDomain, type Verification } from "@/lib/domains/vercel";
 import { aiFake, env } from "@/lib/env";
-import { domainTaken, getOwnedSite, markDomainVerified, setCustomDomain } from "@/lib/sites/store";
+import { domainTaken, getOwnedSite, markDomainVerified, setCustomDomain, type SiteRecord } from "@/lib/sites/store";
 
 export type DomainView = {
   domain: string;
@@ -21,7 +21,8 @@ export type DomainView = {
   checkedAt: string;
 };
 
-export type DomainResult = { ok: true; view: DomainView | null } | { ok: false; message: string };
+/** `notice`: the view is what we last knew, because Vercel could not be asked. */
+export type DomainResult = { ok: true; view: DomainView | null; notice?: string } | { ok: false; message: string };
 
 /**
  * Without Vercel settings, development pretends every domain works at once,
@@ -30,18 +31,30 @@ export type DomainResult = { ok: true; view: DomainView | null } | { ok: false; 
  */
 const simulate = () => !domainsEnabled() && !env.isProduction;
 
-async function describe(userId: string, siteId: string, domain: string): Promise<DomainView> {
-  const status = simulate() ? { verified: true, configured: true, verification: [] } : await domainStatus(domain);
-  const live = Boolean(status?.verified && status.configured);
-  await markDomainVerified(userId, siteId, live);
-  return {
+const NOT_CHECKED = "We could not check your domain right now. Please try again in a few minutes.";
+
+/** The domain and its www (or bare) twin, which forwards to it. */
+const withTwin = (domain: string) => [domain, twinDomain(domain)].filter((d): d is string => Boolean(d));
+
+/** Asks Vercel how the domain is doing. No answer changes nothing: a live site stays live. */
+async function describe(userId: string, site: Pick<SiteRecord, "id" | "customDomainVerified">, domain: string): Promise<DomainResult> {
+  const view = (live: boolean, configured: boolean, verification: Verification[]): DomainView => ({
     domain,
-    records: dnsRecordsFor(domain),
-    verification: status?.verification ?? [],
+    records: withTwin(domain).flatMap(dnsRecordsFor),
+    verification: verification.map((v) => ({ ...v, domain: recordName(v.domain) })),
     live,
-    configured: Boolean(status?.configured),
+    configured,
     checkedAt: new Date().toISOString(),
-  };
+  });
+  try {
+    const status = simulate() ? { verified: true, configured: true, verification: [] } : await domainStatus(domain);
+    const live = Boolean(status?.verified && status.configured);
+    await markDomainVerified(userId, site.id, live);
+    return { ok: true, view: view(live, Boolean(status?.configured), status?.verification ?? []) };
+  } catch (error) {
+    console.error("Domain check failed", error);
+    return { ok: true, view: view(site.customDomainVerified, site.customDomainVerified, []), notice: NOT_CHECKED };
+  }
 }
 
 export async function connectDomainAction(siteId: string, input: string): Promise<DomainResult> {
@@ -54,17 +67,27 @@ export async function connectDomainAction(siteId: string, input: string): Promis
   const parsed = normalizeDomain(String(input ?? ""));
   if (!parsed.ok) return parsed;
   const { domain } = parsed;
-  if (await domainTaken(domain, siteId)) return { ok: false, message: "That domain is already connected to another website." };
+  if (await domainTaken(withTwin(domain), siteId)) return { ok: false, message: "That domain is already connected to another website." };
 
   if (!simulate()) {
-    const added = await addDomain(domain);
-    if (!added.ok) return added;
-    if (site.customDomain && site.customDomain !== domain) await removeDomain(site.customDomain);
+    try {
+      if (site.customDomain && site.customDomain !== domain) {
+        await removeDomain(site.customDomain);
+        await setCustomDomain(user.id, siteId, null);
+      }
+      const added = await addDomain(domain);
+      if (!added.ok) return added;
+      // Best effort: the website works without its twin.
+      const twin = twinDomain(domain);
+      if (twin) await addDomain(twin, domain).catch((error) => console.error("Adding the twin domain failed", error));
+    } catch (error) {
+      console.error("Connecting a domain failed", error);
+      return { ok: false, message: "We could not connect that domain right now. Please try again in a few minutes." };
+    }
   }
   await setCustomDomain(user.id, siteId, domain);
   await captureStudio("custom_domain_connected", user, { site_id: siteId, plan: site.plan.id });
-  const view = await describe(user.id, siteId, domain);
-  return { ok: true, view };
+  return describe(user.id, { id: siteId, customDomainVerified: false }, domain);
 }
 
 export async function checkDomainAction(siteId: string): Promise<DomainResult> {
@@ -72,12 +95,7 @@ export async function checkDomainAction(siteId: string): Promise<DomainResult> {
   const site = await getOwnedSite(user.id, siteId);
   if (!site) return { ok: false, message: "This website could not be found." };
   if (!site.customDomain) return { ok: true, view: null };
-  try {
-    return { ok: true, view: await describe(user.id, siteId, site.customDomain) };
-  } catch (error) {
-    console.error("Domain check failed", error);
-    return { ok: false, message: "We could not check your domain right now. Please try again in a few minutes." };
-  }
+  return describe(user.id, site, site.customDomain);
 }
 
 export async function removeDomainAction(siteId: string): Promise<DomainResult> {

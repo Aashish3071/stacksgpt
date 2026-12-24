@@ -25,13 +25,13 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-export function DomainManager({ siteId, initial, published }: { siteId: string; initial: DomainView | null; published: boolean }) {
+export function DomainManager({ siteId, initial, notice, published }: { siteId: string; initial: DomainView | null; notice?: string; published: boolean }) {
   const [view, setView] = useState<DomainView | null>(initial);
   const [input, setInput] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const { t: all, msg, count } = useI18n();
   const t = all.domain;
+  const [error, setError] = useState<string | null>(notice ? msg(notice) : null);
 
   const run = (fn: () => Promise<DomainResult>) =>
     start(async () => {
@@ -40,7 +40,7 @@ export function DomainManager({ siteId, initial, published }: { siteId: string; 
         setError(msg(result.message));
         return;
       }
-      setError(null);
+      setError(result.notice ? msg(result.notice) : null);
       setView(result.view);
     });
 

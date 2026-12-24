@@ -290,11 +290,12 @@ export async function markListingFound(siteId: string): Promise<void> {
 
 /* ---------- Owners' own domains ---------- */
 
-export async function domainTaken(domain: string, exceptSiteId: string): Promise<boolean> {
+/** Whether another website uses any of these domains. */
+export async function domainTaken(domains: string[], exceptSiteId: string): Promise<boolean> {
   const [row] = await getDb()
     .select({ id: schema.site.id })
     .from(schema.site)
-    .where(and(eq(schema.site.customDomain, domain), ne(schema.site.id, exceptSiteId)))
+    .where(and(inArray(schema.site.customDomain, domains), ne(schema.site.id, exceptSiteId)))
     .limit(1);
   return Boolean(row);
 }
@@ -311,6 +312,16 @@ export async function markDomainVerified(userId: string, siteId: string, verifie
     .update(schema.site)
     .set({ customDomainVerifiedAt: verified ? new Date() : null })
     .where(and(eq(schema.site.id, siteId), eq(schema.site.userId, userId)));
+}
+
+/** A published site on a paid plan whose own domain has not been confirmed yet. */
+export async function pendingDomainSite(domain: string): Promise<{ id: string; userId: string } | null> {
+  const [row] = await getDb()
+    .select()
+    .from(schema.site)
+    .where(and(eq(schema.site.customDomain, domain), isNull(schema.site.customDomainVerifiedAt), isNotNull(schema.site.publishedContent)))
+    .limit(1);
+  return row && activePlan(row).customDomain ? { id: row.id, userId: row.userId } : null;
 }
 
 /** Domains of an owner's sites, so they can be released when the account goes. */

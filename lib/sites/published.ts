@@ -10,6 +10,7 @@ import { siteAddress, slugProblem } from "./address";
 import { cleanStoredCode } from "./codegen";
 import { siteLanguage } from "./languages";
 import { noteListingFound, noteListingMissing } from "./listing-missing-send";
+import { confirmOnVisit } from "@/lib/domains/confirm";
 import { getPublishedSite } from "./store";
 
 /**
@@ -25,7 +26,10 @@ export const loadPublished = cache(async (key: string) => {
   // The middleware passes an owner's own domain (it has dots) or a slug.
   const byDomain = key.includes(".");
   if (!byDomain && slugProblem(key)) return null;
-  const found = await getPublishedSite(byDomain ? { domain: key.toLowerCase() } : { slug: key });
+  const address: { slug: string } | { domain: string } = byDomain ? { domain: key.toLowerCase() } : { slug: key };
+  let found = await getPublishedSite(address);
+  // The first visit after the owner's DNS starts working switches the domain on.
+  if (!found && "domain" in address && (await confirmOnVisit(address.domain))) found = await getPublishedSite(address);
   if (!found) return null;
   // Visitors only ever get page code that has been through the cleaner.
   const site = { ...found, published: { ...found.published, content: cleanStoredCode(found.published.content) } };
