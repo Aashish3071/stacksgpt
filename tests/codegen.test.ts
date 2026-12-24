@@ -101,6 +101,15 @@ describe("pictures and logo", () => {
     const { body } = renderCustom(place, withPhotos({ logo: { url: "https://x.public.blob.vercel-storage.com/logo.png" } }), "smile");
     expect(body).toContain('<img class="k-logo" src="https://x.public.blob.vercel-storage.com/logo.png"');
   });
+  it("fits the logo's box to the picture, whatever width the page's own CSS gives it", () => {
+    const page = { html: '<a class="k-brand" href="#"><sg-photo n="0" class="k-img k-logo"></sg-photo></a>', css: ".k-brand .k-logo{width:7rem;height:3.2rem}", fonts: [] };
+    for (const kit of [1, undefined] as const) {
+      const { css } = renderCustom(place, { ...withPhotos({}), code: { ...page, kit } }, "smile");
+      const fix = css.indexOf(".k-brand img{width:auto!important");
+      expect(fix).toBeGreaterThan(css.indexOf("width:7rem"));
+      expect(css.slice(fix)).toContain("background:none!important");
+    }
+  });
   it("links menu items to editor pages in the preview", () => {
     expect(customDocument(place, withPhotos({}), "home")).toContain('href="#sg-page-home"');
   });
