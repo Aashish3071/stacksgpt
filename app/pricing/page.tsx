@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/Shell";
 import { PRICING } from "@/lib/i18n/pricing";
+import { OWN_DOMAIN } from "@/lib/i18n/own-domain";
 import { getLocale } from "@/lib/i18n/server";
 import { localeDir } from "@/lib/i18n/locales";
 import { aedInUsd, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
@@ -82,6 +83,7 @@ export default async function PricingPage() {
   const domainsOn = domainsEnabled();
   const mark = (list: readonly string[]) =>
     domainsOn ? list : list.map((f) => (f === copy.domainFeature ? `${f} (${copy.soon})` : f));
+  const domain = OWN_DOMAIN[locale];
   const plans = [
     {
       name: PLANS.free.name,
@@ -180,6 +182,27 @@ export default async function PricingPage() {
             </p>
           )}
         </section>
+        {domainsOn && (
+          <section className="wrap pricing-domain" id="own-domain" aria-labelledby="own-domain-title">
+            <h2 id="own-domain-title">{domain.title}</h2>
+            <p className="pricing-domain-lead">{domain.lead}</p>
+            <ol>
+              {domain.steps.map((step) => (
+                <li key={step.title}>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="pricing-domain-included">
+              <h3>{domain.includedTitle}</h3>
+              <ul>
+                {domain.included.map((line) => <li key={line}>{line}</li>)}
+              </ul>
+            </div>
+            <p className="pricing-note">{domain.note}</p>
+          </section>
+        )}
       </main>
       <MarketingFooter locale={locale} pricing />
     </div>

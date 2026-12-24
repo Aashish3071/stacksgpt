@@ -94,7 +94,7 @@ export const en = {
         q: "Can my website be in another language?",
         a: "Yes. Choose from 13 languages, including English, German, French and Spanish. The AI writes your website in that language.",
       },
-      { q: "What address will my website use?", a: "Choose an available name for your site on stacksgpt.com, or connect a domain you already own on a paid plan." },
+      { q: "What address will my website use?", a: "Choose an available name for your site on stacksgpt.com for free. On the Starter and Pro plans you can also connect your own domain, such as www.yourbusiness.com. You buy the domain from any provider, and we show you how to connect it." },
     ],
     closingTitle: "Your next customer is searching right now.",
     closingText: "Make sure they find you. Build your website for free and publish it today.",

@@ -93,7 +93,7 @@ export const it: Messages = {
       },
       {
         q: "Quale indirizzo userà il mio sito?",
-        a: "Scelga un nome disponibile per il Suo sito su stacksgpt.com, oppure, con un piano a pagamento, colleghi un dominio che possiede già.",
+        a: "Scelga gratis un nome disponibile per il Suo sito su stacksgpt.com. Con i piani Starter e Pro può anche collegare il Suo dominio, per esempio www.lasuaattivita.it. Il dominio si acquista da qualsiasi fornitore e Le mostriamo come collegarlo.",
       },
     ],
     closingTitle: "Il Suo prossimo cliente La sta cercando proprio ora.",

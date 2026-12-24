@@ -93,7 +93,7 @@ export const de: Messages = {
       },
       {
         q: "Unter welcher Adresse ist meine Website erreichbar?",
-        a: "Wählen Sie einen freien Namen für Ihre Website auf stacksgpt.com oder verbinden Sie mit einem bezahlten Tarif eine Domain, die Ihnen bereits gehört.",
+        a: "Wählen Sie kostenlos einen freien Namen für Ihre Website auf stacksgpt.com. Mit Starter und Pro können Sie auch Ihre eigene Domain verbinden, zum Beispiel www.ihrunternehmen.de. Die Domain kaufen Sie bei einem beliebigen Anbieter, und wir zeigen Ihnen, wie Sie sie verbinden.",
       },
     ],
     closingTitle: "Ihr nächster Kunde sucht gerade.",

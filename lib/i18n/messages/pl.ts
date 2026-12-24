@@ -88,7 +88,7 @@ export const pl: Messages = {
         q: "Czy moja strona może być w innym języku?",
         a: "Tak. Wybierz jeden z 13 języków, w tym polski, angielski, niemiecki i francuski. AI napisze Twoją stronę w tym języku.",
       },
-      { q: "Jaki adres będzie miała moja strona?", a: "Wybierz wolną nazwę dla swojej strony na stacksgpt.com albo w płatnym planie podłącz domenę, którą już masz." },
+      { q: "Jaki adres będzie miała moja strona?", a: "Wybierz bezpłatnie wolną nazwę dla swojej strony na stacksgpt.com. W planach Starter i Pro możesz też podłączyć własną domenę, na przykład www.twojafirma.pl. Domenę kupujesz u dowolnego dostawcy, a my pokażemy, jak ją podłączyć." },
     ],
     closingTitle: "Twój następny klient właśnie Cię szuka.",
     closingText: "Zadbaj o to, żeby Cię znalazł. Zbuduj stronę za darmo i opublikuj ją jeszcze dziś.",

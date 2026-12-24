@@ -93,7 +93,7 @@ export const pt: Messages = {
       },
       {
         q: "Que endereço vai ter o meu site?",
-        a: "Escolha um nome disponível para o seu site em stacksgpt.com ou, com um plano pago, ligue um domínio que já tenha.",
+        a: "Escolha grátis um nome disponível para o seu site em stacksgpt.com. Com os planos Starter e Pro, também pode ligar o seu próprio domínio, por exemplo www.oseunegocio.pt. O domínio compra-se em qualquer fornecedor e nós mostramos-lhe como ligá-lo.",
       },
     ],
     closingTitle: "O seu próximo cliente está a procurar agora mesmo.",
