@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { notFound } from "next/navigation";
 import { CustomPage } from "@/components/site/CustomPage";
 import { SiteView } from "@/components/site/SiteView";

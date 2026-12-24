@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { checkCodeAction, sendCodeAction } from "@/app/studio/sites/[id]/verify/actions";
 import { Icon } from "@/components/ui/Icon";
 import type { Channel, ClaimOptions } from "@/lib/ownership/server";

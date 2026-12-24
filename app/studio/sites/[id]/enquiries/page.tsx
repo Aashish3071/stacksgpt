@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { notFound } from "next/navigation";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { BusinessFrame } from "@/components/studio/BusinessFrame";
@@ -10,9 +10,8 @@ import { LeadControls } from "@/components/studio/LeadControls";
 import { isOpen } from "@/lib/tools/leads";
 import { requireUser } from "@/lib/auth";
 import { getBuilder } from "@/lib/i18n/builder/server";
-import { getPlace } from "@/lib/places/client";
+import { businessFacts } from "@/lib/places/facts";
 import { listEnquiries, markEnquiriesRead } from "@/lib/sites/enquiries";
-import { siteLanguage } from "@/lib/sites/languages";
 import { getOwnedSite } from "@/lib/sites/store";
 import type { Metadata } from "next";
 
@@ -29,7 +28,7 @@ export default async function EnquiriesPage({ params, searchParams }: { params: 
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
   const [place, enquiries, { b, locale }] = await Promise.all([
-    getPlace(site.placeId, siteLanguage(site.content)).catch(() => null),
+    businessFacts(site),
     listEnquiries(site.id),
     getBuilder(),
   ]);

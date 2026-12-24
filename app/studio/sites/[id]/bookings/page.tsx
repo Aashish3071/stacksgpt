@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { StudioHeader } from "@/components/studio/StudioHeader";
@@ -8,8 +8,7 @@ import { EnquiryActions } from "@/components/studio/EnquiryActions";
 import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
 import { getBuilder } from "@/lib/i18n/builder/server";
-import { getPlace } from "@/lib/places/client";
-import { siteLanguage } from "@/lib/sites/languages";
+import { businessFacts } from "@/lib/places/facts";
 import { publicUrl } from "@/lib/sites/published";
 import { getOwnedSite } from "@/lib/sites/store";
 import { BookingSetupSchema, defaultSetup, formatWhen } from "@/lib/tools/booking";
@@ -30,7 +29,7 @@ export default async function BookingsPage({ params }: { params: Promise<{ id: s
   if (!site) notFound();
   const now = new Date();
   const [place, { b, locale }, saved, upcoming, past] = await Promise.all([
-    getPlace(site.placeId, siteLanguage(site.content)).catch(() => null),
+    businessFacts(site),
     getBuilder(),
     site.plan.bookings ? getBookingSetup(site.id).catch(() => null) : Promise.resolve(null),
     site.plan.bookings ? listBookings(site.id, now, 100).catch(() => []) : Promise.resolve([]),

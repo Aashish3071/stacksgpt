@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { notFound } from "next/navigation";
 import { DomainFinder } from "@/components/studio/DomainFinder";
 import { DomainManager } from "@/components/studio/DomainManager";
@@ -9,8 +9,7 @@ import { checkoutPath } from "@/lib/billing/intent";
 import { domainsEnabled } from "@/lib/domains/vercel";
 import { env } from "@/lib/env";
 import { siteAddressLabel } from "@/lib/sites/address";
-import { getPlace } from "@/lib/places/client";
-import { siteLanguage } from "@/lib/sites/languages";
+import { businessFacts } from "@/lib/places/facts";
 import { getOwnedSite } from "@/lib/sites/store";
 import { checkDomainAction } from "./actions";
 import type { Metadata } from "next";
@@ -29,10 +28,12 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
   if (!site) notFound();
 
   const available = domainsEnabled() || !env.isProduction;
-  const initial = available && site.customDomain ? await checkDomainAction(id) : null;
-  const { b } = await getBuilder();
+  const [initial, { b }, place] = await Promise.all([
+    available && site.customDomain ? checkDomainAction(id) : null,
+    getBuilder(),
+    businessFacts(site),
+  ]);
   const t = b.domain;
-  const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
 
   return (
     <>

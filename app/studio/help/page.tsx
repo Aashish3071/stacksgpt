@@ -4,8 +4,7 @@ import { StudioHeader } from "@/components/studio/StudioHeader";
 import { CONTACT_EMAIL } from "@/app/site";
 import { requireUser } from "@/lib/auth";
 import { getBuilder } from "@/lib/i18n/builder/server";
-import { getPlace } from "@/lib/places/client";
-import { siteLanguage } from "@/lib/sites/languages";
+import { businessFacts } from "@/lib/places/facts";
 import { listSites } from "@/lib/sites/store";
 import { bestPlan } from "./topics";
 
@@ -19,7 +18,7 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
   const { site: picked } = await searchParams;
   const user = await requireUser("/studio/help");
   const sites = await listSites(user.id);
-  const names = await Promise.all(sites.map((s) => getPlace(s.placeId, siteLanguage(s.content)).then((p) => p?.name ?? null).catch(() => null)));
+  const names = await Promise.all(sites.map((s) => businessFacts(s).then((p) => p?.name ?? null)));
   const { b } = await getBuilder();
   const t = b.help;
   const plan = bestPlan(sites.map((s) => s.plan));

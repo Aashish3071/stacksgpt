@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { StudioHeader } from "@/components/studio/StudioHeader";

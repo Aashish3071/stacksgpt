@@ -4066,3 +4066,27 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 @media (min-width: 901px) {
   [dir="rtl"] .ed-working { left: calc((100vw - 400px) / 2) }
 }
+
+/* ---------- moving between pages ---------- */
+
+/* From the click until the new page shows. Waits 100ms so quick changes do not flicker. */
+.st-nav-progress { position: fixed; inset: 0 0 auto; z-index: 200; height: 3px; background: linear-gradient(90deg, #6a3fd0, #b57bff); transform-origin: 0 0; pointer-events: none; animation: st-nav-progress 8s cubic-bezier(.1,.7,.2,1) .1s both }
+[dir=rtl] .st-nav-progress { transform-origin: 100% 0 }
+@keyframes st-nav-progress { from { transform: scaleX(0) } to { transform: scaleX(.95) } }
+
+/* Shapes shown while a page loads. */
+.st-skel { display: grid; align-content: start; gap: 14px }
+.st-skel-bar, .st-skel-card { display: block; border-radius: 10px; background: #e9e5f4; animation: st-skel 1.2s ease-in-out infinite alternate }
+.st-skel-bar { height: 14px; width: 80% }
+.st-skel-bar.is-title { height: 34px; width: min(280px, 70%) }
+.st-skel-bar.is-lead { width: min(460px, 90%) }
+/* As tall as a real page, so the menu beside it does not shift. */
+.bf-main:has(> .st-skel) { min-height: 100vh }
+.st-skel-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 12px }
+.st-skel-card { min-height: 170px; border-radius: 14px }
+.st-site.st-skel-card { min-height: 340px }
+.st-skel-chat { padding: 20px }
+.ed-preview.st-skel { padding: 24px }
+.st-skel-card.is-tall { height: 70vh }
+@keyframes st-skel { from { opacity: 1 } to { opacity: .5 } }
+@media (prefers-reduced-motion: reduce) { .st-skel-bar, .st-skel-card { animation: none } }

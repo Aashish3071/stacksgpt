@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { deleteCheckAction, deleteSiteAction, renameSiteAction, type DeleteCheck } from "@/app/studio/actions";

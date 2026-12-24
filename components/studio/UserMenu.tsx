@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/studio/StudioLink";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import posthog from "posthog-js";
