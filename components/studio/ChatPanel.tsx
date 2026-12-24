@@ -38,6 +38,8 @@ type Props = {
   presigned?: boolean;
   /** The page shown in the preview: chat changes and comments apply to it. */
   page?: PageKey;
+  /** Goes up when a credit is used outside the chat (a picture swap), to count again. */
+  creditUses?: number;
 };
 
 type Pending = { key: number; name: string; contentType: string; preview: string | null; url: string | null };
@@ -59,7 +61,7 @@ function Avatar() {
   );
 }
 
-export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onPreview, onWorking, queued, build, uploads = false, presigned = false, page = "home" }: Props) {
+export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onContent, onPreview, onWorking, queued, build, uploads = false, presigned = false, page = "home", creditUses = 0 }: Props) {
   const [messages, setMessages] = useState<MessageRecord[]>(initialMessages);
   const [draft, setDraft] = useState("");
   const [credits, setCredits] = useState<Awaited<ReturnType<typeof creditsAction>>>(null);
@@ -157,7 +159,8 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages, pending]);
 
-  // AI credits used, refreshed whenever the conversation changes (every credit adds a reply), and after a pack is bought.
+  // AI credits used, refreshed whenever the conversation changes, and when credits
+  // change without a message: a redesign starts or ends, a picture is swapped, a pack is bought.
   const [creditsVersion, setCreditsVersion] = useState(0);
   useEffect(() => {
     let live = true;
@@ -165,7 +168,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     return () => {
       live = false;
     };
-  }, [siteId, messages.length, creditsVersion]);
+  }, [siteId, messages.length, creditsVersion, creditUses]);
 
   // The newest AI change is the one that can be undone; earlier ones can be restored.
   const undoId = [...messages].reverse().find((m) => m.role === "assistant" && m.canUndo)?.id;
@@ -370,6 +373,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       }
     } finally {
       following.current = false;
+      setCreditsVersion((v) => v + 1);
       setPending(null);
       setStatus(null);
       onWorking(false);
@@ -400,6 +404,8 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       const started = await startBuildAction(siteId, build.request, build.page).catch(() => null);
       if (!started) return setError(t.failed);
       if (!started.ok) return setError(msg(started.message));
+      // A redesign uses its credit as it starts; its first reply is minutes away.
+      setCreditsVersion((v) => v + 1);
       await follow();
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when a new request arrives
@@ -553,7 +559,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
         {credits && (
           <p data-tour="credits" className={`chat-credits${credits.used >= credits.limit + credits.extra ? " is-out" : credits.limit + credits.extra - credits.used <= 2 ? " is-low" : ""}`}>
             {credits.guest
-              ? t.creditsGuest.replace("{used}", String(credits.used)).replace("{limit}", String(credits.limit))
+              ? (credits.used === 0 && messages.length > 0 ? t.creditsGuestBuilt : t.creditsGuest).replace("{used}", String(credits.used)).replace("{limit}", String(credits.limit))
               : t.creditsUsed
                   .replace("{used}", String(credits.used))
                   .replace("{limit}", String(credits.limit))

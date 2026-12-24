@@ -232,6 +232,7 @@ export const builderDe: Builder = {
     designing: "Ihre Website wird gestaltet und programmiert. Das dauert ein bis zwei Minuten…",
     reconnecting: "Ihre Anfrage wird noch bearbeitet. Das kann ein bis zwei Minuten dauern…",
     creditsGuest: "{used} von {limit} kostenlosen Vorschau-Credits genutzt",
+    creditsGuestBuilt: "Ihr erster Entwurf war kostenlos · {used} von {limit} kostenlosen Vorschau-Credits genutzt",
     outGuest: "Speichern Sie Ihre Website (kostenlos), um 10 weitere KI-Credits zu erhalten, danach 5 pro Woche.",
     creditsUsed: "{used} von {limit} KI-Credits genutzt · wird am {date} zurückgesetzt",
     outTitle: "Ihre Credits sind aufgebraucht",
