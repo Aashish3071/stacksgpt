@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <DocPage title="Privacy Policy" updated="12 December 2026">
+    <DocPage title="Privacy Policy" updated="25 December 2026">
       <p>
         StacksGPT helps local businesses build a website from their Google Maps listing. This policy explains what we collect, why,
         who we share it with and the choices you have. It applies to stacksgpt.com, the builder at app.stacksgpt.com and the websites
@@ -106,6 +106,13 @@ export default function Privacy() {
         payment providers give us (for rupee payments: the order, amount and whether it was paid; for Paddle: the order and customer
         references). We use them to turn paid features on and off, to send renewal reminders and to answer questions about your
         payments.
+      </p>
+
+      <h2>If you buy a domain name from us</h2>
+      <p>
+        We ask for your name, phone number and address and pass them, with your email address, to our hosting provider Vercel and the
+        domain registry, which need them to register the domain in your name. We delete our copy of these contact details once the
+        domain is registered or your payment is refunded, and within a week if you do not finish paying.
       </p>
 
       <h2>How we use it</h2>

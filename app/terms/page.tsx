@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function Terms() {
   return (
-    <DocPage title="Terms of Service" updated="12 December 2026">
+    <DocPage title="Terms of Service" updated="25 December 2026">
       <p>
         These terms apply when you use StacksGPT to build or publish a website. StacksGPT is run by {LEGAL_NAME} (“we”, “us”), and
         these terms are an agreement between you and us. By signing in or continuing to use StacksGPT, you agree to them. If you use
@@ -76,6 +76,31 @@ export default function Terms() {
       <p>
         Plans do not include a domain name. If you want your own, you buy it from a domain provider and it stays yours.
       </p>
+      <h3>Domain names bought through StacksGPT</h3>
+      <p>
+        Where we offer it, you can also buy a domain name through us, paid separately from your plan. We register it in your name with
+        the details you give and manage it for you through our hosting provider, Vercel. These details must be correct. You may have to
+        confirm your email address within 15 days, or the domain can be paused.
+      </p>
+      <ul>
+        <li>
+          <b>The domain is yours,</b> whatever plan you are on and even if you stop using StacksGPT. Your Domain page gives you the
+          transfer code to move it to another provider. Registries do not allow this in the first 60 days after a domain is registered.
+        </li>
+        <li>
+          If you leave a paid plan, you can move the domain, or keep it with us and pay only its renewal. A domain shows your website
+          only while you are on a plan that includes your own domain.
+        </li>
+        <li>Each payment covers the time shown when you pay. We show the first price and the later renewal price before you buy.</li>
+        <li>
+          A domain does not renew by itself. We email you before it ends, and renew it once you have paid. If you do not renew it or
+          move it in time, it expires, stops working, and someone else may be able to register it.
+        </li>
+        <li>
+          If we cannot register or renew it, we refund that payment in full. Once it is registered or renewed, it cannot be refunded;
+          see our <Link href="/refund-policy">refund policy</Link>.
+        </li>
+      </ul>
 
       <h3>Paying in Indian rupees (Razorpay)</h3>
       <p>

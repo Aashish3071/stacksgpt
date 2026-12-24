@@ -1,12 +1,15 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { razorpay } from "@/lib/billing/config";
 import { verifyCheckoutSignature } from "@/lib/billing/razorpay";
+import { fulfilDomainOrder } from "@/lib/domains/orders";
 import { captureStudio } from "@/lib/posthog-server";
 import { getRazorpayOrder, payRazorpayOrder } from "@/lib/sites/store";
 import { alertError } from "@/lib/monitoring/alert";
 
 export const dynamic = "force-dynamic";
+/** Buying a domain name goes on after the answer. */
+export const maxDuration = 120;
 
 /**
  * Step 3 of Razorpay checkout: the browser sends what checkout.js handed it.
@@ -35,10 +38,11 @@ export async function POST(request: Request) {
 
   try {
     await payRazorpayOrder(orderId, paymentId);
+    if (order.plan === "domain") after(() => fulfilDomainOrder(orderId).catch((e) => alertError("domains", e, `Domain order ${orderId}`)));
     await captureStudio("payment_completed", user, {
       site_id: order.siteId,
       gateway: "razorpay",
-      kind: order.credits ? "credit_pack" : "plan",
+      kind: order.plan === "domain" ? "domain" : order.credits ? "credit_pack" : "plan",
       plan: order.plan ?? null,
       credits: order.credits ?? null,
     });

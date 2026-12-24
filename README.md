@@ -212,6 +212,8 @@ closes; a payment is applied once whichever arrives first.
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Dashboard > Account & Settings > API Keys (`rzp_test_…` or `rzp_live_…`). Rupee checkout is off until both are set |
 | `RAZORPAY_WEBHOOK_SECRET` | Secret of the webhook at `https://app.stacksgpt.com/api/razorpay/webhook` |
 | `RAZORPAY_CHECKOUT_TESTERS` | Optional: comma-separated emails. While set, only these accounts pay in rupees; others in India see Paddle's dollar prices. Test keys on production are always limited to these |
+| `DOMAIN_SALES` | `1` sells domain names to customers in India (`lib/domains/orders.ts`). Each sale charges the Vercel account's card. Needs the Razorpay and `VERCEL_*` keys |
+| `DOMAIN_SALES_TESTERS` | Optional: comma-separated emails that see domain sales; empty means every customer in India |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Optional: the server already passes the key id to the browser |
 
 Credit packs (`CREDIT_PACKS` in `lib/plans.ts`: 20 AI credits for ₹99, 60 for

@@ -4030,6 +4030,16 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .dom-asked.is-free { background: #e5f6ec; color: #135c33 }
 .dom-asked.is-taken { background: #fdeeea; color: #8a2b14 }
 .dom-shops { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
+.dom-buy { display: grid; gap: 10px }
+.dom-buy p { margin: 0 }
+.dom-buy-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px }
+.dom-buy-fields .is-wide { grid-column: 1 / -1 }
+.dom-buy-fields input { width: 100% }
+.dom-steps .dom-or { margin: 18px 0 8px; color: var(--st-muted, #5b5670) }
+.dom-bought { margin-bottom: 16px }
+.dom-bought h2 { font-size: 18px; margin: 0 0 10px }
+.dom-renew { grid-column: 1 / -1; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 8px }
+.dom-renew p { flex-basis: 100%; margin: 0; overflow-wrap: anywhere }
 
 /* First-time tour (components/studio/Tour.tsx): a spotlight on one part and a small card. */
 .tour { position:fixed; inset:0; z-index:70 }

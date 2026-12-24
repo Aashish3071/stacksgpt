@@ -1,6 +1,12 @@
 "use server";
 
+import { headers } from "next/headers";
 import { requireUser } from "@/lib/auth";
+import { domainSalesFor, gatewayFor } from "@/lib/billing/config";
+import { rupeePrices } from "@/lib/domains/price";
+import { moveOutCode } from "@/lib/domains/orders";
+import { dollarRate } from "@/lib/domains/registrar";
+import { getBuilder } from "@/lib/i18n/builder/server";
 import { captureStudio } from "@/lib/posthog-server";
 import { askedDomain, candidateDomains, searchDomains, type DomainOffer } from "@/lib/domains/search";
 import { getPlace } from "@/lib/places/client";
@@ -109,9 +115,16 @@ export async function removeDomainAction(siteId: string): Promise<DomainResult> 
   return { ok: true, view: null };
 }
 
-export type NameOffer = Omit<DomainOffer, "state">;
+/** `rupees`: what the name costs when bought from us; missing when we do not sell it to this visitor. */
+export type NameOffer = Omit<DomainOffer, "state"> & { rupees?: { first: number; renewal: number } };
 /** `asked`: the very name the owner typed, whatever its state. `offers` are all free. */
 export type NameSearchResult = { ok: true; asked: DomainOffer | null; offers: NameOffer[]; taken: number } | { ok: false; message: "notFound" | "invalid" | "busy" | "failed" };
+
+/** Whether this visitor can buy names from us: India only, where payments are in rupees. */
+async function sellsHere(email: string): Promise<boolean> {
+  const { locale } = await getBuilder();
+  return domainSalesFor(email) && gatewayFor((await headers()).get("x-vercel-ip-country"), locale, email).gateway === "razorpay";
+}
 
 /** Free names that fit the business, with prices. Nothing is bought here. */
 export async function searchNamesAction(siteId: string, query: string): Promise<NameSearchResult> {
@@ -131,7 +144,16 @@ export async function searchNamesAction(siteId: string, query: string): Promise<
   if (!found) return { ok: false, message: "failed" };
   const askedName = askedDomain(q, place?.country);
   const asked = found.find((o) => o.domain === askedName) ?? null;
-  const offers = found.filter((o) => o.state === "free").map(({ domain, price, renewalPrice, years, premium }) => ({ domain, price, renewalPrice, years, premium }));
+  const rate = (await sellsHere(user.email)) ? await dollarRate() : null;
+  const offers = found
+    .filter((o) => o.state === "free")
+    .map((o) => ({ domain: o.domain, price: o.price, renewalPrice: o.renewalPrice, years: o.years, premium: o.premium, rupees: (rate && rupeePrices(o, rate)) || undefined }));
   await captureStudio("domain_search", user, { site_id: site.id, typed_query: Boolean(q), offers: offers.length, asked: asked?.state ?? null });
   return { ok: true, asked, offers, taken: found.filter((o) => o.state === "taken" && o !== asked).length };
+}
+
+/** The code to move a name bought from us to another provider. */
+export async function moveDomainAction(domain: string): Promise<{ code: string } | "wait" | null> {
+  const user = await requireUser();
+  return moveOutCode(user.id, String(domain).toLowerCase());
 }

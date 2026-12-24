@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 
 export default function RefundPolicy() {
   return (
-    <DocPage title="Refund Policy" updated="12 December 2026">
+    <DocPage title="Refund Policy" updated="25 December 2026">
       <p>
         We want you to be happy with your website. If a paid plan is not right for you, you can stop at any time and, within the
         periods below, get your money back. This policy applies to the Starter and Pro plans, paid monthly or yearly, and to AI credit
-        packs. The Free plan costs nothing, so there is nothing to refund.
+        packs and domain names bought through us. The Free plan costs nothing, so there is nothing to refund.
       </p>
 
       <h2>Who handles your payment</h2>
@@ -68,6 +68,22 @@ export default function RefundPolicy() {
         <li>Once you have started using a pack’s credits, we do not refund it, except where it was charged by mistake.</li>
         <li>
           Pack credits are deleted with the website they belong to, so if you want a refund, ask before you delete the website.
+        </li>
+      </ul>
+
+      <h2>Domain names</h2>
+      <p>These rules are for domain names you buy through StacksGPT. The 30-day guarantee on plans does not cover them.</p>
+      <ul>
+        <li>
+          <b>If we cannot register or renew it,</b> we refund that payment in full, without you having to ask.
+        </li>
+        <li>
+          <b>Once it is registered or renewed,</b> we cannot refund it, because we do not get the money back ourselves. The exception is a
+          payment charged by mistake.
+        </li>
+        <li>
+          <b>If you leave us,</b> the domain stays yours, also after a plan refund. You can move it to another provider with the transfer
+          code on your Domain page, once the registry’s first 60 days are over, or keep it with us and pay only its renewal.
         </li>
       </ul>
 

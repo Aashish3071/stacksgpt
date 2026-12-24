@@ -4,13 +4,14 @@
  * GTM against these event names, not in code.
  *
  * Events: business_search, sign_up, site_built, site_published, begin_checkout,
- * purchase, and credits_purchase for a credit pack (kept apart from plan
- * purchases, so ad conversions for paid plans do not count packs).
+ * purchase, and credits_purchase for a credit pack and domain_purchase for a
+ * domain name (kept apart from plan purchases, so ad conversions for paid
+ * plans do not count them).
  * Only our own pages load GTM, never published customer sites.
  */
 import posthog from "posthog-js";
 
-export type TrackEvent = "business_search" | "sign_up" | "site_built" | "site_published" | "begin_checkout" | "purchase" | "credits_purchase";
+export type TrackEvent = "business_search" | "sign_up" | "site_built" | "site_published" | "begin_checkout" | "purchase" | "credits_purchase" | "domain_purchase";
 
 type Layer = { dataLayer?: Record<string, unknown>[] };
 
