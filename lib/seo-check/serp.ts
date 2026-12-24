@@ -50,19 +50,20 @@ function fake(q: string, name: string): { web: SerpEntry[]; maps: SerpEntry[] } 
   };
 }
 
+/** Searches looked up at the same time. */
+const AT_ONCE = 4;
+
 /** Positions for each search, in order. `country` is the listing's country (ISO code), `language` the site's. */
 export async function rankings(searches: string[], us: { hosts: string[]; name: string }, country: string | undefined, language: string): Promise<Ranking[] | null> {
   if (!serpEnabled()) return null;
   const gl = (country ?? "us").toLowerCase();
-  const out: Ranking[] = [];
-  for (const q of searches) {
+  const one = async (q: string): Promise<Ranking | null> => {
     if (aiFake) {
       const f = fake(q, us.name);
-      out.push(rankingFor(q, f.web, f.maps, us));
-      continue;
+      return rankingFor(q, f.web, f.maps, us);
     }
     const [web, maps] = await Promise.all([serper("search", { q, gl, hl: language, num: 20 }), serper("places", { q, gl, hl: language })]);
-    if (!web && !maps) return out.length ? out : null;
+    if (!web && !maps) return null;
     const webList: SerpEntry[] = ((web?.organic as SerperOrganic[] | undefined) ?? [])
       .filter((e) => e.title && e.link)
       .map((e, i) => ({ position: e.position ?? i + 1, title: e.title!.slice(0, 120), link: e.link }));
@@ -70,7 +71,14 @@ export async function rankings(searches: string[], us: { hosts: string[]; name: 
       .filter((e) => e.title)
       .slice(0, 20)
       .map((e, i) => ({ position: e.position ?? i + 1, title: e.title!.slice(0, 120), link: e.website, rating: e.rating, reviews: e.ratingCount }));
-    out.push(rankingFor(q, webList, mapList, us));
+    return rankingFor(q, webList, mapList, us);
+  };
+  const out: Ranking[] = [];
+  for (let i = 0; i < searches.length; i += AT_ONCE) {
+    const batch = await Promise.all(searches.slice(i, i + AT_ONCE).map(one));
+    out.push(...batch.filter((r): r is Ranking => r !== null));
+    // Serper is failing or our daily cap is reached: keep what we have.
+    if (batch.includes(null)) break;
   }
-  return out;
+  return out.length ? out : null;
 }

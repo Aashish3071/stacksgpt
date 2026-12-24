@@ -27,6 +27,19 @@ export async function runSeoCheckAction(siteId: string): Promise<SeoActionResult
   return result.ok ? { ok: true } : { ok: false, message: result.reason };
 }
 
+/**
+ * The newest report's id. A check can outlast the browser's connection
+ * (phones drop a request after about a minute) while the server still
+ * finishes it, so the button asks for the report before saying it failed.
+ */
+export async function latestSeoReportAction(siteId: string): Promise<string | null> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return null;
+  const [last] = await listSeoReports(site.id, 1);
+  return last?.id ?? null;
+}
+
 /** The owner's own list of customer searches, used from the next check on. */
 export async function saveSearchesAction(siteId: string, searches: string[]): Promise<SeoActionResult> {
   const user = await requireUser();

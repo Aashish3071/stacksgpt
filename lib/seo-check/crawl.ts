@@ -29,6 +29,13 @@ function localFetch(url: URL, init: { signal?: AbortSignal } = {}): Promise<{ st
 
 const local = (url: URL) => !env.isProduction && (url.hostname === "localhost" || url.hostname.endsWith(".localhost"));
 
+/**
+ * How long one page may take. A published site reads its Google listing and
+ * the database on every request, so a cold first request can be slow; giving
+ * up early would tell the owner their website is down when it is not.
+ */
+const PAGE_TIMEOUT_MS = 20_000;
+
 async function get(url: URL): Promise<{ status: number; html: string; ms: number; url: URL } | null> {
   const started = Date.now();
   if (local(url)) {
@@ -36,7 +43,10 @@ async function get(url: URL): Promise<{ status: number; html: string; ms: number
     if (!res) return null;
     return { status: res.status, html: res.ok ? await res.text() : "", ms: Date.now() - started, url };
   }
-  const page = await fetchPage(url).catch(() => null);
+  const page = await fetchPage(url, {
+    timeout: PAGE_TIMEOUT_MS,
+    onFail: (reason) => console.error(`SEO check could not read ${url.hostname}${url.pathname}: ${reason}`),
+  }).catch(() => null);
   return page ? { status: 200, html: page.html, ms: Date.now() - started, url: page.url } : { status: 0, html: "", ms: Date.now() - started, url };
 }
 
@@ -55,7 +65,12 @@ export async function crawl(address: string): Promise<{ pages: PageFacts[]; site
   }
   // Local development serves sites over plain http.
   if (local(start)) start.protocol = "http:";
-  const home = await get(start);
+  let home = await get(start);
+  // Once more before telling the owner the website cannot be opened.
+  if (!home?.html) {
+    await new Promise((r) => setTimeout(r, 1500));
+    home = await get(start);
+  }
   if (!home || !home.html) return null;
   const first = readPage(home.html, home.url, home.status, home.ms);
   const paths = first.internalLinks.filter((p) => p !== first.path && !/\.(pdf|jpe?g|png|webp|xml|txt)$/i.test(p) && !/^\/(api|book)\b/.test(p)).slice(0, MAX_PAGES - 1);
