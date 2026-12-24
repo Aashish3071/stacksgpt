@@ -90,13 +90,29 @@ describe.skipIf(!url)("promises to owners, in Postgres", () => {
     expect((await store.payRazorpayOrder(orderId, "pay_1")).applied).toBe(true);
     expect((await store.payRazorpayOrder(orderId, "pay_1")).applied).toBe(false);
     expect((await store.getOwnedSite(owner, siteId))?.plan.id).toBe("starter");
+    expect((await store.getOwnedSite(owner, siteId))?.planInterval).toBe("monthly");
   });
 
-  it("sends the Monday summary to a paid owner with an enquiry", async () => {
+  it("remembers a yearly payment, and gives one free domain per site", async () => {
+    const orderId = `order_${randomUUID()}`;
+    await store.recordRazorpayOrder({ id: orderId, siteId, userId: owner, plan: "pro", interval: "yearly", amount: 999000 });
+    await store.payRazorpayOrder(orderId, "pay_2");
+    expect(await store.getOwnedSite(owner, siteId)).toMatchObject({ planInterval: "yearly", freeDomain: null });
+    expect(await store.claimFreeDomain(guest, siteId, "smile.com")).toBe(false);
+    expect(await store.claimFreeDomain(owner, siteId, "smile.com")).toBe(true);
+    expect(await store.claimFreeDomain(owner, siteId, "other.com")).toBe(false);
+    expect((await store.getOwnedSite(owner, siteId))?.freeDomain).toBe("smile.com");
+  });
+
+  it("sends the Monday summary to a Pro owner with an enquiry, and not to Starter", async () => {
     await db.insert(schema.enquiry).values({ id: `e_${randomUUID()}`, siteId, name: "Asha", contact: "asha@example.com", message: "Hello", ipHash: "x" });
     await db.update(schema.site).set({ publishedContent: sql`${schema.site.content}` }).where(eq(schema.site.id, siteId));
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
     const { sendWeeklySummaries } = await import("@/lib/insights/run");
+    await db.update(schema.site).set({ plan: "starter" }).where(eq(schema.site.id, siteId));
+    await sendWeeklySummaries(20_000);
+    expect(info.mock.calls.flat().join("\n")).not.toContain(`[weekly email for ${owner}@example.com]`);
+    await db.update(schema.site).set({ plan: "pro" }).where(eq(schema.site.id, siteId));
     await sendWeeklySummaries(20_000);
     expect(info.mock.calls.flat().join("\n")).toContain(`[weekly email for ${owner}@example.com]`);
     info.mockRestore();

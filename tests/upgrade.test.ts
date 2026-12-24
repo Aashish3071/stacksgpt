@@ -15,8 +15,8 @@ const base: UpgradeFacts = {
 
 describe("upgrade reason", () => {
   it("puts used-up credits first, on any plan below Pro", () => {
-    expect(upgradeReason({ ...base, unread: 3, credits: { used: 10, limit: 10, resets } })).toMatchObject({ kind: "credits", to: "starter", nextLimit: 30 });
-    expect(upgradeReason({ ...base, plan: PLANS.starter, credits: { used: 30, limit: 30, resets } })).toMatchObject({ kind: "credits", to: "pro", nextLimit: 150 });
+    expect(upgradeReason({ ...base, unread: 3, credits: { used: 10, limit: 10, resets } })).toMatchObject({ kind: "credits", to: "starter", nextLimit: 50 });
+    expect(upgradeReason({ ...base, plan: PLANS.starter, credits: { used: 50, limit: 50, resets } })).toMatchObject({ kind: "credits", to: "pro", nextLimit: 150 });
     expect(upgradeReason({ ...base, plan: PLANS.pro, credits: { used: 150, limit: 150, resets } })).toBeNull();
   });
 
@@ -28,6 +28,13 @@ describe("upgrade reason", () => {
 
   it("says nothing before the site is live, or to a paid site with credits left", () => {
     expect(upgradeReason({ ...base, published: false, address: null, weekViews: 9 })).toBeNull();
-    expect(upgradeReason({ ...base, plan: PLANS.starter, unread: 4, weekViews: 50 })).toBeNull();
+    expect(upgradeReason({ ...base, plan: PLANS.starter, unread: 2, weekViews: 50 })).toBeNull();
+  });
+
+  it("suggests Pro's online bookings when enquiries pile up on Starter", () => {
+    const busy = { ...base, plan: PLANS.starter, unread: 3 };
+    expect(upgradeReason(busy)).toEqual({ kind: "bookings", to: "pro", n: 3 });
+    expect(upgradeReason({ ...busy, plan: { ...PLANS.starter, bookings: true } })).toBeNull();
+    expect(upgradeReason({ ...busy, plan: PLANS.pro })).toBeNull();
   });
 });

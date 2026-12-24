@@ -52,7 +52,7 @@ describe("credit periods", async () => {
   });
   it("gives paid plans their credits each calendar month", () => {
     const p = creditPeriod(PLANS.starter, made, new Date("2026-12-20T00:00:00Z"));
-    expect(p).toMatchObject({ key: "2026-12", limit: 30 });
+    expect(p).toMatchObject({ key: "2026-12", limit: 50 });
     expect(p.resets.toISOString()).toBe("2027-01-01T00:00:00.000Z");
   });
 });

@@ -6,14 +6,14 @@ import { activePlan } from "@/lib/plans";
 import { dailyFor } from "@/lib/sites/stats";
 import { hasActivity, splitWeeks, weeklyEmail, type Week } from "./weekly";
 
-/** Published paid sites whose owner has not switched the Monday email off. */
+/** Published sites whose plan has the Monday email and whose owner has not switched the Monday email off. */
 async function recipients() {
   const rows = await getDb()
-    .select({ id: schema.site.id, slug: schema.site.slug, plan: schema.site.plan, planUntil: schema.site.planUntil, paddleSubscriptionId: schema.site.paddleSubscriptionId, content: schema.site.content, email: schema.user.email })
+    .select({ id: schema.site.id, slug: schema.site.slug, plan: schema.site.plan, planUntil: schema.site.planUntil, paddleSubscriptionId: schema.site.paddleSubscriptionId, legacyUntil: schema.site.legacyUntil, content: schema.site.content, email: schema.user.email })
     .from(schema.site)
     .innerJoin(schema.user, eq(schema.user.id, schema.site.userId))
     .where(and(isNotNull(schema.site.publishedContent), ne(schema.site.plan, "free")));
-  return rows.filter((r) => activePlan(r).stats && (r.content as { alerts?: { weeklyEmail?: boolean } } | null)?.alerts?.weeklyEmail !== false);
+  return rows.filter((r) => activePlan(r).weeklyEmail && (r.content as { alerts?: { weeklyEmail?: boolean } } | null)?.alerts?.weeklyEmail !== false);
 }
 
 async function send(to: string, mail: { subject: string; html: string; text: string }) {

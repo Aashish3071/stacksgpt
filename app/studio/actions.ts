@@ -114,7 +114,7 @@ function outOfCreditsFor(user: CurrentUser, plan: Plan, period: CreditPeriod): s
 function outOfCredits(plan: Plan, period: CreditPeriod): string {
   const when = period.resets.toISOString().slice(0, 10);
   return plan.id === "free"
-    ? `You have used this week's ${period.limit} free AI credits. You get ${FREE_WEEKLY_CREDITS} more on ${when}, or upgrade your plan at stacksgpt.com/pricing for 30 a month.`
+    ? `You have used this week's ${period.limit} free AI credits. You get ${FREE_WEEKLY_CREDITS} more on ${when}, or upgrade your plan at stacksgpt.com/pricing for ${PLANS.starter.editsPerMonth} a month.`
     : `You have used this month's ${period.limit} AI credits on the ${plan.name} plan. They refill on ${when}, or see the plans at stacksgpt.com/pricing for more.`;
 }
 
@@ -1089,10 +1089,10 @@ export async function setEnquiryEmailsAction(siteId: string, on: boolean): Promi
   return updateSiteContent(user.id, site.id, { ...site.content, alerts: { ...site.content.alerts, enquiryEmails: Boolean(on) } });
 }
 
-/** Switches the Monday summary email on or off (Starter and Pro). */
+/** Switches the Monday summary email on or off (Pro). */
 export async function setWeeklyEmailAction(siteId: string, on: boolean): Promise<boolean> {
   const user = await requireUser();
   const site = await getOwnedSite(user.id, String(siteId));
-  if (!site || !site.plan.stats) return false;
+  if (!site || !site.plan.weeklyEmail) return false;
   return updateSiteContent(user.id, site.id, { ...site.content, alerts: { enquiryEmails: site.content.alerts?.enquiryEmails !== false, weeklyEmail: Boolean(on) } });
 }

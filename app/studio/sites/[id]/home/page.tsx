@@ -95,7 +95,7 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
     credits: { used: credits.used, limit: credits.period.limit, resets: credits.period.resets },
     nextLimit: (to) => PLANS[to].editsPerMonth,
   });
-  // Bookings card: locked on Free, a setup nudge until switched on, else what is coming up.
+  // Bookings card: locked below Pro, a setup nudge until switched on, else what is coming up.
   let bookings: { state: "locked" } | { state: "off" } | { state: "on"; upcoming: number; next: string | null } = { state: "locked" };
   if (site.plan.bookings) {
     if (!bookingSetup?.enabled) bookings = { state: "off" };
@@ -125,7 +125,9 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
             : th.upEnquiries.replace("{n}", String(reason.n))
           : reason.kind === "visits"
             ? th.upVisits.replace("{n}", String(reason.n))
-            : th.upDomain.replace("{address}", reason.address);
+            : reason.kind === "bookings"
+              ? th.upBookings.replace("{n}", String(reason.n))
+              : th.upDomain.replace("{address}", reason.address);
     upgrade = {
       title: th.upTitle.replace("{plan}", name),
       text,

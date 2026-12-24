@@ -37,6 +37,12 @@ describe("subscription events", () => {
     expect(u).toMatchObject({ siteId: "site_a", plan: "pro", subscriptionId: "sub_1", customerId: "ctm_1" });
     expect(u.planUntil!.getTime()).toBe(new Date(period.ends_at).getTime() + GRACE_DAYS * 86400000);
   });
+  it("remembers whether the subscription is paid monthly or yearly", () => {
+    const cycle = (interval: string) => planUpdate({ ...base, status: "active", billing_cycle: { interval, frequency: 1 } }, prices, now)!.planInterval;
+    expect(cycle("year")).toBe("yearly");
+    expect(cycle("month")).toBe("monthly");
+    expect(planUpdate({ ...base, status: "canceled", current_billing_period: null }, prices, now)!.planInterval).toBeNull();
+  });
   it("keeps a cancelled plan until the paid period ends, then Free", () => {
     expect(planUpdate({ ...base, status: "canceled" }, prices, now)).toMatchObject({ plan: "pro", planUntil: new Date(period.ends_at) });
     expect(planUpdate({ ...base, status: "canceled", current_billing_period: null }, prices, now)).toMatchObject({ plan: "free", planUntil: null });

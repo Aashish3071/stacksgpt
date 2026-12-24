@@ -24,16 +24,14 @@ export type Plan = {
   alerts: boolean;
   /** The visitor stats page (visits and taps per day). */
   stats: boolean;
+  /** The Monday summary email (visits, taps and new customers of the last week). */
+  weeklyEmail: boolean;
   /** Help requests are answered first. */
   prioritySupport: boolean;
   /** Floating WhatsApp button on every page of the published site (the call button is free). */
   whatsappButton: boolean;
   /** Pages are designed and edited by the premium AI model (FREEMODEL_PREMIUM_*), when it is set. */
   premiumModel: boolean;
-  /*
-   * Flags for the paid features of journey stage 7. They are decided here so
-   * every screen agrees, but nothing reads them until each feature ships.
-   */
   /** Online bookings: customers pick a time; each booking becomes a customer record. */
   bookings: boolean;
   /** Customer records beyond the free enquiries inbox (notes, status, history). */
@@ -43,10 +41,18 @@ export type Plan = {
 };
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, prioritySupport: false, whatsappButton: false, premiumModel: false, bookings: false, crm: false, seoCheck: "once" },
-  starter: { id: "starter", name: "Starter", editsPerMonth: 30, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, prioritySupport: false, whatsappButton: true, premiumModel: false, bookings: true, crm: true, seoCheck: "monthly" },
-  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, prioritySupport: true, whatsappButton: true, premiumModel: true, bookings: true, crm: true, seoCheck: "weekly" },
+  free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, weeklyEmail: false, prioritySupport: false, whatsappButton: false, premiumModel: false, bookings: false, crm: false, seoCheck: "once" },
+  starter: { id: "starter", name: "Starter", editsPerMonth: 50, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, weeklyEmail: false, prioritySupport: false, whatsappButton: true, premiumModel: false, bookings: false, crm: false, seoCheck: "monthly" },
+  pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, weeklyEmail: true, prioritySupport: true, whatsappButton: true, premiumModel: true, bookings: true, crm: true, seoCheck: "weekly" },
 };
+
+/**
+ * Starter as it was sold until late December 2026, with bookings, customer
+ * records and the Monday email, which are Pro features now. A site that was
+ * already on Starter keeps them until the time it had paid for ends
+ * (site.legacy_until, filled in by migration 0022).
+ */
+const LEGACY_STARTER: Plan = { ...PLANS.starter, weeklyEmail: true, bookings: true, crm: true };
 
 export const CURRENCIES = ["USD", "EUR", "GBP", "INR", "AED"] as const;
 export type Currency = (typeof CURRENCIES)[number];
@@ -100,6 +106,18 @@ export function packShare(used: number, limit: number, delta: number): number {
   return over(Math.max(0, used + delta)) - over(used);
 }
 
+/**
+ * Paying yearly, on either paid plan, includes a domain name for the first
+ * year. The owner asks for one name on the Domain page and we buy it by
+ * hand, so only ordinary names up to this price (US dollars a year) count.
+ */
+export const FREE_DOMAIN_MAX_USD = 15;
+
+/** Whether a name the look-up found can be given free with a yearly plan. */
+export function freeDomainOffer(offer: { available: boolean; price?: number; renewalPrice?: number; premium?: boolean }): boolean {
+  return offer.available && !offer.premium && offer.price !== undefined && offer.price <= FREE_DOMAIN_MAX_USD && (offer.renewalPrice ?? offer.price) <= FREE_DOMAIN_MAX_USD * 2;
+}
+
 /** Founding offer: 50% off the first year for the first paying businesses. */
 export const FOUNDING_SPOTS = 10;
 export const FOUNDING_DISCOUNT = 0.5;
@@ -122,12 +140,13 @@ const DAY_MS = 86_400_000;
  * Pass `paddleSubscriptionId` (null when there is none) to give one-off
  * payments their grace days; without it no grace is added.
  */
-export function activePlan(site: { plan?: string | null; planUntil?: Date | null; paddleSubscriptionId?: string | null }, now = new Date()): Plan {
+export function activePlan(site: { plan?: string | null; planUntil?: Date | null; paddleSubscriptionId?: string | null; legacyUntil?: Date | null }, now = new Date()): Plan {
   const id = isPlan(site.plan) ? site.plan : "free";
   if (id !== "free" && site.planUntil) {
     const grace = "paddleSubscriptionId" in site && !site.paddleSubscriptionId ? RENEWAL_GRACE_DAYS * DAY_MS : 0;
     if (site.planUntil.getTime() + grace < now.getTime()) return PLANS.free;
   }
+  if (id === "starter" && site.legacyUntil && site.legacyUntil.getTime() > now.getTime()) return LEGACY_STARTER;
   return PLANS[id];
 }
 

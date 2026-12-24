@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { WeeklyEmailToggle } from "@/components/studio/WeeklyEmailToggle";
 import { BusinessFrame } from "@/components/studio/BusinessFrame";
+import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
 import { checkoutPath } from "@/lib/billing/intent";
 import { getBuilder } from "@/lib/i18n/builder/server";
@@ -51,7 +52,17 @@ export default async function StatsPage({ params }: { params: Promise<{ id: stri
           <p className="st-card st-dom-card">{t.notLive}</p>
         ) : (
           <>
-            <WeeklyEmailToggle siteId={site.id} on={site.content.alerts?.weeklyEmail !== false} />
+            {site.plan.weeklyEmail ? (
+              <WeeklyEmailToggle siteId={site.id} on={site.content.alerts?.weeklyEmail !== false} />
+            ) : (
+              <Link href={`/studio/sites/${site.id}/plan`} className="enq-alerts is-locked">
+                <Icon name="lock" size={16} />
+                <span>
+                  <b>{b.enquiries.weeklyToggle}</b>
+                  <small>{b.enquiries.weeklyLocked}</small>
+                </span>
+              </Link>
+            )}
             <ul className="st-stats-tiles">
               {KEYS.map((k) => (
                 <li key={k} className="st-card">

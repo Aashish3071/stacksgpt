@@ -18,7 +18,7 @@ export function GET() {
   const en = MESSAGES.en;
   const p = PRICING.en;
   const price = (plan: "starter" | "pro") =>
-    `USD ${PRICES[plan].USD.monthly}/month, EUR ${PRICES[plan].EUR.monthly}, GBP ${PRICES[plan].GBP.monthly}, INR ${PRICES[plan].INR.monthly} (2 months free when paid yearly)`;
+    `USD ${PRICES[plan].USD.monthly}/month, EUR ${PRICES[plan].EUR.monthly}, GBP ${PRICES[plan].GBP.monthly}, INR ${PRICES[plan].INR.monthly} (paid yearly: 2 months free, plus a domain name free for the first year)`;
 
   const body = `# ${SITE_NAME}
 

@@ -5,6 +5,7 @@
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { PlanId } from "@/lib/plans";
+import type { Interval } from "./intent";
 
 /** Paddle signs `${ts}:${rawBody}` with HMAC-SHA256 (hex). Rejects old timestamps to stop replays. */
 export function verifySignature(header: string | null, rawBody: string, secret: string, now = Date.now(), toleranceSeconds = 60): boolean {
@@ -36,6 +37,7 @@ export type SubscriptionData = {
   customer_id?: string | null;
   custom_data?: Record<string, unknown> | null;
   items?: { price?: { id?: string } | null; price_id?: string }[];
+  billing_cycle?: { interval: string; frequency: number } | null;
   current_billing_period?: { starts_at: string; ends_at: string } | null;
   scheduled_change?: { action: string; effective_at: string } | null;
   canceled_at?: string | null;
@@ -47,6 +49,8 @@ export type PlanUpdate = {
   customerId: string | null;
   plan: PlanId;
   planUntil: Date | null;
+  /** How the subscription is billed; null when the site drops to Free. */
+  planInterval: Interval | null;
 };
 
 /** The paid plan a subscription's items buy, the highest if there are several. */
@@ -74,16 +78,18 @@ export function planUpdate(data: SubscriptionData, prices: PriceMap, now = new D
   const periodEnd = data.current_billing_period?.ends_at ? new Date(data.current_billing_period.ends_at) : null;
   const withGrace = (d: Date) => new Date(d.getTime() + GRACE_DAYS * 86400000);
 
+  const planInterval: Interval = data.billing_cycle?.interval === "year" ? "yearly" : "monthly";
+
   if (!plan) return null;
   switch (data.status) {
     case "active":
     case "trialing":
     case "past_due":
-      return { ...base, plan, planUntil: periodEnd ? withGrace(periodEnd) : null };
+      return { ...base, plan, planUntil: periodEnd ? withGrace(periodEnd) : null, planInterval };
     case "canceled":
     case "paused":
-      if (periodEnd && periodEnd.getTime() > now.getTime()) return { ...base, plan, planUntil: periodEnd };
-      return { ...base, plan: "free", planUntil: null };
+      if (periodEnd && periodEnd.getTime() > now.getTime()) return { ...base, plan, planUntil: periodEnd, planInterval };
+      return { ...base, plan: "free", planUntil: null, planInterval: null };
     default:
       return null;
   }

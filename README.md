@@ -174,6 +174,16 @@ Setup in the Paddle dashboard (sandbox first, then the same in live):
 
 The webhook sets `site.plan`, `plan_until` (end of the paid period plus 3 days' grace, moved on by each renewal) and the Paddle ids; plans can still be set by hand in SQL for testing.
 
+## What each plan includes
+
+`lib/plans.ts` is the single list. Bookings, customer notes and the Monday
+email are Pro; sites on Starter before migration 0022 keep them until
+`site.legacy_until`. A yearly payment (`site.plan_interval`, set by both
+payment webhooks) includes one domain name free for its first year: the owner
+asks for it on the Domain page, which stores `site.free_domain` and emails the
+support inbox. Nothing is bought automatically: buy the name by hand (up to
+`FREE_DOMAIN_MAX_USD`), connect it to the site and reply to the owner.
+
 ## Billing in India (Razorpay)
 
 Visitors whose `x-vercel-ip-country` is `IN` see rupee prices (Starter ₹499 a

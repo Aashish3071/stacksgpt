@@ -113,6 +113,13 @@ export const site = pgTable(
     plan: text("plan").notNull().default("free"),
     /** When a paid plan runs out; null for free sites and plans that renew on their own. */
     planUntil: timestamp("plan_until", { withTimezone: true }),
+    /** "monthly" | "yearly": how the current plan was paid; null for free sites and plans set by hand. */
+    planInterval: text("plan_interval"),
+    /** Until when a Starter site keeps the features Starter had before December 2026 (lib/plans.ts). */
+    legacyUntil: timestamp("legacy_until", { withTimezone: true }),
+    /** The domain name asked for as the yearly plan's free first year, and when. One per site. */
+    freeDomain: text("free_domain"),
+    freeDomainAt: timestamp("free_domain_at", { withTimezone: true }),
     /** Paddle subscription and customer paying for this site's plan (lib/billing). */
     paddleSubscriptionId: text("paddle_subscription_id"),
     paddleCustomerId: text("paddle_customer_id"),

@@ -35,10 +35,12 @@ function features(plan: Plan): [Feature, boolean][] {
     ["noBadge", !plan.badge],
     ["domain", plan.customDomain],
     ["whatsapp", plan.whatsappButton],
-    ["bookings", plan.bookings],
     [({ once: "seoOnce", monthly: "seoMonthly", weekly: "seoWeekly" } as const)[plan.seoCheck], true],
     ["alerts", plan.alerts],
     ["stats", plan.stats],
+    ["bookings", plan.bookings],
+    ["crm", plan.crm],
+    ["weekly", plan.weeklyEmail],
     ["language", plan.languages >= 2],
     ["priority", plan.prioritySupport],
   ];
