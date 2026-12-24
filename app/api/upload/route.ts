@@ -1,26 +1,31 @@
 import { handleUpload, handleUploadPresigned, type HandleUploadBody, type HandleUploadPresignedBody } from "@vercel/blob/client";
 import { issueSignedToken } from "@vercel/blob";
-import { getCurrentUser } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { env, uploadsEnabled } from "@/lib/env";
+import { takeGuestUpload } from "@/lib/guests";
 import { getOwnedSite } from "@/lib/sites/store";
 import { reserveServiceCall } from "@/lib/usage";
-import { DOC_TYPES, IMAGE_TYPES, MAX_UPLOAD_BYTES } from "@/lib/upload-types";
+import { DOC_TYPES, GUEST_MAX_UPLOAD_BYTES, IMAGE_TYPES, MAX_UPLOAD_BYTES } from "@/lib/upload-types";
 
 export const dynamic = "force-dynamic";
 
-/** Only the signed-in owner of the site may upload, only into that site's folder. */
+/**
+ * Only the owner of the site may upload, only into that site's folder. A guest
+ * (free preview, no account) may too, with smaller files and a few a day.
+ */
 async function check(pathname: string, clientPayload: string | null, multipart: boolean) {
-  const user = await getCurrentUser();
+  const user = await getSessionUser();
   if (!user) throw new Error("Please sign in.");
   const siteId = (JSON.parse(clientPayload ?? "{}") as { siteId?: string }).siteId ?? "";
   const site = await getOwnedSite(user.id, siteId);
   const prefix = `sites/${site?.id}/`;
   if (!site || multipart || !pathname.startsWith(prefix) ||
       !/^[a-f0-9-]{36}-[\w.-]{1,80}$/.test(pathname.slice(prefix.length))) throw new Error("Not allowed.");
+  if (user.isAnonymous && !(await takeGuestUpload(user.id))) throw new Error("Guest upload limit reached.");
   if (!(await reserveServiceCall("upload"))) throw new Error("Uploads temporarily unavailable.");
   return {
     allowedContentTypes: [...IMAGE_TYPES, ...DOC_TYPES],
-    maximumSizeInBytes: MAX_UPLOAD_BYTES,
+    maximumSizeInBytes: user.isAnonymous ? GUEST_MAX_UPLOAD_BYTES : MAX_UPLOAD_BYTES,
     validUntil: Date.now() + 5 * 60_000,
   };
 }
@@ -28,7 +33,7 @@ async function check(pathname: string, clientPayload: string | null, multipart: 
 /**
  * Lets the browser upload a chat attachment straight to Vercel Blob (files
  * never pass through our functions, which cap request bodies): photos and
- * documents up to 10 MB. Stores with a read-write token use client tokens;
+ * documents up to 10 MB (3 MB for guests). Stores with a read-write token use client tokens;
  * newer stores (OIDC, BLOB_STORE_ID) use presigned URLs.
  */
 export async function POST(request: Request): Promise<Response> {

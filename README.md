@@ -223,6 +223,12 @@ open it. To keep that short for documents:
 - **Photos** stay, because they can be on the website.
 - **Deleting** a site, an account or an old guest also deletes everything
   the site stored (photos, documents, AI pictures), after the response.
+- **Guests** (free preview, no account) can attach files in chat too: at most
+  5 a day each, 3 MB a file (larger photos are shrunk in the browser first),
+  and 30 a day for all guests together
+  (`STACKS_DAILY_GUEST_UPLOADS_LIMIT`, 0 switches it off). The total is low
+  on purpose: on Vercel's Hobby plan a store that passes 1 GB is blocked for
+  30 days, with the pictures of every published site in it. Raise it on Pro.
 
 Documents attached before this was added can be listed, then deleted, with
 `BLOB_READ_WRITE_TOKEN=... node scripts/delete-chat-documents.mjs` (add
@@ -276,6 +282,7 @@ the corresponding service.
 | `STACKS_DAILY_PLACES_PHOTO_LIMIT` | 5,000 photo requests |
 | `STACKS_DAILY_EMAIL_LIMIT` | 300 send attempts |
 | `STACKS_DAILY_UPLOAD_LIMIT` | 300 upload tokens |
+| `STACKS_DAILY_GUEST_UPLOADS_LIMIT` | 30 of those for guests, all together |
 | `STACKS_DAILY_PHONE_VERIFY_LIMIT` | 100 ownership codes by text or call |
 
 When a service passes 80% of its daily limit, and again when it reaches the

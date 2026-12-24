@@ -199,6 +199,9 @@ export function Editor(props: Props) {
     setFlash((n) => n + 1);
   }, []);
 
+  // Goes up when a picture is swapped, so the chat panel counts the credit it used.
+  const [creditUses, setCreditUses] = useState(0);
+
   /** Swaps one picture or sets the logo, from a file the owner picks or a new AI picture. */
   const swapImage = useCallback(
     async (target: string, change: { file?: File; describe?: string; context?: string }): Promise<string | null> => {
@@ -223,6 +226,7 @@ export function Editor(props: Props) {
         const result = await swapImageAction(siteId, target, { upload: uploaded, describe: change.describe, context: change.context });
         if (!result.ok) return result.message;
         applyAiContent(result.content);
+        setCreditUses((n) => n + 1);
         return null;
       } finally {
         setAiWorking(false);
@@ -539,7 +543,9 @@ export function Editor(props: Props) {
               queued={queued}
               build={build}
               page={page}
+              creditUses={creditUses}
               uploads={props.uploadsEnabled}
+              guest={guest}
               presigned={props.uploadsPresigned}
             />
           </div>
@@ -625,7 +631,8 @@ export function Editor(props: Props) {
                 touch={narrow}
                 hint={!narrow}
                 frame={shown.code ? codeFrame : undefined}
-                onImage={shown.code && props.uploadsEnabled ? swapImage : undefined}
+                // Guests attach files in chat; swapping pictures in place comes with an account.
+                onImage={shown.code && props.uploadsEnabled && !guest ? swapImage : undefined}
                 disabled={aiWorking}
                 onSend={(target, label, text) => {
                   setQueued((q) => ({ id: (q?.id ?? 0) + 1, target, label, text }));

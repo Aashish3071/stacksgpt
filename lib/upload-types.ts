@@ -9,6 +9,11 @@ export const DOC_TYPES = [
   "text/csv",
 ];
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+/**
+ * Guests (no account yet) get a smaller limit. The browser shrinks their
+ * photos to fit before sending (lib/shrink-photo.ts).
+ */
+export const GUEST_MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
 export const MAX_FILES_PER_MESSAGE = 6;
 export type Attachment = { url: string; name: string; contentType: string };
 
