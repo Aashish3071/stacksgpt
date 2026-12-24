@@ -106,18 +106,6 @@ export function packShare(used: number, limit: number, delta: number): number {
   return over(Math.max(0, used + delta)) - over(used);
 }
 
-/**
- * Paying yearly, on either paid plan, includes a domain name for the first
- * year. The owner asks for one name on the Domain page and we buy it by
- * hand, so only ordinary names up to this price (US dollars a year) count.
- */
-export const FREE_DOMAIN_MAX_USD = 15;
-
-/** Whether a name the look-up found can be given free with a yearly plan. */
-export function freeDomainOffer(offer: { available: boolean; price?: number; renewalPrice?: number; premium?: boolean }): boolean {
-  return offer.available && !offer.premium && offer.price !== undefined && offer.price <= FREE_DOMAIN_MAX_USD && (offer.renewalPrice ?? offer.price) <= FREE_DOMAIN_MAX_USD * 2;
-}
-
 /** Founding offer: 50% off the first year for the first paying businesses. */
 export const FOUNDING_SPOTS = 10;
 export const FOUNDING_DISCOUNT = 0.5;

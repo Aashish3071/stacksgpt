@@ -12,12 +12,10 @@ describe("pricing copy", () => {
     expect(copy.soon.trim()).not.toBe("");
   });
 
-  it.each(UI_LOCALES)("%s states each plan's real number of AI edits and the yearly domain", (locale) => {
+  it.each(UI_LOCALES)("%s states each plan's real number of AI edits", (locale) => {
     const copy = PRICING[locale];
     expect(copy.starter.some((f) => f.includes(String(PLANS.starter.editsPerMonth)))).toBe(true);
     expect(copy.pro.some((f) => f.includes(String(PLANS.pro.editsPerMonth)))).toBe(true);
-    expect(copy.yearlyDomain.trim()).not.toBe("");
-    expect(copy.freeDomain.trim()).not.toBe("");
   });
 
   it.each(UI_LOCALES)("%s explains own domains in full", (locale) => {

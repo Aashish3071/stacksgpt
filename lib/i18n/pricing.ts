@@ -29,9 +29,6 @@ type PricingCopy = {
   domainFeature: string;
   /** Added after a feature that is not switched on yet. */
   soon: string;
-  /** Extra line on both paid plans while yearly is chosen, and its short form on the switch. */
-  yearlyDomain: string;
-  freeDomain: string;
   founding: string;
   foundingAll: string;
   free: readonly string[];
@@ -63,8 +60,6 @@ export const PRICING = {
     popular: "Most popular",
     domainFeature: "Connect your own domain",
     soon: "coming soon",
-    yearlyDomain: "Free domain name for the first year",
-    freeDomain: "free domain",
     founding: "Founding offer: 50% off your first year for the first {total} businesses. {left} places left.",
     foundingAll: "Founding offer: 50% off your first year for the first {total} businesses.",
     free: ["Full website built from your Google listing: Home, Services, About and Contact", "Use your own logo", "Live at yourname.stacksgpt.com with a “Made with StacksGPT” badge", "Enquiry form and inbox", "10 AI credits when you sign up, then 5 every week", "One free AI SEO check of your website", "No card required"],
@@ -94,8 +89,6 @@ export const PRICING = {
     popular: "Am beliebtesten",
     domainFeature: "Eigene Domain verbinden",
     soon: "bald verfügbar",
-    yearlyDomain: "Kostenloser Domainname im ersten Jahr",
-    freeDomain: "Gratis-Domain",
     founding: "Gründerangebot: 50 % Rabatt im ersten Jahr für die ersten {total} Unternehmen. Noch {left} Plätze frei.",
     foundingAll: "Gründerangebot: 50 % Rabatt im ersten Jahr für die ersten {total} Unternehmen.",
     free: ["Komplette Website aus Ihrem Google-Eintrag: Startseite, Leistungen, Über uns und Kontakt", "Ihr eigenes Logo", "Online unter ihrname.stacksgpt.com mit dem Hinweis „Erstellt mit StacksGPT“", "Anfrageformular und Posteingang", "10 KI-Credits bei der Anmeldung, danach 5 pro Woche", "Ein kostenloser KI-SEO-Check Ihrer Website", "Keine Kreditkarte erforderlich"],
@@ -125,8 +118,6 @@ export const PRICING = {
     popular: "Le plus choisi",
     domainFeature: "Connexion de votre propre domaine",
     soon: "bientôt disponible",
-    yearlyDomain: "Nom de domaine gratuit la première année",
-    freeDomain: "domaine offert",
     founding: "Offre fondateurs : 50 % de réduction la première année pour les {total} premières entreprises. Encore {left} places.",
     foundingAll: "Offre fondateurs : 50 % de réduction la première année pour les {total} premières entreprises.",
     free: ["Site complet créé à partir de votre fiche Google : Accueil, Services, À propos et Contact", "Votre propre logo", "En ligne sur votrenom.stacksgpt.com avec la mention « Créé avec StacksGPT »", "Formulaire de contact et boîte de réception", "10 crédits IA à l’inscription, puis 5 chaque semaine", "Un bilan SEO par IA gratuit de votre site", "Sans carte bancaire"],
@@ -156,8 +147,6 @@ export const PRICING = {
     popular: "El más elegido",
     domainFeature: "Conexión de su propio dominio",
     soon: "próximamente",
-    yearlyDomain: "Nombre de dominio gratis el primer año",
-    freeDomain: "dominio gratis",
     founding: "Oferta fundadores: 50 % de descuento el primer año para las primeras {total} empresas. Quedan {left} plazas.",
     foundingAll: "Oferta fundadores: 50 % de descuento el primer año para las primeras {total} empresas.",
     free: ["Sitio completo creado a partir de su ficha de Google: inicio, servicios, quiénes somos y contacto", "Su propio logotipo", "Publicado en sunombre.stacksgpt.com con la mención «Hecho con StacksGPT»", "Formulario de contacto y bandeja de entrada", "10 créditos de IA al registrarse y luego 5 cada semana", "Una revisión SEO con IA gratis de su sitio", "Sin tarjeta bancaria"],
@@ -187,8 +176,6 @@ export const PRICING = {
     popular: "Il più scelto",
     domainFeature: "Collegamento del tuo dominio",
     soon: "in arrivo",
-    yearlyDomain: "Nome di dominio gratis per il primo anno",
-    freeDomain: "dominio gratis",
     founding: "Offerta fondatori: 50% di sconto il primo anno per le prime {total} attività. Restano {left} posti.",
     foundingAll: "Offerta fondatori: 50% di sconto il primo anno per le prime {total} attività.",
     free: ["Sito completo creato dalla tua scheda Google: Home, Servizi, Chi siamo e Contatti", "Il tuo logo", "Online su tuonome.stacksgpt.com con la dicitura “Creato con StacksGPT”", "Modulo di contatto e posta in arrivo", "10 crediti IA all’iscrizione, poi 5 ogni settimana", "Un controllo SEO con IA gratuito del tuo sito", "Nessuna carta richiesta"],
@@ -218,8 +205,6 @@ export const PRICING = {
     popular: "Meest gekozen",
     domainFeature: "Uw eigen domein koppelen",
     soon: "binnenkort",
-    yearlyDomain: "Gratis domeinnaam in het eerste jaar",
-    freeDomain: "gratis domein",
     founding: "Oprichtersaanbod: 50% korting in het eerste jaar voor de eerste {total} bedrijven. Nog {left} plaatsen.",
     foundingAll: "Oprichtersaanbod: 50% korting in het eerste jaar voor de eerste {total} bedrijven.",
     free: ["Complete website uit uw Google-profiel: Home, Diensten, Over ons en Contact", "Uw eigen logo", "Online op uwnaam.stacksgpt.com met de vermelding ‘Gemaakt met StacksGPT’", "Contactformulier en inbox", "10 AI-credits bij aanmelding, daarna 5 per week", "Eén gratis AI-SEO-check van uw website", "Geen creditcard nodig"],
@@ -249,8 +234,6 @@ export const PRICING = {
     popular: "O mais escolhido",
     domainFeature: "Ligação ao seu próprio domínio",
     soon: "em breve",
-    yearlyDomain: "Nome de domínio grátis no primeiro ano",
-    freeDomain: "domínio grátis",
     founding: "Oferta fundadores: 50% de desconto no primeiro ano para as primeiras {total} empresas. Restam {left} lugares.",
     foundingAll: "Oferta fundadores: 50% de desconto no primeiro ano para as primeiras {total} empresas.",
     free: ["Site completo criado a partir do seu perfil Google: início, serviços, sobre e contactos", "O seu próprio logótipo", "Online em onome.stacksgpt.com com a menção “Feito com StacksGPT”", "Formulário de contacto e caixa de entrada", "10 créditos de IA ao registar-se, depois 5 por semana", "Uma análise SEO com IA gratuita do seu site", "Não requer cartão"],
@@ -280,8 +263,6 @@ export const PRICING = {
     popular: "Najczęściej wybierany",
     domainFeature: "Podłączenie własnej domeny",
     soon: "wkrótce",
-    yearlyDomain: "Bezpłatna domena przez pierwszy rok",
-    freeDomain: "domena gratis",
     founding: "Oferta dla pierwszych: 50% zniżki na pierwszy rok dla pierwszych {total} firm. Zostało {left} miejsc.",
     foundingAll: "Oferta dla pierwszych: 50% zniżki na pierwszy rok dla pierwszych {total} firm.",
     free: ["Pełna strona z Twojej wizytówki Google: strona główna, usługi, o nas i kontakt", "Twoje własne logo", "Online pod adresem twojanazwa.stacksgpt.com z dopiskiem „Stworzone w StacksGPT”", "Formularz kontaktowy i skrzynka zapytań", "10 kredytów AI przy rejestracji, potem 5 co tydzień", "Jedna bezpłatna kontrola SEO strony przez AI", "Karta płatnicza nie jest wymagana"],
@@ -311,8 +292,6 @@ export const PRICING = {
     popular: "الأكثر اختيارًا",
     domainFeature: "ربط نطاقك الخاص",
     soon: "قريبًا",
-    yearlyDomain: "اسم نطاق مجاني في السنة الأولى",
-    freeDomain: "نطاق مجاني",
     founding: "عرض المؤسسين: خصم 50% على السنة الأولى لأول {total} من الأنشطة التجارية. الأماكن المتبقية: {left}.",
     foundingAll: "عرض المؤسسين: خصم 50% على السنة الأولى لأول {total} من الأنشطة التجارية.",
     free: ["موقع كامل مبني من ملفك التجاري على Google: الرئيسية والخدمات ومن نحن واتصل بنا", "استخدام شعارك الخاص", "منشور على yourname.stacksgpt.com مع شارة «صُنع باستخدام StacksGPT»", "نموذج استفسار وصندوق وارد", "10 أرصدة ذكاء اصطناعي عند التسجيل، ثم 5 كل أسبوع", "فحص SEO مجاني واحد لموقعك بالذكاء الاصطناعي", "دون بطاقة دفع"],

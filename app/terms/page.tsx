@@ -74,9 +74,7 @@ export default function Terms() {
         you are.
       </p>
       <p>
-        Paying yearly for Starter or Pro includes one domain name per website, free for its first year. You choose the name and we
-        register it for you; it must be available and cost no more than a standard name such as a .com. The domain is yours to keep.
-        After the first year you pay its yearly renewal, or you can let it end.
+        Plans do not include a domain name. If you want your own, you buy it from a domain provider and it stays yours.
       </p>
 
       <h3>Paying in Indian rupees (Razorpay)</h3>

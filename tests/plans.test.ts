@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { demoPlace } from "@/lib/places/demo";
 import { templateContent } from "@/lib/sites/categories";
 import { renderCustom } from "@/lib/sites/custom";
-import { activePlan, aedInUsd, currencyFor, freeDomainOffer, monthStart, PLANS, PRICES } from "@/lib/plans";
+import { activePlan, aedInUsd, currencyFor, monthStart, PLANS, PRICES } from "@/lib/plans";
 import { gatewayFor } from "@/lib/billing/config";
 
 vi.mock("@/lib/ai/freemodel", () => ({ completeText: vi.fn() }));
@@ -120,15 +120,6 @@ describe("Starter and Pro split", () => {
     expect(activePlan(site, new Date("2027-01-11T00:00:00Z"))).toMatchObject({ id: "starter", bookings: false, crm: false, weeklyEmail: false });
     expect(activePlan({ ...site, planUntil: new Date("2026-12-01T00:00:00Z") }, now).id).toBe("free");
     expect(activePlan({ ...site, plan: "pro" }, now)).toBe(PLANS.pro);
-  });
-
-  it("gives away only free, ordinary, standard-priced names", () => {
-    expect(freeDomainOffer({ available: true, price: 11.9, renewalPrice: 11.9 })).toBe(true);
-    expect(freeDomainOffer({ available: false, price: 11.9 })).toBe(false);
-    expect(freeDomainOffer({ available: true, price: 11.9, premium: true })).toBe(false);
-    expect(freeDomainOffer({ available: true, price: 80 })).toBe(false);
-    expect(freeDomainOffer({ available: true, price: 2, renewalPrice: 60 })).toBe(false);
-    expect(freeDomainOffer({ available: true })).toBe(false);
   });
 });
 
