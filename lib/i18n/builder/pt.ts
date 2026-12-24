@@ -234,6 +234,7 @@ export const builderPt: Builder = {
     designing: "A desenhar e programar o seu site. Demora um ou dois minutos…",
     reconnecting: "O seu pedido continua em curso. Pode demorar um ou dois minutos…",
     creditsGuest: "{used} de {limit} créditos gratuitos da pré-visualização usados",
+    creditsGuestBuilt: "A primeira criação foi grátis · {used} de {limit} créditos gratuitos da pré-visualização usados",
     outGuest: "Guarde o seu site (é grátis) para receber mais 10 créditos de IA e depois 5 por semana.",
     creditsUsed: "{used} de {limit} créditos de IA usados · renovam a {date}",
     outTitle: "Usou os seus créditos",
