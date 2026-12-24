@@ -115,20 +115,23 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
     const { currency } = gatewayFor(h.get("x-vercel-ip-country"), locale, user.email);
     const money = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
     const name = PLANS[reason.to].name;
-    const yearly = PRICES[reason.to][currency].yearly;
+    const { monthly, yearly } = PRICES[reason.to][currency];
     const text =
       reason.kind === "credits"
         ? th.upCredits.replace("{limit}", String(reason.limit)).replace("{plan}", name).replace("{next}", String(reason.nextLimit))
         : reason.kind === "enquiries"
-          ? th.upEnquiries.replace("{n}", String(reason.n))
+          ? reason.n === 1
+            ? th.upEnquiry
+            : th.upEnquiries.replace("{n}", String(reason.n))
           : reason.kind === "visits"
             ? th.upVisits.replace("{n}", String(reason.n))
             : th.upDomain.replace("{address}", reason.address);
     upgrade = {
       title: th.upTitle.replace("{plan}", name),
       text,
-      price: th.upPrice.replace("{price}", money.format(yearly)),
-      note: currency === "AED" ? th.upAedNote.replace("{usd}", `US$${aedInUsd(yearly)}`) : null,
+      price: b.plan.perMonth.replace("{price}", money.format(monthly)),
+      yearly: { text: th.upPrice.replace("{price}", money.format(yearly)), href: checkoutPath(site.id, { plan: reason.to, interval: "yearly" }) },
+      note: currency === "AED" ? th.upAedNote.replace("{usd}", `US$${aedInUsd(monthly)}`) : null,
       href: checkoutPath(site.id, { plan: reason.to, interval: "monthly" }),
       action: th.upAction.replace("{plan}", name),
     };

@@ -11,6 +11,7 @@ import type { PlaceCandidate } from "@/lib/places/types";
 import { groupedCategories } from "@/lib/sites/categories";
 import { CATEGORY_IDS, type CategoryId } from "@/lib/sites/content";
 import { isLanguage, LANGUAGE_IDS, LANGUAGES, type LanguageId } from "@/lib/sites/languages";
+import type { CountryOption } from "@/lib/places/own-shared";
 import type { UiLocale } from "@/lib/i18n/locales";
 import { en, type Messages } from "@/lib/i18n/messages/en";
 
@@ -33,6 +34,7 @@ export function NewSiteFlow({
   initialQuery = "",
   startDescribing = false,
   locale = "en",
+  countries,
   t = en.newSite,
   categories = en.categories,
   groups = en.categoryGroups,
@@ -45,6 +47,7 @@ export function NewSiteFlow({
   startDescribing?: boolean;
   /** The language the owner is using StacksGPT in; their new website starts in it. */
   locale?: UiLocale;
+  countries: CountryOption[];
   t?: Messages["newSite"];
   categories?: Messages["categories"];
   groups?: Messages["categoryGroups"];
@@ -331,7 +334,7 @@ export function NewSiteFlow({
         <section className="st-card st-flow-card">
           <h1>{t.describeTitle}</h1>
           <p className="st-lead">{t.describeLead}</p>
-          <OwnBusinessForm t={t} locale={locale} onSubmit={onDescribe}>
+          <OwnBusinessForm t={t} countries={countries} onSubmit={onDescribe}>
             <div className="ed-field st-cat-field">
               <label className="ed-label" htmlFor="own-type">
                 {t.typeLabel}

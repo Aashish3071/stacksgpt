@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { DocPage } from "@/components/marketing/Shell";
 import type { UiLocale } from "@/lib/i18n/locales";
 import { getLocale } from "@/lib/i18n/server";
 import { siteUrl } from "../site";
+import { BuilderLink } from "@/components/marketing/BuilderLink";
 
 const TITLE: Record<UiLocale, string> = {
   en: "No Google listing yet?",
@@ -96,7 +96,7 @@ const BODY: Record<UiLocale, ReactNode> = {
       business name and town.
     </p>
     <p>
-      <Link href="/studio/new">Build my website</Link>
+      <BuilderLink href="/studio/new">Build my website</BuilderLink>
     </p>
     </>
   ),
@@ -160,7 +160,7 @@ const BODY: Record<UiLocale, ReactNode> = {
       Sie können auch einfach Firmenname und Ort eingeben.
     </p>
     <p>
-      <Link href="/studio/new">Meine Website erstellen</Link>
+      <BuilderLink href="/studio/new">Meine Website erstellen</BuilderLink>
     </p>
     </>
   ),
@@ -223,7 +223,7 @@ const BODY: Record<UiLocale, ReactNode> = {
       aussi saisir le nom de votre entreprise et votre ville.
     </p>
     <p>
-      <Link href="/studio/new">Créer mon site</Link>
+      <BuilderLink href="/studio/new">Créer mon site</BuilderLink>
     </p>
     </>
   ),
@@ -285,7 +285,7 @@ const BODY: Record<UiLocale, ReactNode> = {
       nombre de su negocio y su ciudad.
     </p>
     <p>
-      <Link href="/studio/new">Crear mi sitio web</Link>
+      <BuilderLink href="/studio/new">Crear mi sitio web</BuilderLink>
     </p>
     </>
   ),
@@ -330,7 +330,7 @@ const BODY: Record<UiLocale, ReactNode> = {
         Trovi la Sua attività su Google Maps, scelga <b>Condividi</b>, copi il link e lo incolli in StacksGPT. Può anche scrivere il nome dell’attività e la città.
       </p>
       <p>
-        <Link href="/studio/new">Crea il mio sito</Link>
+        <BuilderLink href="/studio/new">Crea il mio sito</BuilderLink>
       </p>
     </>
   ),
@@ -375,7 +375,7 @@ const BODY: Record<UiLocale, ReactNode> = {
         Zoek uw bedrijf in Google Maps, kies <b>Delen</b>, kopieer de link en plak die in StacksGPT. U kunt ook uw bedrijfsnaam en plaats typen.
       </p>
       <p>
-        <Link href="/studio/new">Maak mijn website</Link>
+        <BuilderLink href="/studio/new">Maak mijn website</BuilderLink>
       </p>
     </>
   ),
@@ -420,7 +420,7 @@ const BODY: Record<UiLocale, ReactNode> = {
         Encontre a sua empresa no Google Maps, escolha <b>Partilhar</b>, copie o link e cole-o no StacksGPT. Também pode escrever o nome da empresa e a cidade.
       </p>
       <p>
-        <Link href="/studio/new">Criar o meu site</Link>
+        <BuilderLink href="/studio/new">Criar o meu site</BuilderLink>
       </p>
     </>
   ),
@@ -465,7 +465,7 @@ const BODY: Record<UiLocale, ReactNode> = {
         Znajdź firmę w Mapach Google, wybierz <b>Udostępnij</b>, skopiuj link i wklej go w StacksGPT. Możesz też wpisać nazwę firmy i miejscowość.
       </p>
       <p>
-        <Link href="/studio/new">Zbuduj moją stronę</Link>
+        <BuilderLink href="/studio/new">Zbuduj moją stronę</BuilderLink>
       </p>
     </>
   ),
@@ -522,7 +522,7 @@ const BODY: Record<UiLocale, ReactNode> = {
       ومدينتك.
     </p>
     <p>
-      <Link href="/studio/new">إنشاء موقعي الإلكتروني</Link>
+      <BuilderLink href="/studio/new">إنشاء موقعي الإلكتروني</BuilderLink>
     </p>
     </>
   ),

@@ -14,6 +14,7 @@ import {
 import { BLOG_UI, type ArticleBlock, type MultilingualArticleSlug } from "@/lib/blog/localized-articles";
 import { landingPath, localeDir, UI_LOCALES, type UiLocale } from "@/lib/i18n/locales";
 import "@/app/blog/blog.css";
+import { BuilderLink } from "@/components/marketing/BuilderLink";
 
 /** "Read more" arrows point the way the text runs. */
 const arrow = (locale: UiLocale) => (localeDir(locale) === "rtl" ? "←" : "→");
@@ -356,9 +357,9 @@ export function LocalizedArticleView({ slug, locale }: { slug: MultilingualArtic
               <p className="blog-eyebrow">{ui.ctaEyebrow}</p>
               <h2>{ui.ctaTitle}</h2>
               <p>{ui.ctaBody}</p>
-              <Link href="/studio/new">
+              <BuilderLink href="/studio/new">
                 {ui.ctaButton} <span aria-hidden="true">{arrow(locale)}</span>
-              </Link>
+              </BuilderLink>
             </aside>
 
             <footer className="blog-article-foot">

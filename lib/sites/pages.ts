@@ -33,6 +33,12 @@ export function builtPages(code: Code | undefined): PageKey[] {
   return PAGE_KEYS.filter((p) => pageHtml(code, p) !== null);
 }
 
+/** Whether any page has the enquiry form, not only the home page. */
+export function hasEnquiryForm(code: Code | undefined): boolean {
+  if (!code) return false;
+  return builtPages(code).some((p) => pageHtml(code, p)?.includes("<sg-enquiry"));
+}
+
 export function missingPages(code: Code | undefined): PageId[] {
   if (!code) return [];
   return PAGE_IDS.filter((p) => pageHtml(code, p) === null);

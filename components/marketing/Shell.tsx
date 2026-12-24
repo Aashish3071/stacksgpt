@@ -8,6 +8,7 @@ import { MESSAGES } from "@/lib/i18n/messages";
 import { PRICING } from "@/lib/i18n/pricing";
 import { blogPath } from "@/lib/blog/articles";
 import { CookieSettingsLink } from "@/components/ConsentBanner";
+import { BuilderLink } from "@/components/marketing/BuilderLink";
 
 /** Header and footer shared by the marketing pages. */
 
@@ -38,12 +39,12 @@ export function MarketingHeader({
           {PRICING[locale].title}
         </Link>
         <LanguageMenu locale={locale} landing={!pricing} localeHref={localeHref} />
-        <Link href="/studio" className="nav-link">
+        <BuilderLink href="/studio" className="nav-link">
           {t.signIn}
-        </Link>
-        <Link href="/studio/new" className="nav-cta">
+        </BuilderLink>
+        <BuilderLink href="/studio/new" className="nav-cta">
           {t.getStarted}
-        </Link>
+        </BuilderLink>
       </nav>
       <div className="mobile-header-actions">
         <LanguageMenu locale={locale} landing={!pricing} localeHref={localeHref} />
@@ -61,8 +62,8 @@ export function MarketingHeader({
             </section>
             <section className="mobile-menu-group mobile-menu-account" aria-labelledby="mobile-account-heading">
               <h2 id="mobile-account-heading">Account</h2>
-              <Link href="/studio" className="mobile-menu-signin">{t.signIn}</Link>
-              <Link href="/studio/new" className="mobile-menu-cta">{t.getStarted}</Link>
+              <BuilderLink href="/studio" className="mobile-menu-signin">{t.signIn}</BuilderLink>
+              <BuilderLink href="/studio/new" className="mobile-menu-cta">{t.getStarted}</BuilderLink>
             </section>
           </nav>
         </details>

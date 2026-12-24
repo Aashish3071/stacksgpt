@@ -34,6 +34,9 @@ function features(plan: Plan): [Feature, boolean][] {
     ["address", true],
     ["noBadge", !plan.badge],
     ["domain", plan.customDomain],
+    ["whatsapp", plan.whatsappButton],
+    ["bookings", plan.bookings],
+    [({ once: "seoOnce", monthly: "seoMonthly", weekly: "seoWeekly" } as const)[plan.seoCheck], true],
     ["alerts", plan.alerts],
     ["stats", plan.stats],
     ["language", plan.languages >= 2],
@@ -119,7 +122,15 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
             {features(plan).map(([key, on]) => (
               <li key={key} className={on ? "is-on" : "is-off"}>
                 <Icon name={on ? "check" : "lock"} size={15} />
-                {key === "domain" && !domainsOn ? `${t.features.domain} (${t.soon})` : t.features[key]}
+                <span>
+                  {key === "domain" && !domainsOn ? `${t.features.domain} (${t.soon})` : t.features[key]}
+                  {key === "whatsapp" && on && !site.content.contact.whatsapp && (
+                    <>
+                      {" "}
+                      <Link href={`/studio/sites/${site.id}`}>{t.whatsappAdd}</Link>
+                    </>
+                  )}
+                </span>
               </li>
             ))}
           </ul>

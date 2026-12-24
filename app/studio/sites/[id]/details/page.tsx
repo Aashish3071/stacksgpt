@@ -6,7 +6,7 @@ import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { requireUser } from "@/lib/auth";
 import { getMessages } from "@/lib/i18n/server";
 import { getOwnBusinessFor } from "@/lib/places/own";
-import { isOwnPlaceId } from "@/lib/places/own-shared";
+import { isOwnPlaceId, ownCountries } from "@/lib/places/own-shared";
 import { getOwnedSite } from "@/lib/sites/store";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,7 +33,7 @@ export default async function OwnDetailsPage({ params }: { params: Promise<{ id:
         <h1>{t.newSite.detailsTitle}</h1>
         <p className="st-lead st-dom-lead">{t.newSite.detailsLead}</p>
         <section className="st-card st-flow-card">
-          <OwnDetailsEditor siteId={site.id} t={t.newSite} locale={locale} initial={{ ...row, hours }} />
+          <OwnDetailsEditor siteId={site.id} t={t.newSite} countries={ownCountries(locale)} initial={{ ...row, hours }} />
         </section>
       </main>
       </BusinessFrame>

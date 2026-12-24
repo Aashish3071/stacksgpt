@@ -6,6 +6,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { siteUrl } from "@/app/site";
 import "../resources.css";
 import "./quickstart.css";
+import { BuilderLink } from "@/components/marketing/BuilderLink";
 
 const title = "Quickstart: Build a Website from Google | StacksGPT";
 const description = "Follow this step-by-step StacksGPT guide to find your Google Business Profile, build and edit your website, preview it on mobile, and publish it.";
@@ -80,7 +81,7 @@ export default async function QuickstartPage() {
             <p className="kicker">QUICKSTART GUIDE · ABOUT 8 MINUTES</p>
             <h1>Build your website from your Google listing.</h1>
             <p className="lead">Go from a Google Maps listing to a website you can review, make your own and publish when you’re ready.</p>
-            <Link className="resources-primary" href="/studio/new">Start building <span aria-hidden="true">↗</span></Link>
+            <BuilderLink className="resources-primary" href="/studio/new">Start building <span aria-hidden="true">↗</span></BuilderLink>
           </div>
         </section>
 
@@ -114,7 +115,7 @@ export default async function QuickstartPage() {
             <section id="start" className="qs-section">
               <h2>1. Start a website</h2>
               <p>Choose <b>Get started</b> on StacksGPT. Sign in or create an account if asked. Once you are signed in, open the website creation page to begin.</p>
-              <p>You can also go straight to <Link href="/studio/new">Create a website</Link>. The builder needs an account so you can return to edit and manage your site.</p>
+              <p>You can also go straight to <BuilderLink href="/studio/new">Create a website</BuilderLink>. The builder needs an account so you can return to edit and manage your site.</p>
             </section>
 
             <section id="find-your-listing" className="qs-section">
@@ -157,7 +158,7 @@ export default async function QuickstartPage() {
               <h2>After you publish</h2>
               <p>Your published page is separate from your Google Business Profile. Share the website link wherever customers look for your business. To make a later change, open the site in StacksGPT, edit and review it, then publish the update.</p>
               <p>If information needs to change on Google itself, update the listing in Google Business Profile as well. Editing your StacksGPT website does not edit the Google listing.</p>
-              <div className="qs-end-cta"><div><span>Ready to begin?</span><h3>Start with your Google listing.</h3></div><Link href="/studio/new">Get started <span aria-hidden="true">→</span></Link></div>
+              <div className="qs-end-cta"><div><span>Ready to begin?</span><h3>Start with your Google listing.</h3></div><BuilderLink href="/studio/new">Get started <span aria-hidden="true">→</span></BuilderLink></div>
             </section>
 
             <section id="common-questions" className="qs-section qs-faq">

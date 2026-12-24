@@ -1,14 +1,8 @@
 "use client";
 
-import { useMemo, type FormEvent, type ReactNode } from "react";
-import { OWN_COUNTRIES_FIRST } from "@/lib/places/own-shared";
+import type { FormEvent, ReactNode } from "react";
+import type { CountryOption } from "@/lib/places/own-shared";
 import type { Messages } from "@/lib/i18n/messages/en";
-
-/** Countries in the form: the launch markets first, then the rest by name. */
-const COUNTRIES = [
-  "ae", "au", "at", "bd", "be", "bh", "br", "ca", "ch", "cz", "de", "dk", "eg", "es", "fi", "fr", "gb", "gr", "hk", "id", "ie", "il", "in", "it",
-  "jp", "ke", "kw", "lk", "my", "mx", "ng", "nl", "no", "np", "nz", "om", "ph", "pk", "pl", "pt", "qa", "ro", "sa", "se", "sg", "th", "tr", "us", "vn", "za",
-];
 
 export type OwnDetails = {
   name: string;
@@ -45,33 +39,19 @@ export function readOwnForm(form: HTMLFormElement) {
  */
 export function OwnBusinessForm({
   t,
-  locale,
+  countries,
   initial,
   onSubmit,
   children,
 }: {
   t: Messages["newSite"];
-  locale: string;
+  /** From ownCountries() on the server: browsers name and sort countries differently, which breaks hydration. */
+  countries: CountryOption[];
   initial?: OwnDetails | null;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
   /** Extra fields and the buttons, placed after the details. */
   children: ReactNode;
 }) {
-  const countries = useMemo(() => {
-    let names: Intl.DisplayNames | null = null;
-    try {
-      names = new Intl.DisplayNames([locale], { type: "region" });
-    } catch {
-      names = null;
-    }
-    const label = (c: string) => names?.of(c.toUpperCase()) ?? c.toUpperCase();
-    const first = OWN_COUNTRIES_FIRST.map((c) => ({ c, name: label(c) }));
-    const rest = COUNTRIES.filter((c) => !(OWN_COUNTRIES_FIRST as readonly string[]).includes(c))
-      .map((c) => ({ c, name: label(c) }))
-      .sort((a, b) => a.name.localeCompare(b.name, locale));
-    return [...first, ...rest];
-  }, [locale]);
-
   return (
     <form className="st-own-form" onSubmit={onSubmit}>
       <label className="ed-field">
@@ -93,8 +73,8 @@ export function OwnBusinessForm({
             <option value="" disabled>
               {t.ownCountryChoose}
             </option>
-            {countries.map(({ c, name }) => (
-              <option key={c} value={c}>
+            {countries.map(({ code, name }) => (
+              <option key={code} value={code}>
                 {name}
               </option>
             ))}

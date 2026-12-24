@@ -2,10 +2,11 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { saveOwnDetailsAction } from "@/app/studio/actions";
+import type { CountryOption } from "@/lib/places/own-shared";
 import type { Messages } from "@/lib/i18n/messages/en";
 import { OwnBusinessForm, readOwnForm, type OwnDetails } from "./OwnBusinessForm";
 
-export function OwnDetailsEditor({ siteId, t, locale, initial }: { siteId: string; t: Messages["newSite"]; locale: string; initial: OwnDetails }) {
+export function OwnDetailsEditor({ siteId, t, countries, initial }: { siteId: string; t: Messages["newSite"]; countries: CountryOption[]; initial: OwnDetails }) {
   const [pending, startTransition] = useTransition();
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -19,7 +20,7 @@ export function OwnDetailsEditor({ siteId, t, locale, initial }: { siteId: strin
   }
 
   return (
-    <OwnBusinessForm t={t} locale={locale} initial={initial} onSubmit={onSubmit}>
+    <OwnBusinessForm t={t} countries={countries} initial={initial} onSubmit={onSubmit}>
       <div className="st-flow-actions">
         <button type="submit" className="st-btn" disabled={pending}>
           {t.detailsSave}

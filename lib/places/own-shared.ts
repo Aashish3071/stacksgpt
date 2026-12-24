@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { countryName, countryOptions } from "@/lib/directory/core";
 
 /**
  * Businesses without a Google listing ("Describe your business"). Client-safe
@@ -46,3 +47,16 @@ export type OwnBusiness = z.output<typeof OwnBusinessInput>;
 
 /** Countries offered first in the form (launch markets), then the rest by name. */
 export const OWN_COUNTRIES_FIRST = ["in", "ae"] as const;
+
+const OWN_COUNTRIES = [
+  "ae", "au", "at", "bd", "be", "bh", "br", "ca", "ch", "cz", "de", "dk", "eg", "es", "fi", "fr", "gb", "gr", "hk", "id", "ie", "il", "in", "it",
+  "jp", "ke", "kw", "lk", "my", "mx", "ng", "nl", "no", "np", "nz", "om", "ph", "pk", "pl", "pt", "qa", "ro", "sa", "se", "sg", "th", "tr", "us", "vn", "za",
+];
+
+export type CountryOption = { code: string; name: string };
+
+/** Countries in the "Describe your business" form: the launch markets first, then the rest by name. Call it on the server. */
+export function ownCountries(locale: string): CountryOption[] {
+  const first: readonly string[] = OWN_COUNTRIES_FIRST;
+  return [...first.map((code) => ({ code, name: countryName(code, locale) })), ...countryOptions(OWN_COUNTRIES.filter((c) => !first.includes(c)), locale)];
+}

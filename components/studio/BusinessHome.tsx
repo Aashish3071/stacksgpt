@@ -41,7 +41,7 @@ type Props = {
   /** SEO check: not run yet, or the latest score and the best Maps position. */
   seo: { score: number; maps: { n: number; q: string } | null } | null;
   /** The one upgrade nudge, with a reason from the owner's own numbers; null when there is none. */
-  upgrade: { title: string; text: string; price: string; note: string | null; href: string; action: string } | null;
+  upgrade: { title: string; text: string; /** Per month, the interval the button opens. */ price: string; /** The yearly offer, opening the yearly checkout. */ yearly: { text: string; href: string }; note: string | null; href: string; action: string } | null;
   countLabel: (n: number, forms: Record<string, string>) => string;
   formatTime: (iso: string) => string;
 };
@@ -184,6 +184,9 @@ export function BusinessHome(props: Props) {
               {upgrade.action}
             </Link>
             <span className="bh-up-price">{upgrade.price}</span>
+            <Link href={upgrade.yearly.href} className="bh-up-yearly">
+              {upgrade.yearly.text}
+            </Link>
           </div>
           {upgrade.note && <p className="bh-note">{upgrade.note}</p>}
         </section>
