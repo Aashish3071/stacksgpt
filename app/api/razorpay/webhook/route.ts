@@ -1,10 +1,13 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { razorpay } from "@/lib/billing/config";
 import { verifyWebhookSignature } from "@/lib/billing/razorpay";
+import { fulfilDomainOrder } from "@/lib/domains/orders";
 import { failRazorpayOrder, getRazorpayOrder, payRazorpayOrder } from "@/lib/sites/store";
 import { alertError } from "@/lib/monitoring/alert";
 
 export const dynamic = "force-dynamic";
+/** Buying a domain name goes on after the answer. */
+export const maxDuration = 120;
 
 type PaymentEntity = { id?: string; order_id?: string | null; amount?: number; currency?: string; status?: string };
 
@@ -44,7 +47,9 @@ export async function POST(request: Request) {
       await alertError("payments", `Paid ${payment.amount} ${payment.currency ?? "INR"}, order is ${order.amount} ${order.currency}`, `Razorpay ${type} ${payment.id}: amount does not match, not applied`);
       return NextResponse.json({ ok: true, ignored: true });
     }
-    await payRazorpayOrder(order.id, payment.id);
+    const paymentId = payment.id;
+    await payRazorpayOrder(order.id, paymentId);
+    if (order.plan === "domain") after(() => fulfilDomainOrder(order.id).catch((e) => alertError("domains", e, `Domain order ${order.id}`)));
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error(`Razorpay webhook ${type} ${payment.id} failed`, error);

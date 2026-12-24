@@ -40,3 +40,13 @@ export async function createOrder(input: { amount: number; receipt: string; note
   });
 }
 
+
+/** Gives the whole payment back. A payment already given back counts as done. */
+export async function refundPayment(paymentId: string, amount: number): Promise<void> {
+  try {
+    await call("POST", `/payments/${encodeURIComponent(paymentId)}/refund`, { amount });
+  } catch (error) {
+    if (error instanceof RazorpayError && /fully refunded/i.test(error.message)) return;
+    throw error;
+  }
+}

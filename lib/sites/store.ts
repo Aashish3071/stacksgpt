@@ -526,7 +526,7 @@ export async function recordRazorpayOrder(input: {
   id: string;
   siteId: string;
   userId: string;
-  plan: Exclude<PlanId, "free"> | "credits";
+  plan: Exclude<PlanId, "free"> | "credits" | "domain";
   interval: "monthly" | "yearly" | "once";
   amount: number;
   /** For a credit pack: the credits it adds. */
@@ -561,6 +561,11 @@ export async function payRazorpayOrder(orderId: string, paymentId: string, now =
       .where(and(eq(schema.razorpayOrder.id, orderId), ne(schema.razorpayOrder.status, "paid")))
       .returning();
     if (!order) return null;
+    // A domain name: lib/domains/orders.ts buys it next.
+    if (order.plan === "domain") {
+      await tx.update(schema.domainOrder).set({ status: "paid", paymentId, updatedAt: now }).where(and(eq(schema.domainOrder.id, order.id), eq(schema.domainOrder.status, "created")));
+      return { applied: true, order };
+    }
     // A credit pack adds its credits and leaves the plan as it is.
     if (order.credits) {
       await tx

@@ -113,6 +113,18 @@ export function razorpayFor(email: string | null | undefined): boolean {
   return razorpayOpen || rupeeTesters.includes((email ?? "").toLowerCase());
 }
 
+/**
+ * Selling domain names (lib/domains/orders.ts). Off until DOMAIN_SALES=1,
+ * because every sale charges the Vercel account's card. With
+ * DOMAIN_SALES_TESTERS (comma-separated emails) only those accounts see it.
+ */
+const domainSalesOn = read("DOMAIN_SALES") === "1";
+const domainTesters = (read("DOMAIN_SALES_TESTERS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+export function domainSalesFor(email: string | null | undefined): boolean {
+  if (!domainSalesOn || !razorpayFor(email)) return false;
+  return domainTesters.length === 0 || domainTesters.includes((email ?? "").toLowerCase());
+}
+
 export type Gateway = "paddle" | "razorpay";
 
 /** UAE visitors see dirham prices once the live Paddle prices have their AE dollar overrides (see aedInUsd in lib/plans.ts). */

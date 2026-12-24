@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { connectDomainAction, searchNamesAction, type NameOffer } from "@/app/studio/sites/[id]/domain/actions";
 import { buyLinks } from "@/lib/domains/providers";
+import { BuyDomain, rupees } from "./BuyDomain";
 import Link from "./StudioLink";
 import { Icon } from "@/components/ui/Icon";
 import { useI18n } from "./I18n";
@@ -11,12 +12,13 @@ import { useI18n } from "./I18n";
 /**
  * Finds domain names nobody has taken and shows what they cost.
  * "Buy" shows the steps: a provider's own page with the name filled in, then
- * connecting it here, which adds it to our hosting. We never buy or sell names.
+ * connecting it here, which adds it to our hosting. Offers with a rupee price
+ * can also be bought from us (BuyDomain).
  *
  * `connect`: "open" can connect a name now, "plan" needs Starter or Pro,
  * "off" one is connected already or domains are switched off.
  */
-export function DomainFinder({ siteId, defaultQuery, connect, planHref }: { siteId: string; defaultQuery: string; connect: "open" | "plan" | "off"; planHref: string }) {
+export function DomainFinder({ siteId, defaultQuery, connect, planHref, email }: { siteId: string; defaultQuery: string; email: string; connect: "open" | "plan" | "off"; planHref: string }) {
   const [buying, setBuying] = useState<string | null>(null);
   const router = useRouter();
   const [query, setQuery] = useState(defaultQuery);
@@ -100,8 +102,10 @@ export function DomainFinder({ siteId, defaultQuery, connect, planHref }: { site
                 <li key={o.domain}>
                   <b>{o.domain}</b>
                   <span className="dom-price">
-                    {o.price === undefined ? t.findNoPrice : o.years > 1 ? t.findPriceYears.replace("{price}", usd.format(o.price)).replace("{n}", String(o.years)) : t.findPrice.replace("{price}", usd.format(o.price))}
-                    {o.renewalPrice !== undefined ? ` · ${t.findRenews.replace("{price}", usd.format(o.renewalPrice))}` : ""}
+                    {o.rupees
+                      ? (o.years > 1 ? t.sellPriceYears.replace("{n}", String(o.years)) : t.sellPrice).replace("{first}", rupees(o.rupees.first)).replace("{renewal}", rupees(o.rupees.renewal))
+                      : o.price === undefined ? t.findNoPrice : o.years > 1 ? t.findPriceYears.replace("{price}", usd.format(o.price)).replace("{n}", String(o.years)) : t.findPrice.replace("{price}", usd.format(o.price))}
+                    {!o.rupees && o.renewalPrice !== undefined ? ` · ${t.findRenews.replace("{price}", usd.format(o.renewalPrice))}` : ""}
                     {o.premium ? ` · ${t.findPremium}` : ""}
                   </span>
                   <span className="dom-acts">
@@ -114,6 +118,13 @@ export function DomainFinder({ siteId, defaultQuery, connect, planHref }: { site
                   </span>
                   {buying === o.domain && (
                     <div className="dom-steps">
+                      {o.rupees && connect === "open" && <BuyDomain key={o.domain} siteId={siteId} domain={o.domain} price={o.rupees.first} email={email} />}
+                      {o.rupees && connect === "plan" && (
+                        <p>
+                          {t.buyNeedsPlan} <Link href={planHref}>{t.seePlans}</Link>
+                        </p>
+                      )}
+                      {o.rupees && <p className="dom-or">{t.sellOr}</p>}
                       <b>{t.buyTitle.replace("{domain}", o.domain)}</b>
                       <ol>
                         <li>

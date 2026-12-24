@@ -6,6 +6,9 @@ import { StudioHeader } from "@/components/studio/StudioHeader";
 import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { requireUser } from "@/lib/auth";
 import { checkoutPath } from "@/lib/billing/intent";
+import { boughtNames, settleDomainOrders } from "@/lib/domains/orders";
+import { alertError } from "@/lib/monitoring/alert";
+import { MoveDomain, RenewDomain } from "@/components/studio/BuyDomain";
 import { domainsEnabled } from "@/lib/domains/vercel";
 import { env } from "@/lib/env";
 import { siteAddressLabel } from "@/lib/sites/address";
@@ -24,16 +27,21 @@ export const dynamic = "force-dynamic";
 export default async function DomainPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser(`/studio/sites/${id}/domain`);
-  const site = await getOwnedSite(user.id, id);
+  let site = await getOwnedSite(user.id, id);
   if (!site) notFound();
+  // An order left open moves on when its owner looks, not only in the daily run.
+  const settled = await settleDomainOrders({ siteId: id }).catch((error) => alertError("domains", error, "Domain page").then(() => 0));
+  if (settled) site = (await getOwnedSite(user.id, id)) ?? site;
 
   const available = domainsEnabled() || !env.isProduction;
-  const [initial, { b }, place] = await Promise.all([
+  const [initial, { b, locale }, place, bought] = await Promise.all([
     available && site.customDomain ? checkDomainAction(id) : null,
     getBuilder(),
     businessFacts(site),
+    boughtNames(user.id, id),
   ]);
   const t = b.domain;
+  const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
   return (
     <>
@@ -50,8 +58,30 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
         {!domainsEnabled() && !env.isProduction && (
           <p className="st-note">Development mode: domains are not sent to Vercel, and every domain counts as working straight away.</p>
         )}
+        {bought.length > 0 && (
+          <section className="st-card st-dom-card dom-bought">
+            <h2>{t.boughtTitle}</h2>
+            <ul className="dom-offers">
+              {bought.map((name, i) => (
+                <li key={`${name.domain}-${i}`}>
+                  <b>{name.domain}</b>
+                  <span className="dom-price">
+                    {name.state === "working" ? t.boughtWorking : name.state === "refunded" ? t.boughtRefunded : name.expiresAt ? t.boughtUntil.replace("{date}", date.format(name.expiresAt)) : ""}
+                  </span>
+                  {name.state === "active" && (
+                    <div className="dom-renew">
+                      {name.renewal && <RenewDomain siteId={id} domain={name.domain} price={name.renewal.rupees} years={name.renewal.years} email={user.email} />}
+                      <MoveDomain domain={name.domain} />
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <DomainFinder
           siteId={id}
+          email={user.email}
           defaultQuery={place?.name ?? site.content.label ?? ""}
           connect={!available || site.customDomain ? "off" : site.plan.customDomain ? "open" : "plan"}
           planHref={checkoutPath(id, { plan: "starter", interval: "monthly" })}

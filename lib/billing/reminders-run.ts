@@ -35,7 +35,7 @@ async function due(now: Date) {
     );
 }
 
-async function send(to: string, mail: { subject: string; html: string; text: string }): Promise<boolean> {
+export async function send(to: string, mail: { subject: string; html: string; text: string }): Promise<boolean> {
   if (!env.resendApiKey) {
     console.info(`[renewal reminder for ${to}] ${mail.subject}`);
     return true;

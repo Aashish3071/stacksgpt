@@ -24,12 +24,12 @@ export function reminderStage(until: Date, now: Date): ReminderStage | null {
   return null;
 }
 
-function escape(text: string): string {
+export function escape(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
 /** Dates as owners in India read them: "18 December 2026". */
-function day(date: Date): string {
+export function day(date: Date): string {
   return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(date);
 }
 

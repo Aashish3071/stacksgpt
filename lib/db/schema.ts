@@ -384,6 +384,46 @@ export const razorpayOrder = pgTable(
   (t) => [index("razorpay_order_site_idx").on(t.siteId, t.createdAt), index("razorpay_order_user_idx").on(t.userId)],
 );
 
+/* ---------- Domain names bought through us (India) ---------- */
+
+/**
+ * One row per purchase or renewal of a domain name, paid through Razorpay
+ * and then bought on our Vercel account (lib/domains/orders.ts). Rows outlive
+ * the website and the account: the name stays registered.
+ */
+export const domainOrder = pgTable(
+  "domain_order",
+  {
+    /** The Razorpay order that pays for it. */
+    id: text("id").primaryKey(),
+    siteId: text("site_id").references(() => site.id, { onDelete: "set null" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    domain: text("domain").notNull(),
+    /** "register" | "renew" */
+    kind: text("kind").notNull(),
+    /** "created" | "paid" | "buying" | "active" | "refund_due" | "refunded". A finished renewal is "active" too. */
+    status: text("status").notNull().default("created"),
+    years: integer("years").notNull(),
+    /** What Vercel charges us, in US cents. */
+    costCents: integer("cost_cents").notNull(),
+    /** What the customer pays, in paise. */
+    amount: integer("amount").notNull(),
+    paymentId: text("payment_id"),
+    vercelOrderId: text("vercel_order_id"),
+    /** The registrant's details, kept only until the name is registered. */
+    contact: jsonb("contact"),
+    /** Why it could not be bought. */
+    problem: text("problem"),
+    /** On the "register" row: until when the name is paid for. */
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    /** The last renewal reminder sent for that date: "30d" | "7d" | "1d". */
+    reminded: text("reminded"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("domain_order_domain_idx").on(t.domain), index("domain_order_site_idx").on(t.siteId), index("domain_order_status_idx").on(t.status)],
+);
+
 /* ---------- Online bookings (Starter and Pro) ---------- */
 
 /**
