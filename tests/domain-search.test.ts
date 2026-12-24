@@ -2,6 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { askedDomain, candidateDomains, searchDomains } from "@/lib/domains/search";
 import { buyLinks } from "@/lib/domains/providers";
 
+// No real DNS in tests: what it answers depends on the machine.
+const { resolveNs } = vi.hoisted(() => ({ resolveNs: vi.fn(async (): Promise<string[]> => { throw new Error("ENOTFOUND"); }) }));
+vi.mock("node:dns/promises", () => ({ resolveNs, default: { resolveNs } }));
+
 describe("domain name candidates", () => {
   it("uses the business name and town with the country's extensions", () => {
     const list = candidateDomains("", { name: "Smile Park Dental", city: "Mumbai" }, "in");
@@ -67,7 +71,10 @@ describe("domain search", () => {
 
   it("never calls a name free when the registry does not answer", async () => {
     stub([], () => new Response("busy", { status: 429 }));
-    expect((await searchDomains(["surely-nobody-has-this-name.invalid.in"]))?.[0].state).toBe("unknown");
+    expect((await searchDomains(["nobody-knows.in"]))?.[0].state).toBe("unknown");
+    // Name servers prove that somebody has it.
+    resolveNs.mockResolvedValueOnce(["ns1.example.com"]);
+    expect((await searchDomains(["nobody-knows.in"]))?.[0].state).toBe("taken");
   });
 
   it("knows which name the owner asked for", () => {
