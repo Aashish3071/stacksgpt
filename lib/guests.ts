@@ -4,6 +4,7 @@ import { and, count, eq, gt, inArray, lt } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { deleteSitesFilesLater } from "@/lib/blob-cleanup";
 import { env } from "@/lib/env";
+import { takeDailyQuota } from "@/lib/usage";
 
 /**
  * Visitors can build a website before signing up. They get a guest account
@@ -22,11 +23,30 @@ export const GUEST_SITE_LIMIT = 1;
 export const GUEST_CHAT_LIMIT = 5;
 /** Guest accounts one IP address can start a day. */
 export const GUEST_PER_IP_DAILY = 4;
+/** Files one guest can attach in chat a day. */
+export const GUEST_DAILY_UPLOADS = 5;
 
 /** Guest accounts started across the whole service a day (STACKS_DAILY_GUESTS_LIMIT). */
 function dailyGuestLimit(): number {
   const value = Number(process.env.STACKS_DAILY_GUESTS_LIMIT);
   return Number.isSafeInteger(value) && value > 0 ? value : 500;
+}
+
+/**
+ * Files all guests together can attach a day (STACKS_DAILY_GUEST_UPLOADS_LIMIT,
+ * 0 switches guest uploads off). Kept low because a full file store takes the
+ * pictures of every published site down with it: 30 files of at most 3 MB,
+ * kept 7 days, stay under 650 MB, within the 1 GB of Vercel's Hobby plan.
+ */
+function dailyGuestUploads(): number {
+  const raw = process.env.STACKS_DAILY_GUEST_UPLOADS_LIMIT;
+  const value = raw?.trim() ? Number(raw) : NaN;
+  return Number.isSafeInteger(value) && value >= 0 ? value : 30;
+}
+
+/** Takes one upload from the guest's own allowance, then from the one all guests share. */
+export async function takeGuestUpload(guestId: string): Promise<boolean> {
+  return (await takeDailyQuota(`guest-upload:${guestId}`, GUEST_DAILY_UPLOADS)) && (await takeDailyQuota("guest-uploads", dailyGuestUploads()));
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;

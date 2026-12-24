@@ -540,6 +540,7 @@ export function Editor(props: Props) {
               build={build}
               page={page}
               uploads={props.uploadsEnabled}
+              guest={guest}
               presigned={props.uploadsPresigned}
             />
           </div>
@@ -625,7 +626,8 @@ export function Editor(props: Props) {
                 touch={narrow}
                 hint={!narrow}
                 frame={shown.code ? codeFrame : undefined}
-                onImage={shown.code && props.uploadsEnabled ? swapImage : undefined}
+                // Guests attach files in chat; swapping pictures in place comes with an account.
+                onImage={shown.code && props.uploadsEnabled && !guest ? swapImage : undefined}
                 disabled={aiWorking}
                 onSend={(target, label, text) => {
                   setQueued((q) => ({ id: (q?.id ?? 0) + 1, target, label, text }));

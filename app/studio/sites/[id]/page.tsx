@@ -56,8 +56,7 @@ export default async function EditSitePage({ params }: { params: Promise<{ id: s
       initialContent={site.content}
       place={place}
       aiEnabled={aiCopyEnabled}
-      // Guests cannot upload files until they save their site.
-      uploadsEnabled={uploadsEnabled && !user.isAnonymous}
+      uploadsEnabled={uploadsEnabled}
       uploadsPresigned={blobPresigned}
       initialMessages={messages}
       initialSlug={site.slug}
