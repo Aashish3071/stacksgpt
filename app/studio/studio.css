@@ -4026,6 +4026,9 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
 .dom-steps { grid-column: 1 / -1; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--st-line, #e6e3ee); font-size: 14px; line-height: 1.5 }
 .dom-steps ol { margin: 8px 0 0; padding-inline-start: 20px; display: grid; gap: 12px }
 .dom-steps li, .dom-offers .dom-steps li { display: list-item; padding: 0; border: 0; border-radius: 0 }
+.dom-asked { margin: 0; padding: 12px 14px; border-radius: 12px; font-weight: 600; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; background: #f1eff8; color: #2b2540 }
+.dom-asked.is-free { background: #e5f6ec; color: #135c33 }
+.dom-asked.is-taken { background: #fdeeea; color: #8a2b14 }
 .dom-shops { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
 
 /* First-time tour (components/studio/Tour.tsx): a spotlight on one part and a small card. */

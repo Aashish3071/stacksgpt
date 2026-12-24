@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { candidateDomains, searchDomains } from "@/lib/domains/search";
+import { askedDomain, candidateDomains, searchDomains } from "@/lib/domains/search";
 import { buyLinks } from "@/lib/domains/providers";
+
+// No real DNS in tests: what it answers depends on the machine.
+const { resolveNs } = vi.hoisted(() => ({ resolveNs: vi.fn(async (): Promise<string[]> => { throw new Error("ENOTFOUND"); }) }));
+vi.mock("node:dns/promises", () => ({ resolveNs, default: { resolveNs } }));
 
 describe("domain name candidates", () => {
   it("uses the business name and town with the country's extensions", () => {
@@ -36,12 +40,50 @@ describe("domain name candidates", () => {
 describe("domain search", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("reads availability and prices", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ results: [{ domain: "a.com", available: true, years: 1, price: "11.99", renewalPrice: 14.99, premium: false }, { domain: "b.com", available: false }] }))));
-    expect(await searchDomains(["a.com", "b.com"])).toEqual([
-      { domain: "a.com", available: true, price: 11.99, renewalPrice: 14.99, premium: false },
-      { domain: "b.com", available: false, price: undefined, renewalPrice: undefined, premium: false },
+  /** Vercel's list of extensions, its search, and the registries, by address. */
+  const stub = (search: unknown[], registry: (url: string) => Response, tlds: Response = new Response(JSON.stringify(["com", "ai"]))) =>
+    vi.stubGlobal("fetch", vi.fn(async (input: string | URL) => {
+      const url = String(input);
+      if (url.endsWith("/tlds/supported")) return tlds.clone();
+      return url.includes("api.vercel.com") ? new Response(JSON.stringify({ results: search })) : registry(url);
+    }));
+
+  it("reads availability, prices and the shortest term", async () => {
+    stub([{ domain: "b.com", available: false }, { domain: "a.ai", available: true, years: 2, price: 160, renewalPrice: "160", premium: false }], () => new Response(null, { status: 500 }));
+    expect(await searchDomains(["a.ai", "b.com"])).toEqual([
+      { domain: "a.ai", state: "free", price: 160, renewalPrice: 160, years: 2, premium: false },
+      { domain: "b.com", state: "taken", price: undefined, renewalPrice: undefined, years: 1, premium: false },
     ]);
+  });
+
+  it("asks the registry about extensions Vercel does not sell, instead of calling them taken", async () => {
+    const registry = (url: string) => new Response("{}", { status: url.endsWith("/domain/free.co.in") ? 404 : 200 });
+    stub([{ domain: "a.com", available: true, price: 11.9 }], registry);
+    expect((await searchDomains(["a.com", "free.co.in", "used.in"]))?.map((o) => [o.domain, o.state, o.price])).toEqual([
+      ["a.com", "free", 11.9],
+      ["free.co.in", "free", undefined],
+      ["used.in", "taken", undefined],
+    ]);
+    // The same when Vercel's list of extensions cannot be read.
+    stub([], registry, new Response("no", { status: 500 }));
+    expect((await searchDomains(["free.co.in"]))?.[0].state).toBe("free");
+  });
+
+  it("never calls a name free when the registry does not answer", async () => {
+    stub([], () => new Response("busy", { status: 429 }));
+    expect((await searchDomains(["nobody-knows.in"]))?.[0].state).toBe("unknown");
+    // Name servers prove that somebody has it.
+    resolveNs.mockResolvedValueOnce(["ns1.example.com"]);
+    expect((await searchDomains(["nobody-knows.in"]))?.[0].state).toBe("taken");
+  });
+
+  it("knows which name the owner asked for", () => {
+    expect(askedDomain("smilepark.ai", "in")).toBe("smilepark.ai");
+    expect(askedDomain("Smile Park", "in")).toBe("smilepark.com");
+    expect(askedDomain("Smile Park", "gb")).toBe("smilepark.co.uk");
+    expect(askedDomain("  ", "in")).toBeNull();
+    // An extension they typed is tried for the business name too.
+    expect(candidateDomains("smilepark.ai", { name: "Smile Park Dental" }, "in")).toContain("smileparkdental.ai");
   });
 
   it("is null when the look-up fails", async () => {
