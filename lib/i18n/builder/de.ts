@@ -461,7 +461,7 @@ export const builderDe: Builder = {
     findCopy: "Kopieren",
     findCopied: "Kopiert",
     findHow: "Die Preise sind die von Vercel; andere Anbieter weichen ab. Kaufen Sie den Namen beim Anbieter Ihrer Wahl und verbinden Sie ihn dann unten.",
-    freeOpen: "Ihr Jahrestarif enthält einen Domainnamen, im ersten Jahr kostenlos. Suchen Sie und wählen Sie Ihren Wunschnamen.",
+    freeOpen: "Ihr Jahrestarif enthält einen Domainnamen, im ersten Jahr kostenlos. Suchen Sie und wählen Sie Ihren Wunschnamen. Bei einer späteren Erstattung ziehen wir ab, was uns der Name gekostet hat.",
     freeYearly: "Bei jährlicher Zahlung ist ein Domainname im ersten Jahr kostenlos.",
     freeYearlyLink: "Jahrestarife ansehen",
     freeGet: "Kostenlos sichern",

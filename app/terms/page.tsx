@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function Terms() {
   return (
-    <DocPage title="Terms of Service" updated="12 December 2026">
+    <DocPage title="Terms of Service" updated="25 December 2026">
       <p>
         These terms apply when you use StacksGPT to build or publish a website. StacksGPT is run by {LEGAL_NAME} (“we”, “us”), and
         these terms are an agreement between you and us. By signing in or continuing to use StacksGPT, you agree to them. If you use
@@ -138,7 +138,7 @@ export default function Terms() {
       <h3>Refunds</h3>
       <p>
         Refunds for plans and credit packs follow our <Link href="/refund-policy">Refund Policy</Link>, which includes a 30-day
-        money-back guarantee on plans.
+        money-back guarantee on plans. If we have already bought your free domain name, its cost is deducted from the refund.
       </p>
 
       <h2>The service</h2>

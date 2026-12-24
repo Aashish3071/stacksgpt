@@ -464,7 +464,7 @@ export const builderFr: Builder = {
     findCopy: "Copier",
     findCopied: "Copié",
     findHow: "Les prix sont ceux de Vercel ; les autres fournisseurs varient. Achetez le nom chez le fournisseur de votre choix, puis connectez-le ci-dessous.",
-    freeOpen: "Votre offre annuelle comprend un nom de domaine, gratuit la première année. Cherchez, puis choisissez celui que vous voulez.",
+    freeOpen: "Votre offre annuelle comprend un nom de domaine, gratuit la première année. Cherchez, puis choisissez celui que vous voulez. Si vous demandez ensuite un remboursement, nous déduisons ce que le nom nous a coûté.",
     freeYearly: "Avec le paiement annuel, un nom de domaine est gratuit la première année.",
     freeYearlyLink: "Voir les offres annuelles",
     freeGet: "L’obtenir gratuitement",

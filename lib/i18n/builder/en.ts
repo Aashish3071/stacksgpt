@@ -494,7 +494,7 @@ export const builderEn = {
     findCopy: "Copy",
     findCopied: "Copied",
     findHow: "Prices are what Vercel charges and other providers vary. Buy the name at the provider you like, then connect it below.",
-    freeOpen: "Your yearly plan includes one domain name, free for its first year. Search, then choose the one you want.",
+    freeOpen: "Your yearly plan includes one domain name, free for its first year. Search, then choose the one you want. If you later ask for a refund, we deduct what the name cost us.",
     freeYearly: "Pay yearly and one domain name is free for its first year.",
     freeYearlyLink: "See yearly plans",
     freeGet: "Get it free",

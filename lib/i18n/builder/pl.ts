@@ -467,7 +467,7 @@ export const builderPl: Builder = {
     findCopy: "Kopiuj",
     findCopied: "Skopiowano",
     findHow: "Ceny są z Vercel, inni dostawcy się różnią. Kup nazwę u wybranego dostawcy, a potem połącz ją poniżej.",
-    freeOpen: "Twój plan roczny obejmuje jedną domenę, bezpłatną przez pierwszy rok. Wyszukaj i wybierz nazwę.",
+    freeOpen: "Twój plan roczny obejmuje jedną domenę, bezpłatną przez pierwszy rok. Wyszukaj i wybierz nazwę. Jeśli później poprosisz o zwrot pieniędzy, odejmiemy koszt zakupu nazwy.",
     freeYearly: "Przy płatności rocznej jedna domena jest bezpłatna przez pierwszy rok.",
     freeYearlyLink: "Zobacz plany roczne",
     freeGet: "Odbierz bezpłatnie",

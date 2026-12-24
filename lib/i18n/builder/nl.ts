@@ -461,7 +461,7 @@ export const builderNl: Builder = {
     findCopy: "Kopiëren",
     findCopied: "Gekopieerd",
     findHow: "Prijzen zijn die van Vercel; andere aanbieders wijken af. Koop de naam bij de aanbieder van uw keuze en koppel hem hieronder.",
-    freeOpen: "Uw jaarabonnement bevat één domeinnaam, het eerste jaar gratis. Zoek en kies de naam die u wilt.",
+    freeOpen: "Uw jaarabonnement bevat één domeinnaam, het eerste jaar gratis. Zoek en kies de naam die u wilt. Vraagt u later geld terug, dan trekken we af wat de naam ons heeft gekost.",
     freeYearly: "Bij jaarlijkse betaling is één domeinnaam het eerste jaar gratis.",
     freeYearlyLink: "Jaarabonnementen bekijken",
     freeGet: "Gratis aanvragen",

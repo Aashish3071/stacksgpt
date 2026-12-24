@@ -464,7 +464,7 @@ export const builderIt: Builder = {
     findCopy: "Copiare",
     findCopied: "Copiato",
     findHow: "I prezzi sono quelli di Vercel e gli altri fornitori variano. Acquisti il nome dove preferisce, poi lo colleghi qui sotto.",
-    freeOpen: "Il suo piano annuale include un nome di dominio, gratis per il primo anno. Cerchi e scelga quello che preferisce.",
+    freeOpen: "Il suo piano annuale include un nome di dominio, gratis per il primo anno. Cerchi e scelga quello che preferisce. Se in seguito chiede un rimborso, detraiamo quanto ci è costato il nome.",
     freeYearly: "Con il pagamento annuale un nome di dominio è gratis per il primo anno.",
     freeYearlyLink: "Vedere i piani annuali",
     freeGet: "Ottenerlo gratis",

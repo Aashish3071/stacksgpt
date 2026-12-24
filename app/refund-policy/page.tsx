@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RefundPolicy() {
   return (
-    <DocPage title="Refund Policy" updated="12 December 2026">
+    <DocPage title="Refund Policy" updated="25 December 2026">
       <p>
         We want you to be happy with your website. If a paid plan is not right for you, you can stop at any time and, within the
         periods below, get your money back. This policy applies to the Starter and Pro plans, paid monthly or yearly, and to AI credit
@@ -39,12 +39,12 @@ export default function RefundPolicy() {
       <p>These rules are the same whichever way you paid.</p>
       <ul>
         <li>
-          <b>Your first payment.</b> If you ask within 30 days of your first payment for a paid plan, we will refund it in full. You do
-          not need to give a reason.
+          <b>Your first payment.</b> If you ask within 30 days of your first payment for a paid plan, we will refund it in full, less the
+          cost of a free domain name if we have already bought one for you (see below). You do not need to give a reason.
         </li>
         <li>
           <b>Later yearly payments.</b> If you pay for another year (a renewal) and ask within 30 days of that payment, we will refund it
-          in full.
+          in full, less the cost of a free domain name bought for you in that year.
         </li>
         <li>
           <b>Later monthly payments.</b> If you pay for another month and ask within 14 days of that payment, we will refund that month
@@ -59,6 +59,21 @@ export default function RefundPolicy() {
         Refunds are for the amount you actually paid, including any discount such as the founding offer, and including tax. When we
         refund a plan payment, the time it paid for ends and your website moves to the Free plan.
       </p>
+
+      <h2>Free domain name on yearly plans</h2>
+      <p>
+        Yearly plans include one domain name, free for its first year. Domain sellers do not give us our money back once a name is
+        bought, so if you ask for a refund of a yearly plan after we have bought your name:
+      </p>
+      <ul>
+        <li>
+          We deduct what we paid for the name from your refund. This is never more than US$15, or the same amount in the currency you
+          paid in, and we tell you the exact amount before we refund you.
+        </li>
+        <li>The name stays yours. After its first year you pay its renewal, and we help you move it to another provider if you ask.</li>
+        <li>If you have not asked for a name, or we have not bought it yet, nothing is deducted.</li>
+        <li>Nothing is deducted when we refund a payment charged by mistake, or where the law gives you the right to a full refund.</li>
+      </ul>
 
       <h2>AI credit packs</h2>
       <ul>
