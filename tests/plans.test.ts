@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { demoPlace } from "@/lib/places/demo";
 import { templateContent } from "@/lib/sites/categories";
 import { renderCustom } from "@/lib/sites/custom";
+import { SITE_TEXT } from "@/lib/sites/languages";
 import { activePlan, aedInUsd, currencyFor, monthStart, PLANS, PRICES } from "@/lib/plans";
 import { gatewayFor } from "@/lib/billing/config";
 
@@ -54,6 +55,20 @@ describe("footer badge", () => {
     const content = { ...base, code };
     expect(renderCustom(place, content).body).toContain("Made with StacksGPT");
     expect(renderCustom(place, content, undefined, { badge: false }).body).not.toContain("Made with StacksGPT");
+  });
+
+  it("links to the business's directory page and to the StacksGPT home page", () => {
+    const content = { ...base, code };
+    const listed = "https://stacksgpt.com/directory/b/smile";
+    const body = renderCustom(place, content, "smile", { badgeHref: listed }).body;
+    expect(body).toContain(`<a href="${listed}" rel="noopener">Made with StacksGPT</a>`);
+    expect(body).toMatch(/<a href="https:\/\/[^/"]+\/\?utm_source=customer_site&amp;[^"]*utm_content=smile"[^>]*>Make your site with StacksGPT<\/a>/);
+    expect(renderCustom(place, content, "smile", { badge: false }).body).not.toContain("Make your site");
+  });
+
+  it("invites visitors in every site language", () => {
+    for (const t of Object.values(SITE_TEXT)) expect(t.makeYours).toContain("{brand}");
+    expect(new Set(Object.values(SITE_TEXT).map((t) => t.makeYours)).size).toBe(Object.keys(SITE_TEXT).length);
   });
 
   it("adds the language switch on Pro sites", () => {

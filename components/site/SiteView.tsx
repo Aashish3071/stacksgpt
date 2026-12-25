@@ -2,6 +2,7 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
 import type { Place, PlacePhoto } from "@/lib/places/types";
+import { makeYoursUrl } from "@/lib/sites/address";
 import { CATEGORIES } from "@/lib/sites/categories";
 import { paletteFromAccent } from "@/lib/sites/color";
 import { DEFAULT_ORDER, PALETTES, type CategoryId, type OrderId, type SiteContent } from "@/lib/sites/content";
@@ -23,9 +24,9 @@ type Props = {
   slug?: string;
   /** In the editor: marks each part of the page so the owner can click it and comment. */
   editable?: boolean;
-  /** "Made with StacksGPT" in the footer; paid plans remove it. */
+  /** "Made with StacksGPT" and "Make your site with StacksGPT" in the footer; paid plans remove it. */
   badge?: boolean;
-  /** Where the badge links (the business's directory page when listed). */
+  /** Where "Made with StacksGPT" links (the business's directory page when listed). */
   badgeHref?: string;
 };
 
@@ -569,6 +570,11 @@ export function SiteView({ place, content, category, slug, editable, badge = tru
               {badge && (
                 <a href={badgeHref ?? MAIN_SITE} target="_blank" rel="noopener">
                   {fill(t.madeWith, { brand: "StacksGPT" })}
+                </a>
+              )}
+              {badge && (
+                <a href={makeYoursUrl(slug)} target="_blank" rel="noopener nofollow">
+                  {fill(t.makeYours, { brand: "StacksGPT" })}
                 </a>
               )}
               {slug && (

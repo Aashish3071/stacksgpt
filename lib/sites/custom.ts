@@ -1,5 +1,6 @@
 import type { Place, PlacePhoto } from "@/lib/places/types";
 import type { SiteContent } from "./content";
+import { makeYoursUrl } from "./address";
 import { LANGUAGES, SITE_TEXT, fill, siteLanguage } from "./languages";
 import { KIT_CSS } from "./kit/css";
 import { ICON_SPRITE } from "./kit/icons";
@@ -57,6 +58,7 @@ img{max-width:100%;display:block}
 .sg-review-stars{letter-spacing:.1em;color:#f5a623;margin:0}
 .sg-credits{margin:0;padding:12px 16px;font:12px/1.4 system-ui,sans-serif;opacity:.6;text-align:center}
 .sg-credits a{color:inherit}
+@media(max-width:600px){.sg-credits{padding:12px 88px 12px 20px;line-height:2;text-align:start}.sg-note{display:block}.sg-dot{display:none}}
 .sg-source{margin:12px 0 0;font-size:12px;opacity:.65}
 `;
 
@@ -74,9 +76,9 @@ export type RenderOptions = {
    * pages with its own tabs.
    */
   link?: (page: PageKey) => string;
-  /** "Made with StacksGPT" in the footer: on unless the site's plan removes it. */
+  /** "Made with StacksGPT" and "Make your site with StacksGPT" in the footer: on unless the site's plan removes it. */
   badge?: boolean;
-  /** Where the badge links: the business's directory page when listed, else stacksgpt.com. */
+  /** Where "Made with StacksGPT" links: the business's directory page when listed, else stacksgpt.com. */
   badgeHref?: string;
   /**
    * Paid plans: a floating WhatsApp button above the call button. Every plan
@@ -207,9 +209,11 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
     switcher,
     credits.length ? `${esc(t.photos)}: ${[...new Set(credits)].join(", ")}` : "",
     options.badge === false ? "" : `<a href="${esc(options.badgeHref ?? MAIN_SITE)}" rel="noopener">${esc(fill(t.madeWith, { brand: "StacksGPT" }))}</a>`,
+    options.badge === false ? "" : `<a href="${esc(makeYoursUrl(slug))}" rel="noopener nofollow">${esc(fill(t.makeYours, { brand: "StacksGPT" }))}</a>`,
     slug ? `<a href="${MAIN_SITE}/report?site=${encodeURIComponent(slug)}" rel="noopener nofollow">${esc(t.report)}</a>` : "",
   ].filter(Boolean);
-  if (notes.length) body += `<p class="sg-credits">${notes.join(" · ")}</p>`;
+  // On phones each note gets its own line, clear of the round call button (BASE_CSS).
+  if (notes.length) body += `<p class="sg-credits">${notes.map((n) => `<span class="sg-note">${n}</span>`).join('<span class="sg-dot"> · </span>')}</p>`;
 
   // Floating call button on every plan; WhatsApp above it on paid plans.
   let extraCss = ".k-float{display:none!important}";
