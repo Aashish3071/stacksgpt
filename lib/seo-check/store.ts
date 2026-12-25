@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, desc, eq, inArray, isNotNull, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import type { Issue, PageFacts, Ranking, SiteFacts } from "./core";
 import type { Review } from "./review";
@@ -70,6 +70,6 @@ export async function paidPublishedSiteIds(): Promise<string[]> {
   const rows = await getDb()
     .select({ id: schema.site.id })
     .from(schema.site)
-    .where(and(isNotNull(schema.site.publishedContent), ne(schema.site.plan, "free")));
+    .where(and(isNotNull(schema.site.publishedContent), isNull(schema.site.suspendedAt), ne(schema.site.plan, "free")));
   return rows.map((r) => r.id);
 }

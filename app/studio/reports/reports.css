@@ -1,0 +1,12 @@
+.adm h2 { margin: 32px 0 12px; font-size: 18px }
+.adm-card { padding: 18px 20px }
+.adm-card h2 { margin-top: 0 }
+.adm-form { display: grid; gap: 14px; justify-items: start }
+.adm-form .st-field { width: 100% }
+.adm-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none }
+.adm-list .adm-card { display: grid; gap: 8px }
+.adm-list p { margin: 0; overflow-wrap: anywhere }
+.adm-site { font-weight: 600 }
+.adm-details { white-space: pre-wrap }
+.adm-actions { display: flex; flex-wrap: wrap; gap: 8px }
+.adm .st-lead { margin-bottom: 24px }

@@ -38,7 +38,14 @@ export async function BusinessFrame({ site, userId, children }: { site: SiteReco
   return (
     <div className="st-wrap bf">
       <BusinessNav items={items} label={t.menuLabel} back={{ href: "/studio?list=1", label: t.allWebsites }} />
-      <div className="bf-main">{children}</div>
+      <div className="bf-main">
+        {site.suspended && (
+          <p className="enq-note bf-suspended" role="status">
+            {b.errors.suspended}
+          </p>
+        )}
+        {children}
+      </div>
     </div>
   );
 }

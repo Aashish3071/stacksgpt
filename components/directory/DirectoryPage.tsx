@@ -28,6 +28,7 @@ import {
   searchListings,
   type Listing,
 } from "@/lib/directory/store";
+import { MESSAGES } from "@/lib/i18n/messages";
 import { plural } from "@/lib/i18n/builder";
 import { DEFAULT_LOCALE, isUiLocale, localeDir, type UiLocale } from "@/lib/i18n/locales";
 import { CATEGORIES } from "@/lib/sites/categories";
@@ -396,6 +397,11 @@ async function Business({ locale, t, slug, enquiry }: { locale: UiLocale; t: Dir
               <p className="dir-source">{t.fromGoogle}</p>
             </section>
           ) : null}
+          <p className="dir-source">
+            <a href={`/report?site=${encodeURIComponent(item.slug)}`} rel="nofollow">
+              {MESSAGES[locale].common.report}
+            </a>
+          </p>
         </div>
 
         <aside className="dir-enquiry" id="enquiry">

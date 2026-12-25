@@ -142,6 +142,14 @@ export const site = pgTable(
     details: jsonb("details"),
     /** When Google first said the site's listing no longer exists; cleared once it answers again. */
     listingMissingAt: timestamp("listing_missing_at", { withTimezone: true }),
+    /**
+     * Set when StacksGPT took the site offline, for example after a report
+     * (lib/sites/takedown.ts). The published copy is kept, so putting the
+     * site back shows it as it was; until then its owner cannot publish it.
+     */
+    suspendedAt: timestamp("suspended_at", { withTimezone: true }),
+    /** Why, for our own records. Never shown to the owner or visitors. */
+    suspendedReason: text("suspended_reason"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -213,6 +221,7 @@ export const siteReport = pgTable(
     /** Optional, so we can reply. */
     email: text("email"),
     ipHash: text("ip_hash").notNull(),
+    /** "open" | "actioned" (the site was taken offline) | "dismissed". */
     status: text("status").notNull().default("open"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },

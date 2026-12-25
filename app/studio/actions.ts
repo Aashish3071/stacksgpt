@@ -11,6 +11,7 @@ import { CREDIT_PACKS, CREDIT_PACKS_ON, FREE_WEEKLY_CREDITS, packShare, PLANS, t
 import { localizeError } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { aiCopyEnabled, aiImagesEnabled, listingVerificationRequired, placesDemoMode } from "@/lib/env";
+import { builderEn } from "@/lib/i18n/builder/en";
 import { ERR, isListingVerified, verifyByAccountEmail } from "@/lib/ownership/server";
 import { imageBrief, imageFailureReason, kindOf, makeImageResult, placeNewPhotos } from "@/lib/sites/images";
 import { pictureRequest } from "@/lib/sites/picture-request";
@@ -455,6 +456,7 @@ export async function publishAction(siteId: string, slug: string, directory?: bo
   // Only someone who runs the business on the listing may put a site for it online.
   const owned = await getOwnedSite(user.id, siteId);
   if (!owned) return { ok: false, message: "This website could not be found." };
+  if (owned.suspended) return { ok: false, message: builderEn.errors.suspended };
   if (listingVerificationRequired && !(await isListingVerified(user.id, owned.placeId))) {
     const place = await getPlace(owned.placeId).catch(() => null);
     if (!place || !(await verifyByAccountEmail(user, place))) {
@@ -464,6 +466,7 @@ export async function publishAction(siteId: string, slug: string, directory?: bo
 
   const result = await publishSite(user.id, siteId, clean);
   if (!result.ok) {
+    if (result.reason === "suspended") return { ok: false, message: builderEn.errors.suspended };
     return { ok: false, message: result.reason === "taken" ? "That address was just taken. Please choose another." : "This website could not be found." };
   }
   const site = await getOwnedSite(user.id, siteId);

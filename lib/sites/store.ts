@@ -17,7 +17,10 @@ export type SiteRecord = {
   status: string;
   content: SiteContent;
   slug: string | null;
+  /** The live version; null when not published, and while StacksGPT has the site suspended. */
   published: Published | null;
+  /** True while StacksGPT has taken the site offline (lib/sites/takedown.ts). */
+  suspended: boolean;
   customDomain: string | null;
   customDomainVerified: boolean;
   /** The plan in force now (an expired paid plan counts as Free). */
@@ -41,7 +44,7 @@ export type SiteRecord = {
 
 function toRecord(row: typeof schema.site.$inferSelect): SiteRecord {
   const published =
-    row.publishedContent && row.publishedAt
+    row.publishedContent && row.publishedAt && !row.suspendedAt
       ? {
           content: SiteContentSchema.parse(row.publishedContent),
           category: (row.publishedCategory ?? row.category) as CategoryId,
@@ -56,6 +59,7 @@ function toRecord(row: typeof schema.site.$inferSelect): SiteRecord {
     content: SiteContentSchema.parse(row.content),
     slug: row.slug,
     published,
+    suspended: Boolean(row.suspendedAt),
     customDomain: row.customDomain,
     customDomainVerified: Boolean(row.customDomainVerifiedAt),
     plan: activePlan(row),
@@ -177,7 +181,7 @@ export async function sitesCreatedToday(userId: string): Promise<number> {
 
 /* ---------- Publishing ---------- */
 
-export type PublishResult = { ok: true; slug: string; at: Date } | { ok: false; reason: "taken" | "missing" };
+export type PublishResult = { ok: true; slug: string; at: Date } | { ok: false; reason: "taken" | "missing" | "suspended" };
 
 function isUniqueViolation(error: unknown): boolean {
   const e = error as { code?: string; cause?: { code?: string } };
@@ -196,10 +200,13 @@ export async function publishSite(userId: string, id: string, slug: string): Pro
 
   const at = new Date();
   try {
-    await db
+    // Checked in the update itself, so a site suspended a moment ago cannot slip through.
+    const done = await db
       .update(schema.site)
       .set({ slug, publishedContent: row.content, publishedCategory: row.category, publishedAt: at, status: "published" })
-      .where(and(eq(schema.site.id, id), eq(schema.site.userId, userId)));
+      .where(and(eq(schema.site.id, id), eq(schema.site.userId, userId), isNull(schema.site.suspendedAt)))
+      .returning({ id: schema.site.id });
+    if (!done.length) return { ok: false, reason: "suspended" };
   } catch (error) {
     if (isUniqueViolation(error)) return { ok: false, reason: "taken" };
     throw error;
@@ -241,7 +248,7 @@ export async function getPublishedSite(key: { slug: string } | { domain: string 
   const [row] = await getDb()
     .select()
     .from(schema.site)
-    .where(and(where, isNotNull(schema.site.publishedContent)))
+    .where(and(where, isNotNull(schema.site.publishedContent), isNull(schema.site.suspendedAt)))
     .limit(1);
   if (!row) return null;
   const record = toRecord(row);
@@ -322,7 +329,7 @@ export async function pendingDomainSite(domain: string): Promise<{ id: string; u
   const [row] = await getDb()
     .select()
     .from(schema.site)
-    .where(and(eq(schema.site.customDomain, domain), isNull(schema.site.customDomainVerifiedAt), isNotNull(schema.site.publishedContent)))
+    .where(and(eq(schema.site.customDomain, domain), isNull(schema.site.customDomainVerifiedAt), isNotNull(schema.site.publishedContent), isNull(schema.site.suspendedAt)))
     .limit(1);
   return row && activePlan(row).customDomain ? { id: row.id, userId: row.userId } : null;
 }

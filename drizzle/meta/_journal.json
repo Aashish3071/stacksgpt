@@ -169,6 +169,13 @@
       "when": 1798142098034,
       "tag": "0023_domain_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798212047223,
+      "tag": "0024_site_takedown",
+      "breakpoints": true
     }
   ]
 }

@@ -76,7 +76,10 @@ get schema.org data, their own `robots.txt`, `sitemap.xml` and a share image
 (`app/s/[slug]`), and count visits and contact taps without cookies
 (`lib/sites/stats.ts`), shown on the dashboard. Owners can download or delete
 all their data in Account settings (`app/studio/account`). Visitors can report
-a site at `/report`; reports are in the `site_report` table.
+a site at `/report`; each report is emailed to the contact address. Accounts in
+`ADMIN_EMAILS` see reports at `/studio/reports` and can take any site offline
+(`lib/sites/takedown.ts`): its page, own domain, directory entry and sitemap
+stop, its owner cannot publish it, and one click puts it back.
 
 Owners can connect their own domain from the publish panel
 (`app/studio/sites/[id]/domain`). The domain is added to the Vercel project

@@ -1036,6 +1036,7 @@ export const builderNl: Builder = {
     notFoundSite: "Deze website is niet gevonden.",
     slugTaken: "Dat adres is al in gebruik. Voeg bijvoorbeeld uw plaats toe.",
     slugJustTaken: "Dat adres is net in gebruik genomen. Kies een ander.",
+    suspended: "StacksGPT heeft deze website na een controle offline gehaald. Wilt u weten waarom of de website terug laten zetten? Schrijf ons via de Help-pagina.",
     slugChars: "Gebruik alleen kleine letters, cijfers en streepjes (-).",
     slugHyphens: "Streepjes mogen alleen tussen woorden staan.",
     slugReserved: "Dat adres is gereserveerd. Kies een ander.",

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 
 /**
@@ -37,7 +37,7 @@ export async function recordEvent(slug: string, event: StatEvent): Promise<boole
   const [site] = await db
     .select({ id: schema.site.id })
     .from(schema.site)
-    .where(and(eq(schema.site.slug, slug), isNotNull(schema.site.publishedContent)))
+    .where(and(eq(schema.site.slug, slug), isNotNull(schema.site.publishedContent), isNull(schema.site.suspendedAt)))
     .limit(1);
   if (!site) return false;
   const column = COLUMN[event];

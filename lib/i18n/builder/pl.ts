@@ -1042,6 +1042,7 @@ export const builderPl: Builder = {
     notFoundSite: "Nie znaleziono tej strony.",
     slugTaken: "Ten adres jest już zajęty. Spróbuj dodać nazwę okolicy.",
     slugJustTaken: "Ten adres został właśnie zajęty. Wybierz inny.",
+    suspended: "StacksGPT wyłączył tę stronę po weryfikacji. Aby poznać powód lub poprosić o jej przywrócenie, napisz do nas ze strony Pomoc.",
     slugChars: "Używaj tylko małych liter, cyfr i łączników (-).",
     slugHyphens: "Łączniki mogą stać tylko między słowami.",
     slugReserved: "Ten adres jest zarezerwowany. Wybierz inny.",

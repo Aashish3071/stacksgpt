@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gte, isNotNull, lt, ne, sql } from "drizzle-orm";
+import { and, eq, gte, isNotNull, isNull, lt, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { env } from "@/lib/env";
 import { activePlan } from "@/lib/plans";
@@ -12,7 +12,7 @@ async function recipients() {
     .select({ id: schema.site.id, slug: schema.site.slug, plan: schema.site.plan, planUntil: schema.site.planUntil, paddleSubscriptionId: schema.site.paddleSubscriptionId, legacyUntil: schema.site.legacyUntil, content: schema.site.content, email: schema.user.email })
     .from(schema.site)
     .innerJoin(schema.user, eq(schema.user.id, schema.site.userId))
-    .where(and(isNotNull(schema.site.publishedContent), ne(schema.site.plan, "free")));
+    .where(and(isNotNull(schema.site.publishedContent), isNull(schema.site.suspendedAt), ne(schema.site.plan, "free")));
   return rows.filter((r) => activePlan(r).weeklyEmail && (r.content as { alerts?: { weeklyEmail?: boolean } } | null)?.alerts?.weeklyEmail !== false);
 }
 
