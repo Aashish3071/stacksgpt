@@ -74,7 +74,7 @@ export default function Terms() {
         you are.
       </p>
       <p>
-        Plans do not include a domain name. If you want your own, you buy it from a domain provider and it stays yours.
+        Plans do not include a domain name. If you want your own, you buy it from a domain provider or, where we offer it, through us. Either way it stays yours.
       </p>
       <h3>Domain names bought through StacksGPT</h3>
       <p>

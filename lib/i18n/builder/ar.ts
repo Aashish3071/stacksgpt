@@ -949,7 +949,7 @@ export const builderAr: Builder = {
     changeTitle: "تغيير خطتك",
     billing: "الفوترة",
     monthly: "شهري",
-    yearly: "سنوي (شهران مجانًا + نطاق مجاني)",
+    yearly: "سنوي (شهران مجانًا)",
     perYear: "{price} سنويًا",
     switchTo: "التبديل إلى {plan}",
     changing: "جارٍ التنفيذ…",

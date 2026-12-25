@@ -934,7 +934,7 @@ export const builderFr: Builder = {
     changeTitle: "Changer d’offre",
     billing: "Facturation",
     monthly: "Mensuel",
-    yearly: "Annuel (2 mois offerts + domaine offert)",
+    yearly: "Annuel (2 mois offerts)",
     perYear: "{price} par an",
     switchTo: "Passer à {plan}",
     changing: "Un instant…",

@@ -93,7 +93,7 @@ export const pt: Messages = {
       },
       {
         q: "Que endereço vai ter o meu site?",
-        a: "Escolha grátis um nome disponível para o seu site em stacksgpt.com. Com os planos Starter e Pro, também pode ligar o seu próprio domínio, por exemplo www.oseunegocio.pt. O domínio compra-se em qualquer fornecedor e nós mostramos-lhe como ligá-lo. Com o pagamento anual, um domínio normal é grátis no primeiro ano.",
+        a: "Escolha grátis um nome disponível para o seu site em stacksgpt.com. Com os planos Starter e Pro, também pode ligar o seu próprio domínio, por exemplo www.oseunegocio.pt. Use um domínio que já tenha ou compre um em qualquer fornecedor, e nós mostramos-lhe como ligá-lo. Na Índia, também pode comprá-lo diretamente no StacksGPT. O domínio é pago à parte do plano.",
       },
     ],
     closingTitle: "O seu próximo cliente está a procurar agora mesmo.",

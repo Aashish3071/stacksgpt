@@ -931,7 +931,7 @@ export const builderNl: Builder = {
     changeTitle: "Abonnement wijzigen",
     billing: "Facturering",
     monthly: "Maandelijks",
-    yearly: "Jaarlijks (2 maanden gratis + gratis domein)",
+    yearly: "Jaarlijks (2 maanden gratis)",
     perYear: "{price} per jaar",
     switchTo: "Overstappen naar {plan}",
     changing: "Even geduld…",

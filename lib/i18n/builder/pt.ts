@@ -934,7 +934,7 @@ export const builderPt: Builder = {
     changeTitle: "Mudar de plano",
     billing: "Faturação",
     monthly: "Mensal",
-    yearly: "Anual (2 meses grátis + domínio grátis)",
+    yearly: "Anual (2 meses grátis)",
     perYear: "{price} por ano",
     switchTo: "Mudar para {plan}",
     changing: "Um momento…",
