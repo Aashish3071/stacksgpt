@@ -25,6 +25,7 @@ async function call(path: string, init: RequestInit = {}): Promise<{ status: num
   const url = new URL(`${API}${path.replace("{project}", encodeURIComponent(c.project))}`);
   if (c.team) url.searchParams.set("teamId", c.team);
   const res = await fetch(url, {
+    signal: AbortSignal.timeout(20_000),
     ...init,
     headers: { authorization: `Bearer ${c.token}`, "content-type": "application/json", ...init.headers },
     cache: "no-store",

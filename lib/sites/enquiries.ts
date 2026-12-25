@@ -153,6 +153,7 @@ export async function sendEnquiryEmail(to: string, business: string, siteId: str
     headers: { authorization: `Bearer ${env.resendApiKey}`, "content-type": "application/json" },
     body: JSON.stringify({ from: env.emailFrom, to: [to], subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) console.error(`Enquiry email failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
 }
@@ -188,6 +189,7 @@ ${phone ? `<p style="margin:0 0 16px;font-weight:600">${esc(phone)}</p>` : ""}
       headers: { authorization: `Bearer ${env.resendApiKey}`, "content-type": "application/json" },
       body: JSON.stringify({ from: env.emailFrom, to: [to], subject, html, text }),
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) console.error(`Booking confirmation failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
   } catch (error) {

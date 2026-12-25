@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { appPath, isAppHost } from "@/lib/app-host";
 import { requireUser } from "@/lib/auth";
 import { getPlace } from "@/lib/places/client";
+import { missing } from "@/lib/missing";
 import type { Place } from "@/lib/places/types";
 import { siteLanguage } from "@/lib/sites/languages";
 import { siteAddress, siteAddressLabel } from "@/lib/sites/address";
@@ -167,8 +168,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const liveCount = sites.filter((site) => site.published).length;
   const [stats, unread, edits] = await Promise.all([
     // Visitor stats are a Starter and Pro feature.
-    totalsFor(sites.filter((site) => site.published && site.plan.stats).map((site) => site.id)),
-    unreadCounts(sites.map((site) => site.id)),
+    totalsFor(sites.filter((site) => site.published && site.plan.stats).map((site) => site.id)).catch(missing("visit totals")),
+    // Side numbers: if one cannot be read, the page still opens without it.
+    unreadCounts(sites.map((site) => site.id)).catch(missing("unread counts")),
     creditsUsedFor(sites),
   ]);
   const { b } = await getBuilder();
