@@ -2,6 +2,7 @@ import Link from "@/components/studio/StudioLink";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { EmailUpgrade } from "@/components/studio/PlanChooser";
 import { PlanCheckout } from "@/components/studio/PlanCheckout";
 import { RazorpayCheckout } from "@/components/studio/RazorpayCheckout";
 import { StudioHeader } from "@/components/studio/StudioHeader";
@@ -9,14 +10,14 @@ import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { Icon } from "@/components/ui/Icon";
 import { CONTACT_EMAIL } from "@/app/site";
 import { requireUser } from "@/lib/auth";
-import { intentQuery, parseIntent } from "@/lib/billing/intent";
+import { intentQuery, parseIntent, type PaidPlan } from "@/lib/billing/intent";
 import { checkoutFor, checkoutTesting, gatewayFor, paddle } from "@/lib/billing/config";
 import { getBuilder } from "@/lib/i18n/builder/server";
-import { FOUNDING_SPOTS, monthStart, PLANS, PRICES, type Plan, type PlanId } from "@/lib/plans";
+import { FOUNDING_SPOTS, monthStart, PLANS, PRICES, type PlanId } from "@/lib/plans";
 import { domainsEnabled } from "@/lib/domains/vercel";
 import { siteAddress } from "@/lib/sites/address";
 import { creditsUsed, getOwnedSite, paidSiteCount } from "@/lib/sites/store";
-import type { Builder } from "@/lib/i18n/builder";
+import { planFeatures } from "@/lib/plan-features";
 import { inGrace, RENEWAL_GRACE_DAYS } from "@/lib/plans";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,34 +26,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = "force-dynamic";
 
-type Feature = keyof Builder["plan"]["features"];
-
-/** What each plan includes, in the order the pricing page lists it. */
-function features(plan: Plan): [Feature, boolean][] {
-  return [
-    ["pages", true],
-    ["address", true],
-    ["noBadge", !plan.badge],
-    ["domain", plan.customDomain],
-    ["whatsapp", plan.whatsappButton],
-    [({ once: "seoOnce", monthly: "seoMonthly", weekly: "seoWeekly" } as const)[plan.seoCheck], true],
-    ["alerts", plan.alerts],
-    ["stats", plan.stats],
-    ["bookings", plan.bookings],
-    ["crm", plan.crm],
-    ["weekly", plan.weeklyEmail],
-    ["language", plan.languages >= 2],
-    ["priority", plan.prioritySupport],
-  ];
-}
-
 export default async function PlanPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ paid?: string; plan?: string; interval?: string; checkout?: string }> }) {
   const { id } = await params;
   const query = await searchParams;
   const { paid } = query;
-  // From the pricing page: open the checkout for the plan chosen there.
+  // From an upgrade button: the plan choice comes first, with this plan picked.
+  // checkout=1 (a plan already chosen on the pricing page) also opens the payment.
   const intent = parseIntent(query.plan, query.interval);
-  const user = await requireUser(`/studio/sites/${id}/plan${intent ? `?${intentQuery(intent)}&checkout=1` : ""}`);
+  const user = await requireUser(`/studio/sites/${id}/plan${intent ? `?${intentQuery(intent)}${query.checkout === "1" ? "&checkout=1" : ""}` : ""}`);
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
   const [{ b, locale }, { used, period }] = await Promise.all([getBuilder(), creditsUsed(site)]);
@@ -78,6 +59,18 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   // With a subscription the owner can switch to the other paid plan (or interval); otherwise only upgrades show.
   const offers = (["starter", "pro"] as const).filter((p) => (subscribed ? true : PLANS[p].editsPerMonth > plan.editsPerMonth));
   const higher = offers.filter((p) => PLANS[p].editsPerMonth > plan.editsPerMonth);
+  const offerOf = (p: PaidPlan) => ({
+    plan: p,
+    name: PLANS[p].name,
+    monthly: money.format(PRICES[p][currency].monthly),
+    yearly: money.format(PRICES[p][currency].yearly),
+  });
+  const shown = rupees ? rupeeOffers : checkoutEnabled ? offers : higher;
+  /** The owner tapped an upgrade: the plans go above the current plan. */
+  const choosing = Boolean(intent && shown.length > 0 && !paid);
+  // The plan picked at first: the one asked for, else the next one up (or the one to renew).
+  const initialPlan: PaidPlan = intent && shown.includes(intent.plan) ? intent.plan : (subscribed ? higher[0] : shown[0]) ?? shown[shown.length - 1] ?? "starter";
+  const choice = { initialPlan, initialInterval: intent?.interval ?? ("monthly" as const), domainSoon: !domainsOn };
   const foundingOpen = checkoutEnabled && !checkoutTesting && !subscribed && (paddle.foundingDiscountIds.monthly || paddle.foundingDiscountIds.yearly)
     ? await paidSiteCount().then((n) => n < FOUNDING_SPOTS).catch(() => false)
     : false;
@@ -89,128 +82,116 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
       `Please switch my website to ${PLANS[to].name}.\n\nWebsite: ${address ?? "not published yet"}\nSite ID: ${site.id}\nAccount: ${user.email}\n`,
     )}`;
 
+  const currentPlan = (
+    <section className="st-card st-acct-card">
+      <p className="st-plan-label">{t.current}</p>
+      <p className="st-plan-name">
+        {plan.name}
+        {plan.id !== "free" && site.planUntil && (
+          <span>
+            {inGrace({ plan: plan.id, planUntil: site.planUntil, paddleSubscriptionId: site.paddleSubscriptionId })
+              ? t.graceUntil.replace("{date}", date.format(site.planUntil)).replace("{end}", date.format(new Date(site.planUntil.getTime() + RENEWAL_GRACE_DAYS * 86_400_000)))
+              : t.until.replace("{date}", date.format(site.planUntil))}
+          </span>
+        )}
+      </p>
+
+      <div className="st-plan-usage">
+        <p>
+          <b>{t.edits}</b> <span>{t.editsUsed.replace("{used}", String(used)).replace("{limit}", String(limit))}</span>
+        </p>
+        <div className="st-plan-bar" role="progressbar" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={Math.min(used, limit)} aria-label={t.edits}>
+          <span style={{ width: `${share}%` }} className={share >= 100 ? "is-full" : share >= 80 ? "is-high" : ""} />
+        </div>
+        <small>{t.editsReset.replace("{date}", date.format(reset))}</small>
+      </div>
+
+      <ul className="st-plan-features">
+        {planFeatures(plan).map(([key, on]) => (
+          <li key={key} className={on ? "is-on" : "is-off"}>
+            <Icon name={on ? "check" : "lock"} size={15} />
+            <span>
+              {key === "domain" && !domainsOn ? `${t.features.domain} (${t.soon})` : t.features[key]}
+              {key === "whatsapp" && on && !site.content.contact.whatsapp && (
+                <>
+                  {" "}
+                  <Link href={`/studio/sites/${site.id}`}>{t.whatsappAdd}</Link>
+                </>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+  const chooser = rupees && rupeeOffers.length > 0 ? (
+    <section className="st-card st-acct-card">
+      {!choosing && <h2>{plan.id === "free" ? t.upgradeTitle : t.changeTitle}</h2>}
+      <RazorpayCheckout
+        // Starts afresh after a payment, when the thank-you is shown above.
+        key={paid ? "paid" : "open"}
+        siteId={site.id}
+        name={user.name}
+        email={user.email}
+        offers={rupeeOffers.map((p) => ({ ...offerOf(p), renew: p === plan.id }))}
+        {...choice}
+        autoOpen={intent && query.checkout === "1" ? intent.plan : null}
+      />
+    </section>
+  ) : checkoutEnabled && (offers.length > 0 || site.paddleCustomerId) ? (
+    <section className="st-card st-acct-card">
+      {!choosing && <h2>{subscribed ? t.changeTitle : t.upgradeTitle}</h2>}
+      <PlanCheckout
+        siteId={site.id}
+        userId={user.id}
+        email={user.email}
+        offers={offers.map(offerOf)}
+        prices={{
+          starter: { monthly: paddle.prices.starter.monthly!, yearly: paddle.prices.starter.yearly! },
+          pro: { monthly: paddle.prices.pro.monthly!, yearly: paddle.prices.pro.yearly! },
+        }}
+        subscribed={subscribed}
+        hasPortal={Boolean(site.paddleCustomerId && paddle.apiKey)}
+        environment={paddle.environment}
+        clientToken={paddle.clientToken!}
+        discountIds={{
+          monthly: foundingOpen ? paddle.foundingDiscountIds.monthly ?? null : null,
+          yearly: foundingOpen ? paddle.foundingDiscountIds.yearly ?? null : null,
+        }}
+        customerId={site.paddleCustomerId}
+        {...choice}
+        autoOpen={intent && query.checkout === "1" && !paid ? intent.plan : null}
+      />
+    </section>
+  ) : higher.length > 0 ? (
+    <section className="st-card st-acct-card">
+      {!choosing && <h2>{t.upgradeTitle}</h2>}
+      <p>{t.upgradeText}</p>
+      <EmailUpgrade offers={higher.map(offerOf)} hrefs={Object.fromEntries(higher.map((p) => [p, upgradeHref(p)]))} {...choice} />
+    </section>
+  ) : null;
+
   return (
     <>
       <StudioHeader user={user} />
       <BusinessFrame site={site} userId={user.id}>
       <main className="st-page st-acct st-plan">
-        <h1>{t.title}</h1>
-        <p className="st-lead st-dom-lead">{t.lead}</p>
-
-        <section className="st-card st-acct-card">
-          <p className="st-plan-label">{t.current}</p>
-          <p className="st-plan-name">
-            {plan.name}
-            {plan.id !== "free" && site.planUntil && (
-              <span>
-                {inGrace({ plan: plan.id, planUntil: site.planUntil, paddleSubscriptionId: site.paddleSubscriptionId })
-                  ? t.graceUntil.replace("{date}", date.format(site.planUntil)).replace("{end}", date.format(new Date(site.planUntil.getTime() + RENEWAL_GRACE_DAYS * 86_400_000)))
-                  : t.until.replace("{date}", date.format(site.planUntil))}
-              </span>
-            )}
-          </p>
-
-          <div className="st-plan-usage">
-            <p>
-              <b>{t.edits}</b> <span>{t.editsUsed.replace("{used}", String(used)).replace("{limit}", String(limit))}</span>
-            </p>
-            <div className="st-plan-bar" role="progressbar" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={Math.min(used, limit)} aria-label={t.edits}>
-              <span style={{ width: `${share}%` }} className={share >= 100 ? "is-full" : share >= 80 ? "is-high" : ""} />
-            </div>
-            <small>{t.editsReset.replace("{date}", date.format(reset))}</small>
-          </div>
-
-          <ul className="st-plan-features">
-            {features(plan).map(([key, on]) => (
-              <li key={key} className={on ? "is-on" : "is-off"}>
-                <Icon name={on ? "check" : "lock"} size={15} />
-                <span>
-                  {key === "domain" && !domainsOn ? `${t.features.domain} (${t.soon})` : t.features[key]}
-                  {key === "whatsapp" && on && !site.content.contact.whatsapp && (
-                    <>
-                      {" "}
-                      <Link href={`/studio/sites/${site.id}`}>{t.whatsappAdd}</Link>
-                    </>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <h1>{choosing ? t.chooseTitle : t.title}</h1>
+        <p className="st-lead st-dom-lead">{choosing && shown.length > 1 ? t.chooseText : t.lead}</p>
 
         {paid && <p className="st-card st-dom-card st-plan-ok" role="status">{t.paid}</p>}
 
-        {rupees && rupeeOffers.length > 0 ? (
-          <section className="st-card st-acct-card">
-            <h2>{plan.id === "free" ? t.upgradeTitle : t.changeTitle}</h2>
-            <RazorpayCheckout
-              siteId={site.id}
-              name={user.name}
-              email={user.email}
-              offers={rupeeOffers.map((p) => ({
-                plan: p,
-                name: PLANS[p].name,
-                monthly: money.format(PRICES[p][currency].monthly),
-                yearly: money.format(PRICES[p][currency].yearly),
-                renew: p === plan.id,
-              }))}
-              initialInterval={intent?.interval ?? "monthly"}
-              autoOpen={intent && query.checkout === "1" ? intent.plan : null}
-            />
-            <p>
-              <Link href="/pricing">{t.seePlans}</Link>
-            </p>
-          </section>
-        ) : checkoutEnabled && (offers.length > 0 || site.paddleCustomerId) ? (
-          <section className="st-card st-acct-card">
-            <h2>{subscribed ? t.changeTitle : t.upgradeTitle}</h2>
-            <PlanCheckout
-              siteId={site.id}
-              userId={user.id}
-              email={user.email}
-              offers={offers.map((p) => ({
-                plan: p,
-                name: PLANS[p].name,
-                monthly: money.format(PRICES[p][currency].monthly),
-                yearly: money.format(PRICES[p][currency].yearly),
-              }))}
-              prices={{
-                starter: { monthly: paddle.prices.starter.monthly!, yearly: paddle.prices.starter.yearly! },
-                pro: { monthly: paddle.prices.pro.monthly!, yearly: paddle.prices.pro.yearly! },
-              }}
-              subscribed={subscribed}
-              hasPortal={Boolean(site.paddleCustomerId && paddle.apiKey)}
-              environment={paddle.environment}
-              clientToken={paddle.clientToken!}
-              discountIds={{
-                monthly: foundingOpen ? paddle.foundingDiscountIds.monthly ?? null : null,
-                yearly: foundingOpen ? paddle.foundingDiscountIds.yearly ?? null : null,
-              }}
-              customerId={site.paddleCustomerId}
-              initialInterval={intent?.interval ?? "monthly"}
-              autoOpen={intent && query.checkout === "1" && !paid ? intent.plan : null}
-            />
-            <p>
-              <Link href="/pricing">{t.seePlans}</Link>
-            </p>
-          </section>
-        ) : higher.length > 0 ? (
-          <section className="st-card st-acct-card">
-            <h2>{t.upgradeTitle}</h2>
-            <p>{t.upgradeText}</p>
-            <div className="st-plan-offers">
-              {higher.map((p) => (
-                <a key={p} className="st-plan-offer" href={upgradeHref(p)}>
-                  <b>{t.upgradeTo.replace("{plan}", PLANS[p].name)}</b>
-                  <span>{t.perMonth.replace("{price}", money.format(PRICES[p][currency].monthly))}</span>
-                </a>
-              ))}
-            </div>
-            <p>
-              <Link href="/pricing">{t.seePlans}</Link>
-            </p>
-          </section>
-        ) : null}
+        {choosing ? (
+          <>
+            {chooser}
+            {currentPlan}
+          </>
+        ) : (
+          <>
+            {currentPlan}
+            {chooser}
+          </>
+        )}
       </main>
       </BusinessFrame>
     </>

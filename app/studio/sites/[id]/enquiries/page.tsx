@@ -15,6 +15,7 @@ import { listEnquiries, markEnquiriesRead } from "@/lib/sites/enquiries";
 import { hasEnquiryForm } from "@/lib/sites/pages";
 import { getOwnedSite } from "@/lib/sites/store";
 import type { Metadata } from "next";
+import { choosePath } from "@/lib/billing/intent";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { b } = await getBuilder();
@@ -59,7 +60,7 @@ export default async function EnquiriesPage({ params, searchParams }: { params: 
           {site.plan.alerts ? (
             <EnquiryAlerts siteId={site.id} on={site.content.alerts?.enquiryEmails !== false} email={user.email} />
           ) : (
-            <Link href={`/studio/sites/${site.id}/plan`} className="enq-alerts is-locked">
+            <Link href={choosePath(site.id, { plan: "starter", interval: "monthly" })} className="enq-alerts is-locked">
               <Icon name="lock" size={16} />
               <span>
                 <b>{t.emailToggle}</b>

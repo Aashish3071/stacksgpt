@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import type { Builder } from "@/lib/i18n/builder";
 import type { Totals } from "@/lib/sites/stats";
+import { choosePath } from "@/lib/billing/intent";
 import { EnquiryActions } from "./EnquiryActions";
 import { Tour, TourReplay, type TourStep } from "./Tour";
 
@@ -268,7 +269,7 @@ export function BusinessHome(props: Props) {
         />
 
         {bookings.state === "locked" ? (
-          <Card icon="calendar" title={t.bookingsTitle} value={t.bookingsOff} note={t.bookingsNote} locked href={`${base}/plan`} action={t.bookingsAction} />
+          <Card icon="calendar" title={t.bookingsTitle} value={t.bookingsOff} note={t.bookingsNote} locked href={choosePath(siteId, { plan: "pro", interval: "monthly" })} action={t.bookingsAction} />
         ) : bookings.state === "off" ? (
           <Card icon="calendar" title={t.bookingsTitle} value={t.bookingsSetUp} note={t.bookingsSetUpNote} href={`${base}/bookings`} action={t.bookingsSetUpAction} />
         ) : (

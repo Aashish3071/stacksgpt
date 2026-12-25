@@ -3672,10 +3672,6 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-plan-features li { display: flex; align-items: center; gap: 0.5rem; }
 .st-plan-features li.is-on svg { color: var(--st-accent); }
 .st-plan-features li.is-off { color: var(--st-muted); }
-.st-plan-offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin: 0.9rem 0; }
-.st-plan-offer { display: grid; gap: 0.2rem; padding: 0.9rem 1rem; border: 1px solid var(--st-accent); border-radius: 10px; text-decoration: none; color: var(--st-ink, #262238); }
-.st-plan-offer:hover { background: #f5f3fb; }
-.st-plan-offer span { color: var(--st-muted); font-size: 0.88rem; }
 
 .st-stats-tiles { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.75rem; }
 .st-stats-tiles li { padding: 0.9rem 1rem; display: grid; gap: 0.2rem; }
@@ -3701,8 +3697,29 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-plan-interval { display: inline-flex; padding: 3px; border: 1px solid var(--st-line); border-radius: 999px; width: max-content; }
 .st-plan-interval button { font: inherit; font-size: 0.85rem; border: 0; background: none; padding: 0.35rem 0.9rem; border-radius: 999px; cursor: pointer; color: var(--st-ink-2); }
 .st-plan-interval button.is-on { background: var(--st-accent); color: #fff; }
-button.st-plan-offer { font: inherit; text-align: start; background: #fff; cursor: pointer; }
-button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
+/* The plan choice before payment: plans side by side, what each includes, one button. */
+.pc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; min-width: 0; }
+.pc .st-plan-interval { width: fit-content; max-width: 100%; box-sizing: border-box; }
+@media (max-width: 360px) { .pc .st-plan-interval button { padding-inline: 0.55rem; } }
+.pc-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pc-plans { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.6rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.pc-plan { position: relative; display: grid; gap: 0.15rem; padding: 0.8rem 0.9rem; border: 1px solid var(--st-line); border-radius: 12px; background: #fff; cursor: pointer; }
+.pc-plan input { position: absolute; top: 0.9rem; inset-inline-end: 0.8rem; width: 18px; height: 18px; margin: 0; accent-color: var(--st-accent); }
+.pc-plan b { padding-inline-end: 1.6rem; font-size: 1.05rem; }
+.pc-plan span { color: var(--st-ink-2); font-size: 0.92rem; font-weight: 600; }
+.pc-plan.is-picked { border-color: var(--st-accent); box-shadow: inset 0 0 0 1px var(--st-accent); background: #f5f3fb; }
+.pc-plan:focus-within { outline: 2px solid var(--st-accent); outline-offset: 2px; }
+.pc-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.pc-table th, .pc-table td { padding: 0.55rem 0.35rem; border-bottom: 1px solid var(--st-line); text-align: center; vertical-align: middle; }
+.pc-table tbody tr:last-child > * { border-bottom: 0; }
+.pc-table thead th { width: 4.6rem; font-size: 0.82rem; font-weight: 700; }
+.pc-table tbody th { overflow-wrap: anywhere; hyphens: auto; padding-inline-start: 0; text-align: start; font-weight: 400; line-height: 1.35; }
+.pc-table td svg { display: inline-block; vertical-align: middle; color: var(--st-accent); }
+.pc-table .is-picked { background: #f5f3fb; }
+.pc-no { color: var(--st-muted); }
+.pc-go { position: sticky; bottom: 0; z-index: 2; padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom)); background: #fff; }
+.pc-go .st-btn { width: 100%; min-height: 48px; justify-content: center; flex-wrap: wrap; column-gap: 0.6rem; row-gap: 0; text-align: center; }
+.pc-go-price { font-weight: 700; }
 .st-plan-founding { color: var(--st-accent); font-weight: 600; font-size: 0.88rem; }
 .st-plan-ok { color: var(--st-ok); font-size: 0.9rem; }
 .st-plan-mor { color: var(--st-muted); font-size: 0.8rem; }

@@ -9,6 +9,7 @@ import { whatsappNumber } from "@/lib/sites/live";
 import { DeleteSiteDialog } from "./SiteMenu";
 import Link from "./StudioLink";
 import { useI18n } from "./I18n";
+import { choosePath } from "@/lib/billing/intent";
 
 /**
  * The few settings that are not a design or wording change, so they stay
@@ -105,7 +106,7 @@ export function SettingsPanel({ siteId, siteName, addressLabel, content, categor
       ) : (
         <p className="ed-field">
           <span className="ed-label">{t.whatsapp}</span>
-          <Link className="ed-hint" href={`/studio/sites/${siteId}/plan`}>
+          <Link className="ed-hint" href={choosePath(siteId, { plan: "starter", interval: "monthly" })}>
             {all.plan.whatsappLocked}
           </Link>
         </p>

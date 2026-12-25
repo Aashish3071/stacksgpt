@@ -20,6 +20,7 @@ import { unreadCounts } from "@/lib/sites/enquiries";
 import type { Metadata } from "next";
 import type { Builder } from "@/lib/i18n/builder";
 import { getBuilder } from "@/lib/i18n/builder/server";
+import { choosePath } from "@/lib/billing/intent";
 
 export const dynamic = "force-dynamic";
 
@@ -125,7 +126,7 @@ async function SiteCard({ site: s, live, totals, unread, credits }: CardProps) {
               <StatLine totals={totals} t={t} count={count} />
             </Link>
           ) : (
-            <Link href={`/studio/sites/${s.id}/plan`} className="st-site-statlink is-locked">
+            <Link href={choosePath(s.id, { plan: "starter", interval: "monthly" })} className="st-site-statlink is-locked">
               <Icon name="lock" size={13} />
               {b.plan.statsLocked}
             </Link>

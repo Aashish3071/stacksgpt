@@ -1,5 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkoutPath, decodeIntent, encodeIntent, parseIntent, upgradePath } from "@/lib/billing/intent";
+import { checkoutPath, choosePath, decodeIntent, encodeIntent, parseIntent, upgradePath } from "@/lib/billing/intent";
+import { compareRows } from "@/lib/plan-features";
 
 describe("plan intent", () => {
   it("accepts only paid plans and defaults to yearly", () => {
@@ -15,6 +18,22 @@ describe("plan intent", () => {
   it("builds the picker and checkout paths", () => {
     expect(upgradePath({ plan: "starter", interval: "yearly" })).toBe("/studio/upgrade?plan=starter&interval=yearly");
     expect(checkoutPath("site_1", { plan: "pro", interval: "monthly" })).toBe("/studio/sites/site_1/plan?plan=pro&interval=monthly&checkout=1");
+  });
+
+  it("sends the Studio's upgrade buttons to the plan choice, never straight to payment", () => {
+    expect(choosePath("site_1", { plan: "starter", interval: "yearly" })).toBe("/studio/sites/site_1/plan?plan=starter&interval=yearly");
+    // Only what follows a choice on the pricing page may open the payment at once.
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(join(dir, f.name)) : /\.tsx?$/.test(f.name) ? [join(dir, f.name)] : []));
+    const direct = ["app", "components"].flatMap(files).filter((f) => /checkoutPath\(/.test(readFileSync(f, "utf8")));
+    expect(direct.sort()).toEqual(["app/studio/upgrade/page.tsx", "components/studio/PlanIntent.tsx"]);
+  });
+
+  it("compares the plans from what they really include", () => {
+    const rows = Object.fromEntries(compareRows().map((r) => [r.key, r.in]));
+    for (const key of ["domain", "noBadge", "whatsapp", "stats", "alerts", "seoMonthly"]) expect(rows[key]).toEqual({ starter: true, pro: true });
+    for (const key of ["bookings", "crm", "weekly", "language", "priority", "seoWeekly"]) expect(rows[key]).toEqual({ starter: false, pro: true });
+    expect(rows.pages).toBeUndefined();
   });
 
   it("keeps a stored intent for a day", () => {

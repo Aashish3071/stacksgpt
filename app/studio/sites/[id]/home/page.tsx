@@ -18,7 +18,7 @@ import { siteAddress, siteAddressLabel } from "@/lib/sites/address";
 import { creditsUsed, getOwnedSite } from "@/lib/sites/store";
 import { EMPTY_TOTALS, totalsFor } from "@/lib/sites/stats";
 import { gatewayFor } from "@/lib/billing/config";
-import { checkoutPath } from "@/lib/billing/intent";
+import { choosePath } from "@/lib/billing/intent";
 import { aedInUsd, PLANS, PRICES } from "@/lib/plans";
 import { upgradeReason } from "@/lib/upgrade";
 import { headers } from "next/headers";
@@ -134,9 +134,9 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
       title: th.upTitle.replace("{plan}", name),
       text,
       price: b.plan.perMonth.replace("{price}", money.format(monthly)),
-      yearly: { text: th.upPrice.replace("{price}", money.format(yearly)), href: checkoutPath(site.id, { plan: reason.to, interval: "yearly" }) },
+      yearly: { text: th.upPrice.replace("{price}", money.format(yearly)), href: choosePath(site.id, { plan: reason.to, interval: "yearly" }) },
       note: currency === "AED" ? th.upAedNote.replace("{usd}", `US$${aedInUsd(monthly)}`) : null,
-      href: checkoutPath(site.id, { plan: reason.to, interval: "monthly" }),
+      href: choosePath(site.id, { plan: reason.to, interval: "monthly" }),
       action: th.upAction.replace("{plan}", name),
     };
   }

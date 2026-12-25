@@ -13,6 +13,7 @@ import { GUEST_MAX_UPLOAD_BYTES, IMAGE_TYPES, MAX_FILES_PER_MESSAGE, MAX_UPLOAD_
 import { BuildProgress, isFullBuild } from "./BuildProgress";
 import { CreditPacks } from "./CreditPacks";
 import { capture } from "@/lib/track";
+import { choosePath } from "@/lib/billing/intent";
 import { useI18n } from "./I18n";
 
 /**
@@ -578,7 +579,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
             )}
             <div className="chat-out-actions">
               {credits.next && (
-                <a className="st-btn st-btn-sm" href={`/studio/sites/${siteId}/plan?plan=${credits.next.plan}&interval=monthly&checkout=1`}>
+                <a className="st-btn st-btn-sm" href={choosePath(siteId, { plan: credits.next.plan, interval: "monthly" })}>
                   {t.outAction.replace("{plan}", credits.next.name)}
                 </a>
               )}
