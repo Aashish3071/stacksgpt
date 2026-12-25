@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { SignInPanel } from "@/components/studio/SignInPanel";
 import { Icon } from "@/components/ui/Icon";
-import { getSessionUser, safeNext } from "@/lib/auth";
+import { sessionUserOrNull, safeNext } from "@/lib/auth";
 import { claimToken } from "@/lib/guests";
 import { devSignInEnabled, emailSignInEnabled, googleSignInEnabled } from "@/lib/env";
 import { getMessages } from "@/lib/i18n/server";
@@ -29,7 +29,7 @@ function pastedListing(next: string): string | null {
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; deleted?: string; link?: string; reset?: string; mode?: string }> }) {
   const params = await searchParams;
   const wanted = safeNext(params.next);
-  const session = await getSessionUser();
+  const session = await sessionUserOrNull();
   if (session && !session.isAnonymous) redirect(wanted);
   const { t } = await getMessages();
   // A guest who built a site before signing up: signing up saves it. Their

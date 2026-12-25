@@ -164,11 +164,40 @@ export function getAuth(): Auth {
 
 export type CurrentUser = { id: string; name: string; email: string; emailVerified: boolean; image?: string | null; isAnonymous?: boolean | null };
 
-/** Whoever this browser is signed in as, guests included. Looked up once per page render. */
+const SESSION_PAUSES_MS = [100, 400];
+/** No new try once this much time has passed, so a slow database is not waited for three times over. */
+const SESSION_RETRY_WINDOW_MS = 5_000;
+
+/**
+ * Whoever this browser is signed in as, guests included. Looked up once per
+ * page render. A failed look-up (a dropped connection, a query the database
+ * cancelled) is tried again; it throws only if the database stays unreachable,
+ * so callers can tell "not signed in" from "could not check".
+ */
 export const getSessionUser = cache(async (): Promise<CurrentUser | null> => {
-  const result = await getAuth().api.getSession({ headers: await headers() });
-  return result?.user ?? null;
+  const requestHeaders = await headers();
+  const started = Date.now();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const result = await getAuth().api.getSession({ headers: requestHeaders });
+      return result?.user ?? null;
+    } catch (error) {
+      if (attempt >= SESSION_PAUSES_MS.length || Date.now() - started > SESSION_RETRY_WINDOW_MS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, SESSION_PAUSES_MS[attempt]));
+    }
+  }
 });
+
+/**
+ * The session for places that can go on without one: null when the look-up
+ * failed as well. Never use it to decide that someone needs a new guest account.
+ */
+export async function sessionUserOrNull(): Promise<CurrentUser | null> {
+  return getSessionUser().catch((error) => {
+    console.error("Session look-up failed after retries:", error);
+    return null;
+  });
+}
 
 /** The signed-in owner; null for visitors and guests (who have not signed up yet). */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -187,11 +216,13 @@ function signInPath(next?: string): string {
 
 /**
  * For pages and actions that need a signed-in owner. `next` is where to send
- * them after signing in. Guests are sent to sign up first.
+ * them after signing in. Guests are sent to sign up first. If the session
+ * could not be checked they go to sign-in too, which sends anyone who is still
+ * signed in straight back.
  */
 export async function requireUser(next?: string): Promise<CurrentUser> {
-  const current = await getCurrentUser();
-  if (!current) redirect(signInPath(next));
+  const current = await sessionUserOrNull();
+  if (!current || current.isAnonymous) redirect(signInPath(next));
   return current;
 }
 
@@ -200,7 +231,7 @@ export async function requireUser(next?: string): Promise<CurrentUser> {
  * and a few AI edits of their one site.
  */
 export async function requireOwner(next?: string): Promise<CurrentUser> {
-  const current = await getSessionUser();
+  const current = await sessionUserOrNull();
   if (!current) redirect(signInPath(next));
   return current;
 }

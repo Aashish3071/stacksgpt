@@ -16,6 +16,14 @@ export function getDb(): Db {
       prepare: false,
       // Fail fast instead of waiting when the database or its pooler is full.
       connect_timeout: 10,
+      // One query at a time per connection. Supabase's pooler (Supavisor
+      // before 2.10, port 6543) loses the answers to queries sent together on
+      // one connection: the page hangs, and the stuck database session then
+      // fails the next person's query with "statement timeout".
+      max_pipeline: 1,
+      // If the pooler still stops answering, fail instead of hanging until
+      // Vercel stops the function after 300 seconds.
+      query_timeout: 30,
     });
     globalForDb.__sgDb = drizzle(client, { schema });
   }
