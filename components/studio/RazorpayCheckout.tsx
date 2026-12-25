@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { track } from "@/lib/track";
-import { withoutCheckout, type Interval, type PaidPlan } from "@/lib/billing/intent";
+import type { Interval, PaidPlan } from "@/lib/billing/intent";
 import { useI18n } from "./I18n";
 import { PlanChooser, type PlanOffer } from "./PlanChooser";
+import { useAutoCheckout } from "./useAutoCheckout";
 
 export type RazorpayResponse = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string };
 export type RazorpayFailure = { error?: { description?: string; reason?: string } };
@@ -152,15 +153,8 @@ export function RazorpayCheckout({
     }
   }
 
-  // From the pricing page: open once, then drop checkout=1 so a reload does not reopen it.
-  const opened = useRef(false);
-  useEffect(() => {
-    if (opened.current || !autoOpen) return;
-    opened.current = true;
-    window.history.replaceState(null, "", withoutCheckout());
-    if (offers.some((o) => o.plan === autoOpen)) void choose(autoOpen);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // From the pricing page.
+  useAutoCheckout(autoOpen && offers.some((o) => o.plan === autoOpen) ? () => void choose(autoOpen) : null);
 
   // After an upgrade the plan picked may no longer be on offer.
   const offer = offers.find((o) => o.plan === picked) ?? offers[0];
