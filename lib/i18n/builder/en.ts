@@ -1073,6 +1073,7 @@ export const builderEn = {
     notFoundSite: "This website could not be found.",
     slugTaken: "That address is already taken. Try adding your area.",
     slugJustTaken: "That address was just taken. Please choose another.",
+    suspended: "This website was taken offline by StacksGPT after a review. To ask why or to have it put back, write to us from the Help page.",
     slugChars: "Use only small letters, numbers and hyphens (-).",
     slugHyphens: "Hyphens can only go between words.",
     slugReserved: "That address is reserved. Please choose another.",

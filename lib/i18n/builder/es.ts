@@ -1039,6 +1039,7 @@ export const builderEs: Builder = {
     notFoundSite: "No se ha encontrado este sitio web.",
     slugTaken: "Esa dirección ya está en uso. Pruebe a añadir su zona.",
     slugJustTaken: "Esa dirección se acaba de ocupar. Elija otra.",
+    suspended: "StacksGPT ha retirado este sitio web tras una revisión. Para saber el motivo o pedir que vuelva a estar en línea, escríbanos desde la página de Ayuda.",
     slugChars: "Use solo letras minúsculas, números y guiones (-).",
     slugHyphens: "Los guiones solo pueden ir entre palabras.",
     slugReserved: "Esa dirección está reservada. Elija otra.",

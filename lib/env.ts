@@ -74,6 +74,8 @@ export const env = {
   twilioAuthToken: read("TWILIO_AUTH_TOKEN"),
   twilioVerifyServiceSid: read("TWILIO_VERIFY_SERVICE_SID"),
   isProduction: process.env.NODE_ENV === "production",
+  // Accounts that may read reports and take websites offline (/studio/reports), comma-separated emails.
+  adminEmails: (read("ADMIN_EMAILS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean),
   // Accounts that may use the model lab (/studio/lab), comma-separated emails.
   labEmails: (read("LAB_EMAILS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean),
 };

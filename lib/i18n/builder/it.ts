@@ -1039,6 +1039,7 @@ export const builderIt: Builder = {
     notFoundSite: "Questo sito non è stato trovato.",
     slugTaken: "Questo indirizzo è già in uso. Provi ad aggiungere la Sua zona.",
     slugJustTaken: "Questo indirizzo è appena stato preso. Ne scelga un altro.",
+    suspended: "StacksGPT ha messo offline questo sito dopo una verifica. Per conoscere il motivo o chiederne il ripristino, ci scriva dalla pagina Aiuto.",
     slugChars: "Usi solo lettere minuscole, numeri e trattini (-).",
     slugHyphens: "I trattini possono stare solo tra le parole.",
     slugReserved: "Questo indirizzo è riservato. Ne scelga un altro.",

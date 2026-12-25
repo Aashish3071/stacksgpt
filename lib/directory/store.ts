@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, eq, ilike, isNotNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, count, eq, ilike, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import type { Place } from "@/lib/places/types";
 import { activePlan } from "@/lib/plans";
@@ -37,6 +37,7 @@ export type OwnListing = ListingInput & { exists: boolean };
 const visible = and(
   eq(schema.directoryListing.listed, true),
   isNotNull(schema.site.publishedContent),
+  isNull(schema.site.suspendedAt),
   isNotNull(schema.site.slug),
   ne(schema.directoryListing.citySlug, ""),
   ne(schema.directoryListing.country, ""),

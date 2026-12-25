@@ -1039,6 +1039,7 @@ export const builderFr: Builder = {
     notFoundSite: "Ce site est introuvable.",
     slugTaken: "Cette adresse est déjà prise. Essayez d’ajouter votre ville.",
     slugJustTaken: "Cette adresse vient d’être prise. Veuillez en choisir une autre.",
+    suspended: "StacksGPT a mis ce site hors ligne après vérification. Pour en connaître la raison ou demander sa remise en ligne, écrivez-nous depuis la page Aide.",
     slugChars: "Utilisez uniquement des lettres minuscules, des chiffres et des tirets (-).",
     slugHyphens: "Les tirets ne peuvent être placés qu’entre deux mots.",
     slugReserved: "Cette adresse est réservée. Veuillez en choisir une autre.",

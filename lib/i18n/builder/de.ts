@@ -1036,6 +1036,7 @@ export const builderDe: Builder = {
     notFoundSite: "Diese Website wurde nicht gefunden.",
     slugTaken: "Diese Adresse ist bereits vergeben. Ergänzen Sie zum Beispiel Ihren Ort.",
     slugJustTaken: "Diese Adresse wurde gerade vergeben. Bitte wählen Sie eine andere.",
+    suspended: "Diese Website wurde nach einer Prüfung von StacksGPT offline genommen. Wenn Sie den Grund erfahren oder sie wieder online stellen lassen möchten, schreiben Sie uns über die Hilfeseite.",
     slugChars: "Verwenden Sie nur Kleinbuchstaben, Zahlen und Bindestriche (-).",
     slugHyphens: "Bindestriche dürfen nur zwischen Wörtern stehen.",
     slugReserved: "Diese Adresse ist reserviert. Bitte wählen Sie eine andere.",
