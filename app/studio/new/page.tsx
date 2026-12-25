@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { NewSiteFlow } from "@/components/studio/NewSiteFlow";
-import { getSessionUser } from "@/lib/auth";
+import { sessionUserOrNull } from "@/lib/auth";
 import { placesDemoMode } from "@/lib/env";
 import { ownCountries } from "@/lib/places/own-shared";
 import { getMessages } from "@/lib/i18n/server";
@@ -18,7 +18,7 @@ export default async function NewSitePage({ searchParams }: { searchParams: Prom
   const q = query.q;
   const initialQuery = (Array.isArray(q) ? q[0] : q)?.slice(0, 2000) ?? "";
   // Visitors can build a site before signing up: the first lookup makes them a guest (lib/guests.ts).
-  const session = await getSessionUser();
+  const session = await sessionUserOrNull();
   const user = session && !session.isAnonymous ? session : null;
   const { locale, t } = await getMessages();
   return (
