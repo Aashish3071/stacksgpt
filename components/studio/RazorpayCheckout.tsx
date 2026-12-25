@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { track } from "@/lib/track";
 import { useI18n } from "./I18n";
+import { useAutoCheckout } from "./useAutoCheckout";
 
 type PaidPlan = "starter" | "pro";
 type Interval = "monthly" | "yearly";
@@ -142,15 +143,8 @@ export function RazorpayCheckout({
     }
   }
 
-  // From the pricing page: open once, then drop the query so a reload does not reopen it.
-  const opened = useRef(false);
-  useEffect(() => {
-    if (opened.current || !autoOpen) return;
-    opened.current = true;
-    window.history.replaceState(null, "", window.location.pathname);
-    if (offers.some((o) => o.plan === autoOpen)) void choose(autoOpen);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // From the pricing page.
+  useAutoCheckout(autoOpen && offers.some((o) => o.plan === autoOpen) ? () => void choose(autoOpen) : null);
 
   return (
     <div className="st-plan-checkout">

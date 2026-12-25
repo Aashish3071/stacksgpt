@@ -1,9 +1,10 @@
 "use client";
 
 import { track, trackOnce } from "@/lib/track";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { billingPortalAction, changePlanAction } from "@/app/studio/sites/[id]/plan/actions";
 import { useI18n } from "./I18n";
+import { useAutoCheckout } from "./useAutoCheckout";
 
 type PaidPlan = "starter" | "pro";
 type Interval = "monthly" | "yearly";
@@ -129,16 +130,8 @@ export function PlanCheckout({
     if (new URLSearchParams(window.location.search).get("paid") === "1") trackOnce("purchase", siteId);
   }, [siteId]);
 
-  // Opens once, then drops the query so a reload or Back does not reopen it.
-  const opened = useRef(false);
-  useEffect(() => {
-    if (opened.current || !autoOpen) return;
-    opened.current = true;
-    window.history.replaceState(null, "", window.location.pathname);
-    // A subscribed site switches plans in place, which charges at once: that stays a tap.
-    if (!subscribed && offers.some((o) => o.plan === autoOpen)) void choose(autoOpen);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // From the pricing page. A subscribed site switches plans in place, which charges at once: that stays a tap.
+  useAutoCheckout(autoOpen && !subscribed && offers.some((o) => o.plan === autoOpen) ? () => void choose(autoOpen) : null);
 
   async function portal() {
     setBusy("portal");
