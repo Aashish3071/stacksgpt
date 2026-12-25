@@ -3,6 +3,8 @@ import { UI_LOCALES } from "@/lib/i18n/locales";
 import { OWN_DOMAIN } from "@/lib/i18n/own-domain";
 import { PLANS } from "@/lib/plans";
 import { PRICING } from "@/lib/i18n/pricing";
+import { BUILDER } from "@/lib/i18n/builder";
+import { MESSAGES } from "@/lib/i18n/messages";
 
 describe("pricing copy", () => {
   it.each(UI_LOCALES)("%s marks the own-domain line it lists on Starter", (locale) => {
@@ -24,5 +26,16 @@ describe("pricing copy", () => {
     expect(copy.included).toHaveLength(OWN_DOMAIN.en.included.length);
     expect(copy.lead).toContain("Starter");
     expect(copy.note.trim()).not.toBe("");
+  });
+
+  // No plan has included a domain since 24 December 2026, in any language.
+  it.each(UI_LOCALES)("%s promises no free domain with a plan", (locale) => {
+    expect(BUILDER[locale].plan.yearly).not.toMatch(/dom[aeií]|نطاق/i);
+    const all = JSON.stringify([PRICING[locale], OWN_DOMAIN[locale], MESSAGES[locale], BUILDER[locale].plan, BUILDER[locale].domain]);
+    expect(all).not.toMatch(/free domain|domain is free|gratis-domain|domain im ersten jahr kostenlos|domaine (standard est )?(offert|gratuit)|dominio (est[áa]ndar es |standard è )?gratis|(gratis|gratis standaard) domein|domein het eerste jaar gratis|domínio (normal é )?grátis|domena (jest )?(gratis|bezpłatna)|نطاق مجاني|النطاق العادي مجاني/i);
+  });
+
+  it.each(UI_LOCALES)("%s lists as many features on each plan as English", (locale) => {
+    for (const plan of ["free", "starter", "pro"] as const) expect(PRICING[locale][plan]).toHaveLength(PRICING.en[plan].length);
   });
 });

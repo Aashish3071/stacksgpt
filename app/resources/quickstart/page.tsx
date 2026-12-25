@@ -150,7 +150,7 @@ export default async function QuickstartPage() {
             <section id="publish" className="qs-section">
               <h2>6. Preview, choose an address and publish</h2>
               <p>Use <b>Preview</b> to check the complete page. Make sure the contact details and wording are correct, the layout works on a phone, and any call, directions or enquiry actions make sense for your business.</p>
-              <p>When you are ready, choose <b>Publish</b>, enter an available website address and publish the site. The page is not public before you take this step. After publishing, copy the link and share it with customers. On the Starter and Pro plans you can also connect a domain you own, such as www.yourbusiness.com: open <b>Your own domain</b> for that website, enter the domain, and add the records shown at your domain provider.</p>
+              <p>When you are ready, choose <b>Publish</b>, enter an available website address and publish the site. The page is not public before you take this step. After publishing, copy the link and share it with customers. On the Starter and Pro plans you can also connect a domain you own, such as www.yourbusiness.com: open <b>Your own domain</b> for that website, enter the domain, and add the records shown at your domain provider. In India you can also buy a domain there, and we connect it for you.</p>
               <figure className="qs-figure"><Image src={image("publish-site")} alt={steps[3].alt} width={1200} height={680} sizes="(max-width: 760px) 100vw, 760px" /><figcaption>{steps[3].caption} Address availability is checked in the live builder.</figcaption></figure>
             </section>
 
