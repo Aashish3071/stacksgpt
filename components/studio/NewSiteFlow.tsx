@@ -6,7 +6,8 @@ import Link from "@/components/studio/StudioLink";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { choosePlaceAction, createOwnSiteAction, createSiteAction, lookupAction, type FoundPlace, type LookupResult } from "@/app/studio/actions";
 import { Icon } from "@/components/ui/Icon";
-import { OwnBusinessForm, readOwnForm } from "./OwnBusinessForm";
+import { OwnBusinessForm, readOwnForm, type OwnDetails } from "./OwnBusinessForm";
+import { useActionError } from "./useActionError";
 import type { PlaceCandidate } from "@/lib/places/types";
 import { groupedCategories } from "@/lib/sites/categories";
 import { CATEGORY_IDS, type CategoryId } from "@/lib/sites/content";
@@ -66,6 +67,10 @@ export function NewSiteFlow({
   }, [locale]);
   const [pending, startTransition] = useTransition();
   const [showHelp, setShowHelp] = useState(false);
+  // What was typed in "Describe your business", to fill the form again if building fails.
+  const [typed, setTyped] = useState<OwnDetails | null>(null);
+  const actionError = useActionError();
+  const failed = (e: unknown) => ({ ok: false as const, message: actionError(e), signUp: undefined });
 
   function handle(result: LookupResult) {
     if (!result.ok) {
@@ -91,7 +96,7 @@ export function NewSiteFlow({
     if (started.current || !initialQuery.trim()) return;
     started.current = true;
     startTransition(async () => {
-      const result = await lookupAction(initialQuery);
+      const result = await lookupAction(initialQuery).catch(failed);
       if (result.ok && "place" in result && result.place.suggestedCategory) {
         const guess = navigator.language?.slice(0, 2).toLowerCase();
         const lang: LanguageId = locale !== "en" ? locale : isLanguage(guess) ? guess : "en";
@@ -109,11 +114,11 @@ export function NewSiteFlow({
     e.preventDefault();
     const input = String(new FormData(e.currentTarget).get("link") ?? "");
     track("business_search");
-    startTransition(async () => handle(await lookupAction(input)));
+    startTransition(async () => handle(await lookupAction(input).catch(failed)));
   }
 
   function onChoose(id: string) {
-    startTransition(async () => handle(await choosePlaceAction(id)));
+    startTransition(async () => handle(await choosePlaceAction(id).catch(failed)));
   }
 
   function build(place: FoundPlace, chosen: CategoryId, lang: LanguageId) {
@@ -121,7 +126,7 @@ export function NewSiteFlow({
     setStep({ name: "building", place, category: chosen });
     startTransition(async () => {
       // Redirects to the editor on success.
-      const result = await createSiteAction(place.id, chosen, lang);
+      const result = await createSiteAction(place.id, chosen, lang).catch(failed);
       if (result && !result.ok) {
         setError(result.message);
         setSignUp(Boolean(result.signUp));
@@ -138,11 +143,12 @@ export function NewSiteFlow({
     }
     const details = readOwnForm(e.currentTarget);
     const chosen = category;
+    setTyped({ ...details, hours: details.hours.split("\n") });
     setError(null);
     setStep({ name: "buildingOwn", name_: details.name });
     startTransition(async () => {
       // Redirects to the editor on success.
-      const result = await createOwnSiteAction(details, chosen, language);
+      const result = await createOwnSiteAction(details, chosen, language).catch(failed);
       if (result && !result.ok) {
         setError(result.message);
         setSignUp(Boolean(result.signUp));
@@ -334,7 +340,7 @@ export function NewSiteFlow({
         <section className="st-card st-flow-card">
           <h1>{t.describeTitle}</h1>
           <p className="st-lead">{t.describeLead}</p>
-          <OwnBusinessForm t={t} countries={countries} onSubmit={onDescribe}>
+          <OwnBusinessForm t={t} countries={countries} initial={typed} onSubmit={onDescribe}>
             <div className="ed-field st-cat-field">
               <label className="ed-label" htmlFor="own-type">
                 {t.typeLabel}

@@ -67,7 +67,8 @@ export function PublishPanel(props: Props) {
     }
     setCheck({ kind: "checking" });
     const timer = setTimeout(async () => {
-      const result = await checkSlugAction(siteId, slug);
+      const result = await checkSlugAction(siteId, slug).catch(() => null);
+      if (!result) return setCheck({ kind: "bad", message: t.failed });
       setCheck(result.ok ? { kind: "ok" } : { kind: "bad", message: result.message ? msg(result.message) : t.chooseAnother });
     }, 400);
     return () => clearTimeout(timer);
@@ -107,6 +108,8 @@ export function PublishPanel(props: Props) {
     try {
       await unpublishAction(siteId);
       onUnpublished();
+    } catch {
+      setError(t.failed);
     } finally {
       setBusy(null);
     }

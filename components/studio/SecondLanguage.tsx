@@ -9,6 +9,7 @@ import {
 } from "@/app/studio/sites/[id]/languages/actions";
 import { LANGUAGE_IDS, LANGUAGES, type LanguageId } from "@/lib/sites/languages";
 import { useI18n } from "./I18n";
+import { useActionError } from "./useActionError";
 
 type Status = { running: boolean; done: number; total: number };
 
@@ -19,6 +20,7 @@ export function SecondLanguage({ siteId, main, initial, status: first }: { siteI
   const [status, setStatus] = useState<Status>(first);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const actionError = useActionError();
   const { t: all, msg } = useI18n();
   const t = all.languages;
 
@@ -26,7 +28,7 @@ export function SecondLanguage({ siteId, main, initial, status: first }: { siteI
   useEffect(() => {
     if (!status.running) return;
     const timer = setInterval(async () => {
-      const next = await secondLanguageStatusAction(siteId);
+      const next = await secondLanguageStatusAction(siteId).catch(() => null);
       if (next) setStatus(next);
     }, 5000);
     return () => clearInterval(timer);
@@ -35,10 +37,10 @@ export function SecondLanguage({ siteId, main, initial, status: first }: { siteI
   const run = (fn: () => Promise<LanguageResult>, after: () => void) =>
     start(async () => {
       setError(null);
-      const result = await fn();
+      const result = await fn().catch((e) => ({ ok: false as const, message: actionError(e) }));
       if (!result.ok) return setError(msg(result.message));
       after();
-      const next = await secondLanguageStatusAction(siteId);
+      const next = await secondLanguageStatusAction(siteId).catch(() => null);
       if (next) setStatus(next);
     });
 

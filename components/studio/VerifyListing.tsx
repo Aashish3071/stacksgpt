@@ -6,6 +6,7 @@ import { checkCodeAction, sendCodeAction } from "@/app/studio/sites/[id]/verify/
 import { Icon } from "@/components/ui/Icon";
 import type { Channel, ClaimOptions } from "@/lib/ownership/server";
 import { useI18n } from "./I18n";
+import { useActionError } from "./useActionError";
 
 /**
  * Proving the owner runs the business: choose the listing's phone (text or
@@ -32,6 +33,8 @@ export function VerifyListing({
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const actionError = useActionError();
+  const failed = (e: unknown) => ({ ok: false as const, message: actionError(e) });
   const fill = (text: string) =>
     text
       .replace(/\{name\}/g, businessName)
@@ -42,7 +45,7 @@ export function VerifyListing({
   function send(channel: Channel) {
     setError(null);
     start(async () => {
-      const result = await sendCodeAction(siteId, channel, channel === "email" ? email : undefined);
+      const result = await sendCodeAction(siteId, channel, channel === "email" ? email : undefined).catch(failed);
       if (!result.ok) {
         setError(msg(result.message));
         return;
@@ -56,7 +59,7 @@ export function VerifyListing({
     if (!sent) return;
     setError(null);
     start(async () => {
-      const result = await checkCodeAction(siteId, code);
+      const result = await checkCodeAction(siteId, code).catch(failed);
       if (result.ok) {
         setVerified(true);
         return;

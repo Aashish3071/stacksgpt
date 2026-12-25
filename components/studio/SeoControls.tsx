@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { latestSeoReportAction, runSeoCheckAction, saveSearchesAction } from "@/app/studio/sites/[id]/seo/actions";
 import { Icon } from "@/components/ui/Icon";
 import { useI18n } from "./I18n";
+import { failedAction } from "./useActionError";
 
 const POLL_MS = 5_000;
 const POLL_FOR_MS = 150_000;
@@ -76,7 +77,7 @@ export function SeoSearches({ siteId, initial }: { siteId: string; initial: stri
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const result = await saveSearchesAction(siteId, list);
+          const result = await saveSearchesAction(siteId, list).catch(failedAction);
           setState(result.ok ? "saved" : "error");
         });
       }}

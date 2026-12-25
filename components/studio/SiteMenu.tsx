@@ -232,8 +232,9 @@ export function DeleteSiteDialog({ siteId, name, addressLabel, onClose }: { site
       setCheck(result);
       setBusy(false);
     } catch (e) {
-      // A redirect also arrives here; anything else is a real failure.
-      if ((e as { digest?: string })?.digest?.startsWith("NEXT_REDIRECT")) throw e;
+      // Deleted: the redirect also arrives here, once Next.js is already on its
+      // way to the dashboard. Thrown on, it was only reported as an error.
+      if ((e as { digest?: string })?.digest?.startsWith("NEXT_REDIRECT")) return;
       setBusy(false);
       setError(true);
     }
