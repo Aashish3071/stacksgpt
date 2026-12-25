@@ -4086,6 +4086,23 @@ button.st-plan-offer:disabled { opacity: 0.6; cursor: default; }
   [dir="rtl"] .ed-working { left: calc((100vw - 400px) / 2) }
 }
 
+/* The card shown in the chat while a whole website is built. */
+.build-card { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid #d9cfee; border-radius: 14px; background: linear-gradient(135deg, #f7f4ff, #fff); color: #3d3a4c; font-size: 14px; line-height: 1.5; max-width: 100% }
+.build-card p { margin: 0 }
+.build-title { font-weight: 700; font-size: 16px; color: #201e31 }
+.build-stages { list-style: none; margin: 2px 0; padding: 0; display: grid; gap: 8px }
+.build-stages li { display: flex; align-items: flex-start; gap: 10px; color: #8a86a0 }
+.build-stages li.is-done { color: #2f6b3a }
+.build-stages li.is-now { color: #201e31; font-weight: 600 }
+.build-dot { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; border: 2px solid #cfc6e8; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; color: #fff; box-sizing: border-box }
+.is-done .build-dot { background: #2f9e57; border-color: #2f9e57 }
+.is-now .build-dot { border-color: #6a3fd0; border-top-color: transparent; animation: build-spin 0.9s linear infinite }
+.build-time { font-variant-numeric: tabular-nums; font-size: 13px; color: #6d6985 }
+.build-tip { padding: 8px 10px; border-radius: 10px; background: #efe9ff; color: #41308b; font-size: 13px; animation: build-fade 0.5s ease }
+@keyframes build-spin { to { transform: rotate(360deg) } }
+@keyframes build-fade { from { opacity: 0 } to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .is-now .build-dot { animation: none; border-top-color: #6a3fd0 } .build-tip { animation: none } }
+
 /* ---------- moving between pages ---------- */
 
 /* From the click until the new page shows. Waits 100ms so quick changes do not flicker. */

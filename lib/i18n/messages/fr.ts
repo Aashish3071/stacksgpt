@@ -151,7 +151,7 @@ export const fr: Messages = {
     metaTitle: "Se connecter",
     deleted: "Votre compte et vos sites ont été supprimés.",
     title: "Votre site web, créé à partir de votre fiche Google",
-    lead: "Connectez-vous avec le compte Google que vous utilisez pour la fiche de votre entreprise. Votre site est prêt à être modifié en une minute environ.",
+    lead: "Connectez-vous avec le compte Google que vous utilisez pour la fiche de votre entreprise. Votre site est créé en quelques minutes.",
     ticks: [
       "Vos modifications sont enregistrées au fur et à mesure",
       "Rien n’est mis en ligne sans votre accord",
@@ -193,7 +193,7 @@ export const fr: Messages = {
     tabLogIn: "Se connecter",
     signUpTitle: "Créez votre compte",
     logInTitle: "Bon retour",
-    signUpLead: "Gratuit pour commencer. Votre site est prêt en une minute environ.",
+    signUpLead: "Gratuit pour commencer. Votre site est créé en quelques minutes.",
     logInLead: "Connectez-vous pour continuer à travailler sur vos sites.",
     passwordPlaceholder: "Au moins 8 caractères",
     show: "Afficher",

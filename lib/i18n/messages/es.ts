@@ -145,7 +145,7 @@ export const es: Messages = {
     metaTitle: "Iniciar sesión",
     deleted: "Su cuenta y sus sitios web se han eliminado.",
     title: "Su sitio web, creado a partir de su ficha de Google",
-    lead: "Inicie sesión con la cuenta de Google que usa para la ficha de su negocio. Su sitio web estará listo para editar en aproximadamente un minuto.",
+    lead: "Inicie sesión con la cuenta de Google que usa para la ficha de su negocio. Su sitio web estará creado en unos minutos.",
     ticks: [
       "Sus cambios se guardan sobre la marcha",
       "Nada se publica hasta que usted lo decida",
@@ -187,7 +187,7 @@ export const es: Messages = {
     tabLogIn: "Acceder",
     signUpTitle: "Cree su cuenta",
     logInTitle: "Bienvenido de nuevo",
-    signUpLead: "Empiece gratis. Su sitio web estará listo en un minuto aproximadamente.",
+    signUpLead: "Empiece gratis. Su sitio web estará creado en unos minutos.",
     logInLead: "Acceda para seguir trabajando en sus sitios web.",
     passwordPlaceholder: "Al menos 8 caracteres",
     show: "Mostrar",
