@@ -5,6 +5,7 @@ import { saveListingAction } from "@/app/studio/sites/[id]/directory/actions";
 import { Icon } from "@/components/ui/Icon";
 import type { ListingInput } from "@/lib/directory/core";
 import { useI18n } from "./I18n";
+import { failedAction } from "./useActionError";
 
 /** The owner's profile in the public directory: on or off, name, place and one line. */
 export function DirectoryForm({ siteId, initial, publicUrl, countries }: { siteId: string; initial: ListingInput; publicUrl: string | null; countries: { code: string; name: string }[] }) {
@@ -22,7 +23,7 @@ export function DirectoryForm({ siteId, initial, publicUrl, countries }: { siteI
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     start(async () => {
-      const result = await saveListingAction(siteId, form);
+      const result = await saveListingAction(siteId, form).catch(failedAction);
       setState(result.ok ? "saved" : "error");
     });
   };

@@ -5,6 +5,7 @@ import { cancelBookingAction, saveBookingSetupAction } from "@/app/studio/sites/
 import { Icon } from "@/components/ui/Icon";
 import type { BookingSetup } from "@/lib/tools/booking";
 import { useI18n } from "./I18n";
+import { failedAction } from "./useActionError";
 
 /** Monday-first weekday names in the Studio's language. */
 function weekdays(locale: string): string[] {
@@ -38,7 +39,7 @@ export function BookingSetupForm({ siteId, initial }: { siteId: string; initial:
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     start(async () => {
-      const result = await saveBookingSetupAction(siteId, form);
+      const result = await saveBookingSetupAction(siteId, form).catch(failedAction);
       setState(result.ok ? "saved" : "error");
     });
   };
@@ -191,7 +192,7 @@ export function CancelBooking({ siteId, bookingId, label }: { siteId: string; bo
       type="button"
       className={`st-btn st-btn-ghost st-btn-sm bk-cancel${armed ? " is-armed" : ""}`}
       disabled={pending}
-      onClick={() => (armed ? start(async () => void (await cancelBookingAction(siteId, bookingId))) : setArmed(true))}
+      onClick={() => (armed ? start(async () => void (await cancelBookingAction(siteId, bookingId).catch(failedAction))) : setArmed(true))}
       onBlur={() => setArmed(false)}
     >
       {armed ? `${label}?` : label}
