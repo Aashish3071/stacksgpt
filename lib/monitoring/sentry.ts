@@ -81,6 +81,7 @@ export async function sendToSentry(dsnValue: string | undefined, error: unknown,
       headers: { "content-type": "application/x-sentry-envelope", "x-sentry-auth": dsn.auth },
       body: buildEnvelope(dsn, error, ctx),
       keepalive: true,
+      signal: AbortSignal.timeout(5_000),
     });
   } catch {
     // Reporting must never break the page.
