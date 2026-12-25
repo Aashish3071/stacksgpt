@@ -72,6 +72,8 @@ export type SiteText = {
   visitName: string;
   /** "Made with {brand}" */
   madeWith: string;
+  /** "Make your site with {brand}": invites visitors to build their own */
+  makeYours: string;
   /** "Business details from {source}" (Google Maps attribution) */
   detailsFrom: string;
   report: string;
@@ -121,6 +123,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "Anything else you would like to know? We are happy to help.",
     visitName: "Visit {name}",
     madeWith: "Made with {brand}",
+    makeYours: "Make your site with {brand}",
     detailsFrom: "Business details from {source}",
     report: "Report this website",
     stars: "{value} out of 5 stars",
@@ -165,6 +168,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "¿Quiere saber algo más? Estaremos encantados de ayudarle.",
     visitName: "Visite {name}",
     madeWith: "Hecho con {brand}",
+    makeYours: "Crea tu sitio web con {brand}",
     detailsFrom: "Datos del negocio de {source}",
     report: "Denunciar este sitio web",
     stars: "{value} de 5 estrellas",
@@ -209,6 +213,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "Vous souhaitez en savoir plus ? Nous sommes là pour vous aider.",
     visitName: "Venez chez {name}",
     madeWith: "Créé avec {brand}",
+    makeYours: "Créez votre site avec {brand}",
     detailsFrom: "Informations fournies par {source}",
     report: "Signaler ce site",
     stars: "{value} sur 5 étoiles",
@@ -253,6 +258,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "Möchten Sie noch etwas wissen? Wir helfen Ihnen gern.",
     visitName: "Besuchen Sie {name}",
     madeWith: "Erstellt mit {brand}",
+    makeYours: "Eigene Website mit {brand} erstellen",
     detailsFrom: "Unternehmensdaten von {source}",
     report: "Website melden",
     stars: "{value} von 5 Sternen",
@@ -297,6 +303,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "Vuoi sapere altro? Siamo felici di aiutarti.",
     visitName: "Vieni da {name}",
     madeWith: "Creato con {brand}",
+    makeYours: "Crea il tuo sito con {brand}",
     detailsFrom: "Dati dell’attività da {source}",
     report: "Segnala questo sito",
     stars: "{value} su 5 stelle",
@@ -341,6 +348,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "Quer saber mais alguma coisa? Teremos todo o gosto em ajudar.",
     visitName: "Visite {name}",
     madeWith: "Feito com {brand}",
+    makeYours: "Crie o seu site com {brand}",
     detailsFrom: "Dados do negócio do {source}",
     report: "Denunciar este site",
     stars: "{value} de 5 estrelas",
@@ -385,6 +393,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "Wilt u nog iets weten? We helpen u graag.",
     visitName: "Bezoek {name}",
     madeWith: "Gemaakt met {brand}",
+    makeYours: "Maak je eigen website met {brand}",
     detailsFrom: "Bedrijfsgegevens van {source}",
     report: "Website melden",
     stars: "{value} van 5 sterren",
@@ -429,6 +438,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "Chcesz wiedzieć coś jeszcze? Chętnie pomożemy.",
     visitName: "Odwiedź {name}",
     madeWith: "Stworzone w {brand}",
+    makeYours: "Stwórz swoją stronę w {brand}",
     detailsFrom: "Dane firmy z {source}",
     report: "Zgłoś tę stronę",
     stars: "{value} na 5 gwiazdek",
@@ -473,6 +483,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "Bilmek istediğiniz başka bir şey var mı? Yardımcı olmaktan memnuniyet duyarız.",
     visitName: "{name} adresini ziyaret edin",
     madeWith: "{brand} ile yapıldı",
+    makeYours: "{brand} ile kendi sitenizi yapın",
     detailsFrom: "İşletme bilgileri: {source}",
     report: "Bu web sitesini bildir",
     stars: "5 üzerinden {value} yıldız",
@@ -517,6 +528,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "هل تريد معرفة شيء آخر؟ يسعدنا مساعدتك.",
     visitName: "قم بزيارة {name}",
     madeWith: "صُنع باستخدام {brand}",
+    makeYours: "أنشئ موقعك باستخدام {brand}",
     detailsFrom: "بيانات النشاط التجاري من {source}",
     report: "الإبلاغ عن هذا الموقع",
     stars: "{value} من 5 نجوم",
@@ -561,6 +573,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "कुछ और जानना चाहते हैं? हमें मदद करके ख़ुशी होगी।",
     visitName: "{name} पर आएँ",
     madeWith: "{brand} से बनाया गया",
+    makeYours: "{brand} से अपनी वेबसाइट बनाएं",
     detailsFrom: "व्यवसाय की जानकारी {source} से",
     report: "इस वेबसाइट की शिकायत करें",
     stars: "5 में से {value} स्टार",
@@ -605,6 +618,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "Ada lagi yang ingin Anda ketahui? Kami senang membantu.",
     visitName: "Kunjungi {name}",
     madeWith: "Dibuat dengan {brand}",
+    makeYours: "Buat situs Anda dengan {brand}",
     detailsFrom: "Info bisnis dari {source}",
     report: "Laporkan situs ini",
     stars: "{value} dari 5 bintang",
@@ -649,6 +663,7 @@ export const SITE_TEXT: Record<LanguageId, SiteText> = {
     questionsIntro: "ほかにご不明な点はありますか。お気軽にお尋ねください。",
     visitName: "{name}へのご来店をお待ちしています",
     madeWith: "{brand} で作成",
+    makeYours: "{brand} でサイトを作成する",
     detailsFrom: "店舗情報: {source}",
     report: "このサイトを報告",
     stars: "5つ星中 {value}",

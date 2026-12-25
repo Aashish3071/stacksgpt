@@ -51,6 +51,18 @@ export function siteAddress(slug: string, appUrl = process.env.NEXT_PUBLIC_APP_U
   return `${appUrl.replace(/\/+$/, "")}/s/${slug}`;
 }
 
+const MAIN_SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://stacksgpt.com").replace(/\/+$/, "");
+
+/**
+ * The footer badge's "Make your site" link: the StacksGPT home page, tagged so
+ * analytics show which customer site the visitor came from.
+ */
+export function makeYoursUrl(slug?: string): string {
+  const query = new URLSearchParams({ utm_source: "customer_site", utm_medium: "badge", utm_campaign: "make_your_site" });
+  if (slug) query.set("utm_content", slug);
+  return `${MAIN_SITE}/?${query}`;
+}
+
 /** The address as shown to people, without https://. */
 export function siteAddressLabel(slug: string): string {
   return siteAddress(slug).replace(/^https?:\/\//, "");

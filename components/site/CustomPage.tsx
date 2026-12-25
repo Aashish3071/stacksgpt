@@ -19,9 +19,9 @@ type Props = {
   page?: PageKey;
   /** The address of each page, for the menu links. */
   link: (page: PageKey) => string;
-  /** "Made with StacksGPT" in the footer. */
+  /** "Made with StacksGPT" and "Make your site with StacksGPT" in the footer. */
   badge?: boolean;
-  /** Where the badge links (the business's directory page when listed). */
+  /** Where "Made with StacksGPT" links (the business's directory page when listed). */
   badgeHref?: string;
   /** Pro plan: the switch between the site's two languages. */
   languages?: RenderOptions["languages"];
