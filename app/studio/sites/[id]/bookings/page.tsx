@@ -13,6 +13,7 @@ import { publicUrl } from "@/lib/sites/published";
 import { getOwnedSite } from "@/lib/sites/store";
 import { BookingSetupSchema, defaultSetup, formatWhen } from "@/lib/tools/booking";
 import { getBookingSetup, listBookings, pastBookings, type BookingRecord } from "@/lib/tools/store";
+import { choosePath } from "@/lib/billing/intent";
 
 export const dynamic = "force-dynamic";
 
@@ -86,7 +87,7 @@ export default async function BookingsPage({ params }: { params: Promise<{ id: s
           </header>
 
           {!site.plan.bookings ? (
-            <Link href={`/studio/sites/${site.id}/plan`} className="enq-alerts is-locked bk-locked">
+            <Link href={choosePath(site.id, { plan: "pro", interval: "monthly" })} className="enq-alerts is-locked bk-locked">
               <Icon name="lock" size={16} />
               <span>
                 <b>{t.locked}</b>

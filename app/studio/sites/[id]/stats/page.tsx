@@ -6,7 +6,7 @@ import { WeeklyEmailToggle } from "@/components/studio/WeeklyEmailToggle";
 import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { Icon } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
-import { checkoutPath } from "@/lib/billing/intent";
+import { choosePath } from "@/lib/billing/intent";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { dailyFor, sumDays, type Totals } from "@/lib/sites/stats";
 import { getOwnedSite } from "@/lib/sites/store";
@@ -45,7 +45,7 @@ export default async function StatsPage({ params }: { params: Promise<{ id: stri
           <div className="st-card st-dom-card">
             <p>{t.needsStarter}</p>
             <p>
-              <Link className="st-btn" href={checkoutPath(id, { plan: "starter", interval: "monthly" })}>{b.plan.upgradeTo.replace("{plan}", "Starter")}</Link>
+              <Link className="st-btn" href={choosePath(id, { plan: "starter", interval: "monthly" })}>{b.plan.upgradeTo.replace("{plan}", "Starter")}</Link>
             </p>
           </div>
         ) : !site.published ? (
@@ -55,7 +55,7 @@ export default async function StatsPage({ params }: { params: Promise<{ id: stri
             {site.plan.weeklyEmail ? (
               <WeeklyEmailToggle siteId={site.id} on={site.content.alerts?.weeklyEmail !== false} />
             ) : (
-              <Link href={`/studio/sites/${site.id}/plan`} className="enq-alerts is-locked">
+              <Link href={choosePath(site.id, { plan: "pro", interval: "monthly" })} className="enq-alerts is-locked">
                 <Icon name="lock" size={16} />
                 <span>
                   <b>{b.enquiries.weeklyToggle}</b>

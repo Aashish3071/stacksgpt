@@ -3,10 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
+import { withoutCheckout, type Interval, type PaidPlan } from "@/lib/billing/intent";
 import { useI18n } from "./I18n";
-
-type PaidPlan = "starter" | "pro";
-type Interval = "monthly" | "yearly";
+import { PlanChooser, type PlanOffer } from "./PlanChooser";
 
 export type RazorpayResponse = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string };
 export type RazorpayFailure = { error?: { description?: string; reason?: string } };
@@ -39,10 +38,10 @@ export function loadRazorpay(): Promise<RazorpayCtor> {
   return loading;
 }
 
-export type RupeeOffer = { plan: PaidPlan; name: string; monthly: string; yearly: string; renew: boolean };
+export type RupeeOffer = PlanOffer & { renew: boolean };
 
 /**
- * Upgrade buttons for owners in India, who pay in rupees through Razorpay.
+ * The plan choice for owners in India, who pay in rupees through Razorpay.
  * Each payment buys one month or one year (no automatic renewal): the
  * server makes the order, checkout.js takes the payment, and the server
  * checks Razorpay's signature before the plan changes.
@@ -52,6 +51,8 @@ export function RazorpayCheckout({
   name,
   email,
   offers,
+  initialPlan,
+  domainSoon,
   initialInterval = "monthly",
   autoOpen = null,
 }: {
@@ -59,13 +60,19 @@ export function RazorpayCheckout({
   name: string;
   email: string;
   offers: RupeeOffer[];
+  /** The plan picked when the page opens. */
+  initialPlan: PaidPlan;
+  domainSoon: boolean;
   initialInterval?: Interval;
+  /** A plan already chosen on the pricing page: its payment opens straight away. */
   autoOpen?: PaidPlan | null;
 }) {
   const { t: all } = useI18n();
   const t = all.plan;
   const router = useRouter();
   const [interval, setInterval] = useState<Interval>(initialInterval);
+  const [picked, setPicked] = useState<PaidPlan>(initialPlan);
+  const [paid, setPaid] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -85,6 +92,9 @@ export function RazorpayCheckout({
       }
       track("purchase", { plan, interval, gateway: "razorpay" });
       setNote({ ok: true, text: t.rupeePaid });
+      setPaid(true);
+      // The page then shows the new plan first, with a thank-you, instead of the plan choice.
+      router.replace(`${window.location.pathname}?paid=1`);
       router.refresh();
     } catch {
       setNote({ ok: false, text: t.rupeePending });
@@ -142,33 +152,35 @@ export function RazorpayCheckout({
     }
   }
 
-  // From the pricing page: open once, then drop the query so a reload does not reopen it.
+  // From the pricing page: open once, then drop checkout=1 so a reload does not reopen it.
   const opened = useRef(false);
   useEffect(() => {
     if (opened.current || !autoOpen) return;
     opened.current = true;
-    window.history.replaceState(null, "", window.location.pathname);
+    window.history.replaceState(null, "", withoutCheckout());
     if (offers.some((o) => o.plan === autoOpen)) void choose(autoOpen);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // After an upgrade the plan picked may no longer be on offer.
+  const offer = offers.find((o) => o.plan === picked) ?? offers[0];
+
   return (
     <div className="st-plan-checkout">
-      <div className="st-plan-interval" role="radiogroup" aria-label={t.billing}>
-        {(["monthly", "yearly"] as const).map((k) => (
-          <button key={k} type="button" role="radio" aria-checked={interval === k} className={interval === k ? "is-on" : ""} onClick={() => setInterval(k)}>
-            {k === "monthly" ? t.monthly : t.yearly}
-          </button>
-        ))}
-      </div>
-      <div className="st-plan-offers">
-        {offers.map((o) => (
-          <button key={o.plan} type="button" className="st-plan-offer" disabled={busy !== null} onClick={() => void choose(o.plan)}>
-            <b>{(o.renew ? t.rupeeRenew : t.upgradeTo).replace("{plan}", o.name)}</b>
-            <span>{busy === o.plan ? t.changing : interval === "monthly" ? t.perMonth.replace("{price}", o.monthly) : t.perYear.replace("{price}", o.yearly)}</span>
-          </button>
-        ))}
-      </div>
+      {/* Once paid, the plans go away, so a second tap cannot pay again. */}
+      {!paid && offer && (
+        <PlanChooser
+          offers={offers}
+          plan={offer.plan}
+          interval={interval}
+          onPlan={setPicked}
+          onInterval={setInterval}
+          domainSoon={domainSoon}
+          busy={busy !== null}
+          actionLabel={(offer.renew ? t.rupeeRenew : t.payWith).replace("{plan}", offer.name)}
+          onContinue={() => void choose(offer.plan)}
+        />
+      )}
       {note && (
         <p className={note.ok ? "st-plan-ok" : "pub-error"} role={note.ok ? "status" : "alert"}>
           {note.text}

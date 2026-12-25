@@ -29,9 +29,25 @@ export function upgradePath(intent: PlanIntent): string {
   return `/studio/upgrade?${intentQuery(intent)}`;
 }
 
-/** The website's plan page, which opens the checkout for this intent. */
+/**
+ * The plan choice on the website's plan page, with this plan picked: what
+ * every upgrade button in the Studio opens, so owners see what each plan
+ * includes before any payment window.
+ */
+export function choosePath(siteId: string, intent: PlanIntent): string {
+  return `/studio/sites/${siteId}/plan?${intentQuery(intent)}`;
+}
+
+/** The same page with the payment opened at once: only for a plan already chosen on the pricing page, next to its features. */
 export function checkoutPath(siteId: string, intent: PlanIntent): string {
-  return `/studio/sites/${siteId}/plan?${intentQuery(intent)}&checkout=1`;
+  return `${choosePath(siteId, intent)}&checkout=1`;
+}
+
+/** This page's address without checkout=1, so a reload or Back does not open the payment again. Browser only. */
+export function withoutCheckout(): string {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("checkout");
+  return url.pathname + url.search;
 }
 
 export function encodeIntent(intent: PlanIntent): string {

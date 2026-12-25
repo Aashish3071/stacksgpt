@@ -5,7 +5,7 @@ import { DomainManager } from "@/components/studio/DomainManager";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { BusinessFrame } from "@/components/studio/BusinessFrame";
 import { requireUser } from "@/lib/auth";
-import { checkoutPath } from "@/lib/billing/intent";
+import { choosePath } from "@/lib/billing/intent";
 import { boughtNames, settleDomainOrders } from "@/lib/domains/orders";
 import { alertError } from "@/lib/monitoring/alert";
 import { MoveDomain, RenewDomain } from "@/components/studio/BuyDomain";
@@ -84,13 +84,13 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
           email={user.email}
           defaultQuery={place?.name ?? site.content.label ?? ""}
           connect={!available || site.customDomain ? "off" : site.plan.customDomain ? "open" : "plan"}
-          planHref={checkoutPath(id, { plan: "starter", interval: "monthly" })}
+          planHref={choosePath(id, { plan: "starter", interval: "monthly" })}
         />
         {!site.plan.customDomain ? (
           <div className="st-card st-dom-card">
             <p>{t.needsPlan}</p>
             <p>
-              <Link className="st-btn" href={checkoutPath(id, { plan: "starter", interval: "monthly" })}>{b.plan.upgradeTo.replace("{plan}", "Starter")}</Link>
+              <Link className="st-btn" href={choosePath(id, { plan: "starter", interval: "monthly" })}>{b.plan.upgradeTo.replace("{plan}", "Starter")}</Link>
             </p>
           </div>
         ) : available ? (

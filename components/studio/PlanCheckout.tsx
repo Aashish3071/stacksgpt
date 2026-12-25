@@ -3,10 +3,9 @@
 import { track, trackOnce } from "@/lib/track";
 import { useEffect, useRef, useState } from "react";
 import { billingPortalAction, changePlanAction } from "@/app/studio/sites/[id]/plan/actions";
+import { withoutCheckout, type Interval, type PaidPlan } from "@/lib/billing/intent";
 import { useI18n } from "./I18n";
-
-type PaidPlan = "starter" | "pro";
-type Interval = "monthly" | "yearly";
+import { PlanChooser, type PlanOffer } from "./PlanChooser";
 
 type PaddleGlobal = {
   Environment: { set: (env: string) => void };
@@ -48,10 +47,8 @@ function loadPaddle(environment: string, token: string, customerId: string | nul
   return loading;
 }
 
-export type Offer = { plan: PaidPlan; name: string; monthly: string; yearly: string };
-
 /**
- * Upgrade buttons on the plan page. A site without a subscription opens
+ * The plan choice on the plan page. A site without a subscription opens
  * Paddle's checkout overlay; one with a subscription switches it in place.
  * Either way the plan itself changes when Paddle's webhook arrives.
  */
@@ -60,6 +57,8 @@ export function PlanCheckout({
   userId,
   email,
   offers,
+  initialPlan,
+  domainSoon,
   prices,
   subscribed,
   hasPortal,
@@ -73,7 +72,10 @@ export function PlanCheckout({
   siteId: string;
   userId: string;
   email: string;
-  offers: Offer[];
+  offers: PlanOffer[];
+  /** The plan picked when the page opens. */
+  initialPlan: PaidPlan;
+  domainSoon: boolean;
   prices: Record<PaidPlan, Record<Interval, string>>;
   subscribed: boolean;
   hasPortal: boolean;
@@ -91,6 +93,7 @@ export function PlanCheckout({
   const { t: all, locale } = useI18n();
   const t = all.plan;
   const [interval, setInterval] = useState<Interval>(initialInterval);
+  const [picked, setPicked] = useState<PaidPlan>(initialPlan);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -129,12 +132,12 @@ export function PlanCheckout({
     if (new URLSearchParams(window.location.search).get("paid") === "1") trackOnce("purchase", siteId);
   }, [siteId]);
 
-  // Opens once, then drops the query so a reload or Back does not reopen it.
+  // Opens once, then drops checkout=1 so a reload or Back does not reopen it.
   const opened = useRef(false);
   useEffect(() => {
     if (opened.current || !autoOpen) return;
     opened.current = true;
-    window.history.replaceState(null, "", window.location.pathname);
+    window.history.replaceState(null, "", withoutCheckout());
     // A subscribed site switches plans in place, which charges at once: that stays a tap.
     if (!subscribed && offers.some((o) => o.plan === autoOpen)) void choose(autoOpen);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -148,25 +151,23 @@ export function PlanCheckout({
     else setNote({ ok: false, text: t.checkoutFailed });
   }
 
+  const offer = offers.find((o) => o.plan === picked) ?? offers[0];
+
   return (
     <div className="st-plan-checkout">
-      {offers.length > 0 && (
+      {offer && (
         <>
-          <div className="st-plan-interval" role="radiogroup" aria-label={t.billing}>
-            {(["monthly", "yearly"] as const).map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={interval === k} className={interval === k ? "is-on" : ""} onClick={() => setInterval(k)}>
-                {k === "monthly" ? t.monthly : t.yearly}
-              </button>
-            ))}
-          </div>
-          <div className="st-plan-offers">
-            {offers.map((o) => (
-              <button key={o.plan} type="button" className="st-plan-offer" disabled={busy !== null} onClick={() => void choose(o.plan)}>
-                <b>{(subscribed ? t.switchTo : t.upgradeTo).replace("{plan}", o.name)}</b>
-                <span>{busy === o.plan ? t.changing : interval === "monthly" ? t.perMonth.replace("{price}", o.monthly) : t.perYear.replace("{price}", o.yearly)}</span>
-              </button>
-            ))}
-          </div>
+          <PlanChooser
+            offers={offers}
+            plan={offer.plan}
+            interval={interval}
+            onPlan={setPicked}
+            onInterval={setInterval}
+            domainSoon={domainSoon}
+            busy={busy !== null}
+            actionLabel={(subscribed ? t.switchTo : t.payWith).replace("{plan}", offer.name)}
+            onContinue={() => void choose(offer.plan)}
+          />
           {discountIds[interval] && !subscribed && <p className="st-plan-founding">{t.founding}</p>}
         </>
       )}

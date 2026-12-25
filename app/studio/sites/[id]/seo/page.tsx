@@ -12,6 +12,7 @@ import { seoBasics } from "@/lib/seo-check/run";
 import { serpEnabled } from "@/lib/seo-check/serp";
 import { getSeoSearches, listSeoReports } from "@/lib/seo-check/store";
 import { getOwnedSite } from "@/lib/sites/store";
+import { choosePath } from "@/lib/billing/intent";
 
 export const dynamic = "force-dynamic";
 // A check (read the site, Google positions, the AI's review) runs in the button's server action.
@@ -73,7 +74,7 @@ export default async function SeoPage({ params }: { params: Promise<{ id: string
                 {allowed ? (
                   <RunSeoCheck siteId={site.id} lastReport={report?.id ?? null} label={t.run} />
                 ) : site.plan.seoCheck === "once" ? (
-                  <Link href={`/studio/sites/${site.id}/plan`} className="enq-alerts is-locked">
+                  <Link href={choosePath(site.id, { plan: "starter", interval: "monthly" })} className="enq-alerts is-locked">
                     <Icon name="lock" size={16} />
                     <span>
                       <b>{t.freeUsed}</b>

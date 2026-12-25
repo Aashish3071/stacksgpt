@@ -954,6 +954,13 @@ export const builderEn = {
       seoMonthly: "AI SEO check every month",
       seoWeekly: "AI SEO check every week",
     },
+    /** The plan choice before payment. */
+    chooseTitle: "Choose your plan",
+    chooseText: "Both plans include everything in Free. Pick one to continue to payment.",
+    creditsMonthly: "AI credits a month",
+    included: "Included",
+    notIncluded: "Not included",
+    payWith: "Continue with {plan}",
     upgradeTitle: "Upgrade this website",
     upgradeText: "Online payment opens soon. Until then, send us a message and we will switch your plan for you.",
     upgradeTo: "Upgrade to {plan}",
