@@ -26,6 +26,7 @@ async function send(to: string, mail: { subject: string; html: string; text: str
     headers: { authorization: `Bearer ${env.resendApiKey}`, "content-type": "application/json" },
     body: JSON.stringify({ from: env.emailFrom, to: [to], ...mail }),
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) console.error(`Weekly email failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
 }

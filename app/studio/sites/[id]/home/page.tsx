@@ -10,6 +10,7 @@ import { directoryPath } from "@/lib/directory/core";
 import { getOwnListing } from "@/lib/directory/store";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { getPlace } from "@/lib/places/client";
+import { missing } from "@/lib/missing";
 import { businessFacts } from "@/lib/places/facts";
 import { listEnquiries, unreadCounts } from "@/lib/sites/enquiries";
 import { siteLanguage } from "@/lib/sites/languages";
@@ -55,9 +56,10 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
     site.plan.bookings ? getBookingSetup(site.id).catch(() => null) : null,
     site.plan.bookings ? listBookings(site.id, new Date(), 100).catch(() => []) : [],
     listSeoReports(site.id, 1).catch(() => []),
-    unreadCounts([site.id]),
+    // Side numbers: if one cannot be read, the page still opens without it.
+    unreadCounts([site.id]).catch(missing("unread count")),
     listEnquiries(site.id, 3).catch(() => []),
-    site.published ? totalsFor([site.id], 7) : Promise.resolve(new Map()),
+    site.published ? totalsFor([site.id], 7).catch(missing("visit totals")) : new Map(),
     getOwnListing(site.id).catch(() => null),
     getBuilder(),
     creditsUsed(site),

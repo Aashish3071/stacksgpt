@@ -262,7 +262,9 @@ they never have a public address at all, is a possible next step.
   (`lib/monitoring/alert.ts`). One email per kind of problem per UTC day,
   from production only, through Resend, to `STACKS_ALERT_EMAIL` (default: the
   contact address). Each failure also goes to Sentry when `SENTRY_DSN` is set.
-- **Uptime:** point a monitor (UptimeRobot, Better Stack, Vercel checks…) at
+- **Uptime:** `.github/workflows/uptime.yml` opens the live pages every 15
+  minutes and fails (GitHub emails) when one does not answer within 20
+  seconds. For faster warning, also point a monitor (UptimeRobot, Better Stack, Vercel checks…) at
   `https://app.stacksgpt.com/api/health`. It returns 200 when the app and its
   database answer and 503 when the database does not. It never calls Google
   or the AI provider.
