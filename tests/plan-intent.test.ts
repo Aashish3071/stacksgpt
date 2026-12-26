@@ -30,10 +30,13 @@ describe("plan intent", () => {
   });
 
   it("compares the plans from what they really include", () => {
-    const rows = Object.fromEntries(compareRows().map((r) => [r.key, r.in]));
-    for (const key of ["domain", "noBadge", "whatsapp", "stats", "alerts", "seoMonthly"]) expect(rows[key]).toEqual({ starter: true, pro: true });
+    const rows = Object.fromEntries(compareRows("monthly").map((r) => [r.key, r.in]));
+    for (const key of ["noBadge", "whatsapp", "stats", "alerts", "seoMonthly"]) expect(rows[key]).toEqual({ starter: true, pro: true });
     for (const key of ["bookings", "crm", "weekly", "language", "priority", "seoWeekly"]) expect(rows[key]).toEqual({ starter: false, pro: true });
     expect(rows.pages).toBeUndefined();
+    // Own domains: Pro always, Starter only when paid yearly.
+    expect(rows.domain).toEqual({ starter: false, pro: true });
+    expect(compareRows("yearly").find((r) => r.key === "domain")?.in).toEqual({ starter: true, pro: true });
   });
 
   it("keeps a stored intent for a day", () => {

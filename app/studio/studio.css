@@ -3718,6 +3718,7 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .pc-table td svg { display: inline-block; vertical-align: middle; color: var(--st-accent); }
 .pc-table .is-picked { background: #f5f3fb; }
 .pc-no { color: var(--st-muted); }
+.pc-yearly { font-size: 13px; color: var(--st-muted); }
 .pc-go { position: sticky; bottom: 0; z-index: 2; padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom)); background: #fff; }
 .pc-go .st-btn { width: 100%; min-height: 48px; justify-content: center; flex-wrap: wrap; column-gap: 0.6rem; row-gap: 0; text-align: center; }
 .pc-go-price { font-weight: 700; }

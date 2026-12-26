@@ -14,7 +14,7 @@ export type Plan = {
   name: string;
   /** AI edits (chat messages to the AI) per calendar month, per site. */
   editsPerMonth: number;
-  /** Connect the owner's own domain. */
+  /** Connect the owner's own domain. Starter has it only when paid yearly (planFor). */
   customDomain: boolean;
   /** Show "Made with StacksGPT" in the footer. */
   badge: boolean;
@@ -42,7 +42,7 @@ export type Plan = {
 
 export const PLANS: Record<PlanId, Plan> = {
   free: { id: "free", name: "Free", editsPerMonth: 10, customDomain: false, badge: true, languages: 1, alerts: false, stats: false, weeklyEmail: false, prioritySupport: false, whatsappButton: false, premiumModel: false, bookings: false, crm: false, seoCheck: "once" },
-  starter: { id: "starter", name: "Starter", editsPerMonth: 50, customDomain: true, badge: false, languages: 1, alerts: true, stats: true, weeklyEmail: false, prioritySupport: false, whatsappButton: true, premiumModel: false, bookings: false, crm: false, seoCheck: "monthly" },
+  starter: { id: "starter", name: "Starter", editsPerMonth: 50, customDomain: false, badge: false, languages: 1, alerts: true, stats: true, weeklyEmail: false, prioritySupport: false, whatsappButton: true, premiumModel: false, bookings: false, crm: false, seoCheck: "monthly" },
   pro: { id: "pro", name: "Pro", editsPerMonth: 150, customDomain: true, badge: false, languages: 2, alerts: true, stats: true, weeklyEmail: true, prioritySupport: true, whatsappButton: true, premiumModel: true, bookings: true, crm: true, seoCheck: "weekly" },
 };
 
@@ -53,6 +53,15 @@ export const PLANS: Record<PlanId, Plan> = {
  * (site.legacy_until, filled in by migration 0022).
  */
 const LEGACY_STARTER: Plan = { ...PLANS.starter, weeklyEmail: true, bookings: true, crm: true };
+
+/**
+ * What a plan includes at the billing it is bought with. Own domains come
+ * with Pro and with every yearly plan (owner's choice, 2026-12-26), so
+ * Starter has them only when paid yearly.
+ */
+export function planFor(id: PlanId, interval: string | null | undefined): Plan {
+  return id === "starter" && interval === "yearly" ? { ...PLANS.starter, customDomain: true } : PLANS[id];
+}
 
 export const CURRENCIES = ["USD", "EUR", "GBP", "INR", "AED"] as const;
 export type Currency = (typeof CURRENCIES)[number];
@@ -126,16 +135,33 @@ const DAY_MS = 86_400_000;
 /**
  * The plan a site is on now: a paid plan past its end date counts as Free.
  * Pass `paddleSubscriptionId` (null when there is none) to give one-off
- * payments their grace days; without it no grace is added.
+ * payments their grace days; without it no grace is added. `planInterval` and
+ * `domainUntil` are required: they decide whether Starter has an own domain.
  */
-export function activePlan(site: { plan?: string | null; planUntil?: Date | null; paddleSubscriptionId?: string | null; legacyUntil?: Date | null }, now = new Date()): Plan {
+export function activePlan(
+  site: { plan?: string | null; planUntil?: Date | null; planInterval: string | null; domainUntil: Date | null; paddleSubscriptionId?: string | null; legacyUntil?: Date | null },
+  now = new Date(),
+): Plan {
   const id = isPlan(site.plan) ? site.plan : "free";
   if (id !== "free" && site.planUntil) {
     const grace = "paddleSubscriptionId" in site && !site.paddleSubscriptionId ? RENEWAL_GRACE_DAYS * DAY_MS : 0;
     if (site.planUntil.getTime() + grace < now.getTime()) return PLANS.free;
   }
-  if (id === "starter" && site.legacyUntil && site.legacyUntil.getTime() > now.getTime()) return LEGACY_STARTER;
-  return PLANS[id];
+  if (id !== "starter") return PLANS[id];
+  const plan = site.legacyUntil && site.legacyUntil.getTime() > now.getTime() ? LEGACY_STARTER : PLANS.starter;
+  const domain = planFor(id, site.planInterval).customDomain || domainEnds(site, now) !== null;
+  return domain ? { ...plan, customDomain: true } : plan;
+}
+
+/**
+ * Until when a Starter site paid monthly may still use an own domain, or null
+ * when no such end applies. Starter included one until 26 December 2026, so
+ * sites on it then keep it for the time they had paid for (site.domain_until,
+ * filled in by migration 0025); so does paid yearly time a month is added to.
+ */
+export function domainEnds(site: { plan?: string | null; planInterval: string | null; domainUntil: Date | null }, now = new Date()): Date | null {
+  if (site.plan !== "starter" || site.planInterval === "yearly") return null;
+  return site.domainUntil && site.domainUntil.getTime() > now.getTime() ? site.domainUntil : null;
 }
 
 /** True while a one-off plan's paid time is over but its grace days are not. */

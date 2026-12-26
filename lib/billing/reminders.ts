@@ -40,6 +40,8 @@ export function reminderEmail(input: {
   until: Date;
   business: string;
   ownDomain: string | null;
+  /** Another month of this plan would not keep the own domain; a year, or Pro, would. */
+  domainNeedsYear?: boolean;
   renewUrl: string;
 }) {
   const plan = PLANS[input.plan].name;
@@ -59,10 +61,11 @@ export function reminderEmail(input: {
     "the “Made with StacksGPT” badge comes back",
     "the WhatsApp button and online bookings switch off",
   ].filter(Boolean) as string[];
+  const domainNote = input.ownDomain && input.domainNeedsYear ? ` To keep ${input.ownDomain}, renew for a year or choose Pro: Starter paid monthly no longer includes your own domain.` : "";
   const intro =
     input.stage === "ended"
-      ? `Payments in rupees don’t renew on their own. Everything keeps working until ${day(graceEnd)}. Renew before then to keep it that way. After that, ${lost.join(", ")}.`
-      : `Payments in rupees don’t renew on their own. Renew before it ends to keep everything as it is. If it ends, you have until ${day(graceEnd)} to renew. After that, ${lost.join(", ")}.`;
+      ? `Payments in rupees don’t renew on their own. Everything keeps working until ${day(graceEnd)}. Renew before then to keep it that way.${domainNote} After that, ${lost.join(", ")}.`
+      : `Payments in rupees don’t renew on their own. Renew before it ends to keep everything as it is.${domainNote} If it ends, you have until ${day(graceEnd)} to renew. After that, ${lost.join(", ")}.`;
   const button = `Renew ${plan}`;
   const html = `<!doctype html><html lang="en"><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">

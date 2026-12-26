@@ -100,6 +100,22 @@ describe.skipIf(!url)("promises to owners, in Postgres", () => {
     expect(await store.getOwnedSite(owner, siteId)).toMatchObject({ planInterval: "yearly" });
   });
 
+  it("keeps the own domain of a paid Starter year when a month is added", async () => {
+    const end = new Date(Date.now() + 200 * 86_400_000);
+    await db.update(schema.site).set({ plan: "starter", planInterval: "yearly", planUntil: end }).where(eq(schema.site.id, siteId));
+    expect((await store.getOwnedSite(owner, siteId))?.plan.customDomain).toBe(true);
+    const orderId = `order_${randomUUID()}`;
+    await store.recordRazorpayOrder({ id: orderId, siteId, userId: owner, plan: "starter", interval: "monthly", amount: 49900 });
+    await store.payRazorpayOrder(orderId, "pay_3");
+    const site = (await store.getOwnedSite(owner, siteId))!;
+    expect(site).toMatchObject({ planInterval: "monthly", domainEnds: end });
+    expect(site.plan.customDomain).toBe(true);
+    // Once that year is over, the added month has no own domain.
+    await db.update(schema.site).set({ domainUntil: new Date(Date.now() - 1000) }).where(eq(schema.site.id, siteId));
+    expect((await store.getOwnedSite(owner, siteId))?.plan.customDomain).toBe(false);
+    await db.update(schema.site).set({ plan: "pro", planInterval: "yearly", domainUntil: null }).where(eq(schema.site.id, siteId));
+  });
+
   it("sends the Monday summary to a Pro owner with an enquiry, and not to Starter", async () => {
     await db.insert(schema.enquiry).values({ id: `e_${randomUUID()}`, siteId, name: "Asha", contact: "asha@example.com", message: "Hello", ipHash: "x" });
     await db.update(schema.site).set({ publishedContent: sql`${schema.site.content}` }).where(eq(schema.site.id, siteId));

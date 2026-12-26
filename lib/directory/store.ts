@@ -59,6 +59,8 @@ const columns = {
   customDomainVerifiedAt: schema.site.customDomainVerifiedAt,
   plan: schema.site.plan,
   planUntil: schema.site.planUntil,
+  planInterval: schema.site.planInterval,
+  domainUntil: schema.site.domainUntil,
   paddleSubscriptionId: schema.site.paddleSubscriptionId,
 };
 
@@ -78,6 +80,8 @@ type Row = {
   customDomainVerifiedAt: Date | null;
   plan: string;
   planUntil: Date | null;
+  planInterval: string | null;
+  domainUntil: Date | null;
   paddleSubscriptionId: string | null;
 };
 

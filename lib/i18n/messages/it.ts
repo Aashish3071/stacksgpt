@@ -93,7 +93,7 @@ export const it: Messages = {
       },
       {
         q: "Quale indirizzo userà il mio sito?",
-        a: "Scelga gratis un nome disponibile per il Suo sito su stacksgpt.com. Con i piani Starter e Pro può anche collegare il Suo dominio, per esempio www.lasuaattivita.it. Usi un dominio che ha già o ne acquisti uno da qualsiasi fornitore, e Le mostriamo come collegarlo. In India può anche acquistarlo direttamente in StacksGPT. Il dominio si paga a parte rispetto al piano.",
+        a: "Scelga gratis un nome disponibile per il Suo sito su stacksgpt.com. Con Pro, o con Starter e pagamento annuale, può anche collegare il Suo dominio, per esempio www.lasuaattivita.it. Usi un dominio che ha già o ne acquisti uno da qualsiasi fornitore, e Le mostriamo come collegarlo. In India può anche acquistarlo direttamente in StacksGPT. Il dominio si paga a parte rispetto al piano.",
       },
     ],
     closingTitle: "Il Suo prossimo cliente La sta cercando proprio ora.",

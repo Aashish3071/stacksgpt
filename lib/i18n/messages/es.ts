@@ -88,7 +88,7 @@ export const es: Messages = {
         a: "Haga clic en la parte de su web que quiera cambiar y deje un comentario, o pídalo en el chat. La IA la rehace. Revise el resultado en el móvil y en el ordenador antes de publicar.",
       },
       { q: "¿Puede mi web estar en otro idioma?", a: "Sí. Elija entre 13 idiomas, como español, inglés, alemán y francés. La IA escribe su web en ese idioma." },
-      { q: "¿Qué dirección tendrá mi web?", a: "Elija gratis un nombre disponible para su web en stacksgpt.com. Con los planes Starter y Pro también puede conectar su propio dominio, por ejemplo www.sunegocio.com. Use un dominio que ya tenga o compre uno en cualquier proveedor, y le mostramos cómo conectarlo. En la India también puede comprarlo directamente en StacksGPT. El dominio se paga aparte del plan." },
+      { q: "¿Qué dirección tendrá mi web?", a: "Elija gratis un nombre disponible para su web en stacksgpt.com. Con Pro, o con Starter y pago anual, también puede conectar su propio dominio, por ejemplo www.sunegocio.com. Use un dominio que ya tenga o compre uno en cualquier proveedor, y le mostramos cómo conectarlo. En la India también puede comprarlo directamente en StacksGPT. El dominio se paga aparte del plan." },
     ],
     closingTitle: "Su próximo cliente le está buscando ahora mismo.",
     closingText: "Asegúrese de que le encuentre. Cree su web gratis y publíquela hoy.",

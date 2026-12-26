@@ -93,7 +93,7 @@ export const fr: Messages = {
       },
       {
         q: "Quelle adresse mon site utilisera-t-il ?",
-        a: "Choisissez gratuitement un nom disponible pour votre site sur stacksgpt.com. Avec Starter et Pro, vous pouvez aussi connecter votre propre domaine, par exemple www.votreentreprise.fr. Utilisez un domaine que vous avez déjà ou achetez-en un chez le fournisseur de votre choix, et nous vous montrons comment le connecter. En Inde, vous pouvez aussi l’acheter directement dans StacksGPT. Le domaine se paie séparément de l’offre.",
+        a: "Choisissez gratuitement un nom disponible pour votre site sur stacksgpt.com. Avec Pro, ou Starter payé à l’année, vous pouvez aussi connecter votre propre domaine, par exemple www.votreentreprise.fr. Utilisez un domaine que vous avez déjà ou achetez-en un chez le fournisseur de votre choix, et nous vous montrons comment le connecter. En Inde, vous pouvez aussi l’acheter directement dans StacksGPT. Le domaine se paie séparément de l’offre.",
       },
     ],
     closingTitle: "Votre prochain client vous cherche en ce moment.",

@@ -15,7 +15,7 @@ import { useI18n } from "./I18n";
  * connecting it here, which adds it to our hosting. Offers with a rupee price
  * can also be bought from us (BuyDomain).
  *
- * `connect`: "open" can connect a name now, "plan" needs Starter or Pro,
+ * `connect`: "open" can connect a name now, "plan" needs Pro or a yearly plan,
  * "off" one is connected already or domains are switched off.
  */
 export function DomainFinder({ siteId, defaultQuery, connect, planHref, email }: { siteId: string; defaultQuery: string; email: string; connect: "open" | "plan" | "off"; planHref: string }) {
