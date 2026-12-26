@@ -79,4 +79,19 @@ describe("WhatsApp number", () => {
     expect(phoneFromMessage(both, place)).toBe("98765 43210");
     expect(whatsappFromMessage(both, c, place)).toBe("+919123456789");
   });
+
+  it("never shows WhatsApp on a plan without it, even when saved or typed into the page", () => {
+    const c = content();
+    c.contact.whatsapp = "+918218730046";
+    c.code = {
+      fonts: [],
+      css: "",
+      html: `<a data-part="whatsapp" class="k-btn" href="{{whatsapp_href}}">One</a><a style="position:fixed" href="https://wa.me/918218730046">Two</a><a href="https://api.whatsapp.com/send?phone=918218730046">Three</a><a href="{{call_href}}">Call</a>`,
+    };
+    const site = { ...place, id: "p", name: "Smile", photos: [], reviews: [] } as unknown as Place;
+    const free = renderCustom(site, c, "smile", { whatsappButton: false }).body;
+    expect(free).not.toMatch(/wa\.me|whatsapp|One|Two|Three/i);
+    expect(free).toContain("sg-fab-call");
+    expect(renderCustom(site, c, "smile", { whatsappButton: true }).body).toMatch(/One[\s\S]*sg-fab-wa/);
+  });
 });

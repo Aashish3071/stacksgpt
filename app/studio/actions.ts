@@ -354,7 +354,9 @@ export async function saveSiteAction(id: string, content: unknown, category?: st
   // The same goes for the translated pages (second language), which only the translation job writes.
   const { code, photos, photoSource, logo, job, pageEdits, label, second } = current.content;
   // The Studio name is set from the dashboard; an editor left open must not undo it.
-  const next: SiteContent = { ...parsed.data, code, photos, photoSource, logo, job, pageEdits, label, second };
+  // The WhatsApp button comes with Starter and Pro.
+  const contact = current.plan.whatsappButton ? parsed.data.contact : { ...parsed.data.contact, whatsapp: current.content.contact.whatsapp };
+  const next: SiteContent = { ...parsed.data, contact, code, photos, photoSource, logo, job, pageEdits, label, second };
   const saved = await updateSiteContent(user.id, id, next, cat);
   if (!saved) return { ok: false, message: "This website could not be found." };
   return { ok: true, savedAt: new Date().toISOString() };
@@ -706,8 +708,8 @@ async function chatInner(siteId: string, message: string, target?: string, files
         : "\n\n(The floating call button is already back on every page by itself: do not build a floating one.)";
   const whatsappNote = whatsapp
     ? "\n\n(My WhatsApp number is saved now, and every page already gets a round floating WhatsApp button by itself: do not build one, in the hero or anywhere else, unless my message names a place in the page for it. Then use {{whatsapp_href}} with data-part=\"whatsapp\" on that link. Do not say a number is missing.)"
-    : /whats\s?app/i.test(typed) && !site.content.contact.whatsapp.trim()
-      ? `\n\n(There is no WhatsApp number for my website, so do not add a WhatsApp button; tell me ${site.plan.whatsappButton ? "to add my number in the editor's settings first" : "that the WhatsApp button comes with the Starter plan"}.)`
+    : /whats\s?app/i.test(typed) && (!site.plan.whatsappButton || !site.content.contact.whatsapp.trim())
+      ? `\n\n(${site.plan.whatsappButton ? "There is no WhatsApp number for my website" : "My Free plan has no WhatsApp button"}, so do not add a WhatsApp button or link; tell me ${site.plan.whatsappButton ? "to add my number in the editor's settings first" : "that the WhatsApp button comes with the Starter plan"}.)`
       : "";
 
   // Photos go on the site straight away (newest first); documents are read for the AI.
