@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Place } from "@/lib/places/types";
 import { renderCustom } from "@/lib/sites/custom";
 import { templateContent } from "@/lib/sites/categories";
-import { fullNumber, hideCallFromMessage, suggestedWhatsapp, whatsappFromMessage } from "@/lib/sites/whatsapp";
+import { fullNumber, hideCallFromMessage, phoneFromMessage, suggestedWhatsapp, whatsappFromMessage } from "@/lib/sites/whatsapp";
 
 const place = { country: "in", phone: "821-8730046" };
 const content = () => structuredClone(templateContent("dentist", { name: "Smile" }));
@@ -55,5 +55,28 @@ describe("WhatsApp number", () => {
     expect(body()).not.toContain("sg-fab-call");
     // Without the plan's WhatsApp button the call button comes back.
     expect(renderCustom(site, c, "smile", {}).body).toContain("sg-fab-call");
+  });
+
+  it("uses the owner's call number everywhere the page shows the listing's", () => {
+    const c = content();
+    c.code = { fonts: [], css: "", html: `<a href="{{call_href}}">{{phone}}</a><a href="tel:+918218730046">Call 821-8730046</a><a href="tel:112">SOS</a>` };
+    const site = { ...place, internationalPhone: "+91 82187 30046", id: "p", name: "Smile", photos: [], reviews: [] } as unknown as Place;
+    expect(renderCustom(site, c).body.match(/tel:8218730046/g)).toHaveLength(2);
+    c.contact.phone = "98765 43210";
+    const { body } = renderCustom(site, c);
+    expect(body).not.toMatch(/8218730046|821-8730046/);
+    expect(body.match(/href="tel:9876543210"/g)).toHaveLength(3);
+    expect(body).toContain("Call 98765 43210");
+    expect(body).toContain("tel:112");
+  });
+
+  it("reads a new call number from the chat, apart from the WhatsApp one", () => {
+    const c = content();
+    expect(phoneFromMessage("Change my phone number from 821-8730046 to 98765 43210", place)).toBe("98765 43210");
+    expect(phoneFromMessage("My WhatsApp number is 98765 43210", place)).toBeUndefined();
+    expect(phoneFromMessage("Make the phone number bigger", place)).toBeUndefined();
+    const both = "My call number is 98765 43210 and WhatsApp is 91234 56789";
+    expect(phoneFromMessage(both, place)).toBe("98765 43210");
+    expect(whatsappFromMessage(both, c, place)).toBe("+919123456789");
   });
 });

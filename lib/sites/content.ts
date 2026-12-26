@@ -271,11 +271,11 @@ export const ACTION_LABELS: Record<PrimaryAction, string> = {
  * An earlier version of a site, with what is not part of its design kept as
  * it is now: the build's progress, edit count, Studio name, email settings,
  * the second language and, on AI-coded sites (where only the settings change
- * it), the WhatsApp number and the call button choice. So undoing a design change never switches these off.
+ * it), the call and WhatsApp numbers and the call button choice. So undoing a design change never switches these off.
  */
 export function restoreDesign(version: SiteContent, now: SiteContent): SiteContent {
   const { job, pageEdits, label, alerts, second } = now;
-  const contact = now.code ? { ...version.contact, whatsapp: now.contact.whatsapp, hideCall: now.contact.hideCall } : version.contact;
+  const contact = now.code ? { ...version.contact, phone: now.contact.phone, whatsapp: now.contact.whatsapp, hideCall: now.contact.hideCall } : version.contact;
   return { ...version, contact, job, pageEdits, label, alerts, second };
 }
 

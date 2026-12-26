@@ -89,6 +89,6 @@ export async function POST(req: Request) {
   // The customer gets a confirmation when they left an email address.
   const lang = siteLanguage(data.site.published.content);
   const t = TOOLS_TEXT[lang];
-  await sendBookingConfirmation(input.contact, data.place?.name ?? data.site.slug, fill(t.booked, { service: service.name, when }), t.bookedNote, data.place?.phone, lang);
+  await sendBookingConfirmation(input.contact, data.place?.name ?? data.site.slug, fill(t.booked, { service: service.name, when }), t.bookedNote, data.site.published.content.contact.phone || data.place?.phone, lang);
   return back({ ...pick, time: input.time, booked: "1" });
 }

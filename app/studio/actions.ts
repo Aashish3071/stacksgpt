@@ -34,7 +34,7 @@ import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit, isTarget } from "@/lib/sites/chat";
 import { editPage } from "@/lib/sites/codegen";
-import { hideCallFromMessage, whatsappFromMessage } from "@/lib/sites/whatsapp";
+import { hideCallFromMessage, phoneFromMessage, whatsappFromMessage } from "@/lib/sites/whatsapp";
 import { isPageId, isPageKey, pageHtml, type PageKey } from "@/lib/sites/pages";
 
 const PAGE_LABELS: Record<PageKey, string> = { home: "Home", services: "Services", about: "About", contact: "Contact" };
@@ -327,7 +327,12 @@ export async function saveOwnDetailsAction(siteId: string, details: unknown): Pr
   if (!site || !isOwnPlaceId(site.placeId)) return { ok: false, message: "This website could not be found." };
   const parsed = OwnBusinessInput.safeParse(details);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the details." };
+  const before = await getPlace(site.placeId).catch(() => null);
   if (!(await updateOwnBusiness(user.id, site.placeId, parsed.data))) return { ok: false, message: "This website could not be found." };
+  // A new number here replaces one typed in the editor.
+  if (site.content.contact.phone && before && (parsed.data.phone ?? "") !== (before.phone ?? "")) {
+    await updateSiteContent(user.id, site.id, { ...site.content, contact: { ...site.content.contact, phone: "" } });
+  }
   revalidatePath(`/studio/sites/${site.id}`);
   return { ok: true };
 }
@@ -680,6 +685,13 @@ async function chatInner(siteId: string, message: string, target?: string, files
     site.content = { ...site.content, contact: { ...site.content.contact, whatsapp } };
     await updateSiteContent(user.id, site.id, site.content);
   }
+  // So is the number customers call.
+  const phone = site.content.code ? phoneFromMessage(typed, place) : undefined;
+  if (phone && phone !== site.content.contact.phone) {
+    site.content = { ...site.content, contact: { ...site.content.contact, phone } };
+    await updateSiteContent(user.id, site.id, site.content);
+  }
+  const phoneNote = phone ? `\n\n(My call number is saved as ${phone} now, and {{phone}} and {{call_href}} already show it on every page: never type the number into the code.)` : "";
   // The call button is a setting too. It only goes when WhatsApp takes its place.
   const hideCall = site.content.code && site.plan.whatsappButton && site.content.contact.whatsapp.trim() ? hideCallFromMessage(typed) : undefined;
   if (hideCall !== undefined && hideCall !== Boolean(site.content.contact.hideCall)) {
@@ -782,7 +794,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
       content: withPhotos,
       ownerTexts,
       history,
-      message: (asked.others.length ? asked.here || text : text) + imageNote + whatsappNote + callNote + laterNote,
+      message: (asked.others.length ? asked.here || text : text) + imageNote + whatsappNote + callNote + phoneNote + laterNote,
       target: clicked,
       documents,
       newPhotos: fresh,

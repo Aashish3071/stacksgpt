@@ -186,7 +186,7 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
   };
 
   const page = options.page ?? "home";
-  const html = pageHtml(code, page) ?? code.html;
+  const html = listingPhoneToToken(pageHtml(code, page) ?? code.html, content, place);
   let body = markCurrent(html, pageHtml(code, page) === null ? "home" : page).replace(/<sg-(photo|hours|open|rating|reviews|enquiry)\b([^>]*)>(?:\s*<\/sg-\1>)?/g, (_, kind: string, raw: string) =>
     parts[kind](attrs(raw)),
   );
@@ -249,6 +249,16 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
  * as empty bars beside the logo. Its height stays the page's to choose.
  */
 const LOGO_CSS = ".k-brand img{width:auto!important;min-width:0!important;max-height:96px;aspect-ratio:auto!important;object-fit:contain!important;background:none!important}";
+
+/** The owner changed their call number: the listing's old one, where the AI typed it into the page, follows it. */
+function listingPhoneToToken(html: string, content: SiteContent, place: Place): string {
+  if (!content.contact.phone) return html;
+  const old = [place.internationalPhone, place.phone].filter((p): p is string => Boolean(p));
+  const same = (raw: string) => old.some((p) => digits(p).length >= 6 && digits(raw).replace(/^\+/, "").endsWith(digits(p).replace(/^\+?0*/, "")));
+  let out = html.replace(/href="tel:([^"]*)"/g, (m, raw: string) => (same(raw) ? 'href="{{call_href}}"' : m));
+  for (const p of old) out = out.replaceAll(p, "{{phone}}");
+  return out;
+}
 
 const WA_LINK = /<a\b[^>]*\{\{\s*whatsapp_href\s*\}\}[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>/g;
 
