@@ -4090,7 +4090,7 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .lead-controls label { display: grid; gap: 4px; font-size: 13px; color: #666071 }
 .lead-controls select, .lead-controls textarea, .lead-add input, .lead-add textarea { font: inherit; padding: 8px 10px; border: 1px solid #dedbe7; border-radius: 8px; background: #fff; width: 100% }
 .lead-status select { max-width: 220px }
-.lead-add { display: grid; gap: 10px; margin: 0 0 14px }
+.lead-add { display: grid; gap: 10px; flex: 1 1 100%; margin: 0; padding: 16px }
 .lead-error { margin: 0; color: #b3261e; font-size: 13px }
 .enq-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; align-items: center }
 .enq-filters a { padding: 6px 12px; border: 1px solid #dedbe7; border-radius: 999px; font-size: 13px; color: #474257; text-decoration: none }
@@ -4321,4 +4321,9 @@ a.st-brand-tag:hover { background:#e4dff6 }
   inset-inline: 0;
   z-index: 40;
   box-shadow: 0 12px 32px rgba(28, 22, 46, 0.22);
+}
+
+/* Visitor stats: the weekly email card sat right against the numbers under it. */
+.st-stats .enq-alerts {
+  margin-bottom: 1rem;
 }

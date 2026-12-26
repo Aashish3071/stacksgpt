@@ -1,10 +1,11 @@
-# Opens the live site every 15 minutes. A page that hangs is stopped by Vercel
+# Opens the live site every hour. A page that hangs is stopped by Vercel
 # without any error the app could report, so it has to be watched from outside.
 # When a check fails, GitHub emails the person who last changed this schedule.
+# Hourly, because runs count towards 2,000 free minutes a month in a private repo.
 name: Uptime
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "7 * * * *"
   workflow_dispatch:
 permissions: {}
 jobs:
