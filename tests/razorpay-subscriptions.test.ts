@@ -269,7 +269,9 @@ describe.skipIf(!url)("subscriptions, in Postgres", () => {
       await look();
       expect((await load(siteId)).plan.id).toBe("free");
       world.state = { paid_count: 1, current_end: inDays(30) };
-      for (let i = 0; i < 2; i++) await look();
+      const first = await look();
+      if (Array.isArray(first)) expect(first).toEqual([siteId]);
+      await look();
       expect(await load(siteId)).toMatchObject({ plan: { id: "starter" }, razorpaySubscriptionId: s.subscription_id });
       expect(days((await load(siteId)).planUntil)).toBeCloseTo(30, 1);
     }

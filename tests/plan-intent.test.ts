@@ -49,3 +49,14 @@ describe("plan intent", () => {
     expect(decodeIntent(encodeIntent({ plan: "starter", interval: "monthly" }))).toEqual({ plan: "starter", interval: "monthly" });
   });
 });
+
+describe("what a bought plan unlocks", () => {
+  it("lists only what Free does not have", async () => {
+    const { unlockedFeatures } = await import("@/lib/plan-features");
+    const { PLANS, planFor } = await import("@/lib/plans");
+    expect(unlockedFeatures(PLANS.free)).toEqual([]);
+    expect(unlockedFeatures(PLANS.starter)).toEqual(["noBadge", "whatsapp", "seoMonthly", "alerts", "stats"]);
+    expect(unlockedFeatures(planFor("starter", "yearly"))).toContain("domain");
+    expect(unlockedFeatures(PLANS.pro)).toEqual(expect.arrayContaining(["domain", "bookings", "crm", "weekly", "language", "priority"]));
+  });
+});

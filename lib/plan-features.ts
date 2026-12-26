@@ -22,6 +22,12 @@ export function planFeatures(plan: Plan): [FeatureKey, boolean][] {
   ];
 }
 
+/** What a paid plan adds to Free, for the welcome after buying it. */
+export function unlockedFeatures(plan: Plan): FeatureKey[] {
+  const free = new Set(planFeatures(PLANS.free).flatMap(([key, on]) => (on ? [key] : [])));
+  return planFeatures(plan).flatMap(([key, on]) => (on && !free.has(key) ? [key] : []));
+}
+
 /** Rows that compare paid plans at one billing: whatever at least one paid plan adds to Free, read from PLANS. */
 export function compareRows(interval: "monthly" | "yearly"): { key: FeatureKey; in: Record<Exclude<PlanId, "free">, boolean> }[] {
   const on = (plan: Plan) => new Set(planFeatures(plan).filter(([, yes]) => yes).map(([key]) => key));

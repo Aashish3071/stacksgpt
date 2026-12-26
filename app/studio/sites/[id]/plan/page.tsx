@@ -20,7 +20,8 @@ import { FOUNDING_SPOTS, monthStart, PLANS, PRICES, type PlanId } from "@/lib/pl
 import { domainsEnabled } from "@/lib/domains/vercel";
 import { siteAddress } from "@/lib/sites/address";
 import { creditsUsed, getOwnedSite, paidSiteCount } from "@/lib/sites/store";
-import { planFeatures } from "@/lib/plan-features";
+import { PlanUnlocked } from "@/components/studio/PlanUnlocked";
+import { planFeatures, unlockedFeatures, type FeatureKey } from "@/lib/plan-features";
 import { inGrace, RENEWAL_GRACE_DAYS } from "@/lib/plans";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,6 +29,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: b.plan.metaTitle };
 }
 export const dynamic = "force-dynamic";
+
+/** Where each feature is used, for the welcome after buying a plan. "" is the editor. */
+const FEATURE_PAGES: Partial<Record<FeatureKey, string>> = {
+  whatsapp: "",
+  domain: "/domain",
+  seoMonthly: "/seo",
+  seoWeekly: "/seo",
+  stats: "/stats",
+  bookings: "/bookings",
+  crm: "/enquiries",
+  language: "/languages",
+};
 
 export default async function PlanPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ paid?: string; plan?: string; interval?: string; checkout?: string }> }) {
   const { id } = await params;
@@ -37,7 +50,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   // checkout=1 (a plan already chosen on the pricing page) also opens the payment.
   const intent = parseIntent(query.plan, query.interval);
   const user = await requireUser(`/studio/sites/${id}/plan${intent ? `?${intentQuery(intent)}${query.checkout === "1" ? "&checkout=1" : ""}` : ""}`);
-  await catchUpSubscriptions(user.id);
+  const caughtUp = await catchUpSubscriptions(user.id);
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
   const [{ b, locale }, { used, period }] = await Promise.all([getBuilder(), creditsUsed(site)]);
@@ -203,6 +216,19 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
         <h1>{choosing ? t.chooseTitle : t.title}</h1>
         <p className="st-lead st-dom-lead">{choosing && shown.length > 1 ? t.chooseText : t.lead}</p>
 
+        {(paid || caughtUp.includes(site.id)) && plan.id !== "free" && (
+          <PlanUnlocked
+            siteId={site.id}
+            planId={plan.id}
+            planName={plan.name}
+            features={[
+              { label: `${t.creditsMonthly}: ${plan.editsPerMonth}`, href: `/studio/sites/${site.id}` },
+              ...unlockedFeatures(plan)
+                .filter((key) => key !== "domain" || domainsOn)
+                .map((key) => ({ label: t.features[key], href: FEATURE_PAGES[key] === undefined ? undefined : `/studio/sites/${site.id}${FEATURE_PAGES[key]}` })),
+            ]}
+          />
+        )}
         {paid && <p className="st-card st-dom-card st-plan-ok" role="status">{paid === "auto" ? t.autoDone : t.paid}</p>}
 
         {choosing ? (

@@ -4195,3 +4195,38 @@ a.st-brand-tag:hover { background:#e4dff6 }
   display: flex;
   align-items: center;
 }
+
+/* What a plan just bought includes (PlanUnlocked). */
+.ob-unlocked {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  margin: 4px 0 18px;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+  font-size: 15px;
+}
+.ob-unlocked li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--st-line, #ece9f5);
+}
+.ob-unlocked li:last-child {
+  border-bottom: 0;
+}
+.ob-unlocked li > svg {
+  flex: none;
+  color: var(--st-accent);
+}
+.ob-unlocked a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  color: inherit;
+}
