@@ -22,6 +22,7 @@ export function PlanChooser({
   onInterval,
   domainSoon,
   busy,
+  isCurrent = false,
   actionLabel,
   onContinue,
   href,
@@ -34,6 +35,8 @@ export function PlanChooser({
   /** Own domains are not switched on yet: marked "coming soon". */
   domainSoon: boolean;
   busy: boolean;
+  /** The plan and period picked are what the website already pays for: nothing to continue to. */
+  isCurrent?: boolean;
   /** The button's words for the picked plan, before its price. */
   actionLabel: string;
   onContinue?: () => void;
@@ -46,8 +49,8 @@ export function PlanChooser({
   const price = (o: PlanOffer) => (interval === "monthly" ? t.perMonth.replace("{price}", o.monthly) : t.perYear.replace("{price}", o.yearly));
   const action = (
     <>
-      {busy ? t.changing : actionLabel}
-      {!busy && <span className="pc-go-price">{price(picked)}</span>}
+      {busy ? t.changing : isCurrent ? t.autoCurrent : actionLabel}
+      {!busy && !isCurrent && <span className="pc-go-price">{price(picked)}</span>}
     </>
   );
   const cell = (o: PlanOffer) => (o.plan === picked.plan ? "is-picked" : undefined);
@@ -107,7 +110,7 @@ export function PlanChooser({
         {href ? (
           <a className="st-btn" href={href}>{action}</a>
         ) : (
-          <button type="button" className="st-btn" disabled={busy} onClick={onContinue}>{action}</button>
+          <button type="button" className="st-btn" disabled={busy || isCurrent} onClick={onContinue}>{action}</button>
         )}
       </div>
     </div>

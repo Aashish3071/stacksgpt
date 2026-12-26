@@ -219,6 +219,35 @@ closes; a payment is applied once whichever arrives first.
 | `DOMAIN_SALES_TESTERS` | Optional: comma-separated emails that see domain sales; empty means every customer in India |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Optional: the server already passes the key id to the browser |
 
+### Plans that renew by themselves
+
+With `RAZORPAY_SUBSCRIPTIONS=1` plans are sold as Razorpay Subscriptions (UPI
+Autopay, cards, bank mandates) instead of the one-off payments above; credit
+packs and domain names stay one-off. `lib/billing/subscriptions.ts` has the
+rules. In short:
+
+- `POST /api/razorpay/create-subscription` → checkout.js → `POST
+  /api/razorpay/verify-subscription`; rows in `razorpay_subscription`, and
+  `site.razorpay_subscription_id` points at the one that renews the site.
+- The four Razorpay plans are made on first use from the prices in
+  `lib/plans.ts`. A changed price makes a new plan; existing subscriptions
+  keep theirs.
+- Each `subscription.charged` moves `plan_until` to the end of the period paid.
+- Changing plan or period is a new subscription whose first charge waits until
+  the time already paid for is over; the old one is stopped once it is approved.
+- Cancelling stops it at Razorpay at once and leaves `plan_until` alone.
+- A failed renewal emails the owner once. If Razorpay gives up (`halted`), the
+  subscription is stopped and the plan runs out after the grace days.
+- The daily `/api/cron/renewals` also asks Razorpay about overdue renewals, so
+  a missed webhook does not end a paid plan, and retries failed stops.
+- To refund a plan payment: refund it in the Razorpay dashboard and cancel the
+  subscription there too, then set the site to Free.
+
+| Variable | Value |
+| --- | --- |
+| `RAZORPAY_SUBSCRIPTIONS` | `1` switches it on. First switch on Subscriptions in the Razorpay dashboard, and add `subscription.authenticated`, `.charged`, `.pending`, `.halted`, `.cancelled`, `.completed` and `.expired` to the webhook |
+| `RAZORPAY_SUBSCRIPTION_TESTERS` | Optional: comma-separated emails. While set, only these accounts get subscriptions, and the terms and refund policy keep the one-off wording |
+
 Credit packs (`CREDIT_PACKS` in `lib/plans.ts`: 20 AI credits for ₹99, 60 for
 ₹249) are sold the same way, from the card the chat shows when a site's
 credits run out, to owners who pay in rupees. `POST /api/razorpay/create-order`

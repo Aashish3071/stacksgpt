@@ -34,6 +34,8 @@ export type SiteRecord = {
   /** The Paddle subscription paying for the plan, if any. */
   paddleSubscriptionId: string | null;
   paddleCustomerId: string | null;
+  /** The Razorpay subscription renewing the plan (lib/billing/subscriptions.ts), if any. */
+  razorpaySubscriptionId: string | null;
   /** AI credits bought in packs and not used yet (see CREDIT_PACKS). */
   creditBalance: number;
   /** The business's basic facts saved at publish (lib/places/details.ts), shown when Google fails. */
@@ -70,6 +72,7 @@ function toRecord(row: typeof schema.site.$inferSelect): SiteRecord {
     domainEnds: domainEnds(row),
     paddleSubscriptionId: row.paddleSubscriptionId,
     paddleCustomerId: row.paddleCustomerId,
+    razorpaySubscriptionId: row.razorpaySubscriptionId,
     creditBalance: row.creditBalance ?? 0,
     details: readDetails(row.details),
     listingMissingAt: row.listingMissingAt ?? null,

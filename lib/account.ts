@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { deleteSitesFilesLater } from "@/lib/blob-cleanup";
 import { removeDomain } from "@/lib/domains/vercel";
@@ -104,17 +104,18 @@ export async function renameUser(userId: string, name: string): Promise<void> {
 }
 
 /**
- * True when one of the owner's websites has a Paddle subscription that will
+ * True when one of the owner's websites has a subscription that will
  * charge again (or that cannot be checked right now). Deleting the account
  * then would leave the owner paying for websites that are gone, so it is
  * refused until they cancel, as deleting one website already is.
  */
 export async function hasRenewingSubscription(userId: string): Promise<boolean> {
   const rows = await getDb()
-    .select({ sub: schema.site.paddleSubscriptionId })
+    .select({ sub: schema.site.paddleSubscriptionId, rupee: schema.site.razorpaySubscriptionId })
     .from(schema.site)
-    .where(and(eq(schema.site.userId, userId), isNotNull(schema.site.paddleSubscriptionId)));
-  for (const { sub } of rows) {
+    .where(and(eq(schema.site.userId, userId), or(isNotNull(schema.site.paddleSubscriptionId), isNotNull(schema.site.razorpaySubscriptionId))));
+  for (const { sub, rupee } of rows) {
+    if (rupee) return true;
     if (!sub) continue;
     if (!paddle.apiKey) return true;
     try {

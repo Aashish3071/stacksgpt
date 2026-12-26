@@ -1,6 +1,8 @@
 import { after, NextResponse } from "next/server";
 import { razorpay } from "@/lib/billing/config";
 import { verifyWebhookSignature } from "@/lib/billing/razorpay";
+import type { RazorpaySubscriptionEntity } from "@/lib/billing/razorpay-api";
+import { applySubscriptionEvent } from "@/lib/billing/subscriptions";
 import { fulfilDomainOrder } from "@/lib/domains/orders";
 import { failRazorpayOrder, getRazorpayOrder, payRazorpayOrder } from "@/lib/sites/store";
 import { alertError } from "@/lib/monitoring/alert";
@@ -15,6 +17,8 @@ type PaymentEntity = { id?: string; order_id?: string | null; amount?: number; c
  * Razorpay webhook, the backup to the browser's verify call (a closed tab or
  * lost connection after paying). Subscribe it to payment.captured,
  * order.paid and payment.failed, with RAZORPAY_WEBHOOK_SECRET as its secret.
+ * Plans that renew also need the subscription.* events: they are what moves
+ * a plan on at each renewal (lib/billing/subscriptions.ts).
  * Razorpay retries anything that is not a 2xx, so only real failures return 5xx.
  */
 export async function POST(request: Request) {
@@ -23,7 +27,7 @@ export async function POST(request: Request) {
   if (!verifyWebhookSignature(raw, request.headers.get("x-razorpay-signature"), razorpay.webhookSecret)) {
     return NextResponse.json({ error: "bad signature" }, { status: 400 });
   }
-  let event: { event?: string; payload?: { payment?: { entity?: PaymentEntity } } };
+  let event: { event?: string; payload?: { payment?: { entity?: PaymentEntity }; subscription?: { entity?: RazorpaySubscriptionEntity } } };
   try {
     event = JSON.parse(raw);
   } catch {
@@ -31,6 +35,17 @@ export async function POST(request: Request) {
   }
   const payment = event.payload?.payment?.entity;
   const type = event.event ?? "";
+  const subscription = event.payload?.subscription?.entity;
+  if (type.startsWith("subscription.") && subscription?.id) {
+    try {
+      const ours = await applySubscriptionEvent(type, subscription, payment);
+      return NextResponse.json(ours ? { ok: true } : { ok: true, ignored: true });
+    } catch (error) {
+      console.error(`Razorpay webhook ${type} ${subscription.id} failed`, error);
+      await alertError("payments", error, `Razorpay webhook ${type} ${subscription.id}`);
+      return NextResponse.json({ error: "failed" }, { status: 500 });
+    }
+  }
   if (!payment?.id || !payment.order_id || !["payment.captured", "order.paid", "payment.failed"].includes(type)) {
     return NextResponse.json({ ok: true, ignored: true });
   }

@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { captureStudio } from "@/lib/posthog-server";
 import { paddle } from "@/lib/billing/config";
 import { changeSubscription, portalUrl } from "@/lib/billing/paddle";
+import { cancelRenewal } from "@/lib/billing/subscriptions";
 import { getOwnedSite } from "@/lib/sites/store";
 
 export type BillingResult = { ok: true; url?: string } | { ok: false };
@@ -33,6 +34,21 @@ export async function billingPortalAction(siteId: string): Promise<BillingResult
     return { ok: true, url: await portalUrl(site.paddleCustomerId, site.paddleSubscriptionId) };
   } catch (error) {
     console.error("billingPortalAction", error);
+    return { ok: false };
+  }
+}
+
+/** Stops this site's Razorpay subscription. The plan stays until the paid time ends. */
+export async function cancelRenewalAction(siteId: string): Promise<BillingResult> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, String(siteId));
+  if (!site) return { ok: false };
+  try {
+    if (!(await cancelRenewal(site))) return { ok: false };
+    await captureStudio("plan_cancelled", user, { site_id: site.id, plan: site.plan.id, gateway: "razorpay" });
+    return { ok: true };
+  } catch (error) {
+    console.error("cancelRenewalAction", error);
     return { ok: false };
   }
 }

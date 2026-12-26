@@ -3731,6 +3731,9 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .st-billing-plan { display: grid; gap: 0.25rem; justify-items: start; }
 .st-billing-plan small { color: var(--st-muted); font-size: 0.8rem; }
 .st-billing-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: flex-end; }
+.st-cancel-plan { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1.2rem; }
+.st-cancel-plan p { flex-basis: 100%; margin: 0; font-size: 0.92rem; }
+.st-acct-card > .st-plan-name + .st-btn { margin-bottom: 1.2rem; }
 .st-billing-note { color: var(--st-muted); font-size: 0.85rem; }
 @media (max-width: 640px) { .st-billing-row { grid-template-columns: 1fr; } .st-billing-actions { justify-content: flex-start; } }
 /* ---------- directory listing (publish panel and its own page) ---------- */

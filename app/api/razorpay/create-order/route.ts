@@ -34,8 +34,8 @@ export async function POST(request: Request) {
   }
   const site = await getOwnedSite(user.id, body.siteId);
   if (!site) return NextResponse.json({ error: "Website not found." }, { status: 404 });
-  // A site paying through Paddle changes plan there, so it is never charged twice.
-  if (site.paddleSubscriptionId) return NextResponse.json({ error: "This website already has a subscription. Change it from the plan page." }, { status: 409 });
+  // A site with a subscription changes plan there, so it is never charged twice.
+  if (site.paddleSubscriptionId || site.razorpaySubscriptionId) return NextResponse.json({ error: "This website already has a subscription. Change it from the plan page." }, { status: 409 });
 
   const amount = orderAmount(intent.plan, intent.interval);
   if (!Number.isInteger(amount) || amount < MIN_PAISE) return NextResponse.json({ error: "Amount must be at least ₹1." }, { status: 400 });

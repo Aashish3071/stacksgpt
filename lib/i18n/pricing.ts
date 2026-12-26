@@ -24,6 +24,8 @@ type PricingCopy = {
   vat: string;
   /** The note under the prices for visitors in India, who pay through Razorpay. */
   vatIn: string;
+  /** The same once plans in India renew by themselves (RAZORPAY_SUBSCRIPTIONS). */
+  vatInAuto: string;
   popular: string;
   /** The lines about connecting an own domain, exactly as in `starter` and `pro`, so they can be marked "coming soon". */
   domainFeatures: readonly [string, string];
@@ -57,6 +59,7 @@ export const PRICING = {
     choose: "Choose {plan}",
     vat: "Prices include VAT in the EU and UK. Payments are handled by Paddle.",
     vatIn: "Prices in Indian rupees. Payments are handled by Razorpay (UPI, cards, net banking). Each payment covers one month or one year and does not renew by itself. We email you a reminder before it ends.",
+    vatInAuto: "Prices in Indian rupees. Payments are handled by Razorpay (UPI Autopay, cards, bank mandates). Plans renew by themselves each month or year until you cancel, which you can do any time in your account.",
     popular: "Most popular",
     domainFeatures: ["Connect your own domain (with yearly billing)", "Connect your own domain, with monthly or yearly billing"],
     soon: "coming soon",
@@ -86,6 +89,7 @@ export const PRICING = {
     choose: "{plan} wählen",
     vat: "Preise in der EU und im Vereinigten Königreich inkl. MwSt. Zahlungen über Paddle.",
     vatIn: "Preise in indischen Rupien. Zahlungen über Razorpay (UPI, Karten, Netbanking). Jede Zahlung gilt für einen Monat oder ein Jahr und verlängert sich nicht automatisch. Vor dem Ablauf erinnern wir Sie per E-Mail.",
+    vatInAuto: "Preise in indischen Rupien. Zahlungen über Razorpay (UPI Autopay, Karten, Bankmandate). Tarife verlängern sich jeden Monat oder jedes Jahr automatisch, bis Sie kündigen. Das geht jederzeit in Ihrem Konto.",
     popular: "Am beliebtesten",
     domainFeatures: ["Eigene Domain verbinden (bei jährlicher Zahlung)", "Eigene Domain verbinden, bei monatlicher oder jährlicher Zahlung"],
     soon: "bald verfügbar",
@@ -115,6 +119,7 @@ export const PRICING = {
     choose: "Choisir {plan}",
     vat: "Prix TTC dans l’UE et au Royaume-Uni. Paiements gérés par Paddle.",
     vatIn: "Prix en roupies indiennes. Paiements gérés par Razorpay (UPI, cartes, banque en ligne). Chaque paiement couvre un mois ou un an et ne se renouvelle pas automatiquement. Nous vous envoyons un rappel par e-mail avant la fin.",
+    vatInAuto: "Prix en roupies indiennes. Paiements gérés par Razorpay (UPI Autopay, cartes, mandats bancaires). Les offres se renouvellent automatiquement chaque mois ou chaque année jusqu’à résiliation, possible à tout moment dans votre compte.",
     popular: "Le plus choisi",
     domainFeatures: ["Connexion de votre propre domaine (paiement annuel)", "Connexion de votre propre domaine, en paiement mensuel ou annuel"],
     soon: "bientôt disponible",
@@ -144,6 +149,7 @@ export const PRICING = {
     choose: "Elegir {plan}",
     vat: "Precios con IVA incluido en la UE y el Reino Unido. Pagos gestionados por Paddle.",
     vatIn: "Precios en rupias indias. Pagos gestionados por Razorpay (UPI, tarjetas, banca en línea). Cada pago cubre un mes o un año y no se renueva automáticamente. Le enviamos un recordatorio por correo antes de que termine.",
+    vatInAuto: "Precios en rupias indias. Pagos gestionados por Razorpay (UPI Autopay, tarjetas, domiciliación bancaria). Los planes se renuevan solos cada mes o cada año hasta que cancele, algo que puede hacer cuando quiera en su cuenta.",
     popular: "El más elegido",
     domainFeatures: ["Conexión de su propio dominio (con pago anual)", "Conexión de su propio dominio, con pago mensual o anual"],
     soon: "próximamente",
@@ -173,6 +179,7 @@ export const PRICING = {
     choose: "Scegli {plan}",
     vat: "Prezzi IVA inclusa in UE e Regno Unito. Pagamenti gestiti da Paddle.",
     vatIn: "Prezzi in rupie indiane. Pagamenti gestiti da Razorpay (UPI, carte, home banking). Ogni pagamento copre un mese o un anno e non si rinnova automaticamente. Ti inviamo un promemoria via email prima della scadenza.",
+    vatInAuto: "Prezzi in rupie indiane. Pagamenti gestiti da Razorpay (UPI Autopay, carte, addebiti bancari). I piani si rinnovano da soli ogni mese o ogni anno fino alla disdetta, possibile in qualsiasi momento dal tuo account.",
     popular: "Il più scelto",
     domainFeatures: ["Collegamento del tuo dominio (con pagamento annuale)", "Collegamento del tuo dominio, con pagamento mensile o annuale"],
     soon: "in arrivo",
@@ -202,6 +209,7 @@ export const PRICING = {
     choose: "Kies {plan}",
     vat: "Prijzen in de EU en het VK zijn inclusief btw. Betalingen via Paddle.",
     vatIn: "Prijzen in Indiase roepies. Betalingen via Razorpay (UPI, kaarten, internetbankieren). Elke betaling geldt voor één maand of één jaar en wordt niet automatisch verlengd. We sturen u een herinnering per e-mail voordat die afloopt.",
+    vatInAuto: "Prijzen in Indiase roepies. Betalingen via Razorpay (UPI Autopay, kaarten, bankmachtigingen). Abonnementen worden elke maand of elk jaar automatisch verlengd tot u opzegt. Dat kan altijd in uw account.",
     popular: "Meest gekozen",
     domainFeatures: ["Uw eigen domein koppelen (bij jaarlijkse betaling)", "Uw eigen domein koppelen, bij maandelijkse of jaarlijkse betaling"],
     soon: "binnenkort",
@@ -231,6 +239,7 @@ export const PRICING = {
     choose: "Escolher {plan}",
     vat: "Preços com IVA incluído na UE e no Reino Unido. Pagamentos processados pela Paddle.",
     vatIn: "Preços em rupias indianas. Pagamentos processados pela Razorpay (UPI, cartões, banco online). Cada pagamento cobre um mês ou um ano e não é renovado automaticamente. Enviamos um lembrete por e-mail antes de terminar.",
+    vatInAuto: "Preços em rupias indianas. Pagamentos processados pela Razorpay (UPI Autopay, cartões, débito direto). Os planos são renovados automaticamente todos os meses ou anos até cancelar, o que pode fazer a qualquer momento na sua conta.",
     popular: "O mais escolhido",
     domainFeatures: ["Ligação ao seu próprio domínio (com pagamento anual)", "Ligação ao seu próprio domínio, com pagamento mensal ou anual"],
     soon: "em breve",
@@ -260,6 +269,7 @@ export const PRICING = {
     choose: "Wybierz {plan}",
     vat: "Ceny w UE i Wielkiej Brytanii zawierają VAT. Płatności obsługuje Paddle.",
     vatIn: "Ceny w rupiach indyjskich. Płatności obsługuje Razorpay (UPI, karty, bankowość internetowa). Każda płatność obejmuje miesiąc lub rok i nie odnawia się automatycznie. Przed końcem okresu wyślemy przypomnienie e-mailem.",
+    vatInAuto: "Ceny w rupiach indyjskich. Płatności obsługuje Razorpay (UPI Autopay, karty, polecenia zapłaty). Plany odnawiają się same co miesiąc lub co rok, aż zrezygnujesz. Możesz to zrobić w każdej chwili na swoim koncie.",
     popular: "Najczęściej wybierany",
     domainFeatures: ["Podłączenie własnej domeny (przy płatności rocznej)", "Podłączenie własnej domeny, przy płatności miesięcznej lub rocznej"],
     soon: "wkrótce",
@@ -289,6 +299,7 @@ export const PRICING = {
     choose: "اختيار {plan}",
     vat: "الأسعار تشمل ضريبة القيمة المضافة في الاتحاد الأوروبي والمملكة المتحدة. تتولى Paddle معالجة المدفوعات.",
     vatIn: "الأسعار بالروبية الهندية. تتولى Razorpay معالجة المدفوعات (UPI، البطاقات، الخدمات المصرفية عبر الإنترنت). تغطي كل دفعة شهرًا أو سنة ولا تتجدد تلقائيًا. نرسل إليك تذكيرًا بالبريد الإلكتروني قبل انتهائها.",
+    vatInAuto: "الأسعار بالروبية الهندية. تتولى Razorpay معالجة المدفوعات (UPI Autopay والبطاقات والتفويضات البنكية). تتجدد الخطط تلقائيًا كل شهر أو كل سنة حتى تلغيها، ويمكنك ذلك في أي وقت من حسابك.",
     popular: "الأكثر اختيارًا",
     domainFeatures: ["ربط نطاقك الخاص (عند الدفع سنويًا)", "ربط نطاقك الخاص، بالدفع الشهري أو السنوي"],
     soon: "قريبًا",
