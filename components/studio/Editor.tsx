@@ -23,7 +23,7 @@ import { PublishPanel } from "./PublishPanel";
 import { SettingsPanel } from "./SettingsPanel";
 import { WhatsAppPrompt } from "./WhatsAppPrompt";
 import { suggestedWhatsapp } from "@/lib/sites/whatsapp";
-import { Tour, TourReplay, type TourStep } from "./Tour";
+import { Tour, TourReplay, tourSeen, type TourStep } from "./Tour";
 
 /**
  * The editor: the AI builds and changes the site. The owner chats on the
@@ -694,6 +694,16 @@ export function Editor(props: Props) {
       {!guest && <PlanIntentNudge siteId={siteId} ready={Boolean(content.code) && !aiWorking && !brief} />}
       {guest && guestPrompt && <GuestSavePrompt saveHref={saveHref} onClose={closeGuestPrompt} />}
       <Tour id="editor" steps={tourSteps} ready={tourReady} labels={tt} />
+      {/* A change is not live until Update is pressed: point at it, once after each time the site was published. */}
+      {live && (
+        <Tour
+          key={live.publishedAt}
+          id={`update_${siteId}_${live.publishedAt}`}
+          steps={[{ target: "publish", title: tt.updateTitle, text: tt.updateText, action: { label: t.update, run: () => setPublishOpen(true) } }]}
+          ready={tourReady && tourSeen("editor") && hasChanges && save.kind === "saved" && !settingsOpen && !askWhatsapp}
+          labels={{ ...tt, skip: tt.updateLater }}
+        />
+      )}
       {celebrate && live && <LiveCelebration siteId={siteId} name={place.name} url={live.url} onClose={closeCelebration} />}
     </div>
   );

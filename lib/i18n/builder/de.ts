@@ -310,6 +310,7 @@ export const builderDe: Builder = {
     whatsappPrompt: "WhatsApp-Schaltfläche auf jeder Seite hinzufügen. Ist das Ihre WhatsApp-Nummer?",
     whatsappPromptAdd: "Hinzufügen",
     whatsappPromptDone: "WhatsApp-Schaltfläche hinzugefügt. Veröffentlichen Sie die Änderung, damit sie auf Ihrer Website erscheint.",
+    whatsappPromptHint: "Nutzen Sie WhatsApp mit einer anderen Nummer, geben Sie diese ein. Die Anruf-Schaltfläche behält ihre Nummer.",
     email: "E-Mail für Anfragen",
     emailHint: "Wird auf der Website angezeigt, damit man Ihnen schreiben kann.",
     about: "Über uns",
@@ -641,6 +642,9 @@ export const builderDe: Builder = {
     shareEmail: "E-Mail",
   },
   tour: {
+    updateTitle: "Ihre Änderungen sind noch nicht online",
+    updateText: "Besucher sehen noch die alte Version. Tippen Sie auf „Aktualisieren“, um Ihre Änderungen auf Ihre Website zu bringen.",
+    updateLater: "Später",
     next: "Weiter",
     back: "Zurück",
     skip: "Tour überspringen",

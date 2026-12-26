@@ -310,6 +310,7 @@ export const builderNl: Builder = {
     whatsappPrompt: "Zet een WhatsApp-knop op elke pagina. Is dit uw WhatsApp-nummer?",
     whatsappPromptAdd: "Toevoegen",
     whatsappPromptDone: "WhatsApp-knop toegevoegd. Publiceer de wijziging om die op uw live website te tonen.",
+    whatsappPromptHint: "Gebruikt u WhatsApp met een ander nummer, vul dat dan in. De belknop houdt zijn eigen nummer.",
     email: "E-mail voor aanvragen",
     emailHint: "Staat op de website zodat mensen u kunnen schrijven.",
     about: "Over ons",
@@ -641,6 +642,9 @@ export const builderNl: Builder = {
     shareEmail: "E-mail",
   },
   tour: {
+    updateTitle: "Uw wijzigingen staan nog niet online",
+    updateText: "Bezoekers zien nog de oude versie. Druk op ‘Bijwerken’ om uw wijzigingen op uw website te zetten.",
+    updateLater: "Later",
     next: "Volgende",
     back: "Terug",
     skip: "Rondleiding overslaan",

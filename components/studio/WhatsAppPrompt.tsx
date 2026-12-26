@@ -38,6 +38,7 @@ export function WhatsAppPrompt({ place, suggested, onAdd, onClose }: { place: Pl
           {t.whatsappPromptAdd}
         </button>
       </div>
+      <p className="ed-hint">{t.whatsappPromptHint}</p>
     </form>
   );
 }

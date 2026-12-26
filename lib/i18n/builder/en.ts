@@ -325,6 +325,7 @@ export const builderEn = {
     whatsappPrompt: "Add a WhatsApp button to every page. Is this your WhatsApp number?",
     whatsappPromptAdd: "Add",
     whatsappPromptDone: "WhatsApp button added. Press Update to put it on your live website.",
+    whatsappPromptHint: "If WhatsApp is on another number, type that one. Your call button keeps its own number.",
     email: "Email for enquiries",
     emailHint: "Shown on the site so people can write to you.",
     about: "About",
@@ -677,6 +678,9 @@ export const builderEn = {
     shareEmail: "Email",
   },
   tour: {
+    updateTitle: "Your changes are not live yet",
+    updateText: "Visitors still see the old version. Press Update to put your changes on your live website.",
+    updateLater: "Later",
     next: "Next",
     back: "Back",
     skip: "Skip tour",

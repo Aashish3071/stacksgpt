@@ -17,6 +17,8 @@ export type TourStep = {
   target?: string;
   title: string;
   text: string;
+  /** What the last button does instead of only closing, e.g. opening the part it points at. */
+  action?: { label: string; run: () => void };
   /** Runs when the step opens, e.g. to switch the editor to the view the step is about. */
   before?: () => void;
 };
@@ -26,7 +28,8 @@ export type TourLabels = { next: string; back: string; skip: string; done: strin
 const storeKey = (id: string) => `sg_tour_${id}`;
 const REPLAY_EVENT = "sg-tour-replay";
 
-function seen(id: string): boolean {
+/** Whether a tour has been finished or closed in this browser. */
+export function tourSeen(id: string): boolean {
   try {
     return localStorage.getItem(storeKey(id)) === "done";
   } catch {
@@ -68,7 +71,7 @@ export function Tour({ id, steps, ready, labels }: { id: string; steps: TourStep
 
   // First visit: open once the screen is ready (site built, no other pop-up showing).
   useEffect(() => {
-    if (ready && !open && !seen(id)) {
+    if (ready && !open && !tourSeen(id)) {
       setI(0);
       setOpen(true);
     }
@@ -184,7 +187,7 @@ export function Tour({ id, steps, ready, labels }: { id: string; steps: TourStep
         tabIndex={-1}
       >
         <div className="tour-head">
-          <span className="tour-count">{labels.stepOf.replace("{n}", String(i + 1)).replace("{total}", String(steps.length))}</span>
+          <span className="tour-count">{steps.length > 1 && labels.stepOf.replace("{n}", String(i + 1)).replace("{total}", String(steps.length))}</span>
           <button type="button" className="tour-skip" onClick={close}>
             {labels.skip}
           </button>
@@ -193,7 +196,7 @@ export function Tour({ id, steps, ready, labels }: { id: string; steps: TourStep
         <p id="tour-text">{step.text}</p>
         <div className="tour-foot">
           <span className="tour-dots" aria-hidden>
-            {steps.map((s, n) => (
+            {steps.length > 1 && steps.map((s, n) => (
               <span key={s.title} className={n === i ? "is-on" : n < i ? "is-done" : ""} />
             ))}
           </span>
@@ -202,8 +205,8 @@ export function Tour({ id, steps, ready, labels }: { id: string; steps: TourStep
               {labels.back}
             </button>
           )}
-          <button type="button" className="st-btn st-btn-sm" onClick={next}>
-            {last ? labels.done : labels.next}
+          <button type="button" className="st-btn st-btn-sm" onClick={() => { next(); if (last) step.action?.run(); }}>
+            {last ? (step.action?.label ?? labels.done) : labels.next}
             {!last && <Icon name="arrowRight" size={15} />}
           </button>
         </div>

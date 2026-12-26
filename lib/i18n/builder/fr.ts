@@ -312,6 +312,7 @@ export const builderFr: Builder = {
     whatsappPrompt: "Ajoutez un bouton WhatsApp sur chaque page. Est-ce votre numéro WhatsApp ?",
     whatsappPromptAdd: "Ajouter",
     whatsappPromptDone: "Bouton WhatsApp ajouté. Publiez la modification pour l’afficher sur votre site en ligne.",
+    whatsappPromptHint: "Si WhatsApp utilise un autre numéro, saisissez-le ici. Le bouton d’appel garde son propre numéro.",
     email: "E-mail pour les demandes",
     emailHint: "Affiché sur le site pour qu’on puisse vous écrire.",
     about: "À propos",
@@ -644,6 +645,9 @@ export const builderFr: Builder = {
     shareEmail: "E-mail",
   },
   tour: {
+    updateTitle: "Vos modifications ne sont pas encore en ligne",
+    updateText: "Les visiteurs voient encore l’ancienne version. Appuyez sur « Mettre à jour » pour publier vos modifications.",
+    updateLater: "Plus tard",
     next: "Suivant",
     back: "Retour",
     skip: "Passer la visite",

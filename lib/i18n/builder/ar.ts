@@ -321,6 +321,7 @@ export const builderAr: Builder = {
     whatsappPrompt: "أضف زر WhatsApp إلى كل صفحة. هل هذا رقم WhatsApp الخاص بك؟",
     whatsappPromptAdd: "إضافة",
     whatsappPromptDone: "تمت إضافة زر WhatsApp. انشر التغيير ليظهر على موقعك.",
+    whatsappPromptHint: "إذا كان WhatsApp على رقم آخر، فاكتبه هنا. يحتفظ زر الاتصال برقمه.",
     email: "البريد الإلكتروني للاستفسارات",
     emailHint: "يظهر على الموقع ليتمكن الناس من مراسلتك.",
     about: "من نحن",
@@ -659,6 +660,9 @@ export const builderAr: Builder = {
     shareEmail: "البريد الإلكتروني",
   },
   tour: {
+    updateTitle: "تغييراتك ليست منشورة بعد",
+    updateText: "لا يزال الزوار يرون النسخة القديمة. اضغط على «تحديث» لنشر تغييراتك على موقعك.",
+    updateLater: "لاحقًا",
     next: "التالي",
     back: "رجوع",
     skip: "تخطي الجولة",
