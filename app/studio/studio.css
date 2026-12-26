@@ -4149,3 +4149,176 @@ a.st-brand-tag:hover { background:#e4dff6 }
 @media (prefers-reduced-motion: reduce) { .st-skel-bar, .st-skel-card { animation: none } }
 
 .ed-settings input[aria-invalid="true"] { border-color: var(--st-danger, #c0362c); }
+
+/* The WhatsApp button's number, offered above the chat (WhatsAppPrompt). */
+.ed-wa {
+  display: grid;
+  gap: 10px;
+  margin: 12px 16px 0;
+  padding: 12px 14px;
+  border: 1px solid #bfe5cc;
+  border-radius: 12px;
+  background: #f0faf3;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ed-wa-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ed-wa-head > svg {
+  flex: none;
+  color: #128c4b;
+}
+.ed-wa-head label {
+  flex: 1;
+  font-weight: 600;
+}
+.ed-wa-row {
+  display: flex;
+  gap: 8px;
+}
+.ed-wa-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #cfd4dc;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  /* 16px keeps iPhones from zooming in. */
+  font: inherit;
+  font-size: 16px;
+}
+.ed-wa-head strong {
+  flex: 1;
+}
+.ed-wa-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.ed-wa-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.ed-wa-dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #fff;
+}
+.ed-wa-switch[aria-checked="false"] .ed-wa-dot {
+  opacity: 0.35;
+}
+.ed-wa-track {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  margin-inline-start: auto;
+  border-radius: 999px;
+  background: #b9b6c4;
+  transition: background 0.15s;
+}
+.ed-wa-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: inset-inline-start 0.15s;
+}
+.ed-wa-switch[aria-checked="true"] .ed-wa-track {
+  background: #128c4b;
+}
+.ed-wa-switch[aria-checked="true"] .ed-wa-track::after {
+  inset-inline-start: 21px;
+}
+.ed-wa-btn {
+  color: #128c4b;
+}
+/* Sits where the site's own WhatsApp button will be: above the round call button. */
+.ed-wa-ghost {
+  position: absolute;
+  right: 14px;
+  bottom: 84px;
+  z-index: 31;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px 0 14px;
+  border: 2px dashed #fff;
+  border-radius: 999px;
+  background: #128c4b;
+  color: #fff;
+  font: 600 14px/1 "Inter Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+
+/* What a plan just bought includes (PlanUnlocked). */
+.ob-unlocked {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  margin: 4px 0 18px;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+  font-size: 15px;
+}
+.ob-unlocked li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--st-line, #ece9f5);
+}
+.ob-unlocked li:last-child {
+  border-bottom: 0;
+}
+.ob-unlocked li > svg {
+  flex: none;
+  color: var(--st-accent);
+}
+.ob-unlocked a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  color: inherit;
+}
+
+/* Phones: over the preview, not above it, so the button just added stays in sight below. */
+.ed-preview {
+  position: relative;
+}
+.ed-preview > .ed-wa {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  z-index: 40;
+  box-shadow: 0 12px 32px rgba(28, 22, 46, 0.22);
+}

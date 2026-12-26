@@ -7,7 +7,7 @@ import { saveSiteAction, swapImageAction, type PublishState } from "@/app/studio
 import { upload as uploadClient, uploadPresigned } from "@vercel/blob/client";
 import { CodeFrame } from "@/components/site/CodeFrame";
 import { SiteView } from "@/components/site/SiteView";
-import { Icon } from "@/components/ui/Icon";
+import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
 import type { Place } from "@/lib/places/types";
 import type { CategoryId, SiteContent } from "@/lib/sites/content";
 import { isPageKey, PAGE_KEYS, pageHtml, type PageKey } from "@/lib/sites/pages";
@@ -21,7 +21,9 @@ import { GettingStarted, GuestSavePrompt, LiveCelebration, useGuideProgress } fr
 import { PlanIntentNudge } from "./PlanIntent";
 import { PublishPanel } from "./PublishPanel";
 import { SettingsPanel } from "./SettingsPanel";
-import { Tour, TourReplay, type TourStep } from "./Tour";
+import { WhatsAppCard } from "./WhatsAppCard";
+import { suggestedWhatsapp } from "@/lib/sites/whatsapp";
+import { Tour, TourReplay, tourSeen, type TourStep } from "./Tour";
 
 /**
  * The editor: the AI builds and changes the site. The owner chats on the
@@ -114,6 +116,17 @@ export function Editor(props: Props) {
     window.history.replaceState(null, "", url);
   }, []);
   const [aiWorking, setAiWorking] = useState(false);
+  const [whatsappLater, setWhatsappLater] = useState(true);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
+  // From the dashboard, the plan page or the "you now have" dialog (?whatsapp=1).
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("whatsapp") !== "1") return;
+    setWhatsappOpen(true);
+    url.searchParams.delete("whatsapp");
+    window.history.replaceState(null, "", url);
+  }, []);
+  useEffect(() => setWhatsappLater(localStorage.getItem(`sg_wa_later_${siteId}`) === "1"), [siteId]);
   const [flash, setFlash] = useState(0);
   const { t: all, msg } = useI18n();
   const t = all.editor;
@@ -301,6 +314,32 @@ export function Editor(props: Props) {
         : save.kind === "error"
           ? msg(save.message)
           : t.saved;
+
+  // The WhatsApp button. Until it is on, the plan's owner is asked above the
+  // chat (until closed), and the preview keeps a one-tap "Add" where the button
+  // will be. The same card then holds its number and the call button choice.
+  const canWhatsapp = props.whatsappButton && !guest && Boolean(content.code);
+  const hasWhatsapp = Boolean(content.contact.whatsapp.trim());
+  const suggested = canWhatsapp ? suggestedWhatsapp(content, place) : undefined;
+  const showWhatsapp = canWhatsapp && !settingsOpen && !aiWorking && (whatsappOpen || (!hasWhatsapp && !whatsappLater));
+  const setContact = (contact: Partial<SiteContent["contact"]>) => {
+    update((d) => void Object.assign(d.contact, contact));
+    setWhatsappOpen(true);
+  };
+  const whatsappCard = showWhatsapp && (
+    <WhatsAppCard
+      key={hasWhatsapp ? "on" : "off"}
+      place={place}
+      contact={content.contact}
+      suggested={suggested}
+      onChange={setContact}
+      onClose={() => {
+        localStorage.setItem(`sg_wa_later_${siteId}`, "1");
+        setWhatsappLater(true);
+        setWhatsappOpen(false);
+      }}
+    />
+  );
 
   const pageMissing = Boolean(shown.code) && pageHtml(shown.code!, page) === null;
   const pagePart = page === "home" ? "" : `/${page}`;
@@ -509,6 +548,22 @@ export function Editor(props: Props) {
                 {content.code ? all.chat.redesign : all.chat.design}
               </button>
             )}
+            {canWhatsapp && (
+              <button
+                type="button"
+                className={`st-icon-btn ed-wa-btn ${showWhatsapp ? "is-on" : ""}`}
+                disabled={aiWorking}
+                onClick={() => {
+                  setWhatsappOpen(!whatsappOpen || settingsOpen);
+                  setSettingsOpen(false);
+                }}
+                aria-expanded={showWhatsapp}
+                aria-label={all.plan.features.whatsapp}
+                title={all.plan.features.whatsapp}
+              >
+                <WhatsAppIcon size={17} />
+              </button>
+            )}
             <button
               type="button"
               className={`st-icon-btn ${settingsOpen ? "is-on" : ""}`}
@@ -534,6 +589,7 @@ export function Editor(props: Props) {
               whatsappButton={props.whatsappButton}
             />
           )}
+          {!(narrow && view === "preview") && whatsappCard}
           <div className="ed-tab-chat">
             <ChatPanel
               siteId={siteId}
@@ -569,6 +625,8 @@ export function Editor(props: Props) {
           {/* Phones: the hint sits above the site instead of over it (it hid the site's call button),
               and the site can be opened alone, where a tap never opens the comment box. It is
               outside the frame, whose click handler stops links. */}
+          {/* Phones show the chat or the preview: the card is on the one in front. */}
+          {narrow && view === "preview" && whatsappCard}
           {narrow && (
             <div className="ed-phone-bar">
               {commentsOn && (
@@ -624,9 +682,15 @@ export function Editor(props: Props) {
                 )}
               </div>
             ) : shown.code ? (
-              <CodeFrame ref={setCodeFrame} className="ed-code" place={place} content={shown} title={t.websitePreview} page={page} />
+              <CodeFrame ref={setCodeFrame} className="ed-code" place={place} content={shown} title={t.websitePreview} page={page} whatsappButton={props.whatsappButton} />
             ) : (
               <SiteView place={place} content={shown} category={category} editable={aiEnabled} />
+            )}
+            {canWhatsapp && !hasWhatsapp && !aiWorking && !pageMissing && (
+              <button type="button" className="ed-wa-ghost" onClick={() => (suggested ? setContact({ whatsapp: suggested }) : setWhatsappOpen(true))}>
+                <WhatsAppIcon size={20} />
+                {all.manual.whatsappAddButton}
+              </button>
             )}
             {commentsOn && (
               <CommentLayer
@@ -667,6 +731,16 @@ export function Editor(props: Props) {
       {!guest && <PlanIntentNudge siteId={siteId} ready={Boolean(content.code) && !aiWorking && !brief} />}
       {guest && guestPrompt && <GuestSavePrompt saveHref={saveHref} onClose={closeGuestPrompt} />}
       <Tour id="editor" steps={tourSteps} ready={tourReady} labels={tt} />
+      {/* A change is not live until Update is pressed: point at it, once after each time the site was published. */}
+      {live && (
+        <Tour
+          key={live.publishedAt}
+          id={`update_${siteId}_${live.publishedAt}`}
+          steps={[{ target: "publish", title: tt.updateTitle, text: tt.updateText, action: { label: t.update, run: () => setPublishOpen(true) } }]}
+          ready={tourReady && tourSeen("editor") && hasChanges && save.kind === "saved" && !settingsOpen && !showWhatsapp}
+          labels={{ ...tt, skip: tt.updateLater }}
+        />
+      )}
       {celebrate && live && <LiveCelebration siteId={siteId} name={place.name} url={live.url} onClose={closeCelebration} />}
     </div>
   );

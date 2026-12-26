@@ -122,7 +122,7 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
     today_hours: esc(today ?? ""),
     call_href: phone ? esc(`tel:${digits(phone)}`) : "#",
     directions_href: esc(directionsUrl(place)),
-    whatsapp_href: wa ? esc(`https://wa.me/${wa}`) : phone ? esc(`tel:${digits(phone)}`) : "#",
+    whatsapp_href: wa ? esc(`https://wa.me/${wa}`) : "#",
     email_href: content.contact.email ? esc(`mailto:${content.contact.email}`) : "#",
     year: String(new Date().getFullYear()),
     ...Object.fromEntries(
@@ -190,6 +190,10 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
   let body = markCurrent(html, pageHtml(code, page) === null ? "home" : page).replace(/<sg-(photo|hours|open|rating|reviews|enquiry)\b([^>]*)>(?:\s*<\/sg-\1>)?/g, (_, kind: string, raw: string) =>
     parts[kind](attrs(raw)),
   );
+  // Without a number a WhatsApp button has nowhere to go: leave it out rather than have it start a phone call.
+  body = wa ? onlyFloatingWhatsapp(body) : body.replace(WA_LINK, "");
+  const showWa = Boolean(options.whatsappButton && wa);
+  const hideCall = showWa && Boolean(content.contact.hideCall);
   body = body.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (m, key: string) => tokens[key] ?? "");
   // The brand mark: the owner's logo, or nothing (never a letter the AI made up).
   const logo = content.logo ? `<img class="k-logo" src="${esc(content.logo.url)}" alt="">` : "";
@@ -215,13 +219,12 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
   // On phones each note gets its own line, clear of the round call button (BASE_CSS).
   if (notes.length) body += `<p class="sg-credits">${notes.map((n) => `<span class="sg-note">${n}</span>`).join('<span class="sg-dot"> · </span>')}</p>`;
 
-  // Floating call button on every plan; WhatsApp above it on paid plans.
+  // Floating call button on every plan, unless the owner took it off; WhatsApp above it on paid plans.
   let extraCss = ".k-float{display:none!important}";
-  const showWa = Boolean(options.whatsappButton && wa);
   if (showWa || phone) {
     const buttons = [
       showWa ? `<a class="sg-fab sg-fab-wa" href="https://wa.me/${esc(wa ?? "")}" rel="noopener" aria-label="WhatsApp">${WA_ICON}</a>` : "",
-      phone ? `<a class="sg-fab sg-fab-call" href="${esc(`tel:${digits(phone)}`)}" aria-label="${esc(t.call)}">${CALL_ICON}</a>` : "",
+      phone && !hideCall ? `<a class="sg-fab sg-fab-call" href="${esc(`tel:${digits(phone)}`)}" aria-label="${esc(t.call)}">${CALL_ICON}</a>` : "",
     ].join("");
     body += `<div class="sg-fabs">${buttons}</div>`;
     extraCss += FAB_CSS;
@@ -247,6 +250,22 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
  */
 const LOGO_CSS = ".k-brand img{width:auto!important;min-width:0!important;max-height:96px;aspect-ratio:auto!important;object-fit:contain!important;background:none!important}";
 
+const WA_LINK = /<a\b[^>]*\{\{\s*whatsapp_href\s*\}\}[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>/g;
+
+/**
+ * WhatsApp is the floating button only. Buttons for it that the AI put in the
+ * page, and any link to it in the header or hero, are left out, so it never
+ * shows twice. Contact details keep theirs, and so does a button the owner
+ * asked for in the page, which the AI marks with data-part="whatsapp".
+ */
+function onlyFloatingWhatsapp(html: string): string {
+  const asked = (a: string) => /^<a\b[^>]*\bdata-part="whatsapp"/i.test(a);
+  const button = (a: string) => /^<a\b[^>]*\bclass="[^"]*(btn|button|cta)/i.test(a);
+  return html
+    .replace(/<(section|header)\b[^>]*\bdata-part="(?:hero|header)"[^>]*>[\s\S]*?<\/\1>/g, (part) => part.replace(WA_LINK, (a) => (asked(a) ? a : "")))
+    .replace(WA_LINK, (a) => (button(a) && !asked(a) ? "" : a));
+}
+
 const WA_ICON = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3z"/></svg>`;
 const CALL_ICON = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>`;
 const CAL_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2zm12 8H5v9h14v-9zM7 12h4v4H7v-4z"/></svg>`;
@@ -268,9 +287,9 @@ export function shadowMarkup(place: Place, content: SiteContent, slug?: string, 
 }
 
 /** The whole page as a document, for the editor's sandboxed preview frame. */
-export function customDocument(place: Place, content: SiteContent, page: PageKey = "home"): string {
+export function customDocument(place: Place, content: SiteContent, page: PageKey = "home", whatsappButton = false): string {
   // Menu links name the page; the editor catches them and switches its own tabs.
-  const { fonts, css, body } = renderCustom(place, content, undefined, { page, link: (p) => `#sg-page-${p}` });
+  const { fonts, css, body } = renderCustom(place, content, undefined, { page, whatsappButton, link: (p) => `#sg-page-${p}` });
   const head = `${fonts ? `<link rel="stylesheet" href="${esc(fonts)}">` : ""}<style>${css}</style>`;
   const lang = siteLanguage(content);
   // No script of the page can run: the policy forbids them (the frame allows

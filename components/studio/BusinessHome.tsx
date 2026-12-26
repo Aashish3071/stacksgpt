@@ -43,6 +43,8 @@ type Props = {
   seo: { score: number; maps: { n: number; q: string } | null } | null;
   /** The one upgrade nudge, with a reason from the owner's own numbers; null when there is none. */
   upgrade: { title: string; text: string; /** Per month, the interval the button opens. */ price: string; /** The yearly offer, opening the yearly checkout. */ yearly: { text: string; href: string }; note: string | null; href: string; action: string } | null;
+  /** The plan has the WhatsApp button but the website does not show it yet. */
+  whatsapp: { title: string; value: string; note: string; action: string } | null;
   countLabel: (n: number, forms: Record<string, string>) => string;
   formatTime: (iso: string) => string;
 };
@@ -203,6 +205,7 @@ export function BusinessHome(props: Props) {
           href={base}
           action={live ? t.websiteAction : t.websitePublish}
         />
+        {props.whatsapp && <Card icon="whatsapp" {...props.whatsapp} href={`${base}?whatsapp=1`} />}
 
         <section className={`bh-card bh-enq ${unread > 0 ? "is-alert" : ""}`} data-tour="home-enquiries">
           <p className="bh-card-head">

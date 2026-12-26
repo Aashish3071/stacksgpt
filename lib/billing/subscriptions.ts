@@ -158,20 +158,24 @@ export async function confirmSubscription(id: string, now = new Date()): Promise
  * Before the plan pages load: switches on what this owner has paid for but
  * neither the browser nor the webhook has reported. Only looks at checkouts
  * of the last two days that are still open, and never holds the page up for
- * long; the daily job looks further back.
+ * long; the daily job looks further back. Returns the websites it switched on.
  */
-export async function catchUpSubscriptions(userId: string, now = new Date()): Promise<void> {
+export async function catchUpSubscriptions(userId: string, now = new Date()): Promise<string[]> {
   const look = async () => {
     const open = await getDb()
-      .select({ id: subs.id })
+      .select({ id: subs.id, siteId: subs.siteId })
       .from(subs)
       .where(and(eq(subs.userId, userId), eq(subs.status, "created"), gt(subs.createdAt, new Date(now.getTime() - 2 * DAY))))
       .limit(5);
-    await Promise.all(open.map((row) => confirmSubscription(row.id, now)));
+    const on = await Promise.all(open.map((row) => confirmSubscription(row.id, now)));
+    return open.flatMap((row, i) => (on[i] && row.siteId ? [row.siteId] : []));
   };
-  await Promise.race([
-    look().catch((error: unknown) => console.warn("Could not check open Razorpay subscriptions", error)),
-    new Promise<void>((resolve) => setTimeout(resolve, 5_000)),
+  return Promise.race([
+    look().catch((error: unknown) => {
+      console.warn("Could not check open Razorpay subscriptions", error);
+      return [];
+    }),
+    new Promise<string[]>((resolve) => setTimeout(() => resolve([]), 5_000)),
   ]);
 }
 

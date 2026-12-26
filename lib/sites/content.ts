@@ -203,6 +203,8 @@ export const SiteContentSchema = z.object({
     phone: text(20).regex(/^[+\d\s()-]*$/, "Use digits, spaces and + only"),
     whatsapp: text(20).regex(/^[+\d\s()-]*$/, "Use digits, spaces and + only"),
     email: z.union([z.literal(""), z.email().max(120)]),
+    /** The owner wants WhatsApp instead of call buttons. Only counts while the WhatsApp button shows. */
+    hideCall: z.boolean().optional(),
   }),
   /** The language the site is written in. Missing on older sites, which are English. */
   language: z.enum(LANGUAGE_IDS).optional(),
@@ -269,11 +271,11 @@ export const ACTION_LABELS: Record<PrimaryAction, string> = {
  * An earlier version of a site, with what is not part of its design kept as
  * it is now: the build's progress, edit count, Studio name, email settings,
  * the second language and, on AI-coded sites (where only the settings change
- * it), the WhatsApp number. So undoing a design change never switches these off.
+ * it), the WhatsApp number and the call button choice. So undoing a design change never switches these off.
  */
 export function restoreDesign(version: SiteContent, now: SiteContent): SiteContent {
   const { job, pageEdits, label, alerts, second } = now;
-  const contact = now.code ? { ...version.contact, whatsapp: now.contact.whatsapp } : version.contact;
+  const contact = now.code ? { ...version.contact, whatsapp: now.contact.whatsapp, hideCall: now.contact.hideCall } : version.contact;
   return { ...version, contact, job, pageEdits, label, alerts, second };
 }
 

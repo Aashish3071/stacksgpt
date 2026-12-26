@@ -34,6 +34,7 @@ import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit, isTarget } from "@/lib/sites/chat";
 import { editPage } from "@/lib/sites/codegen";
+import { hideCallFromMessage, whatsappFromMessage } from "@/lib/sites/whatsapp";
 import { isPageId, isPageKey, pageHtml, type PageKey } from "@/lib/sites/pages";
 
 const PAGE_LABELS: Record<PageKey, string> = { home: "Home", services: "Services", about: "About", contact: "Contact" };
@@ -673,6 +674,30 @@ async function chatInner(siteId: string, message: string, target?: string, files
   }
   if (!place) return { ok: false, message: "We could not load your Google listing. Please try again." };
 
+  // Asked for a WhatsApp button: its number is a setting, which the page AI cannot save.
+  const whatsapp = site.content.code && site.plan.whatsappButton ? whatsappFromMessage(typed, site.content, place) : undefined;
+  if (whatsapp) {
+    site.content = { ...site.content, contact: { ...site.content.contact, whatsapp } };
+    await updateSiteContent(user.id, site.id, site.content);
+  }
+  // The call button is a setting too. It only goes when WhatsApp takes its place.
+  const hideCall = site.content.code && site.plan.whatsappButton && site.content.contact.whatsapp.trim() ? hideCallFromMessage(typed) : undefined;
+  if (hideCall !== undefined && hideCall !== Boolean(site.content.contact.hideCall)) {
+    site.content = { ...site.content, contact: { ...site.content.contact, hideCall: hideCall || undefined } };
+    await updateSiteContent(user.id, site.id, site.content);
+  }
+  const callNote =
+    hideCall === undefined
+      ? ""
+      : hideCall
+        ? "\n\n(The call button is already taken off every page by itself: the round floating one is gone. Only change a call button inside the page if my message is about that one.)"
+        : "\n\n(The floating call button is already back on every page by itself: do not build a floating one.)";
+  const whatsappNote = whatsapp
+    ? "\n\n(My WhatsApp number is saved now, and every page already gets a round floating WhatsApp button by itself: do not build one, in the hero or anywhere else, unless my message names a place in the page for it. Then use {{whatsapp_href}} with data-part=\"whatsapp\" on that link. Do not say a number is missing.)"
+    : /whats\s?app/i.test(typed) && !site.content.contact.whatsapp.trim()
+      ? `\n\n(There is no WhatsApp number for my website, so do not add a WhatsApp button; tell me ${site.plan.whatsappButton ? "to add my number in the editor's settings first" : "that the WhatsApp button comes with the Starter plan"}.)`
+      : "";
+
   // Photos go on the site straight away (newest first); documents are read for the AI.
   const images = attached.filter(isImage).map((a) => a.url);
   const known = new Set((site.content.photos ?? []).map((p) => p.url));
@@ -757,7 +782,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
       content: withPhotos,
       ownerTexts,
       history,
-      message: (asked.others.length ? asked.here || text : text) + imageNote + laterNote,
+      message: (asked.others.length ? asked.here || text : text) + imageNote + whatsappNote + callNote + laterNote,
       target: clicked,
       documents,
       newPhotos: fresh,
@@ -778,7 +803,8 @@ async function chatInner(siteId: string, message: string, target?: string, files
     const limitNote = overLimit.length
       ? `I did not change the ${overLimit.map((p) => PAGE_LABELS[p]).join(" and ")} page${overLimit.length > 1 ? "s" : ""}: each page a message changes uses one AI credit. ${outOfCreditsFor(user, site.plan, period)}`
       : "";
-    const reply = [coded?.reply || pictures?.reply, later, limitNote].filter(Boolean).join("\n\n");
+    const whatsappReply = whatsapp ? `Your website now has a WhatsApp button on every page, using ${whatsapp}. If that is not your WhatsApp number, change it in the editor's settings. Press Update to put it live.` : "";
+    const reply = [coded?.ok === false && whatsapp ? "" : coded?.reply || pictures?.reply, whatsappReply, later, limitNote].filter(Boolean).join("\n\n");
     const names = attached.map((a) => a.name).join(", ");
     const unread = attached.filter((a) => !isImage(a)).length - documents.length;
     const messages = await addMessages(site.id, [
@@ -793,7 +819,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
     // This message and the pages queued after it; what goes past the plan's credits comes out of packs.
     await spendPackCredits(site.id, packShare(editsUsed, period.limit, 1 + (queued ? charged : 0)));
     await captureStudio("ai_edit_completed", user, { site_id: site.id, plan: site.plan.id, page: current, attachments: attached.length, other_pages: split.others.length, via: clicked ? "comment" : "chat" });
-    return { ok: true, messages, content: next, ...(queued ? { followBuild: true } : {}) };
+    return { ok: true, messages, content: next ?? (whatsapp ? site.content : null), ...(queued ? { followBuild: true } : {}) };
   }
   const outcome = await chatEdit({
     place,

@@ -41,7 +41,7 @@ export default async function PreviewPage({ params, searchParams }: Props) {
           {t.backToEditor}
         </Link>
       </div>
-      {site.content.code ? <CustomPage place={place} content={site.content} page={page} link={(p) => (p === "home" ? "?" : `?page=${p}`)} /> : <SiteView place={place} content={site.content} category={site.category} />}
+      {site.content.code ? <CustomPage place={place} content={site.content} page={page} whatsappButton={site.plan.whatsappButton} link={(p) => (p === "home" ? "?" : `?page=${p}`)} /> : <SiteView place={place} content={site.content} category={site.category} />}
     </>
   );
 }

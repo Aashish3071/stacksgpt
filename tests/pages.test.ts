@@ -167,6 +167,14 @@ describe("inHomeFrame", () => {
     expect(inHomeFrame(home, "<section>x</section>")).toBe("<header>menu</header><section>x</section><footer>foot</footer>");
   });
 
+  it("never lets a WhatsApp button start a phone call", () => {
+    const content = structuredClone(templateContent("dentist", place));
+    content.code = { fonts: [], css: "", html: `<main><a class="b" href="{{call_href}}">Call</a> <a class="b" href="{{whatsapp_href}}"><span>WhatsApp</span></a></main>` };
+    expect(renderCustom(place, content, "smile", { whatsappButton: true }).body).not.toContain("WhatsApp");
+    content.contact.whatsapp = "+918218730046";
+    expect(renderCustom(place, content, "smile", { whatsappButton: true }).body.match(/https:\/\/wa\.me\/918218730046/g)).toHaveLength(2);
+  });
+
   it("adds the call button on every plan and WhatsApp only on paid plans", () => {
     const content = { ...base, code };
     const free = renderCustom(place, content, "smile");
