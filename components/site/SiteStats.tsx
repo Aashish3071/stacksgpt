@@ -14,6 +14,15 @@ function kind(href: string): string | null {
   return null;
 }
 
+/**
+ * What a tap was on, from the event's composed path. Not ev.target: AI-coded
+ * pages live in a shadow root, and outside it the target is only its host.
+ */
+export function tappedKind(path: EventTarget[]): string | null {
+  const link = path.find((n) => (n as Element).localName === "a" && (n as Element).hasAttribute("href")) as Element | undefined;
+  return link ? kind(link.getAttribute("href") ?? "") : null;
+}
+
 export function SiteStats({ slug }: { slug: string }) {
   useEffect(() => {
     const send = (e: string) => {
@@ -24,8 +33,7 @@ export function SiteStats({ slug }: { slug: string }) {
     };
     send("view");
     const onClick = (ev: MouseEvent) => {
-      const a = (ev.target as Element | null)?.closest?.("a[href]");
-      const e = a ? kind(a.getAttribute("href") ?? "") : null;
+      const e = tappedKind(ev.composedPath());
       if (e) send(e);
     };
     document.addEventListener("click", onClick, { capture: true });
