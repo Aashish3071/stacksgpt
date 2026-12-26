@@ -103,9 +103,11 @@ export async function activate(id: string, paid: { to: Date; count: number; paym
       const old = site.razorpaySubscriptionId && site.razorpaySubscriptionId !== id ? site.razorpaySubscriptionId : null;
       if (old) await tx.update(subs).set({ status: "ending" }).where(eq(subs.id, old));
       await tx.update(subs).set({ status: "active", attachedAt: now, paidUntil: to, bonusSeconds: bonus, paidCount: paid?.count ?? 0 }).where(eq(subs.id, id));
+      // Going from a paid year to monthly Starter: the own domain that came with the year stays until the year ends.
+      const yearLeft = row.plan === "starter" && row.interval !== "yearly" && site.plan === "starter" && site.planInterval === "yearly" && site.planUntil && site.planUntil > now;
       await tx
         .update(schema.site)
-        .set({ plan: row.plan, planInterval: row.interval, planUntil: new Date(to.getTime() + bonus * 1000), razorpaySubscriptionId: id, billingEventAt: now })
+        .set({ plan: row.plan, planInterval: row.interval, planUntil: new Date(to.getTime() + bonus * 1000), razorpaySubscriptionId: id, billingEventAt: now, ...(yearLeft ? { domainUntil: site.planUntil } : {}) })
         .where(eq(schema.site.id, site.id));
       return { row, stop: old, refund: null };
     }

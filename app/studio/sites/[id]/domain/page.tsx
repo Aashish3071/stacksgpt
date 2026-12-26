@@ -79,18 +79,24 @@ export default async function DomainPage({ params }: { params: Promise<{ id: str
             </ul>
           </section>
         )}
+        {available && site.domainEnds && (
+          <p className="st-note">
+            {t.keepsUntil.replace("{date}", date.format(site.domainEnds))}{" "}
+            <Link href={choosePath(id, { plan: "starter", interval: "yearly" })}>{t.seePlans}</Link>
+          </p>
+        )}
         <DomainFinder
           siteId={id}
           email={user.email}
           defaultQuery={place?.name ?? site.content.label ?? ""}
           connect={!available || site.customDomain ? "off" : site.plan.customDomain ? "open" : "plan"}
-          planHref={choosePath(id, { plan: "starter", interval: "monthly" })}
+          planHref={choosePath(id, { plan: "pro", interval: "monthly" })}
         />
         {!site.plan.customDomain ? (
           <div className="st-card st-dom-card">
             <p>{t.needsPlan}</p>
             <p>
-              <Link className="st-btn" href={choosePath(id, { plan: "starter", interval: "monthly" })}>{b.plan.upgradeTo.replace("{plan}", "Starter")}</Link>
+              <Link className="st-btn" href={choosePath(id, { plan: "pro", interval: "monthly" })}>{t.seePlans}</Link>
             </p>
           </div>
         ) : available ? (

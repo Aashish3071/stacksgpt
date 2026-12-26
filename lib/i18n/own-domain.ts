@@ -18,7 +18,7 @@ type OwnDomainCopy = {
 export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
   en: {
     title: "Put your website on your own domain",
-    lead: "With Starter and Pro, customers find you at an address like www.yourbusiness.com instead of yourbusiness.stacksgpt.com.",
+    lead: "With Pro, or Starter paid yearly, customers find you at an address like www.yourbusiness.com instead of yourbusiness.stacksgpt.com.",
     steps: [
       { title: "Choose a name", text: "Already have a domain? Use it. If not, search in StacksGPT to see which names are free, then buy one from any domain provider or, in India, directly in StacksGPT." },
       { title: "Connect it", text: "Type your domain in StacksGPT. We show you the exact records to copy into your domain provider’s settings." },
@@ -30,7 +30,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
   },
   de: {
     title: "Ihre Website unter Ihrer eigenen Domain",
-    lead: "Mit Starter und Pro finden Kunden Sie unter einer Adresse wie www.ihrunternehmen.de statt unter ihrunternehmen.stacksgpt.com.",
+    lead: "Mit Pro oder jährlich bezahltem Starter finden Kunden Sie unter einer Adresse wie www.ihrunternehmen.de statt unter ihrunternehmen.stacksgpt.com.",
     steps: [
       { title: "Namen wählen", text: "Sie haben schon eine Domain? Dann nutzen Sie diese. Wenn nicht, sehen Sie in StacksGPT, welche Namen frei sind, und kaufen einen davon bei einem beliebigen Domain-Anbieter oder, in Indien, direkt in StacksGPT." },
       { title: "Domain verbinden", text: "Geben Sie Ihre Domain in StacksGPT ein. Wir zeigen Ihnen genau, welche Einträge Sie in die Einstellungen Ihres Domain-Anbieters kopieren." },
@@ -42,7 +42,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
   },
   fr: {
     title: "Votre site sur votre propre domaine",
-    lead: "Avec Starter et Pro, vos clients vous trouvent à une adresse comme www.votreentreprise.fr au lieu de votreentreprise.stacksgpt.com.",
+    lead: "Avec Pro, ou Starter payé à l’année, vos clients vous trouvent à une adresse comme www.votreentreprise.fr au lieu de votreentreprise.stacksgpt.com.",
     steps: [
       { title: "Choisissez un nom", text: "Vous avez déjà un domaine ? Utilisez-le. Sinon, cherchez dans StacksGPT les noms disponibles, puis achetez-en un chez le fournisseur de domaines de votre choix ou, en Inde, directement dans StacksGPT." },
       { title: "Connectez-le", text: "Saisissez votre domaine dans StacksGPT. Nous vous montrons les enregistrements exacts à copier dans les réglages de votre fournisseur." },
@@ -54,7 +54,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
   },
   es: {
     title: "Su sitio web en su propio dominio",
-    lead: "Con Starter y Pro, sus clientes le encuentran en una dirección como www.sunegocio.com en lugar de sunegocio.stacksgpt.com.",
+    lead: "Con Pro, o con Starter y pago anual, sus clientes le encuentran en una dirección como www.sunegocio.com en lugar de sunegocio.stacksgpt.com.",
     steps: [
       { title: "Elija un nombre", text: "¿Ya tiene un dominio? Úselo. Si no, busque en StacksGPT qué nombres están libres y compre uno en el proveedor de dominios que prefiera o, en la India, directamente en StacksGPT." },
       { title: "Conéctelo", text: "Escriba su dominio en StacksGPT. Le mostramos los registros exactos que debe copiar en los ajustes de su proveedor." },
@@ -66,7 +66,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
   },
   it: {
     title: "Il tuo sito sul tuo dominio",
-    lead: "Con Starter e Pro i clienti ti trovano a un indirizzo come www.latuaattivita.it invece di latuaattivita.stacksgpt.com.",
+    lead: "Con Pro, o con Starter e pagamento annuale, i clienti ti trovano a un indirizzo come www.latuaattivita.it invece di latuaattivita.stacksgpt.com.",
     steps: [
       { title: "Scegli un nome", text: "Hai già un dominio? Usalo. Altrimenti cerca in StacksGPT quali nomi sono liberi e acquistane uno dal fornitore di domini che preferisci o, in India, direttamente in StacksGPT." },
       { title: "Collegalo", text: "Scrivi il tuo dominio in StacksGPT. Ti mostriamo i record esatti da copiare nelle impostazioni del tuo fornitore." },
@@ -78,7 +78,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
   },
   nl: {
     title: "Uw website op uw eigen domein",
-    lead: "Met Starter en Pro vinden klanten u op een adres als www.uwbedrijf.nl in plaats van uwbedrijf.stacksgpt.com.",
+    lead: "Met Pro, of met Starter per jaar betaald, vinden klanten u op een adres als www.uwbedrijf.nl in plaats van uwbedrijf.stacksgpt.com.",
     steps: [
       { title: "Kies een naam", text: "Hebt u al een domein? Gebruik dat dan. Zo niet, zoek in StacksGPT welke namen vrij zijn en koop er een bij een domeinprovider naar keuze of, in India, rechtstreeks in StacksGPT." },
       { title: "Koppel het", text: "Typ uw domein in StacksGPT. Wij tonen precies welke records u naar de instellingen van uw domeinprovider kopieert." },
@@ -90,7 +90,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
   },
   pt: {
     title: "O seu site no seu próprio domínio",
-    lead: "Com o Starter e o Pro, os clientes encontram-no num endereço como www.oseunegocio.pt em vez de oseunegocio.stacksgpt.com.",
+    lead: "Com o Pro, ou com o Starter e pagamento anual, os clientes encontram-no num endereço como www.oseunegocio.pt em vez de oseunegocio.stacksgpt.com.",
     steps: [
       { title: "Escolha um nome", text: "Já tem um domínio? Use-o. Se não, pesquise no StacksGPT que nomes estão livres e compre um no fornecedor de domínios que preferir ou, na Índia, diretamente no StacksGPT." },
       { title: "Ligue-o", text: "Escreva o seu domínio no StacksGPT. Mostramos-lhe os registos exatos a copiar para as definições do seu fornecedor." },
@@ -102,7 +102,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
   },
   pl: {
     title: "Twoja strona pod własną domeną",
-    lead: "W planach Starter i Pro klienci znajdą Cię pod adresem takim jak www.twojafirma.pl zamiast twojafirma.stacksgpt.com.",
+    lead: "W planie Pro lub Starter opłaconym rocznie klienci znajdą Cię pod adresem takim jak www.twojafirma.pl zamiast twojafirma.stacksgpt.com.",
     steps: [
       { title: "Wybierz nazwę", text: "Masz już domenę? Użyj jej. Jeśli nie, sprawdź w StacksGPT, które nazwy są wolne, i kup jedną u dowolnego dostawcy domen lub, w Indiach, bezpośrednio w StacksGPT." },
       { title: "Podłącz ją", text: "Wpisz domenę w StacksGPT. Pokażemy dokładnie, które rekordy skopiować do ustawień u dostawcy domeny." },
@@ -114,7 +114,7 @@ export const OWN_DOMAIN: Record<UiLocale, OwnDomainCopy> = {
   },
   ar: {
     title: "موقعك على نطاقك الخاص",
-    lead: "مع Starter وPro يجدك العملاء على عنوان مثل \u2066www.yourbusiness.com\u2069 بدلًا من \u2066yourbusiness.stacksgpt.com\u2069.",
+    lead: "مع خطة Pro، أو Starter بالدفع السنوي، يجدك العملاء على عنوان مثل \u2066www.yourbusiness.com\u2069 بدلًا من \u2066yourbusiness.stacksgpt.com\u2069.",
     steps: [
       { title: "اختر اسمًا", text: "لديك نطاق بالفعل؟ استخدمه. وإن لم يكن لديك، فابحث في StacksGPT عن الأسماء المتاحة، ثم اشترِ أحدها من أي مزوّد نطاقات، أو مباشرةً من StacksGPT إذا كنت في الهند." },
       { title: "اربطه", text: "اكتب نطاقك في StacksGPT، وسنعرض لك السجلات التي تنسخها إلى إعدادات مزوّد النطاق بالضبط." },

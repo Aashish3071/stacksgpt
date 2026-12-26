@@ -197,6 +197,17 @@ describe.skipIf(!url)("subscriptions, in Postgres", () => {
     expect((await load(siteId)).razorpaySubscriptionId).toBe(b.subscription_id);
   });
 
+  it("keeps the own domain of a paid year when going monthly, until the year ends", async () => {
+    const siteId = await newSite();
+    const a = await start(siteId, "starter", "yearly");
+    await hook("charged", a.subscription_id, { current_end: inDays(365), paid_count: 1 }, 499_000);
+    const b = await start(siteId, "starter", "monthly");
+    await hook("authenticated", b.subscription_id);
+    const site = await load(siteId);
+    expect(site).toMatchObject({ planInterval: "monthly", plan: { id: "starter", customDomain: true } });
+    expect(days(site.domainEnds)).toBeCloseTo(365, 1);
+  });
+
   it("adds a last day of paid time on top when charging at once", async () => {
     const siteId = await newSite("starter", 1);
     const s = await start(siteId, "starter", "monthly");

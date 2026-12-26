@@ -7,10 +7,12 @@ import { BUILDER } from "@/lib/i18n/builder";
 import { MESSAGES } from "@/lib/i18n/messages";
 
 describe("pricing copy", () => {
-  it.each(UI_LOCALES)("%s marks the own-domain line it lists on Starter", (locale) => {
+  it.each(UI_LOCALES)("%s marks the own-domain lines it lists on Starter and Pro", (locale) => {
     const copy = PRICING[locale];
-    // The pricing page adds "coming soon" to this exact line while domains are switched off.
-    expect(copy.starter).toContain(copy.domainFeature);
+    const [starter, pro] = copy.domainFeatures;
+    // The pricing page adds "coming soon" to these exact lines while domains are switched off.
+    expect(copy.starter).toContain(starter);
+    expect(copy.pro).toContain(pro);
     expect(copy.soon.trim()).not.toBe("");
   });
 
@@ -26,6 +28,18 @@ describe("pricing copy", () => {
     expect(copy.included).toHaveLength(OWN_DOMAIN.en.included.length);
     expect(copy.lead).toContain("Starter");
     expect(copy.note.trim()).not.toBe("");
+  });
+
+  // Starter paid monthly has no own domain: every line that offers one with Starter says "yearly".
+  it.each(UI_LOCALES)("%s says Starter needs yearly payment for an own domain", (locale) => {
+    const yearly = /year|jährlich|annuel|l’année|anual|annual|per jaar|jaarlijks|roczn|سنوي/i;
+    const b = BUILDER[locale];
+    const faq = MESSAGES[locale].landing.faq.filter((f) => /Starter/.test(f.a) && /dom[aeií]|نطاق/i.test(f.a));
+    expect(faq).toHaveLength(1);
+    for (const text of [PRICING[locale].domainFeatures[0], OWN_DOMAIN[locale].lead, faq[0].a, b.domain.needsPlan, b.domain.buyNeedsPlan, b.domain.keepsUntil, b.home.upDomain])
+      expect(text).toMatch(yearly);
+    for (const text of [OWN_DOMAIN[locale].lead, faq[0].a, b.domain.needsPlan, b.domain.buyNeedsPlan, b.domain.keepsUntil, b.home.upDomain]) expect(text).toContain("Pro");
+    expect(b.domain.keepsUntil).toContain("{date}");
   });
 
   // No plan has included a domain since 24 December 2026, in any language.

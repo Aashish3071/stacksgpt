@@ -3,7 +3,7 @@ import { demoPlace } from "@/lib/places/demo";
 import { templateContent } from "@/lib/sites/categories";
 import { renderCustom } from "@/lib/sites/custom";
 import { SITE_TEXT } from "@/lib/sites/languages";
-import { activePlan, aedInUsd, currencyFor, monthStart, PLANS, PRICES } from "@/lib/plans";
+import { activePlan, aedInUsd, currencyFor, domainEnds, monthStart, PLANS, PRICES } from "@/lib/plans";
 import { gatewayFor } from "@/lib/billing/config";
 
 vi.mock("@/lib/ai/freemodel", () => ({ completeText: vi.fn() }));
@@ -18,10 +18,12 @@ const base = templateContent("dentist", { name: place.name, area: place.area });
 const home = `<header><a href="{{page_home_href}}">Home</a></header><main><h1>Welcome</h1><p>{{phone}}</p><sg-hours></sg-hours></main><footer>Footer</footer>`;
 const code = { html: home, css: "", fonts: [], pages: [{ id: "about" as const, html: home.replace("Welcome", "About us") }] };
 
+const monthly = { planInterval: "monthly", domainUntil: null };
+
 describe("plans", () => {
   it("give each plan its limits", () => {
     expect(PLANS.free).toMatchObject({ editsPerMonth: 10, badge: true, customDomain: false, languages: 1 });
-    expect(PLANS.starter).toMatchObject({ editsPerMonth: 50, badge: false, customDomain: true, languages: 1 });
+    expect(PLANS.starter).toMatchObject({ editsPerMonth: 50, badge: false, customDomain: false, languages: 1 });
     expect(PLANS.pro).toMatchObject({ editsPerMonth: 150, badge: false, customDomain: true, languages: 2 });
     expect(PRICES.starter.USD.monthly).toBe(15);
     expect(PRICES.pro.GBP.monthly).toBe(25);
@@ -29,10 +31,10 @@ describe("plans", () => {
 
   it("treat unknown and lapsed plans as Free", () => {
     const now = new Date("2026-12-08T12:00:00Z");
-    expect(activePlan({ plan: "pro" }, now).id).toBe("pro");
-    expect(activePlan({ plan: "gold" }, now).id).toBe("free");
-    expect(activePlan({ plan: "starter", planUntil: new Date("2026-12-01T00:00:00Z") }, now).id).toBe("free");
-    expect(activePlan({ plan: "starter", planUntil: new Date("2027-01-01T00:00:00Z") }, now).id).toBe("starter");
+    expect(activePlan({ ...monthly, plan: "pro" }, now).id).toBe("pro");
+    expect(activePlan({ ...monthly, plan: "gold" }, now).id).toBe("free");
+    expect(activePlan({ ...monthly, plan: "starter", planUntil: new Date("2026-12-01T00:00:00Z") }, now).id).toBe("free");
+    expect(activePlan({ ...monthly, plan: "starter", planUntil: new Date("2027-01-01T00:00:00Z") }, now).id).toBe("starter");
   });
 
   it("show prices in the visitor's currency", () => {
@@ -122,6 +124,32 @@ describe("plan features", () => {
   });
 });
 
+describe("own domains", () => {
+  const now = new Date("2026-12-27T00:00:00Z");
+  const until = new Date("2027-12-01T00:00:00Z");
+  const has = (plan: string, planInterval: string | null, domainUntil: Date | null = null, at = now) => activePlan({ plan, planUntil: until, planInterval, domainUntil }, at).customDomain;
+
+  it("come with Pro and with yearly plans, not with Starter paid monthly", () => {
+    expect(has("pro", "monthly")).toBe(true);
+    expect(has("pro", "yearly")).toBe(true);
+    expect(has("starter", "yearly")).toBe(true);
+    expect(has("starter", "monthly")).toBe(false);
+    expect(has("starter", null)).toBe(false);
+    expect(has("free", "yearly")).toBe(false);
+    // A yearly plan that has ended is Free.
+    expect(has("starter", "yearly", null, new Date("2027-12-02T00:00:00Z"))).toBe(false);
+  });
+
+  it("stay on a Starter site that had them until its paid time ends", () => {
+    const end = new Date("2027-01-10T00:00:00Z");
+    expect(has("starter", "monthly", end)).toBe(true);
+    expect(has("starter", "monthly", end, new Date("2027-01-11T00:00:00Z"))).toBe(false);
+    expect(domainEnds({ plan: "starter", planInterval: "monthly", domainUntil: end }, now)).toEqual(end);
+    expect(domainEnds({ plan: "starter", planInterval: "yearly", domainUntil: end }, now)).toBeNull();
+    expect(domainEnds({ plan: "pro", planInterval: "monthly", domainUntil: end }, now)).toBeNull();
+  });
+});
+
 describe("Starter and Pro split", () => {
   const now = new Date("2026-12-25T00:00:00Z");
   it("keeps bookings, customer records and the Monday email for Pro", () => {
@@ -130,11 +158,11 @@ describe("Starter and Pro split", () => {
   });
 
   it("leaves them on for a Starter site until the time it had paid for ends", () => {
-    const site = { plan: "starter", planUntil: new Date("2027-06-01T00:00:00Z"), legacyUntil: new Date("2027-01-10T00:00:00Z") };
+    const site = { ...monthly, plan: "starter", planUntil: new Date("2027-06-01T00:00:00Z"), legacyUntil: new Date("2027-01-10T00:00:00Z") };
     expect(activePlan(site, now)).toMatchObject({ id: "starter", bookings: true, crm: true, weeklyEmail: true, editsPerMonth: 50 });
     expect(activePlan(site, new Date("2027-01-11T00:00:00Z"))).toMatchObject({ id: "starter", bookings: false, crm: false, weeklyEmail: false });
-    expect(activePlan({ ...site, planUntil: new Date("2026-12-01T00:00:00Z") }, now).id).toBe("free");
-    expect(activePlan({ ...site, plan: "pro" }, now)).toBe(PLANS.pro);
+    expect(activePlan({ ...monthly, ...site, planUntil: new Date("2026-12-01T00:00:00Z") }, now).id).toBe("free");
+    expect(activePlan({ ...monthly, ...site, plan: "pro" }, now)).toBe(PLANS.pro);
   });
 });
 

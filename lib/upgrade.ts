@@ -5,7 +5,8 @@ import type { Plan, PlanId } from "@/lib/plans";
  * a reason taken from their own numbers rather than a generic sales line.
  * Pure, so the rules are tested in tests/upgrade.test.ts.
  *
- * Free sites are offered Starter; Starter sites are offered Pro when
+ * Free sites are offered Starter, except for an own domain, which every Pro
+ * plan has but Starter only when paid yearly; Starter sites are offered Pro when
  * enquiries pile up, because online bookings answer that.
  */
 
@@ -13,7 +14,7 @@ export type UpgradeReason =
   | { kind: "credits"; to: Exclude<PlanId, "free">; used: number; limit: number; nextLimit: number; resets: Date }
   | { kind: "enquiries"; to: "starter"; n: number }
   | { kind: "visits"; to: "starter"; n: number }
-  | { kind: "domain"; to: "starter"; address: string }
+  | { kind: "domain"; to: "pro"; address: string }
   | { kind: "bookings"; to: "pro"; n: number };
 
 export type UpgradeFacts = {
@@ -45,6 +46,6 @@ export function upgradeReason(f: UpgradeFacts): UpgradeReason | null {
   if (f.plan.id === "starter") return !f.plan.bookings && f.unread >= ENQUIRIES_WORTH_BOOKING ? { kind: "bookings", to: "pro", n: f.unread } : null;
   if (f.unread > 0 && !f.plan.alerts) return { kind: "enquiries", to: "starter", n: f.unread };
   if (f.weekViews >= VISITS_WORTH_SAYING && !f.plan.stats) return { kind: "visits", to: "starter", n: f.weekViews };
-  if (f.address && !f.plan.customDomain) return { kind: "domain", to: "starter", address: f.address };
+  if (f.address && !f.plan.customDomain) return { kind: "domain", to: "pro", address: f.address };
   return null;
 }

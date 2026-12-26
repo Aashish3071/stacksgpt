@@ -92,7 +92,7 @@ export function PlanChooser({
               <td key={o.plan} className={cell(o)}><b>{PLANS[o.plan].editsPerMonth}</b></td>
             ))}
           </tr>
-          {compareRows().map((row) => (
+          {compareRows(interval).map((row) => (
             <tr key={row.key}>
               <th scope="row">{row.key === "domain" && domainSoon ? `${t.features.domain} (${t.soon})` : t.features[row.key]}</th>
               {offers.map((o) => (

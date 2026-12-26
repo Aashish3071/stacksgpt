@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { and, count, desc, eq, gt, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
-import { activePlan, creditPeriod, monthStart, type CreditPeriod, type Plan, type PlanId } from "@/lib/plans";
+import { activePlan, domainEnds, creditPeriod, monthStart, type CreditPeriod, type Plan, type PlanId } from "@/lib/plans";
 import { carryRate, paidUntil } from "@/lib/billing/razorpay";
 import { readDetails, type BusinessDetails } from "@/lib/places/details";
 import { extraEdits, SiteContentSchema, type CategoryId, type SiteContent } from "./content";
@@ -29,6 +29,8 @@ export type SiteRecord = {
   planUntil: Date | null;
   /** How the current plan was paid, when we know. */
   planInterval: "monthly" | "yearly" | null;
+  /** When a Starter site paid monthly stops having an own domain (domainEnds); null when no such end applies. */
+  domainEnds: Date | null;
   /** The Paddle subscription paying for the plan, if any. */
   paddleSubscriptionId: string | null;
   paddleCustomerId: string | null;
@@ -67,6 +69,7 @@ function toRecord(row: typeof schema.site.$inferSelect): SiteRecord {
     plan: activePlan(row),
     planUntil: row.planUntil,
     planInterval: row.planInterval === "yearly" || row.planInterval === "monthly" ? row.planInterval : null,
+    domainEnds: domainEnds(row),
     paddleSubscriptionId: row.paddleSubscriptionId,
     paddleCustomerId: row.paddleCustomerId,
     razorpaySubscriptionId: row.razorpaySubscriptionId,
@@ -584,13 +587,16 @@ export async function payRazorpayOrder(orderId: string, paymentId: string, now =
         .where(eq(schema.site.id, order.siteId));
       return { applied: true, order };
     }
-    const [site] = await tx.select({ plan: schema.site.plan, planUntil: schema.site.planUntil }).from(schema.site).where(eq(schema.site.id, order.siteId)).limit(1);
+    const [site] = await tx.select({ plan: schema.site.plan, planUntil: schema.site.planUntil, planInterval: schema.site.planInterval }).from(schema.site).where(eq(schema.site.id, order.siteId)).limit(1);
     if (!site) return { applied: false, order };
     const bought = order.plan === "pro" ? "pro" : "starter";
     const had = site.plan === "pro" || site.plan === "starter" ? site.plan : null;
+    // A month added to a paid year: the own domain that came with the year stays until the year ends.
+    const yearLeft = bought === "starter" && order.interval !== "yearly" && had === "starter" && site.planInterval === "yearly" && site.planUntil && site.planUntil > now;
     await tx
       .update(schema.site)
       .set({
+        ...(yearLeft ? { domainUntil: site.planUntil } : {}),
         plan: bought,
         planUntil: paidUntil(order.interval === "yearly" ? "yearly" : "monthly", now, had ? site.planUntil : null, had ? carryRate(had, bought) : 1),
         planInterval: order.interval === "yearly" ? "yearly" : "monthly",

@@ -78,7 +78,7 @@ async function spokenFor(domain: string): Promise<boolean> {
  * if it has changed they are told the new one first.
  */
 export async function startPurchase(site: SiteRecord, user: { id: string; email: string }, domain: string, seen: number, contact: unknown): Promise<Started> {
-  if (!site.plan.customDomain) return no(403, "Your own domain comes with the Starter and Pro plans.");
+  if (!site.plan.customDomain) return no(403, "Your own domain comes with Pro, and with Starter when you pay yearly.");
   if (site.customDomain) return no(409, "This website already has a domain. Remove it first.");
   const parsed = ContactSchema.safeParse(contact);
   if (!parsed.success) return no(400, "Please check your details: a 10-digit Indian mobile number and a 6-digit PIN code.");

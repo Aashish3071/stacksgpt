@@ -17,6 +17,7 @@ async function due(now: Date) {
       slug: schema.site.slug,
       plan: schema.site.plan,
       planUntil: schema.site.planUntil,
+      planInterval: schema.site.planInterval,
       content: schema.site.content,
       customDomain: schema.site.customDomain,
       customDomainVerifiedAt: schema.site.customDomainVerifiedAt,
@@ -80,6 +81,7 @@ export async function sendRenewalReminders(budgetMs: number, now = new Date()): 
         until: r.planUntil,
         business: (r.content as { label?: string } | null)?.label || r.slug || "your website",
         ownDomain: r.customDomain && r.customDomainVerifiedAt ? r.customDomain : null,
+        domainNeedsYear: r.plan === "starter" && r.planInterval !== "yearly",
         renewUrl: `${env.appUrl}/studio/sites/${r.id}/plan`,
       });
       if (await send(r.email, mail)) {

@@ -52,6 +52,8 @@ export function reminderEmail(input: {
   until: Date;
   business: string;
   ownDomain: string | null;
+  /** Another month of this plan would not keep the own domain; a year, or Pro, would. */
+  domainNeedsYear?: boolean;
   renewUrl: string;
 }) {
   const plan = PLANS[input.plan].name;
@@ -71,10 +73,11 @@ export function reminderEmail(input: {
     "the “Made with StacksGPT” badge comes back",
     "the WhatsApp button and online bookings switch off",
   ].filter(Boolean) as string[];
+  const domainNote = input.ownDomain && input.domainNeedsYear ? ` To keep ${input.ownDomain}, renew for a year or choose Pro: Starter paid monthly no longer includes your own domain.` : "";
   const intro =
     input.stage === "ended"
-      ? `This plan is not set to renew. Everything keeps working until ${day(graceEnd)}. Renew before then to keep it that way. After that, ${lost.join(", ")}.`
-      : `This plan is not set to renew. Renew before it ends to keep everything as it is. If it ends, you have until ${day(graceEnd)} to renew. After that, ${lost.join(", ")}.`;
+      ? `This plan is not set to renew. Everything keeps working until ${day(graceEnd)}. Renew before then to keep it that way.${domainNote} After that, ${lost.join(", ")}.`
+      : `This plan is not set to renew. Renew before it ends to keep everything as it is.${domainNote} If it ends, you have until ${day(graceEnd)} to renew. After that, ${lost.join(", ")}.`;
   const button = `Renew ${plan}`;
   const html = layout(heading, intro, button, input.renewUrl);
   const text = `${heading}\n\n${intro}\n\n${button}: ${input.renewUrl}\n`;

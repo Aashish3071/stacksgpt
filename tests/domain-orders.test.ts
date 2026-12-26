@@ -64,10 +64,10 @@ describe.skipIf(!url)("buying a domain name, in Postgres", () => {
     }));
   });
 
-  async function newSite() {
+  async function newSite(planInterval: "monthly" | "yearly" = "yearly") {
     const { templateContent } = await import("@/lib/sites/categories");
     const id = `site_${randomUUID()}`;
-    await db.insert(schema.site).values({ id, userId: user.id, placeId: "demo", category: "dentist", content: templateContent("dentist", { name: "Smile" }), plan: "starter", planUntil: new Date(Date.now() + 90 * DAY) });
+    await db.insert(schema.site).values({ id, userId: user.id, placeId: "demo", category: "dentist", content: templateContent("dentist", { name: "Smile" }), plan: "starter", planInterval, planUntil: new Date(Date.now() + 90 * DAY) });
     return (await store.getOwnedSite(user.id, id))!;
   }
   const row = async (id: string) => (await db.select().from(schema.domainOrder).where(eq(schema.domainOrder.id, id)))[0];
@@ -98,6 +98,11 @@ describe.skipIf(!url)("buying a domain name, in Postgres", () => {
     // The plan is untouched by a domain payment.
     expect(after.plan.id).toBe("starter");
     expect(made("/refund")).toHaveLength(0);
+  });
+
+  it("sells no name to a Starter site paid monthly", async () => {
+    expect(await lib.startPurchase(await newSite("monthly"), user, "monthly.com", 1399, contact)).toMatchObject({ ok: false, status: 403 });
+    expect(made("/v1/orders")).toHaveLength(0);
   });
 
   it("takes no payment for a taken name, a changed price or a bad address", async () => {
