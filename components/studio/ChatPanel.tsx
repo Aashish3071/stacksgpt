@@ -336,13 +336,13 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
     const raw = state.steps[state.next];
     // "edit:about": the owner's request being carried out on that page.
     const step = raw?.startsWith("edit:") ? raw.slice(5) : raw;
-    const pages = state.steps.filter((s) => s !== "images" && s !== "check").map((s) => (s.startsWith("edit:") ? s.slice(5) : s));
+    const pages = state.steps.filter((s) => s !== "images" && s !== "pictures" && s !== "check").map((s) => (s.startsWith("edit:") ? s.slice(5) : s));
     if (step?.startsWith("tr:")) {
       const tr = state.steps.filter((s) => s.startsWith("tr:"));
       const name = (all.editor.pages as Record<string, string>)[step.slice(3)] ?? step.slice(3);
       return t.translatingPage.replace("{page}", name).replace("{n}", String(tr.indexOf(step) + 1)).replace("{total}", String(tr.length));
     }
-    if (!step || step === "images" || step === "start" || step === "check" || (step === "home" && raw === "home")) return t.designing;
+    if (!step || step === "images" || step === "start" || step === "pictures" || step === "check" || (step === "home" && raw === "home")) return t.designing;
     if (step === "pages") {
       const names = ["services", "about", "contact"].map((p) => (all.editor.pages as Record<string, string>)[p] ?? p).join(", ");
       return t.designingPage.replace("{page}", names).replace("{n}", String(pages.indexOf(step) + 1)).replace("{total}", String(pages.length));
@@ -432,7 +432,7 @@ export function ChatPanel({ siteId, enabled, initialMessages, beforeSend, onCont
       }
       if (!build.page) {
         buildStartedAt.current = Date.now();
-        setBuildState({ steps: ["start", "pages"], next: 0, running: true });
+        setBuildState({ steps: ["start", "pages", "pictures"], next: 0, running: true });
       }
       const started = await startBuildAction(siteId, build.request, build.page).catch(() => null);
       if (!started) return setError(t.failed);

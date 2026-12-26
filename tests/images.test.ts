@@ -24,7 +24,7 @@ describe("AI pictures", () => {
     const subjects = plannedSubjects("dentist", base, 3);
     expect(subjects).toHaveLength(3);
     expect(subjects[0]).toMatch(/treatment room/);
-    expect(subjects[1]).toContain('"Teeth whitening"');
+    expect(subjects[1]).toMatch(/^Teeth whitening: /);
     expect(subjects[1]).not.toContain("£");
   });
 

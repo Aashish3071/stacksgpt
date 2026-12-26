@@ -81,17 +81,19 @@ export function imagePrompt(place: Place, category: CategoryId, content: SiteCon
   const avoid = [COMMON_AVOID, cat.avoid].filter(Boolean).join("; ");
   return [
     `A real photograph, as a professional photographer would shoot it for the website of a business of this kind: ${kindOf(place, category)}${where}.`,
-    `Subject: ${photoOnly(subject)}.`,
-    "People, when the subject has them, look natural and at ease, mid-action and absorbed in what they are doing, with real skin texture and realistic hands.",
-    `Style: ${mood(content)}, premium commercial lifestyle photography, shot on a full-frame camera with a 35mm or 50mm lens, soft natural window light, shallow depth of field, true-to-life colours with refined grading, clean uncluttered composition.`,
-    `Rules: ${avoid}.`,
+    `Subject: ${photoOnly(subject).replace(/\.$/, "")}.`,
+    "The subject is large, in focus and clearly the point of the picture: someone who sees it without a caption can tell at a glance what it is.",
+    "People appear only when the subject names them; then they look natural, absorbed in that work, with real skin texture and realistic hands.",
+    `Style: ${mood(content)}, premium commercial photography, shot on a full-frame camera with a 35mm or 50mm lens, soft natural window light, shallow depth of field, true-to-life colours with refined grading, clean uncluttered composition.`,
+    `Rules: ${avoid}; no passers-by, no people standing about or using phones, nothing unrelated to the subject.`,
   ].join(" ");
 }
 
 /**
- * The pictures to make for a first build: the hero first, then the
- * business's own services (one picture each, for service cards), then
- * more views of the place for the about section and gallery.
+ * The pictures to make for a first build when the text model cannot plan
+ * them (see planPictures): the hero first, then the business's own services
+ * (one picture each, named after its card), then more views of the place
+ * for the about section and gallery.
  */
 export function plannedSubjects(category: CategoryId, content: SiteContent, count: number, services: string[] = []): string[] {
   const [hero, ...rest] = (SUBJECTS[category] ?? SUBJECTS.other).show;
@@ -101,8 +103,8 @@ export function plannedSubjects(category: CategoryId, content: SiteContent, coun
     .map((s) => s.replace(/[-–:]?\s*[£$€₹]\s?\d.*$/, "").trim())
     .filter((s) => s.length > 2 && s.length < 60);
   const serviceShots = [...new Set([...named, ...services])]
-    .slice(0, 3)
-    .map((s) => `"${s}" being provided: the professional at work with a client in a bright, premium setting, the moment that best shows this service`);
+    .slice(0, 6)
+    .map((s) => `${s.replace(/:/g, " ")}: exactly this product, or this service being carried out, close enough to recognise at a glance, in this business's own setting`);
   const list = [
     hero,
     ...serviceShots,
@@ -340,7 +342,7 @@ function imageType(bytes: Buffer): { type: string; ext: string } {
 async function looksRight(url: string, business: string, subject: string): Promise<boolean | null> {
   try {
     if (!(await reserveServiceCall("ai"))) return null;
-    const question = `This picture is for the website of a ${business}. It should show: ${subject}. Answer YES only if all of these are true: it looks like a real photograph (not an illustration, vector, cartoon, diagram, anatomy drawing or 3D render); it clearly shows that subject and fits that business; it shows no readable text, logos or anything disturbing. Otherwise answer NO. Reply with one word.`;
+    const question = `This picture is for the website of a ${business}. It should show: ${subject}. Answer YES only if all of these are true: it looks like a real photograph (not an illustration, vector, cartoon, diagram, anatomy drawing or 3D render); the main thing in it is that subject, recognisable at a glance without a caption, and it fits that business (a general scene of people or a room is a NO unless that is the subject); it shows no readable text, logos or anything disturbing. Otherwise answer NO. Reply with one word.`;
     const started = Date.now();
     const res = await fetch(`${env.freemodelBaseUrl}/chat/completions`, {
       method: "POST",
@@ -508,15 +510,16 @@ function textOf(html: string): string {
 /**
  * The pictures a page shows, in order, each with the text that follows it
  * up to the next picture (a card's heading and description) and the last
- * section heading before it. Each picture number appears once.
+ * section heading before it. Each picture number appears once, unless
+ * `every` place that shows a picture is wanted.
  */
-export function picturesOnPage(html: string): PagePicture[] {
+export function picturesOnPage(html: string, every = false): PagePicture[] {
   const found = [...html.matchAll(/<sg-photo\b[^>]*?\bn=["']?(\d+)[^>]*>/g)];
   const seen = new Set<number>();
   const out: PagePicture[] = [];
   found.forEach((m, i) => {
     const n = Number(m[1]);
-    if (seen.has(n)) return;
+    if (!every && seen.has(n)) return;
     seen.add(n);
     const start = (m.index ?? 0) + m[0].length;
     const end = found[i + 1]?.index ?? Math.min(html.length, start + 1500);
