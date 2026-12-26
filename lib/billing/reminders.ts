@@ -1,8 +1,8 @@
 /**
- * Renewal reminders for plans paid by a one-off payment (Razorpay in India).
- * Those payments buy one month or one year and do not renew on their own, so
- * the owner is emailed 7 days before the paid time ends, the day before, and
- * once it has ended (while the grace days still keep everything working).
+ * Reminders for rupee plans that will not renew: bought with a one-off
+ * payment, or with a subscription that has been cancelled. The owner is
+ * emailed 7 days before the paid time ends, the day before, and once it has
+ * ended (while the grace days still keep everything working).
  *
  * The emails are in English, like the weekly summary: owners' language is not
  * stored, and rupee payments are only offered in India.
@@ -33,6 +33,18 @@ export function day(date: Date): string {
   return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(date);
 }
 
+function layout(heading: string, intro: string, button: string, url: string): string {
+  return `<!doctype html><html lang="en"><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
+<table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border:1px solid #dedbe7;border-radius:12px" cellspacing="0" cellpadding="0"><tr><td style="padding:32px 28px">
+<p style="margin:0 0 20px;font-weight:700;font-size:16px">StacksGPT</p>
+<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">${escape(heading)}</h1>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:#474257">${escape(intro)}</p>
+<a href="${escape(url)}" style="display:inline-block;padding:12px 22px;background:#5740b3;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:15px">${escape(button)}</a>
+<p style="margin:24px 0 0;font-size:13px;line-height:1.5;color:#666071">You get this email because you paid for this website’s plan in rupees.</p>
+</td></tr></table></td></tr></table></body></html>`;
+}
+
 /** The reminder email, as subject, HTML and plain text. Exported for tests. */
 export function reminderEmail(input: {
   stage: ReminderStage;
@@ -61,18 +73,22 @@ export function reminderEmail(input: {
   ].filter(Boolean) as string[];
   const intro =
     input.stage === "ended"
-      ? `Payments in rupees don’t renew on their own. Everything keeps working until ${day(graceEnd)}. Renew before then to keep it that way. After that, ${lost.join(", ")}.`
-      : `Payments in rupees don’t renew on their own. Renew before it ends to keep everything as it is. If it ends, you have until ${day(graceEnd)} to renew. After that, ${lost.join(", ")}.`;
+      ? `This plan is not set to renew. Everything keeps working until ${day(graceEnd)}. Renew before then to keep it that way. After that, ${lost.join(", ")}.`
+      : `This plan is not set to renew. Renew before it ends to keep everything as it is. If it ends, you have until ${day(graceEnd)} to renew. After that, ${lost.join(", ")}.`;
   const button = `Renew ${plan}`;
-  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:32px 16px;background:#f7f6fa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#262238">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
-<table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border:1px solid #dedbe7;border-radius:12px" cellspacing="0" cellpadding="0"><tr><td style="padding:32px 28px">
-<p style="margin:0 0 20px;font-weight:700;font-size:16px">StacksGPT</p>
-<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">${escape(heading)}</h1>
-<p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:#474257">${escape(intro)}</p>
-<a href="${escape(input.renewUrl)}" style="display:inline-block;padding:12px 22px;background:#5740b3;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:15px">${escape(button)}</a>
-<p style="margin:24px 0 0;font-size:13px;line-height:1.5;color:#666071">You get this email because you paid for this website’s plan in rupees.</p>
-</td></tr></table></td></tr></table></body></html>`;
+  const html = layout(heading, intro, button, input.renewUrl);
   const text = `${heading}\n\n${intro}\n\n${button}: ${input.renewUrl}\n`;
   return { subject, html, text };
+}
+
+/** Sent once when a subscription's renewal payment did not go through. */
+export function paymentFailedEmail(input: { plan: Exclude<PlanId, "free">; rupees: number; until: Date; business: string; planUrl: string }) {
+  const plan = PLANS[input.plan].name;
+  const graceEnd = day(new Date(input.until.getTime() + RENEWAL_GRACE_DAYS * DAY));
+  const price = `₹${new Intl.NumberFormat("en-IN").format(input.rupees)}`;
+  const subject = `Your StacksGPT ${plan} payment did not go through`;
+  const heading = `We could not renew the ${plan} plan for ${input.business}`;
+  const intro = `The payment of ${price} did not go through. Razorpay will try again, so please check that your card or account can pay it. Everything keeps working until ${graceEnd}. If it is not paid by then, your website moves to the Free plan. You can also pay another way from your plan page.`;
+  const button = "Open your plan page";
+  return { subject, html: layout(heading, intro, button, input.planUrl), text: `${heading}\n\n${intro}\n\n${button}: ${input.planUrl}\n` };
 }

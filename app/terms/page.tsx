@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { subscriptionsOpen } from "@/lib/billing/config";
 import { DocPage } from "@/components/marketing/Shell";
 import { LegalContact } from "@/components/marketing/LegalContact";
 import { LEGAL_NAME, siteUrl } from "../site";
@@ -107,22 +108,58 @@ export default function Terms() {
         If you pay in Indian rupees, you buy the plan from us, and Razorpay processes the payment (UPI, cards or net banking).
       </p>
       <ul>
-        <li>
-          Each payment covers one month or one year of the plan. It does not renew by itself, and we never charge you again
-          automatically.
-        </li>
-        <li>
-          We email you a reminder 7 days before your paid time ends and again the day before. To keep the plan, pay again from your
-          website’s plan page. If you pay before the time ends, the new period is added on to the time you have left.
-        </li>
-        <li>
-          If you do not pay again, your paid features keep working for 3 more days. After that your website moves to the Free plan.
-        </li>
-        <li>
-          If you switch between Starter and Pro, the time you have already paid for is converted at the two plans’ prices, so you
-          neither lose nor gain money’s worth.
-        </li>
-        <li>If we change our prices, the new price applies only to payments you make after the change.</li>
+        {subscriptionsOpen ? (
+          <>
+            <li>
+              Your plan is a subscription. You approve automatic payments once, by UPI Autopay, card or bank mandate, and Razorpay then
+              takes the price shown at checkout at the start of every month or year until you cancel.
+            </li>
+            <li>
+              You can cancel at any time on your website’s plan page or under Manage subscription. You are not charged again, and you
+              keep the plan until the end of the time you have paid for.
+            </li>
+            <li>
+              If a payment fails, Razorpay tries again and we email you. Your paid features keep working for 3 days after the paid time
+              ends. If it is still not paid, your website moves to the Free plan. If Razorpay gives up on the payment, the subscription
+              ends and you are not charged for the time you did not have.
+            </li>
+            <li>
+              If you change plan, or go from monthly to yearly or back, the time you have already paid for is converted at the two plans’
+              prices, and the first payment for the new plan is taken when that time is over. With less than two days left, it is taken
+              at once and the time left is added on.
+            </li>
+            <li>
+              When the first payment is later, Razorpay may take a small amount to check your account or card. It gives this back.
+            </li>
+            <li>
+              If we change our prices, a subscription you already have keeps its price. We cannot charge you more unless you approve a new
+              subscription.
+            </li>
+            <li>
+              Plans bought with a single payment, before automatic renewal was available, do not renew by themselves. We email you before
+              the paid time ends.
+            </li>
+          </>
+        ) : (
+          <>
+            <li>
+              Each payment covers one month or one year of the plan. It does not renew by itself, and we never charge you again
+              automatically.
+            </li>
+            <li>
+              We email you a reminder 7 days before your paid time ends and again the day before. To keep the plan, pay again from your
+              website’s plan page. If you pay before the time ends, the new period is added on to the time you have left.
+            </li>
+            <li>
+              If you do not pay again, your paid features keep working for 3 more days. After that your website moves to the Free plan.
+            </li>
+            <li>
+              If you switch between Starter and Pro, the time you have already paid for is converted at the two plans’ prices, so you
+              neither lose nor gain money’s worth.
+            </li>
+            <li>If we change our prices, the new price applies only to payments you make after the change.</li>
+          </>
+        )}
       </ul>
 
       <h3>Paying in other currencies (Paddle)</h3>

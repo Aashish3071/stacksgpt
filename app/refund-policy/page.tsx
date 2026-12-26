@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { subscriptionsOpen } from "@/lib/billing/config";
 import { DocPage } from "@/components/marketing/Shell";
 import { LegalContact } from "@/components/marketing/LegalContact";
 import { CONTACT_EMAIL, siteUrl } from "../site";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RefundPolicy() {
   return (
-    <DocPage title="Refund Policy" updated="25 December 2026">
+    <DocPage title="Refund Policy" updated="26 December 2026">
       <p>
         We want you to be happy with your website. If a paid plan is not right for you, you can stop at any time and, within the
         periods below, get your money back. This policy applies to the Starter and Pro plans, paid monthly or yearly, and to AI credit
@@ -57,7 +58,7 @@ export default function RefundPolicy() {
       </ul>
       <p>
         Refunds are for the amount you actually paid, including any discount such as the founding offer, and including tax. When we
-        refund a plan payment, the time it paid for ends and your website moves to the Free plan.
+        refund a plan payment, the time it paid for ends and your website moves to the Free plan.{subscriptionsOpen && " If it was a subscription, we also cancel it, so you are not charged again."}
       </p>
 
       <h2>AI credit packs</h2>
@@ -108,8 +109,20 @@ export default function RefundPolicy() {
       <h2>Stopping a plan</h2>
       <ul>
         <li>
-          <b>Paid in Indian rupees:</b> there is nothing to cancel, because each payment covers one month or one year and does not
-          renew by itself. If you do not pay again, the plan ends at the end of the time you paid for, plus 3 days’ grace.
+          <b>Paid in Indian rupees:</b>{" "}
+          {subscriptionsOpen ? (
+            <>
+              cancel at any time on your website’s plan page or under Manage subscription in your account, or write to us. You are not
+              charged again, and you keep the paid plan until the end of the time you paid for, plus 3 days’ grace. Cancelling does not
+              refund a payment by itself: ask us for the refund as described above. A plan you bought with a single payment, before
+              automatic renewal was available, does not renew, so there is nothing to cancel.
+            </>
+          ) : (
+            <>
+              there is nothing to cancel, because each payment covers one month or one year and does not renew by itself. If you do not
+              pay again, the plan ends at the end of the time you paid for, plus 3 days’ grace.
+            </>
+          )}
         </li>
         <li>
           <b>Paid through Paddle:</b> you can cancel at any time, through <a href="https://paddle.net">paddle.net</a> or by writing to

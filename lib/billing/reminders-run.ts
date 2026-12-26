@@ -9,7 +9,7 @@ import { alertError } from "@/lib/monitoring/alert";
 
 const DAY = 86_400_000;
 
-/** Paid sites without a Paddle subscription whose paid time ends within a week or ended in the grace days. */
+/** Paid sites without a subscription whose paid time ends within a week or ended in the grace days. */
 async function due(now: Date) {
   return getDb()
     .select({
@@ -28,6 +28,7 @@ async function due(now: Date) {
       and(
         ne(schema.site.plan, "free"),
         isNull(schema.site.paddleSubscriptionId),
+        isNull(schema.site.razorpaySubscriptionId),
         isNotNull(schema.site.planUntil),
         gte(schema.site.planUntil, new Date(now.getTime() - RENEWAL_GRACE_DAYS * DAY)),
         lte(schema.site.planUntil, new Date(now.getTime() + 7 * DAY)),

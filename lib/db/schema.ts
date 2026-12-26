@@ -123,6 +123,8 @@ export const site = pgTable(
     /** Paddle subscription and customer paying for this site's plan (lib/billing). */
     paddleSubscriptionId: text("paddle_subscription_id"),
     paddleCustomerId: text("paddle_customer_id"),
+    /** The Razorpay subscription that renews this site's plan in India (razorpay_subscription); null when nothing renews. */
+    razorpaySubscriptionId: text("razorpay_subscription_id"),
     /** occurred_at of the last Paddle event applied, so older events arriving late are ignored. */
     billingEventAt: timestamp("billing_event_at", { withTimezone: true }),
     /**
@@ -500,6 +502,46 @@ export const seoReport = pgTable(
   },
   (t) => [index("seo_report_site_idx").on(t.siteId, t.createdAt)],
 );
+
+/**
+ * Plans in India that renew by themselves (Razorpay Subscriptions,
+ * lib/billing/subscriptions.ts). One row per checkout started. The site's
+ * razorpay_subscription_id points at the one that renews it.
+ */
+export const razorpaySubscription = pgTable(
+  "razorpay_subscription",
+  {
+    /** Razorpay's subscription id ("sub_…"). */
+    id: text("id").primaryKey(),
+    /** Kept without its site or owner, so one that still has to be stopped is not forgotten. */
+    siteId: text("site_id").references(() => site.id, { onDelete: "set null" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    /** "starter" | "pro" */
+    plan: text("plan").notNull(),
+    /** "monthly" | "yearly" */
+    interval: text("interval").notNull(),
+    /** Paise, charged each time. */
+    amount: integer("amount").notNull(),
+    /**
+     * "created": the owner has not approved it yet. "active": it renews.
+     * "pending": a renewal failed and Razorpay is trying again. "ending": it
+     * must still be stopped at Razorpay. "ended": it never charges again.
+     */
+    status: text("status").notNull().default("created"),
+    /** When the first charge is due, if the site had paid time left; null when it is charged at once. */
+    startAt: timestamp("start_at", { withTimezone: true }),
+    /** End of the last period that was paid. */
+    paidUntil: timestamp("paid_until", { withTimezone: true }),
+    /** Paid time the site already had that the start date did not cover, added on top of every period. */
+    bonusSeconds: integer("bonus_seconds").notNull().default(0),
+    /** Charges Razorpay has taken. */
+    paidCount: integer("paid_count").notNull().default(0),
+    /** When it was put on the site; set once, so a late event cannot bring back a cancelled one. */
+    attachedAt: timestamp("attached_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("razorpay_subscription_site_idx").on(t.siteId), index("razorpay_subscription_status_idx").on(t.status)],
+).enableRLS();
 
 /**
  * Renewal reminders sent for plans paid by a one-off payment (Razorpay),

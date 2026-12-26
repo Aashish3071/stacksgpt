@@ -103,7 +103,7 @@ export default function Privacy() {
       <h2>If you buy a paid plan or credit pack</h2>
       <p>
         We keep which plan your website is on, until when it is paid, how many pack credits it has, and the payment references our
-        payment providers give us (for rupee payments: the order, amount and whether it was paid; for Paddle: the order and customer
+        payment providers give us (for rupee payments: the order or subscription, amount and whether it was paid; for Paddle: the order and customer
         references). We use them to turn paid features on and off, to send renewal reminders and to answer questions about your
         payments.
       </p>

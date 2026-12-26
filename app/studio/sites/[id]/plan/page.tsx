@@ -2,6 +2,7 @@ import Link from "@/components/studio/StudioLink";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { CancelRenewalButton } from "@/components/studio/CancelRenewalButton";
 import { EmailUpgrade } from "@/components/studio/PlanChooser";
 import { PlanCheckout } from "@/components/studio/PlanCheckout";
 import { RazorpayCheckout } from "@/components/studio/RazorpayCheckout";
@@ -11,7 +12,9 @@ import { Icon } from "@/components/ui/Icon";
 import { CONTACT_EMAIL } from "@/app/site";
 import { requireUser } from "@/lib/auth";
 import { intentQuery, parseIntent, type PaidPlan } from "@/lib/billing/intent";
-import { checkoutFor, checkoutTesting, gatewayFor, paddle } from "@/lib/billing/config";
+import { checkoutFor, checkoutTesting, gatewayFor, paddle, subscriptionsFor } from "@/lib/billing/config";
+import { firstCharge, timeLeft } from "@/lib/billing/razorpay";
+import { renewals } from "@/lib/billing/subscriptions";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { FOUNDING_SPOTS, monthStart, PLANS, PRICES, type PlanId } from "@/lib/plans";
 import { domainsEnabled } from "@/lib/domains/vercel";
@@ -46,15 +49,20 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const now = new Date();
   const reset = period.resets;
   // India pays in rupees through Razorpay; everyone else through Paddle.
-  const { gateway, currency } = gatewayFor((await headers()).get("x-vercel-ip-country"), locale, user.email);
+  const renewal = (await renewals([site])).get(site.id) ?? null;
+  const visitor = gatewayFor((await headers()).get("x-vercel-ip-country"), locale, user.email);
+  // A site renewed through Razorpay stays in rupees, wherever the owner is now.
+  const { gateway, currency } = renewal ? { gateway: "razorpay" as const, currency: "INR" as const } : visitor;
+  const autopay = subscriptionsFor(user.email);
   const money = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
   const subscribed = Boolean(site.paddleSubscriptionId);
   // A site with a Paddle subscription keeps changing it there, wherever the owner is now.
   const rupees = gateway === "razorpay" && !subscribed;
   const checkoutEnabled = !rupees && checkoutFor(user.email);
-  // Rupee payments do not renew on their own: the current plan can be renewed (adding time) or upgraded.
+  // The current plan can be renewed or upgraded. With autopay every change is a new subscription that
+  // waits for the time already paid for, so going down to Starter works too.
   const rupeeOffers = (["starter", "pro"] as const).filter(
-    (p) => PLANS[p].editsPerMonth > plan.editsPerMonth || (p === plan.id && Boolean(site.planUntil)),
+    (p) => (autopay && Boolean(site.planUntil)) || PLANS[p].editsPerMonth > plan.editsPerMonth || (p === plan.id && Boolean(site.planUntil)),
   );
   // With a subscription the owner can switch to the other paid plan (or interval); otherwise only upgrades show.
   const offers = (["starter", "pro"] as const).filter((p) => (subscribed ? true : PLANS[p].editsPerMonth > plan.editsPerMonth));
@@ -65,12 +73,18 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
     monthly: money.format(PRICES[p][currency].monthly),
     yearly: money.format(PRICES[p][currency].yearly),
   });
+  const fullDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+  const startsOn = (p: PaidPlan) => {
+    const first = firstCharge(timeLeft({ plan: plan.id, planUntil: site.planUntil }, p, now), now);
+    return first ? fullDate.format(first) : null;
+  };
+  const graceEnd = site.planUntil ? new Date(site.planUntil.getTime() + RENEWAL_GRACE_DAYS * 86_400_000) : null;
   const shown = rupees ? rupeeOffers : checkoutEnabled ? offers : higher;
   /** The owner tapped an upgrade: the plans go above the current plan. */
   const choosing = Boolean(intent && shown.length > 0 && !paid);
   // The plan picked at first: the one asked for, else the next one up (or the one to renew).
-  const initialPlan: PaidPlan = intent && shown.includes(intent.plan) ? intent.plan : (subscribed ? higher[0] : shown[0]) ?? shown[shown.length - 1] ?? "starter";
-  const choice = { initialPlan, initialInterval: intent?.interval ?? ("monthly" as const), domainSoon: !domainsOn };
+  const initialPlan: PaidPlan = intent && shown.includes(intent.plan) ? intent.plan : (subscribed ? higher[0] : shown.find((p) => p === (renewal?.plan ?? plan.id)) ?? shown[0]) ?? shown[shown.length - 1] ?? "starter";
+  const choice = { initialPlan, initialInterval: intent?.interval ?? renewal?.interval ?? ("monthly" as const), domainSoon: !domainsOn };
   const foundingOpen = checkoutEnabled && !checkoutTesting && !subscribed && (paddle.foundingDiscountIds.monthly || paddle.foundingDiscountIds.yearly)
     ? await paidSiteCount().then((n) => n < FOUNDING_SPOTS).catch(() => false)
     : false;
@@ -89,12 +103,18 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
         {plan.name}
         {plan.id !== "free" && site.planUntil && (
           <span>
-            {inGrace({ plan: plan.id, planUntil: site.planUntil, paddleSubscriptionId: site.paddleSubscriptionId })
+            {renewal && renewal.next && graceEnd
+              ? renewal.failing
+                ? t.autoFailed.replace("{date}", fullDate.format(graceEnd))
+                : t.autoRenews.replace("{date}", fullDate.format(renewal.next)).replace("{price}", money.format(renewal.rupees))
+              : inGrace({ plan: plan.id, planUntil: site.planUntil, paddleSubscriptionId: site.paddleSubscriptionId })
               ? t.graceUntil.replace("{date}", date.format(site.planUntil)).replace("{end}", date.format(new Date(site.planUntil.getTime() + RENEWAL_GRACE_DAYS * 86_400_000)))
-              : t.until.replace("{date}", date.format(site.planUntil))}
+              : t.until.replace("{date}", (rupees ? fullDate : date).format(site.planUntil))}
           </span>
         )}
       </p>
+
+      {renewal && site.planUntil && <CancelRenewalButton siteId={site.id} planName={PLANS[renewal.plan].name} until={fullDate.format(site.planUntil)} />}
 
       <div className="st-plan-usage">
         <p>
@@ -124,7 +144,8 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
       </ul>
     </section>
   );
-  const chooser = rupees && rupeeOffers.length > 0 ? (
+  // Autopay switched off again: a site that still has it can only cancel.
+  const chooser = renewal && !autopay ? null : rupees && rupeeOffers.length > 0 ? (
     <section className="st-card st-acct-card">
       {!choosing && <h2>{plan.id === "free" ? t.upgradeTitle : t.changeTitle}</h2>}
       <RazorpayCheckout
@@ -133,7 +154,9 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
         siteId={site.id}
         name={user.name}
         email={user.email}
-        offers={rupeeOffers.map((p) => ({ ...offerOf(p), renew: p === plan.id }))}
+        offers={rupeeOffers.map((p) => ({ ...offerOf(p), renew: p === plan.id, startsOn: autopay ? startsOn(p) : null }))}
+        autopay={autopay}
+        current={renewal && !renewal.failing ? { plan: renewal.plan, interval: renewal.interval } : null}
         {...choice}
         autoOpen={intent && query.checkout === "1" ? intent.plan : null}
       />
@@ -179,7 +202,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
         <h1>{choosing ? t.chooseTitle : t.title}</h1>
         <p className="st-lead st-dom-lead">{choosing && shown.length > 1 ? t.chooseText : t.lead}</p>
 
-        {paid && <p className="st-card st-dom-card st-plan-ok" role="status">{t.paid}</p>}
+        {paid && <p className="st-card st-dom-card st-plan-ok" role="status">{paid === "auto" ? t.autoDone : t.paid}</p>}
 
         {choosing ? (
           <>

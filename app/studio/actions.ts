@@ -357,7 +357,7 @@ export async function saveSiteAction(id: string, content: unknown, category?: st
 /* ---------- Managing a website (dashboard menu, editor settings) ---------- */
 
 /**
- * What deleting a site would mean. "renews": a Paddle subscription will
+ * What deleting a site would mean. "renews": a subscription will
  * charge again, so the site cannot be deleted until it is cancelled.
  * "unknown": the subscription could not be checked, so it is not deleted
  * either. Otherwise it can go; paidUntil warns that paid time is lost.
@@ -371,6 +371,8 @@ async function deleteCheck(userId: string, id: string): Promise<DeleteCheck> {
   const site = await getOwnedSite(userId, String(id));
   if (!site) return { ok: false, reason: "missing" };
   const portal = Boolean(site.paddleCustomerId && paddle.apiKey);
+  // Cancelling clears it, so one that is still here renews.
+  if (site.razorpaySubscriptionId) return { ok: false, reason: "renews", portal };
   if (site.paddleSubscriptionId) {
     if (!paddle.apiKey) return { ok: false, reason: "unknown", portal };
     try {

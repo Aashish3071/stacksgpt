@@ -8,7 +8,7 @@ import { localeDir } from "@/lib/i18n/locales";
 import { aedInUsd, FOUNDING_SPOTS, PLANS, PRICES } from "@/lib/plans";
 import { paidSiteCount } from "@/lib/sites/store";
 import { getCurrentUser } from "@/lib/auth";
-import { checkoutFor, checkoutOpen, checkoutTesting, gatewayFor } from "@/lib/billing/config";
+import { checkoutFor, checkoutOpen, checkoutTesting, gatewayFor, subscriptionsFor } from "@/lib/billing/config";
 import { domainsEnabled } from "@/lib/domains/vercel";
 import { env } from "@/lib/env";
 import { upgradePath, type Interval, type PaidPlan } from "@/lib/billing/intent";
@@ -173,7 +173,7 @@ export default async function PricingPage() {
               </article>
             ))}
           </div>
-          <p className="pricing-note">{currency} · {buyable ? (rupees ? copy.vatIn : copy.vat) : copy.forthcoming}</p>
+          <p className="pricing-note">{currency} · {buyable ? (rupees ? (subscriptionsFor(email) ? copy.vatInAuto : copy.vatIn) : copy.vat) : copy.forthcoming}</p>
           {currency === "AED" && (
             <p className="pricing-note">
               {copy.aedNote

@@ -114,6 +114,23 @@ export function razorpayFor(email: string | null | undefined): boolean {
 }
 
 /**
+ * Plans that renew by themselves (Razorpay Subscriptions). Off until
+ * RAZORPAY_SUBSCRIPTIONS=1, because Subscriptions must first be switched on
+ * in the Razorpay account and its webhook must send the subscription events;
+ * until then each payment buys one month or year. With
+ * RAZORPAY_SUBSCRIPTION_TESTERS (comma-separated emails) only those accounts
+ * get them.
+ */
+const subscriptionsOn = read("RAZORPAY_SUBSCRIPTIONS") === "1";
+const subscriptionTesters = (read("RAZORPAY_SUBSCRIPTION_TESTERS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+/** Every customer in India gets them: what the terms and refund policy describe. */
+export const subscriptionsOpen = subscriptionsOn && subscriptionTesters.length === 0;
+export function subscriptionsFor(email: string | null | undefined): boolean {
+  if (!subscriptionsOn || !razorpayFor(email)) return false;
+  return subscriptionsOpen || subscriptionTesters.includes((email ?? "").toLowerCase());
+}
+
+/**
  * Selling domain names (lib/domains/orders.ts). Off until DOMAIN_SALES=1,
  * because every sale charges the Vercel account's card. With
  * DOMAIN_SALES_TESTERS (comma-separated emails) only those accounts see it.

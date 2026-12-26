@@ -176,6 +176,13 @@
       "when": 1798212047223,
       "tag": "0024_site_takedown",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798283579726,
+      "tag": "0025_razorpay_subscriptions",
+      "breakpoints": true
     }
   ]
 }
