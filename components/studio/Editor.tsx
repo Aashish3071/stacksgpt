@@ -21,6 +21,8 @@ import { GettingStarted, GuestSavePrompt, LiveCelebration, useGuideProgress } fr
 import { PlanIntentNudge } from "./PlanIntent";
 import { PublishPanel } from "./PublishPanel";
 import { SettingsPanel } from "./SettingsPanel";
+import { WhatsAppPrompt } from "./WhatsAppPrompt";
+import { suggestedWhatsapp } from "@/lib/sites/whatsapp";
 import { Tour, TourReplay, type TourStep } from "./Tour";
 
 /**
@@ -114,6 +116,9 @@ export function Editor(props: Props) {
     window.history.replaceState(null, "", url);
   }, []);
   const [aiWorking, setAiWorking] = useState(false);
+  const [whatsappLater, setWhatsappLater] = useState(true);
+  const [whatsappAdded, setWhatsappAdded] = useState(false);
+  useEffect(() => setWhatsappLater(localStorage.getItem(`sg_wa_later_${siteId}`) === "1"), [siteId]);
   const [flash, setFlash] = useState(0);
   const { t: all, msg } = useI18n();
   const t = all.editor;
@@ -301,6 +306,9 @@ export function Editor(props: Props) {
         : save.kind === "error"
           ? msg(save.message)
           : t.saved;
+
+  // The plan has the WhatsApp button but no number is set: offer it, until closed.
+  const askWhatsapp = props.whatsappButton && !whatsappLater && !settingsOpen && !guest && !aiWorking && Boolean(content.code) && !content.contact.whatsapp.trim();
 
   const pageMissing = Boolean(shown.code) && pageHtml(shown.code!, page) === null;
   const pagePart = page === "home" ? "" : `/${page}`;
@@ -533,6 +541,25 @@ export function Editor(props: Props) {
               ownDetails={place.id.startsWith("own_")}
               whatsappButton={props.whatsappButton}
             />
+          )}
+          {askWhatsapp && (
+            <WhatsAppPrompt
+              place={place}
+              suggested={suggestedWhatsapp(content, place)}
+              onAdd={(number) => {
+                update((d) => void (d.contact.whatsapp = number));
+                setWhatsappAdded(true);
+              }}
+              onClose={() => {
+                localStorage.setItem(`sg_wa_later_${siteId}`, "1");
+                setWhatsappLater(true);
+              }}
+            />
+          )}
+          {whatsappAdded && Boolean(content.contact.whatsapp) && !settingsOpen && (
+            <p className="ed-wa ed-wa-done" role="status">
+              <Icon name="check" size={16} /> {all.manual.whatsappPromptDone}
+            </p>
           )}
           <div className="ed-tab-chat">
             <ChatPanel

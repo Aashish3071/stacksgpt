@@ -122,7 +122,7 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
     today_hours: esc(today ?? ""),
     call_href: phone ? esc(`tel:${digits(phone)}`) : "#",
     directions_href: esc(directionsUrl(place)),
-    whatsapp_href: wa ? esc(`https://wa.me/${wa}`) : phone ? esc(`tel:${digits(phone)}`) : "#",
+    whatsapp_href: wa ? esc(`https://wa.me/${wa}`) : "#",
     email_href: content.contact.email ? esc(`mailto:${content.contact.email}`) : "#",
     year: String(new Date().getFullYear()),
     ...Object.fromEntries(
@@ -190,6 +190,8 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
   let body = markCurrent(html, pageHtml(code, page) === null ? "home" : page).replace(/<sg-(photo|hours|open|rating|reviews|enquiry)\b([^>]*)>(?:\s*<\/sg-\1>)?/g, (_, kind: string, raw: string) =>
     parts[kind](attrs(raw)),
   );
+  // Without a number a WhatsApp button has nowhere to go: leave it out rather than have it start a phone call.
+  if (!wa) body = body.replace(/<a\b[^>]*\{\{\s*whatsapp_href\s*\}\}[^>]*>[\s\S]*?<\/a>/g, "");
   body = body.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (m, key: string) => tokens[key] ?? "");
   // The brand mark: the owner's logo, or nothing (never a letter the AI made up).
   const logo = content.logo ? `<img class="k-logo" src="${esc(content.logo.url)}" alt="">` : "";
