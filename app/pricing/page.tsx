@@ -82,7 +82,7 @@ export default async function PricingPage() {
   // feature is marked "coming soon" so nobody pays for something they cannot use yet.
   const domainsOn = domainsEnabled();
   const mark = (list: readonly string[]) =>
-    domainsOn ? list : list.map((f) => (f === copy.domainFeature ? `${f} (${copy.soon})` : f));
+    domainsOn ? list : list.map((f) => (copy.domainFeatures.includes(f) ? `${f} (${copy.soon})` : f));
   const domain = OWN_DOMAIN[locale];
   const plans = [
     {

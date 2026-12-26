@@ -23,7 +23,7 @@ describe("upgrade reason", () => {
   it("names the owner's own enquiries, then visits, then the domain", () => {
     expect(upgradeReason({ ...base, unread: 2, weekViews: 9 })).toEqual({ kind: "enquiries", to: "starter", n: 2 });
     expect(upgradeReason({ ...base, weekViews: 9 })).toEqual({ kind: "visits", to: "starter", n: 9 });
-    expect(upgradeReason({ ...base, weekViews: 2 })).toEqual({ kind: "domain", to: "starter", address: "smile.stacksgpt.com" });
+    expect(upgradeReason({ ...base, weekViews: 2 })).toEqual({ kind: "domain", to: "pro", address: "smile.stacksgpt.com" });
   });
 
   it("says nothing before the site is live, or to a paid site with credits left", () => {

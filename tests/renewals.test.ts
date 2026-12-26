@@ -6,8 +6,8 @@ const until = new Date("2026-12-20T12:00:00Z");
 const at = (iso: string) => new Date(iso);
 
 describe("rupee plan grace days", () => {
-  const rupee = { plan: "starter", planUntil: until, paddleSubscriptionId: null };
-  const paddle = { plan: "starter", planUntil: until, paddleSubscriptionId: "sub_1" };
+  const rupee = { planInterval: "monthly", domainUntil: null, plan: "starter", planUntil: until, paddleSubscriptionId: null };
+  const paddle = { planInterval: "monthly", domainUntil: null, plan: "starter", planUntil: until, paddleSubscriptionId: "sub_1" };
 
   it("keeps a one-off plan working for 3 days after it ends", () => {
     expect(activePlan(rupee, at("2026-12-22T12:00:00Z")).id).toBe("starter");
@@ -23,7 +23,7 @@ describe("rupee plan grace days", () => {
   });
 
   it("adds no extra days when the caller did not load the subscription", () => {
-    expect(activePlan({ plan: "starter", planUntil: until }, at("2026-12-21T00:00:00Z")).id).toBe("free");
+    expect(activePlan({ plan: "starter", planUntil: until, planInterval: "monthly", domainUntil: null }, at("2026-12-21T00:00:00Z")).id).toBe("free");
   });
 });
 
@@ -43,6 +43,13 @@ describe("renewal reminders", () => {
     expect(mail.html).toContain("smile.in");
     expect(mail.html).toContain("https://app.stacksgpt.com/studio/sites/1/plan");
     expect(mail.text).toContain("WhatsApp");
+  });
+
+  it("says a monthly Starter renewal does not keep the own domain", () => {
+    const mail = (domainNeedsYear: boolean, ownDomain: string | null = "cafe.in") => reminderEmail({ stage: "7d", plan: "starter", until, business: "Cafe", ownDomain, domainNeedsYear, renewUrl: "https://x.test/plan" }).text;
+    expect(mail(true)).toContain("To keep cafe.in, renew for a year or choose Pro");
+    expect(mail(false)).not.toContain("renew for a year");
+    expect(mail(true, null)).not.toContain("renew for a year");
   });
 
   it("gives the last day to renew once the plan has ended", () => {

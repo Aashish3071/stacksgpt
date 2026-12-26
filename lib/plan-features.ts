@@ -1,5 +1,5 @@
 import type { Builder } from "@/lib/i18n/builder";
-import { PLANS, type Plan, type PlanId } from "@/lib/plans";
+import { planFor, PLANS, type Plan, type PlanId } from "@/lib/plans";
 
 export type FeatureKey = keyof Builder["plan"]["features"];
 
@@ -22,12 +22,12 @@ export function planFeatures(plan: Plan): [FeatureKey, boolean][] {
   ];
 }
 
-/** Rows that compare paid plans: whatever at least one paid plan adds to Free, read from PLANS. */
-export function compareRows(): { key: FeatureKey; in: Record<Exclude<PlanId, "free">, boolean> }[] {
+/** Rows that compare paid plans at one billing: whatever at least one paid plan adds to Free, read from PLANS. */
+export function compareRows(interval: "monthly" | "yearly"): { key: FeatureKey; in: Record<Exclude<PlanId, "free">, boolean> }[] {
   const on = (plan: Plan) => new Set(planFeatures(plan).filter(([, yes]) => yes).map(([key]) => key));
   const free = on(PLANS.free);
-  const starter = on(PLANS.starter);
-  const pro = on(PLANS.pro);
+  const starter = on(planFor("starter", interval));
+  const pro = on(planFor("pro", interval));
   // Pro's weekly SEO check covers Starter's monthly one.
   if (PLANS.pro.seoCheck === "weekly") pro.add("seoMonthly");
   const keys = [...new Set([...starter, ...pro])].filter((key) => !free.has(key));
