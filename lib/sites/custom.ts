@@ -103,7 +103,8 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
   const used = new Set<number>();
 
   const phone = content.contact.phone || place.phone || place.internationalPhone || "";
-  const wa = whatsappNumber(content.contact.whatsapp, place.internationalPhone);
+  // WhatsApp comes with Starter and Pro: without it no WhatsApp link shows, whatever was saved or written into the page.
+  const wa = options.whatsappButton ? whatsappNumber(content.contact.whatsapp, place.internationalPhone) : undefined;
   const localDate = new Date(Date.now() + (place.utcOffsetMinutes ?? 0) * 60000);
   const todayName =
     place.timeZone || place.utcOffsetMinutes != null
@@ -186,13 +187,13 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
   };
 
   const page = options.page ?? "home";
-  const html = pageHtml(code, page) ?? code.html;
+  const html = listingPhoneToToken(pageHtml(code, page) ?? code.html, content, place);
   let body = markCurrent(html, pageHtml(code, page) === null ? "home" : page).replace(/<sg-(photo|hours|open|rating|reviews|enquiry)\b([^>]*)>(?:\s*<\/sg-\1>)?/g, (_, kind: string, raw: string) =>
     parts[kind](attrs(raw)),
   );
   // Without a number a WhatsApp button has nowhere to go: leave it out rather than have it start a phone call.
-  body = wa ? onlyFloatingWhatsapp(body) : body.replace(WA_LINK, "");
-  const showWa = Boolean(options.whatsappButton && wa);
+  body = wa ? onlyFloatingWhatsapp(body) : body.replace(options.whatsappButton ? WA_TOKEN_LINK : WA_LINK, "");
+  const showWa = Boolean(wa);
   const hideCall = showWa && Boolean(content.contact.hideCall);
   body = body.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (m, key: string) => tokens[key] ?? "");
   // The brand mark: the owner's logo, or nothing (never a letter the AI made up).
@@ -250,7 +251,19 @@ export function renderCustom(place: Place, content: SiteContent, slug?: string, 
  */
 const LOGO_CSS = ".k-brand img{width:auto!important;min-width:0!important;max-height:96px;aspect-ratio:auto!important;object-fit:contain!important;background:none!important}";
 
-const WA_LINK = /<a\b[^>]*\{\{\s*whatsapp_href\s*\}\}[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>/g;
+/** The owner changed their call number: the listing's old one, where the AI typed it into the page, follows it. */
+function listingPhoneToToken(html: string, content: SiteContent, place: Place): string {
+  if (!content.contact.phone) return html;
+  const old = [place.internationalPhone, place.phone].filter((p): p is string => Boolean(p));
+  const same = (raw: string) => old.some((p) => digits(p).length >= 6 && digits(raw).replace(/^\+/, "").endsWith(digits(p).replace(/^\+?0*/, "")));
+  let out = html.replace(/href="tel:([^"]*)"/g, (m, raw: string) => (same(raw) ? 'href="{{call_href}}"' : m));
+  for (const p of old) out = out.replaceAll(p, "{{phone}}");
+  return out;
+}
+
+const WA_TOKEN_LINK = /<a\b[^>]*\{\{\s*whatsapp_href\s*\}\}[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>/g;
+/** Also links the AI typed out itself. */
+const WA_LINK = /<a\b[^>]*(?:\{\{\s*whatsapp_href\s*\}\}|href="[^"]*\b(?:wa\.me|whatsapp\.com)\b)[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>/gi;
 
 /**
  * WhatsApp is the floating button only. Buttons for it that the AI put in the

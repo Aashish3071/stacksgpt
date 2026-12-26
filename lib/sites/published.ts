@@ -32,7 +32,10 @@ export const loadPublished = cache(async (key: string) => {
   if (!found && "domain" in address && (await confirmOnVisit(address.domain))) found = await getPublishedSite(address);
   if (!found) return null;
   // Visitors only ever get page code that has been through the cleaner.
-  const site = { ...found, published: { ...found.published, content: cleanStoredCode(found.published.content) } };
+  const content = cleanStoredCode(found.published.content);
+  // WhatsApp comes with Starter and Pro: a number left from an earlier plan shows nowhere, the directory included.
+  if (!found.plan.whatsappButton) content.contact = { ...content.contact, whatsapp: "" };
+  const site = { ...found, published: { ...found.published, content } };
   const saved = site.details ? detailsToPlace(site.placeId, site.details) : null;
   try {
     const place = await getPlace(site.placeId, siteLanguage(site.published.content));

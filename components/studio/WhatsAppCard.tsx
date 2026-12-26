@@ -13,7 +13,7 @@ type Contact = SiteContent["contact"];
  * The site's WhatsApp button, in the editor. Before it is on: one tap adds it
  * with the business's own number, which the owner sees first because not
  * every business phone is on WhatsApp. Once it is on: a switch for each of the
- * site's two round buttons, and the WhatsApp number.
+ * site's two round buttons, and the number behind each.
  */
 export function WhatsAppCard({ place, contact, suggested, onChange, onClose }: { place: Place; contact: Contact; suggested?: string; onChange: (contact: Partial<Contact>) => void; onClose: () => void }) {
   const { t: all } = useI18n();
@@ -93,10 +93,45 @@ export function WhatsAppCard({ place, contact, suggested, onChange, onClose }: {
         {input}
       </div>
       <Switch icon={<Icon name="call" size={16} />} color="#1f6feb" label={t.whatsappCall} on={!contact.hideCall} onToggle={() => onChange({ hideCall: contact.hideCall ? undefined : true })} />
+      <div className="ed-wa-row">
+        <label className="ed-wa-sr" htmlFor="ed-call-number">
+          {t.phone}
+        </label>
+        <CallNumberInput id="ed-call-number" place={place} phone={contact.phone} onChange={(phone) => onChange({ phone })} />
+      </div>
       <button type="button" className="st-btn st-btn-sm" onClick={onClose}>
         {t.whatsappFinish}
       </button>
     </div>
+  );
+}
+
+/**
+ * The number customers call: on the call button and everywhere the website
+ * shows it. Starts as the one on the business listing; emptying it, or typing
+ * that one again, goes back to the listing's. Only a complete number is used.
+ */
+export function CallNumberInput({ id, place, phone, onChange }: { id: string; place: Place; phone: string; onChange: (phone: string) => void }) {
+  const listing = place.phone || place.internationalPhone || "";
+  const [value, setValue] = useState(phone || listing);
+  const bad = Boolean(value.trim()) && !fullNumber(value, place);
+  return (
+    <input
+      id={id}
+      type="tel"
+      inputMode="tel"
+      maxLength={20}
+      placeholder={listing || "+91 98765 43210"}
+      value={value}
+      aria-invalid={bad || undefined}
+      onChange={(e) => {
+        const next = e.target.value.replace(/[^+\d\s()-]/g, "");
+        setValue(next);
+        const full = fullNumber(next, place);
+        if (!next.trim() || (full && full === fullNumber(listing, place))) onChange("");
+        else if (full) onChange(next.trim());
+      }}
+    />
   );
 }
 

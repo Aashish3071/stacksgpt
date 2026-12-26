@@ -586,6 +586,7 @@ export function Editor(props: Props) {
               changeCategory={changeCategory}
               onClose={() => setSettingsOpen(false)}
               ownDetails={place.id.startsWith("own_")}
+              place={place}
               whatsappButton={props.whatsappButton}
             />
           )}

@@ -5,7 +5,9 @@ import { Icon } from "@/components/ui/Icon";
 import { groupedCategories } from "@/lib/sites/categories";
 import type { CategoryId, SiteContent } from "@/lib/sites/content";
 import { isLanguage, LANGUAGE_IDS, LANGUAGES, siteLanguage } from "@/lib/sites/languages";
+import type { Place } from "@/lib/places/types";
 import { whatsappNumber } from "@/lib/sites/live";
+import { CallNumberInput } from "./WhatsAppCard";
 import { DeleteSiteDialog } from "./SiteMenu";
 import Link from "./StudioLink";
 import { useI18n } from "./I18n";
@@ -28,11 +30,12 @@ type Props = {
   onClose: () => void;
   /** Set for a business with no Google listing: its details are edited on their own page. */
   ownDetails?: boolean;
+  place: Place;
   /** The plan shows the WhatsApp button on the site (Starter and Pro). */
   whatsappButton: boolean;
 };
 
-export function SettingsPanel({ siteId, siteName, addressLabel, content, category, update, changeCategory, onClose, ownDetails = false, whatsappButton }: Props) {
+export function SettingsPanel({ siteId, siteName, addressLabel, content, category, update, changeCategory, onClose, ownDetails = false, place, whatsappButton }: Props) {
   const { t: all, base } = useI18n();
   const t = all.manual;
   const whatsapp = content.contact.whatsapp;
@@ -84,6 +87,11 @@ export function SettingsPanel({ siteId, siteName, addressLabel, content, categor
           ))}
         </select>
         <span className="ed-hint">{t.languageHint}</span>
+      </label>
+      <label className="ed-field" htmlFor="ed-settings-phone">
+        <span className="ed-label">{t.phone}</span>
+        <CallNumberInput id="ed-settings-phone" place={place} phone={content.contact.phone} onChange={(phone) => update((d) => void (d.contact.phone = phone))} />
+        {!ownDetails && place.phone && <span className="ed-hint">{t.phoneHint.replace("{phone}", place.phone)}</span>}
       </label>
       {whatsappButton ? (
         <label className="ed-field">
