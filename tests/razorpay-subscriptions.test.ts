@@ -247,6 +247,39 @@ describe.skipIf(!url)("subscriptions, in Postgres", () => {
     expect(days((await load(siteId)).planUntil)).toBeCloseTo(29, 1);
   });
 
+  it("switches a paid plan on when the signature does not match, by asking Razorpay", async () => {
+    const siteId = await newSite();
+    const s = await start(siteId, "starter", "monthly");
+    // Not paid as far as Razorpay knows: nothing changes.
+    world.state = { status: "created", paid_count: 0 };
+    expect((await approve(s.subscription_id, "bad")).status).toBe(400);
+    expect((await load(siteId)).plan.id).toBe("free");
+    world.state = { paid_count: 1, current_end: inDays(30) };
+    expect((await approve(s.subscription_id, "bad")).status).toBe(200);
+    expect(await load(siteId)).toMatchObject({ plan: { id: "starter" }, razorpaySubscriptionId: s.subscription_id });
+    expect(days((await load(siteId)).planUntil)).toBeCloseTo(30, 1);
+    expect(alertError).toHaveBeenCalledWith("payments", expect.stringContaining("did not match"), expect.stringContaining(s.subscription_id));
+  }, 15_000);
+
+  it("switches on a payment nobody reported, when the owner opens the plan page or by the daily job", async () => {
+    for (const look of [() => lib.catchUpSubscriptions(user.id), () => lib.settleSubscriptions()]) {
+      const siteId = await newSite();
+      const s = await start(siteId, "starter", "monthly");
+      world.state = { status: "created", paid_count: 0 };
+      await look();
+      expect((await load(siteId)).plan.id).toBe("free");
+      world.state = { paid_count: 1, current_end: inDays(30) };
+      for (let i = 0; i < 2; i++) await look();
+      expect(await load(siteId)).toMatchObject({ plan: { id: "starter" }, razorpaySubscriptionId: s.subscription_id });
+      expect(days((await load(siteId)).planUntil)).toBeCloseTo(30, 1);
+    }
+    // One that ran out unpaid is not asked about again.
+    const s = await start(await newSite(), "pro", "monthly");
+    world.state = { status: "expired", paid_count: 0 };
+    await lib.catchUpSubscriptions(user.id);
+    expect((await row(s.subscription_id)).status).toBe("ended");
+  });
+
   it("blocks deleting an account while a plan renews", async () => {
     const { hasRenewingSubscription } = await import("@/lib/account");
     expect(await hasRenewingSubscription(user.id)).toBe(true);

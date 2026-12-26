@@ -14,7 +14,7 @@ import { requireUser } from "@/lib/auth";
 import { intentQuery, parseIntent, type PaidPlan } from "@/lib/billing/intent";
 import { checkoutFor, checkoutTesting, gatewayFor, paddle, subscriptionsFor } from "@/lib/billing/config";
 import { firstCharge, timeLeft } from "@/lib/billing/razorpay";
-import { renewals } from "@/lib/billing/subscriptions";
+import { catchUpSubscriptions, renewals } from "@/lib/billing/subscriptions";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { FOUNDING_SPOTS, monthStart, PLANS, PRICES, type PlanId } from "@/lib/plans";
 import { domainsEnabled } from "@/lib/domains/vercel";
@@ -37,6 +37,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   // checkout=1 (a plan already chosen on the pricing page) also opens the payment.
   const intent = parseIntent(query.plan, query.interval);
   const user = await requireUser(`/studio/sites/${id}/plan${intent ? `?${intentQuery(intent)}${query.checkout === "1" ? "&checkout=1" : ""}` : ""}`);
+  await catchUpSubscriptions(user.id);
   const site = await getOwnedSite(user.id, id);
   if (!site) notFound();
   const [{ b, locale }, { used, period }] = await Promise.all([getBuilder(), creditsUsed(site)]);
