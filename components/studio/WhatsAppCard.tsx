@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Icon, WhatsAppIcon } from "@/components/ui/Icon";
 import type { SiteContent } from "@/lib/sites/content";
 import { fullNumber } from "@/lib/sites/whatsapp";
@@ -12,8 +12,8 @@ type Contact = SiteContent["contact"];
 /**
  * The site's WhatsApp button, in the editor. Before it is on: one tap adds it
  * with the business's own number, which the owner sees first because not
- * every business phone is on WhatsApp. Once it is on: the number, whether the
- * call button stays beside it, and a way to take it off again.
+ * every business phone is on WhatsApp. Once it is on: a switch for each of the
+ * site's two round buttons, and the WhatsApp number.
  */
 export function WhatsAppCard({ place, contact, suggested, onChange, onClose }: { place: Place; contact: Contact; suggested?: string; onChange: (contact: Partial<Contact>) => void; onClose: () => void }) {
   const { t: all } = useI18n();
@@ -72,37 +72,43 @@ export function WhatsAppCard({ place, contact, suggested, onChange, onClose }: {
 
   return (
     <div className="ed-wa">
-      <div className="ed-wa-head" role="status">
-        <WhatsAppIcon size={18} />
-        <strong>{t.whatsappOn}</strong>
+      <div className="ed-wa-head">
+        <strong>{t.whatsappCard}</strong>
         {close}
       </div>
-      <label className="ed-wa-field" htmlFor="ed-wa-number">
-        {t.whatsapp}
-      </label>
-      <div className="ed-wa-row">{input}</div>
-      <label className="ed-wa-check">
-        <input type="checkbox" checked={!contact.hideCall} onChange={(e) => onChange({ hideCall: e.target.checked ? undefined : true })} />
-        <span>
-          {t.whatsappKeepCall}
-          <small>{t.whatsappKeepCallHint}</small>
-        </span>
-      </label>
-      <div className="ed-wa-foot">
-        <button
-          type="button"
-          className="st-link-btn"
-          onClick={() => {
-            onChange({ whatsapp: "", hideCall: undefined });
-            onClose();
-          }}
-        >
-          {t.whatsappRemove}
-        </button>
-        <button type="button" className="st-btn st-btn-sm" onClick={onClose}>
-          {t.whatsappFinish}
-        </button>
+      <Switch
+        icon={<WhatsAppIcon size={16} />}
+        color="#25d366"
+        label="WhatsApp"
+        on
+        onToggle={() => {
+          onChange({ whatsapp: "", hideCall: undefined });
+          onClose();
+        }}
+      />
+      <div className="ed-wa-row">
+        <label className="ed-wa-sr" htmlFor="ed-wa-number">
+          {t.whatsapp}
+        </label>
+        {input}
       </div>
+      <Switch icon={<Icon name="call" size={16} />} color="#1f6feb" label={t.whatsappCall} on={!contact.hideCall} onToggle={() => onChange({ hideCall: contact.hideCall ? undefined : true })} />
+      <button type="button" className="st-btn st-btn-sm" onClick={onClose}>
+        {t.whatsappFinish}
+      </button>
     </div>
+  );
+}
+
+/** One of the site's round buttons, drawn as visitors see it, on or off. */
+function Switch({ icon, color, label, on, onToggle }: { icon: ReactNode; color: string; label: string; on: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} className="ed-wa-switch" onClick={onToggle}>
+      <span className="ed-wa-dot" style={{ background: color }} aria-hidden>
+        {icon}
+      </span>
+      {label}
+      <span className="ed-wa-track" aria-hidden />
+    </button>
   );
 }

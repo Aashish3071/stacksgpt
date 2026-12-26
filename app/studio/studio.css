@@ -4194,34 +4194,64 @@ a.st-brand-tag:hover { background:#e4dff6 }
 .ed-wa-head strong {
   flex: 1;
 }
-.ed-wa-field {
-  margin-bottom: -6px;
-  font-size: 13px;
-  color: var(--st-muted);
+.ed-wa-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-.ed-wa-check {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  cursor: pointer;
-}
-.ed-wa-check input {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: #128c4b;
-}
-.ed-wa-check small {
-  display: block;
-  font-size: 13px;
-  color: var(--st-muted);
-}
-.ed-wa-foot {
+.ed-wa-switch {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.ed-wa-dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #fff;
+}
+.ed-wa-switch[aria-checked="false"] .ed-wa-dot {
+  opacity: 0.35;
+}
+.ed-wa-track {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  margin-inline-start: auto;
+  border-radius: 999px;
+  background: #b9b6c4;
+  transition: background 0.15s;
+}
+.ed-wa-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: inset-inline-start 0.15s;
+}
+.ed-wa-switch[aria-checked="true"] .ed-wa-track {
+  background: #128c4b;
+}
+.ed-wa-switch[aria-checked="true"] .ed-wa-track::after {
+  inset-inline-start: 21px;
 }
 .ed-wa-btn {
   color: #128c4b;
