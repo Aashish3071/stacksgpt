@@ -36,7 +36,7 @@ describe("pricing copy", () => {
     const b = BUILDER[locale];
     const faq = MESSAGES[locale].landing.faq.filter((f) => /Starter/.test(f.a) && /dom[aeií]|نطاق/i.test(f.a));
     expect(faq).toHaveLength(1);
-    for (const text of [PRICING[locale].domainFeatures[0], OWN_DOMAIN[locale].lead, faq[0].a, b.domain.needsPlan, b.domain.buyNeedsPlan, b.domain.keepsUntil, b.home.upDomain, b.plan.yearlyOnly])
+    for (const text of [PRICING[locale].domainFeatures[0], OWN_DOMAIN[locale].lead, faq[0].a, b.domain.needsPlan, b.domain.buyNeedsPlan, b.domain.keepsUntil, b.home.upDomain])
       expect(text).toMatch(yearly);
     for (const text of [OWN_DOMAIN[locale].lead, faq[0].a, b.domain.needsPlan, b.domain.buyNeedsPlan, b.domain.keepsUntil, b.home.upDomain]) expect(text).toContain("Pro");
     expect(b.domain.keepsUntil).toContain("{date}");

@@ -924,7 +924,6 @@ export const builderDe: Builder = {
     creditsMonthly: "KI-Credits pro Monat",
     included: "Enthalten",
     notIncluded: "Nicht enthalten",
-    yearlyOnly: "Nur jährlich",
     payWith: "Weiter mit {plan}",
     upgradeTitle: "Tarif für diese Website wechseln",
     upgradeText: "Die Online-Zahlung startet bald. Bis dahin schreiben Sie uns, und wir stellen Ihren Tarif für Sie um.",

@@ -942,7 +942,6 @@ export const builderAr: Builder = {
     creditsMonthly: "نقاط الذكاء الاصطناعي شهريًا",
     included: "مشمول",
     notIncluded: "غير مشمول",
-    yearlyOnly: "سنويًا فقط",
     payWith: "المتابعة مع {plan}",
     upgradeTitle: "ترقية هذا الموقع",
     upgradeText: "الدفع عبر الإنترنت متاح قريبًا. حتى ذلك الحين، أرسل إلينا رسالة وسنغيّر خطتك لك.",

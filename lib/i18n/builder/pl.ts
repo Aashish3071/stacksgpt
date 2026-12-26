@@ -930,7 +930,6 @@ export const builderPl: Builder = {
     creditsMonthly: "Kredyty AI miesięcznie",
     included: "W planie",
     notIncluded: "Brak w planie",
-    yearlyOnly: "Tylko rocznie",
     payWith: "Kontynuuj z {plan}",
     upgradeTitle: "Zmień plan tej strony",
     upgradeText: "Płatności online wkrótce. Do tego czasu napisz do nas, a zmienimy plan za Ciebie.",

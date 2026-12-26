@@ -961,8 +961,6 @@ export const builderEn = {
     creditsMonthly: "AI credits a month",
     included: "Included",
     notIncluded: "Not included",
-    /** In the monthly comparison, for what Starter has only when paid yearly. */
-    yearlyOnly: "Yearly only",
     payWith: "Continue with {plan}",
     upgradeTitle: "Upgrade this website",
     upgradeText: "Online payment opens soon. Until then, send us a message and we will switch your plan for you.",

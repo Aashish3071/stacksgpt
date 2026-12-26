@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { Interval, PaidPlan } from "@/lib/billing/intent";
 import { compareRows } from "@/lib/plan-features";
-import { planFor, PLANS } from "@/lib/plans";
+import { PLANS } from "@/lib/plans";
 import { useI18n } from "./I18n";
 
 export type PlanOffer = { plan: PaidPlan; name: string; monthly: string; yearly: string };
@@ -94,19 +94,8 @@ export function PlanChooser({
               <th scope="row">{row.key === "domain" && domainSoon ? `${t.features.domain} (${t.soon})` : t.features[row.key]}</th>
               {offers.map((o) => (
                 <td key={o.plan} className={cell(o)}>
-                  {row.in[o.plan] ? (
-                    <>
-                      <Icon name="check" size={18} />
-                      <span className="pc-hidden">{t.included}</span>
-                    </>
-                  ) : row.key === "domain" && planFor(o.plan, "yearly").customDomain ? (
-                    <span className="pc-yearly">{t.yearlyOnly}</span>
-                  ) : (
-                    <>
-                      <span className="pc-no" aria-hidden>–</span>
-                      <span className="pc-hidden">{t.notIncluded}</span>
-                    </>
-                  )}
+                  {row.in[o.plan] ? <Icon name="check" size={18} /> : <span className="pc-no" aria-hidden>–</span>}
+                  <span className="pc-hidden">{row.in[o.plan] ? t.included : t.notIncluded}</span>
                 </td>
               ))}
             </tr>

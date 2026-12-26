@@ -924,7 +924,6 @@ export const builderNl: Builder = {
     creditsMonthly: "AI-credits per maand",
     included: "Inbegrepen",
     notIncluded: "Niet inbegrepen",
-    yearlyOnly: "Alleen jaarlijks",
     payWith: "Doorgaan met {plan}",
     upgradeTitle: "Abonnement van deze website wijzigen",
     upgradeText: "Online betalen komt binnenkort. Stuur ons tot dan een bericht, dan zetten wij uw abonnement om.",
