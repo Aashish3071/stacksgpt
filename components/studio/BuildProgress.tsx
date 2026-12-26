@@ -14,7 +14,7 @@ export function isFullBuild(state: State | null): state is State {
 /** Which of the four stages is under way (0 to 3), from the step the server is on. */
 export function stageOf(state: State): number {
   const step = state.steps[state.next];
-  if (!step || step === "check") return 3;
+  if (!step || step === "check" || step === "pictures") return 3;
   if (step === "pages") return 2;
   return 1;
 }

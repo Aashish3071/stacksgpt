@@ -324,7 +324,10 @@ export function photoNote(content: SiteContent, googleCount: number, googleKinds
     );
   }
   if (ours.some((p) => p.ai)) {
-    notes.push("AI-made pictures suit the hero, service cards and mood sections; never present them as real work, real results, the team or before-and-after.");
+    notes.push(
+      "AI-made pictures suit the hero, service cards and mood sections; never present them as real work, real results, the team or before-and-after.",
+      'An AI-made picture whose note starts with a name and a colon ("CCTV cameras: ...") was made for that product or service. Give each of those products or services its own card with its own picture, and never put the picture on a card about something else. A product or service without a picture of its own gets an icon card or a line of text, never a picture of another one.',
+    );
   }
   return [`Photos available: ${total}.`, lines.join("\n"), ...notes].join("\n");
 }

@@ -1,7 +1,8 @@
 import "server-only";
 import { aiCopyEnabled, aiImagesEnabled } from "@/lib/env";
 import { getPlace, PlacesUnavailableError } from "@/lib/places/client";
-import { imagesToMake, kindOf, makeImage, pictureAlt, plannedSubjects, type MadeImage } from "@/lib/sites/images";
+import { imagesToMake, kindOf, makeImage, makeImageResult, pictureAlt, type MadeImage } from "@/lib/sites/images";
+import { mismatchedPictures, pictureSpots, planPictures, putPicture } from "@/lib/sites/picture-plan";
 import { pictureRequest } from "@/lib/sites/picture-request";
 import type { Place } from "@/lib/places/types";
 import { lookAtPhotos } from "@/lib/sites/photo-look";
@@ -34,9 +35,9 @@ const UNAVAILABLE = "Google Maps lookups are not available right now. Please try
  * failure adds no message (it will be retried). `planned`: the content to
  * design from when pictures are still being made side by side (see
  * buildStart): it already lists them, so the page leaves room for each.
+ * `started`: when this function call began, if work was done before this.
  */
-export async function buildHome(userId: string, siteId: string, request?: string, quiet = false, planned?: SiteContent): Promise<ChatActionResult> {
-  const started = Date.now();
+export async function buildHome(userId: string, siteId: string, request?: string, quiet = false, planned?: SiteContent, started = Date.now()): Promise<ChatActionResult> {
   if (!aiCopyEnabled) return { ok: false, message: "AI editing is not switched on yet. Please try again later." };
   const site = await getOwnedSite(userId, String(siteId));
   if (!site) return { ok: false, message: "This website could not be found." };
@@ -251,7 +252,7 @@ export async function editOnePage(userId: string, siteId: string, page: PageKey,
 type ImagePlan = { site: NonNullable<Awaited<ReturnType<typeof getOwnedSite>>>; place: Place; firstBuild: boolean; planned: SiteContent; subjects: string[] };
 
 /** Which pictures a build should make, or null when pictures are off or the listing can't be read. */
-async function planImages(userId: string, siteId: string): Promise<ImagePlan | null> {
+async function planImages(userId: string, siteId: string, request?: string): Promise<ImagePlan | null> {
   if (!aiImagesEnabled) return null;
   const site = await getOwnedSite(userId, String(siteId));
   if (!site) return null;
@@ -261,17 +262,17 @@ async function planImages(userId: string, siteId: string): Promise<ImagePlan | n
   const firstBuild = site.content.photoSource !== "ai";
   const planned: SiteContent = firstBuild ? { ...site.content, photoSource: "ai" } : site.content;
   const count = imagesToMake(planned, place.photos.length);
-  return { site, place, firstBuild, planned, subjects: count ? plannedSubjects(site.category, site.content, count) : [] };
+  return { site, place, firstBuild, planned, subjects: count ? await planPictures({ place, category: site.category, content: site.content, count, request }) : [] };
 }
 
 /**
  * Makes the planned pictures, a few at a time, and adds them to the site.
  * `keepSlots`: the home page is being designed at the same time with a
  * number for each planned picture, so a picture that could not be made is
- * stood in for by one that was, and every number still shows a picture.
+ * stood in for by one that was, and every number still shows a picture
+ * (checkPictures then remakes it if it sits on a card it does not fit).
  */
-async function makePlannedImages(userId: string, siteId: string, plan: ImagePlan, keepSlots: boolean): Promise<{ ok: true; added: number; content: SiteContent | null }> {
-  const started = Date.now();
+async function makePlannedImages(userId: string, siteId: string, plan: ImagePlan, keepSlots: boolean, started = Date.now()): Promise<{ ok: true; added: number; content: SiteContent | null }> {
   const { site, place, subjects } = plan;
   // A few at a time: the image service turns away bursts (429).
   const made: (MadeImage | null)[] = new Array(subjects.length).fill(null);
@@ -321,27 +322,62 @@ export async function prepareImages(userId: string, siteId: string): Promise<{ o
  * show) while they are made, and they appear on it as they are saved.
  */
 export async function buildStart(userId: string, siteId: string, request?: string, quiet = false): Promise<ChatActionResult> {
-  const plan = await planImages(userId, siteId).catch((error) => {
+  const started = Date.now();
+  const plan = await planImages(userId, siteId, request).catch((error) => {
     console.error("Planning pictures failed:", error);
     return null;
   });
   if (!plan?.subjects.length) {
     if (plan?.firstBuild) await updateSiteContent(userId, plan.site.id, plan.planned);
-    return buildHome(userId, siteId, request, quiet);
+    return buildHome(userId, siteId, request, quiet, undefined, started);
   }
   const forDesign: SiteContent = {
     ...plan.planned,
     photos: [...(plan.planned.photos ?? []), ...plan.subjects.map((s) => ({ url: PENDING_PHOTO_URL, alt: pictureAlt(s), ai: true }))].slice(0, MAX_OWNER_PHOTOS),
   };
   const [, home] = await Promise.all([
-    makePlannedImages(userId, siteId, plan, true).catch((error) => console.error("Pictures failed:", error)),
-    buildHome(userId, siteId, request, quiet, forDesign),
+    makePlannedImages(userId, siteId, plan, true, started).catch((error) => console.error("Pictures failed:", error)),
+    buildHome(userId, siteId, request, quiet, forDesign, started),
   ]);
   return home;
 }
 
 /** Stands in for a picture still being made; only the AI sees it, it is never saved. */
 const PENDING_PHOTO_URL = "https://stacksgpt.com/pending-picture";
+
+/**
+ * The end of a build: reads every card against its picture and remakes the
+ * ones that show something else (a CCTV card with a picture of an office),
+ * so the owner does not have to ask. Changes nothing when all fit.
+ */
+export async function checkPictures(userId: string, siteId: string): Promise<number> {
+  const started = Date.now();
+  if (!aiImagesEnabled) return 0;
+  const site = await getOwnedSite(userId, siteId);
+  if (!site || site.content.photoSource !== "ai") return 0;
+  const spots = pictureSpots(site.content);
+  if (!spots.length) return 0;
+  const place = await getPlace(site.placeId, siteLanguage(site.content)).catch(() => null);
+  if (!place) return 0;
+  const fixes = await mismatchedPictures(place, site.category, spots);
+  let next = 0;
+  let fixed = 0;
+  const worker = async () => {
+    // None is started that could not finish inside this function call.
+    while (next < fixes.length && Date.now() - started < 150_000) {
+      const fix = fixes[next++];
+      const result = await makeImageResult(site.id, place, site.category, site.content, fix.subject, "1024x1024", started + 180_000);
+      if ("failed" in result) {
+        console.error(`Picture check: could not remake "${fix.subject.slice(0, 80)}": ${result.failed}`);
+        continue;
+      }
+      if (await writeLatest(userId, site.id, (fresh) => putPicture(fresh, fix, result.image))) fixed++;
+    }
+  };
+  await Promise.all(Array.from({ length: IMAGE_WORKERS }, worker));
+  console.log(`Picture check: ${spots.length} pictures, ${fixes.length} did not fit their card, ${fixed} remade`);
+  return fixed;
+}
 
 
 /**

@@ -5,7 +5,7 @@ import { isPageId, pageHtml, PAGE_KEYS, type PageKey } from "./pages";
 import { PAGE_IDS, type PageId } from "./content";
 import { packShare } from "@/lib/plans";
 import { withExtraEdits, type SiteContent } from "./content";
-import { buildHome, buildOnePage, buildStart, editOnePage, prepareImages, translateOne } from "./build-steps";
+import { buildHome, buildOnePage, buildStart, checkPictures, editOnePage, prepareImages, translateOne } from "./build-steps";
 import { addMessages, creditsUsed, getOwnedSite, spendPackCredits, updateSiteContent } from "./store";
 import { alertError } from "@/lib/monitoring/alert";
 
@@ -22,7 +22,7 @@ import { alertError } from "@/lib/monitoring/alert";
  * "tr:home", "tr:services"…: translate that page into the site's second language (Pro).
  * "edit:about"…: carry out the owner's request (job.tasks) on that page, building it if missing.
  */
-export type Step = "start" | "images" | "home" | "pages" | PageId | `tr:${PageKey}` | `edit:${PageKey}` | "check";
+export type Step = "start" | "images" | "home" | "pages" | "pictures" | PageId | `tr:${PageKey}` | `edit:${PageKey}` | "check";
 export type BuildJob = NonNullable<SiteContent["job"]>;
 export type StepCall = { userId: string; siteId: string; jobId: string; index: number; attempt: number };
 
@@ -36,8 +36,9 @@ export const JOB_STALE_MS = 330_000;
 export function stepsFor(page?: PageId): Step[] {
   // "start": the pictures and the home page side by side in one call.
   // "pages": the other pages, built side by side in one call once home is done.
+  // "pictures": each card is read against its picture, and pictures that show something else are remade.
   // ("images" then "home" is the older, slower order; builds already running with it still finish.)
-  return page ? [page] : ["start", "pages"];
+  return page ? [page] : ["start", "pages", "pictures"];
 }
 
 /** Steps that translate these pages into the second language. */
@@ -152,6 +153,9 @@ export async function runStep(call: StepCall): Promise<void> {
   try {
     if (step === "images") {
       await prepareImages(userId, siteId).catch((error) => console.error("Pictures failed:", error));
+    } else if (step === "pictures") {
+      // A bonus on a site that is already built: it never fails the build.
+      await checkPictures(userId, siteId).catch((error) => console.error("Checking the pictures failed:", error));
     } else if (step === "home" || step === "start") {
       const result = step === "start" ? await buildStart(userId, siteId, job.request, !lastTry) : await buildHome(userId, siteId, job.request, !lastTry);
       if (!result.ok) {

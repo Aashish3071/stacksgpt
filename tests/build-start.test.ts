@@ -16,13 +16,15 @@ vi.mock("@/lib/sites/images", () => ({
   imagesToMake: (c: SiteContent) => Math.max(0, 4 - (c.photos ?? []).length),
   kindOf: () => "salon",
   pictureAlt: (s: string) => s,
-  plannedSubjects: (_c: unknown, _content: unknown, n: number) => ["hero", "facial", "room", "detail"].slice(0, n),
   makeImage: vi.fn(async (_id: string, _p: unknown, _c: unknown, _content: unknown, subject: string) => {
     log.push(`image ${subject} start`);
     await wait(40);
     // One picture fails: its number must still show a picture.
     return subject === "room" ? null : { url: `https://blob.test/${subject}.png`, alt: subject, ai: true };
   }),
+}));
+vi.mock("@/lib/sites/picture-plan", () => ({
+  planPictures: vi.fn(async (input: { count: number }) => ["hero", "facial", "room", "detail"].slice(0, input.count)),
 }));
 vi.mock("@/lib/sites/picture-request", () => ({ pictureRequest: vi.fn() }));
 vi.mock("@/lib/sites/photo-look", () => ({ lookAtPhotos: vi.fn(async () => null) }));
