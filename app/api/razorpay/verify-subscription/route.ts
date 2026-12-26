@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { razorpay } from "@/lib/billing/config";
 import { paidUntil, verifySubscriptionSignature } from "@/lib/billing/razorpay";
 import { getPayment } from "@/lib/billing/razorpay-api";
-import { activate, getSubscriptionRow } from "@/lib/billing/subscriptions";
+import { activate, confirmSubscription, getSubscriptionRow } from "@/lib/billing/subscriptions";
 import { alertError } from "@/lib/monitoring/alert";
 import { captureStudio } from "@/lib/posthog-server";
 
@@ -12,9 +12,11 @@ export const dynamic = "force-dynamic";
 /**
  * After the owner approves a subscription in checkout, the browser sends what
  * checkout.js handed it: { razorpay_subscription_id, razorpay_payment_id,
- * razorpay_signature }. The plan changes only when the signature matches and,
- * for one that is charged at once, the payment is for the full price. The
- * webhook does the same if the tab closes, and either may come first.
+ * razorpay_signature }. The plan changes when the signature matches and, for
+ * one that is charged at once, the payment is for the full price. When the
+ * signature does not match, Razorpay itself is asked whether this
+ * subscription is paid, so nobody pays and stays on the old plan. The webhook
+ * does the same if the tab closes, and either may come first.
  */
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
@@ -27,15 +29,24 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ ok: false, error: "Please sign in first." }, { status: 401 });
   if (!razorpay.keySecret) return NextResponse.json({ ok: false, error: "Payments in rupees are not set up." }, { status: 503 });
-  if (!verifySubscriptionSignature(id, paymentId, signature, razorpay.keySecret)) {
-    console.warn(`Razorpay verify: bad signature for ${id} / ${paymentId}`);
-    return NextResponse.json({ ok: false, error: "This payment could not be verified." }, { status: 400 });
-  }
   const row = await getSubscriptionRow(id);
   if (!row || row.userId !== user.id) return NextResponse.json({ ok: false, error: "Payment not found." }, { status: 404 });
 
   try {
-    if (row.startAt) {
+    if (!verifySubscriptionSignature(id, paymentId, signature, razorpay.keySecret)) {
+      const swapped = verifySubscriptionSignature(paymentId, id, signature, razorpay.keySecret);
+      console.warn(`Razorpay verify: bad signature for ${id} / ${paymentId}${swapped ? " (matches with the ids the other way round)" : ""}, asking Razorpay`);
+      // Razorpay may count the payment a few seconds after checkout closes.
+      let on = await confirmSubscription(id);
+      for (let i = 0; !on && i < 3; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 1_500));
+        on = await confirmSubscription(id);
+      }
+      if (!on) {
+        return NextResponse.json({ ok: false, error: "We could not confirm this payment yet. If money was taken, your plan updates within a few minutes: open this page again to check." }, { status: 400 });
+      }
+      await alertError("payments", "The signature from checkout did not match, but Razorpay confirms the payment, so the plan was switched on. Check RAZORPAY_KEY_SECRET.", `Razorpay subscription ${id}`);
+    } else if (row.startAt) {
       // Approved now, first charge later: the payment here is Razorpay's small check, which it gives back.
       await activate(id, null);
     } else {

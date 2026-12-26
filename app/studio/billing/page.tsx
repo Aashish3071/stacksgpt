@@ -6,7 +6,7 @@ import { CancelRenewalButton } from "@/components/studio/CancelRenewalButton";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { requireUser } from "@/lib/auth";
 import { gatewayFor, paddle } from "@/lib/billing/config";
-import { renewals } from "@/lib/billing/subscriptions";
+import { catchUpSubscriptions, renewals } from "@/lib/billing/subscriptions";
 import { getBuilder } from "@/lib/i18n/builder/server";
 import { PLANS, RENEWAL_GRACE_DAYS } from "@/lib/plans";
 import { businessFacts } from "@/lib/places/facts";
@@ -22,6 +22,7 @@ export const dynamic = "force-dynamic";
 /** Every website's plan in one place, with links to change it, to cancel it (rupees) and to Paddle's billing portal. */
 export default async function BillingPage() {
   const user = await requireUser("/studio/billing");
+  await catchUpSubscriptions(user.id);
   const sites = await listSites(user.id);
   const names = await Promise.all(sites.map((s) => businessFacts(s).then((p) => p?.name ?? null)));
   const { b, locale } = await getBuilder();

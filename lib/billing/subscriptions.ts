@@ -130,6 +130,51 @@ export async function activate(id: string, paid: { to: Date; count: number; paym
   if (done?.refund) await needsRefund(done.row, paid?.paymentId, done.refund);
 }
 
+/**
+ * Asks Razorpay itself about a subscription that is not on its site yet, and
+ * puts it there when it has been paid (or approved, when the first charge
+ * comes later). Our own signed-in call to Razorpay is the proof, so this
+ * needs neither the browser's signature nor the webhook. Returns whether the
+ * subscription is on its site.
+ */
+export async function confirmSubscription(id: string, now = new Date()): Promise<boolean> {
+  const row = await getSubscriptionRow(id);
+  if (!row) return false;
+  if (row.attachedAt || row.status !== "created") return Boolean(row.attachedAt);
+  const entity = await getSubscription(id);
+  const count = entity.paid_count ?? 0;
+  if (["cancelled", "completed", "expired"].includes(entity.status)) {
+    await getDb().update(subs).set({ status: "ended" }).where(and(eq(subs.id, id), eq(subs.status, "created")));
+    if (count > 0) await alertError("payments", `Paid, but ${entity.status} before the plan was switched on`, `Razorpay subscription ${id}: check whether to refund it`);
+    return false;
+  }
+  if (count > 0) await applySubscriptionEvent("subscription.charged", entity, undefined, now);
+  else if (row.startAt && ["authenticated", "active"].includes(entity.status)) await activate(id, null, now);
+  else return false;
+  return Boolean((await getSubscriptionRow(id))?.attachedAt);
+}
+
+/**
+ * Before the plan pages load: switches on what this owner has paid for but
+ * neither the browser nor the webhook has reported. Only looks at checkouts
+ * of the last two days that are still open, and never holds the page up for
+ * long; the daily job looks further back.
+ */
+export async function catchUpSubscriptions(userId: string, now = new Date()): Promise<void> {
+  const look = async () => {
+    const open = await getDb()
+      .select({ id: subs.id })
+      .from(subs)
+      .where(and(eq(subs.userId, userId), eq(subs.status, "created"), gt(subs.createdAt, new Date(now.getTime() - 2 * DAY))))
+      .limit(5);
+    await Promise.all(open.map((row) => confirmSubscription(row.id, now)));
+  };
+  await Promise.race([
+    look().catch((error: unknown) => console.warn("Could not check open Razorpay subscriptions", error)),
+    new Promise<void>((resolve) => setTimeout(resolve, 5_000)),
+  ]);
+}
+
 /** Takes a subscription off its site. The paid time stays. */
 async function detach(id: string, status: "ending" | "ended"): Promise<void> {
   await getDb().transaction(async (tx) => {
@@ -219,7 +264,8 @@ async function tellPaymentFailed(row: Row): Promise<void> {
 
 /**
  * Daily: stops subscriptions Razorpay could not stop earlier, and asks
- * Razorpay about any whose paid time is over, in case a webhook was missed.
+ * Razorpay about any whose paid time is over or that were never confirmed,
+ * in case a webhook was missed.
  * The grace days cover the wait. Returns how many it looked at.
  */
 export async function settleSubscriptions(now = new Date()): Promise<number> {
@@ -244,5 +290,9 @@ export async function settleSubscriptions(now = new Date()): Promise<number> {
       await alertError("payments", error, `Razorpay subscription ${row.id}: could not check its renewal`);
     }
   }
-  return ending.length + overdue.length;
+  const open = await db.select({ id: subs.id }).from(subs).where(and(eq(subs.status, "created"), gt(subs.createdAt, new Date(now.getTime() - 14 * DAY))));
+  for (const { id } of open) {
+    await confirmSubscription(id, now).catch((error: unknown) => alertError("payments", error, `Razorpay subscription ${id}: could not check whether it was paid`));
+  }
+  return ending.length + overdue.length + open.length;
 }

@@ -25,6 +25,7 @@ export async function POST(request: Request) {
   if (!razorpay.webhookSecret) return NextResponse.json({ error: "not configured" }, { status: 503 });
   const raw = await request.text();
   if (!verifyWebhookSignature(raw, request.headers.get("x-razorpay-signature"), razorpay.webhookSecret)) {
+    console.warn("Razorpay webhook: bad signature. RAZORPAY_WEBHOOK_SECRET must be the secret set on the webhook in the Razorpay dashboard.");
     return NextResponse.json({ error: "bad signature" }, { status: 400 });
   }
   let event: { event?: string; payload?: { payment?: { entity?: PaymentEntity }; subscription?: { entity?: RazorpaySubscriptionEntity } } };
