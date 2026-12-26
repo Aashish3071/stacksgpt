@@ -169,6 +169,7 @@ export default async function BusinessHomePage({ params }: { params: Promise<{ i
           bookings={bookings}
           seo={seo}
           upgrade={upgrade}
+          whatsapp={site.plan.whatsappButton && site.content.code && !site.content.contact.whatsapp.trim() ? { title: b.plan.features.whatsapp, value: b.manual.whatsappOff, note: b.manual.whatsappOffNote, action: b.manual.whatsappAddButton } : null}
           countLabel={count}
           formatTime={(iso) => ago(iso, locale)}
         />

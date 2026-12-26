@@ -4191,9 +4191,59 @@ a.st-brand-tag:hover { background:#e4dff6 }
   font: inherit;
   font-size: 16px;
 }
-.ed-wa-done {
+.ed-wa-head strong {
+  flex: 1;
+}
+.ed-wa-field {
+  margin-bottom: -6px;
+  font-size: 13px;
+  color: var(--st-muted);
+}
+.ed-wa-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.ed-wa-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #128c4b;
+}
+.ed-wa-check small {
+  display: block;
+  font-size: 13px;
+  color: var(--st-muted);
+}
+.ed-wa-foot {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ed-wa-btn {
+  color: #128c4b;
+}
+/* Sits where the site's own WhatsApp button will be: above the round call button. */
+.ed-wa-ghost {
+  position: absolute;
+  right: 14px;
+  bottom: 84px;
+  z-index: 31;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px 0 14px;
+  border: 2px dashed #fff;
+  border-radius: 999px;
+  background: #128c4b;
+  color: #fff;
+  font: 600 14px/1 "Inter Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
 }
 
 /* What a plan just bought includes (PlanUnlocked). */
@@ -4229,4 +4279,16 @@ a.st-brand-tag:hover { background:#e4dff6 }
   gap: 8px;
   padding: 8px 0;
   color: inherit;
+}
+
+/* Phones: over the preview, not above it, so the button just added stays in sight below. */
+.ed-preview {
+  position: relative;
+}
+.ed-preview > .ed-wa {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  z-index: 40;
+  box-shadow: 0 12px 32px rgba(28, 22, 46, 0.22);
 }

@@ -32,7 +32,7 @@ export const dynamic = "force-dynamic";
 
 /** Where each feature is used, for the welcome after buying a plan. "" is the editor. */
 const FEATURE_PAGES: Partial<Record<FeatureKey, string>> = {
-  whatsapp: "",
+  whatsapp: "?whatsapp=1",
   domain: "/domain",
   seoMonthly: "/seo",
   seoWeekly: "/seo",
@@ -149,7 +149,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
               {key === "whatsapp" && on && !site.content.contact.whatsapp && (
                 <>
                   {" "}
-                  <Link href={`/studio/sites/${site.id}`}>{t.whatsappAdd}</Link>
+                  <Link href={`/studio/sites/${site.id}?whatsapp=1`}>{b.manual.whatsappAddButton}</Link>
                 </>
               )}
             </span>

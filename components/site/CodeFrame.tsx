@@ -18,10 +18,10 @@ import type { PageKey } from "@/lib/sites/pages";
  * read the page. No popups: a link in the preview never opens a new tab.
  */
 
-type Props = { place: Place; content: SiteContent; title: string; className?: string; page?: PageKey };
+type Props = { place: Place; content: SiteContent; title: string; className?: string; page?: PageKey; /** The plan shows the floating WhatsApp button. */ whatsappButton?: boolean };
 
-export const CodeFrame = forwardRef<HTMLIFrameElement, Props>(function CodeFrame({ place, content, title, className, page = "home" }, ref) {
-  const doc = useMemo(() => customDocument(place, content, page), [place, content, page]);
+export const CodeFrame = forwardRef<HTMLIFrameElement, Props>(function CodeFrame({ place, content, title, className, page = "home", whatsappButton = false }, ref) {
+  const doc = useMemo(() => customDocument(place, content, page, whatsappButton), [place, content, page, whatsappButton]);
   return (
     <iframe
       ref={ref}

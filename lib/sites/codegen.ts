@@ -62,6 +62,7 @@ LIVE PARTS FROM GOOGLE (filled in on every visit; never type these details yours
 - Page link tokens for href: {{page_home_href}} {{page_services_href}} {{page_about_href}} {{page_contact_href}}
 - Text tokens: {{name}} {{phone}} {{address}} {{area}} {{rating}} {{review_count}} {{email}} {{today_hours}} {{year}}
 - Link tokens for href: {{call_href}} {{directions_href}} {{whatsapp_href}} {{email_href}}
+- WhatsApp shows as a floating button on every page by itself. Never build a WhatsApp button in the header, hero or any other section; only the contact details may list it. If the owner clearly asks for a WhatsApp button at a place in the page, add it there with data-part="whatsapp" on its <a>.
 - <sg-photo n="0" class="..."></sg-photo> becomes <img class="... sg-photo">; n counts from 0. Only use n below the photo count you are given. Size and crop them with your classes (object-fit is set to cover).
 - <sg-hours class="..."></sg-hours> becomes <dl class="... sg-hours"> with <div class="sg-hours-row [is-today]"><dt>day</dt><dd>hours</dd></div> rows.
 - <sg-open class="..."></sg-open> becomes <span class="... sg-open" data-open="true|false"> "Open today, 9–5" or "Closed today".
@@ -115,6 +116,7 @@ LIVE PARTS FROM GOOGLE (filled in on every visit; never type these details yours
 - Page link tokens for href: {{page_home_href}} {{page_services_href}} {{page_about_href}} {{page_contact_href}}
 - Text tokens: {{name}} {{phone}} {{address}} {{area}} {{rating}} {{review_count}} {{email}} {{today_hours}} {{year}}
 - Link tokens for href: {{call_href}} {{directions_href}} {{whatsapp_href}} {{email_href}}
+- WhatsApp shows as a floating button on every page by itself. Never build a WhatsApp button in the header, hero or any other section; only the contact details may list it. If the owner clearly asks for a WhatsApp button at a place in the page, add it there with data-part="whatsapp" on its <a>.
 - <sg-photo n="0" class="..."></sg-photo> becomes <img class="... sg-photo">; n counts from 0. Only use n below the photo count you are given. Size and crop them with your classes (object-fit is set to cover).
 - <sg-hours class="..."></sg-hours> becomes <dl class="... sg-hours"> with <div class="sg-hours-row [is-today]"><dt>day</dt><dd>hours</dd></div> rows.
 - <sg-open class="..."></sg-open> becomes <span class="... sg-open" data-open="true|false"> "Open today, 9–5" or "Closed today".

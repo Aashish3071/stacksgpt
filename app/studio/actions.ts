@@ -34,7 +34,7 @@ import { draftContent } from "@/lib/sites/copy";
 import { siteAddress, slugProblem } from "@/lib/sites/address";
 import { chatEdit, isTarget } from "@/lib/sites/chat";
 import { editPage } from "@/lib/sites/codegen";
-import { whatsappFromMessage } from "@/lib/sites/whatsapp";
+import { hideCallFromMessage, whatsappFromMessage } from "@/lib/sites/whatsapp";
 import { isPageId, isPageKey, pageHtml, type PageKey } from "@/lib/sites/pages";
 
 const PAGE_LABELS: Record<PageKey, string> = { home: "Home", services: "Services", about: "About", contact: "Contact" };
@@ -680,8 +680,20 @@ async function chatInner(siteId: string, message: string, target?: string, files
     site.content = { ...site.content, contact: { ...site.content.contact, whatsapp } };
     await updateSiteContent(user.id, site.id, site.content);
   }
+  // The call button is a setting too. It only goes when WhatsApp takes its place.
+  const hideCall = site.content.code && site.plan.whatsappButton && site.content.contact.whatsapp.trim() ? hideCallFromMessage(typed) : undefined;
+  if (hideCall !== undefined && hideCall !== Boolean(site.content.contact.hideCall)) {
+    site.content = { ...site.content, contact: { ...site.content.contact, hideCall: hideCall || undefined } };
+    await updateSiteContent(user.id, site.id, site.content);
+  }
+  const callNote =
+    hideCall === undefined
+      ? ""
+      : hideCall
+        ? "\n\n(The call button is already taken off every page by itself: the round floating one is gone. Only change a call button inside the page if my message is about that one.)"
+        : "\n\n(The floating call button is already back on every page by itself: do not build a floating one.)";
   const whatsappNote = whatsapp
-    ? "\n\n(My WhatsApp number is saved now, and every page already gets a round floating WhatsApp button by itself: do not build a floating one. For a WhatsApp button inside the page, use {{whatsapp_href}}. Do not say a number is missing.)"
+    ? "\n\n(My WhatsApp number is saved now, and every page already gets a round floating WhatsApp button by itself: do not build one, in the hero or anywhere else, unless my message names a place in the page for it. Then use {{whatsapp_href}} with data-part=\"whatsapp\" on that link. Do not say a number is missing.)"
     : /whats\s?app/i.test(typed) && !site.content.contact.whatsapp.trim()
       ? `\n\n(There is no WhatsApp number for my website, so do not add a WhatsApp button; tell me ${site.plan.whatsappButton ? "to add my number in the editor's settings first" : "that the WhatsApp button comes with the Starter plan"}.)`
       : "";
@@ -770,7 +782,7 @@ async function chatInner(siteId: string, message: string, target?: string, files
       content: withPhotos,
       ownerTexts,
       history,
-      message: (asked.others.length ? asked.here || text : text) + imageNote + whatsappNote + laterNote,
+      message: (asked.others.length ? asked.here || text : text) + imageNote + whatsappNote + callNote + laterNote,
       target: clicked,
       documents,
       newPhotos: fresh,
